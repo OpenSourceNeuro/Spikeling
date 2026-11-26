@@ -88,7 +88,7 @@
 
 void setup() {
   HardwareSettings();                                                                 // Initialise the board hardware and firmware settings before taking input measurements.
-  calibrate_PhotodiodeDark();                                                         // Measure the photodiode dark baseline with the stimulus outputs forced off.
+  calibrate_PhotodiodeBaseline();  // Measure the startup optical baseline with stimulus outputs disabled.
   calibrate_StimulusCurrentInZero();                                                  // Measure the stimulus current-input zero offset while stimulus outputs remain neutral.
   SerialFunctions();                                                                  // Initialise the serial interface and register supported serial commands.
   pharmSeed(pharmacology.seed);                                                       // Seed the pharmacology random-number generator with the configured seed.
