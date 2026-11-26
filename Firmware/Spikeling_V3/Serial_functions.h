@@ -1,6 +1,9 @@
 #pragma once     
 
-#include "General_settings.h"
+#include "General_settings.h"                              // Shared runtime and protocol state.
+#include "Indicator_functions.h"                           // LED and buzzer serial controls.
+#include "Clamp_functions.h"                               // Current/voltage clamp mode transitions.
+#include <SerialCommand.h>                                  // SerialCommand Library by Shyd (based on Steven Cogswell)  https://github.com/shyd/Arduino-SerialCommand
 #include <math.h>                                        // Reject NaN and non-finite serial values
 #include <errno.h>                                       // Detect numerical overflow while parsing
 #include <limits.h>                                      // Bounds-check integer arguments
@@ -763,15 +766,12 @@ inline void LED_off(){
 
 
 
-inline void Connected(){
-  if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  voltageClamp.diagnostic = false;                   // Desktop handshakes expect binary samples, even after diagnostic capture.
-  vc::diagnosticUsbMode(false);
-  stream_voltage_command = false;                    // Begin each desktop handshake in legacy telemetry mode.
-  digitalWrite(pins.gpio.led_r,HIGH);delay(5);
-  digitalWrite(pins.gpio.led_g,HIGH);digitalWrite(pins.gpio.led_r,LOW);delay(5);
-  digitalWrite(pins.gpio.led_b,HIGH);digitalWrite(pins.gpio.led_g,LOW);delay(5);
-  digitalWrite(pins.gpio.led_b,LOW);delay(5);
+inline void Connected() {
+  if (SCmd.next() != nullptr) return;                       // Reject unexpected command arguments.
+
+  voltageClamp.diagnostic = false;                          // Restore standard binary telemetry for the desktop GUI.
+  vc::diagnosticUsbMode(false);                             // Leave the voltage-clamp diagnostic USB mode.
+  stream_voltage_command = false;                          // Initialise the connection using the standard sample format.
 }
 
 

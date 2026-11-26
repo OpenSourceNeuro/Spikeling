@@ -61,7 +61,13 @@
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
 /*                                       Firmware modules                                                */ 
 
-  #include "Core_functions.h"                                                         // Provides hardware initialisation, input/output updates and neuronal model functions.
+  #include "General_settings.h"                                                      // Shared neuronal model, timing and input state.
+  #include "Hardware_settings.h"                                                     // Physical pin mapping and ADC/DAC configuration.
+  #include "Potentiometer_functions.h"                                               // Physical knob filtering and control state.
+  #include "Indicator_functions.h"                                                   // RGB LEDs, buzzer and physical toggle buttons.
+  #include "Hardware_functions.h"                                                    // Board initialisation and filter seeding.
+  #include "Clamp_functions.h"                                                       // Current-clamp and voltage-clamp integration.
+  #include "Core_functions.h"                                                        // Shared input processing, neuronal outputs and telemetry.
   #include "Serial_functions.h"                                                       // Provides serial command handling and communication with the host GUI.
   //#include "WiFi_functions.h"                                                         // Optional Wi-Fi support; disabled in this sketch.                                                   
 

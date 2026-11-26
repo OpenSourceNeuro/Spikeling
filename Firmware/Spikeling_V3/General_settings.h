@@ -1,28 +1,35 @@
-#pragma once  
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* ========================================================================================================
+
+  Spikeling V3.0 – General_settings.h
+  ---------------------------------------------------------------------------------------------------------
+    Project      : Spikeling
+    Repository   : https://github.com/OpenSourceNeuro/Spikeling
+    File         : General_settings.h
+    Board        : ESP32-S3-WROOM-1
+    License      : GPL-3.0-or-later
+
+  Description  :
+    Shared model timing, protocol definitions, neuronal state and input parameters.
+  ---------------------------------------------------------------------------------------------------------
+  Existing implementation and contributor attribution retained from the source firmware.
+  ====================================================================================================== */
+
+#pragma once
+
+// // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
+/*                                   Libraries and firmware modules                                   */
 
 #include <cstdint>
-#include <cmath>                                            // Finite checks for perceptual Vm LED mapping
-#include <Arduino.h>                                        // Required by the native USB transport layer
+#include <Arduino.h>                                        // Arduino clock, types and hardware API.
+#include <cmath>
 #include "VoltageClamp_functions.h"                         // Passive / active VC solvers and guarded diagnostics
 #include "Pharmacology_functions.h"                         // Intrinsic and synaptic pharmacology, including release
 #include "STP_functions.h"                                  // Independent per-synapse event plasticity
-#include "User_settings.h"
-
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                         Librairies import                         */ 
-                                                                      
 #include "Izhikevich_parameters.h"
-#include <Arduino.h>
-#include <esp_system.h>
-#include <SPI.h>
-#include <MCP_ADC.h>                                        // Microchip SPI ADC Library by Rob Tillaart                 https://github.com/RobTillaart/MCP_ADC
-#include <MCP_DAC.h>                                        // Microchip SPI DAC Library by Rob Tillaart                 https://github.com/RobTillaart/MCP_DAC
 #include <Gaussian.h>                                       // Gaussian Library by Ivan Seidel                           https://github.com/ivanseidel/Gaussian
-#include <SerialCommand.h>                                  // SerialCommand Library by Shyd (based on Steven Cogswell)  https://github.com/shyd/Arduino-SerialCommand
-
-
+#include "Hardware_settings.h"                             // ADC/DAC configuration and physical pin mapping.
+#include "Potentiometer_functions.h"                       // Per-input filter types and physical knob state.
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                              Timing                               */
@@ -42,8 +49,6 @@ inline void synchroniseModelClock() {
   timing.current_us = micros();
   timing.lastStep_us = timing.current_us;
 }
-
-
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                        Serial parameters                          */
@@ -65,242 +70,9 @@ struct SamplePacket {                                     // This struct must re
 
 static_assert(sizeof(SamplePacket) == 16,"SamplePacket must remain 16 bytes (protocol compatibility)");
 
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                       Hardware parameters                         */
-
 constexpr unsigned long BaudRate   = 500000;
-
-constexpr int bits8      = 255;
-constexpr int bits10     = 1023;
-constexpr int bits12     = 4095;
-constexpr int dac_bits   = 12;
-constexpr uint16_t  dac_max    = 4095;
-constexpr uint16_t stim_dac_zero = (dac_max + 1) / 2;        // 2048 = zero-current DAC code
-constexpr uint16_t stim_dac_span = dac_max - stim_dac_zero;  // 2047 usable counts above/below zero
-constexpr uint16_t current_in_nominal_zero  = (bits12 + 1) / 2; // Midscale of the bipolar Current-In signal
-constexpr uint16_t current_in_stable_delta  = 8;   // Max ADC-count movement considered stable
-constexpr uint16_t current_in_arm_samples   = 50;  // 50 loops × 2 ms = ~100 ms with your current timing
-   
-inline MCP3208 ADC1;                                        // First MCP3208 12-bit SPI ADC
-inline MCP3208 ADC2;                                        // Second MCP3208 12-bit SPI ADC
-inline MCP4922 DAC;                                         // MCP4922 12-bit SPI DAC
 inline bool stream_voltage_command = false;               // Extended VC telemetry is enabled by the desktop client.
 inline SamplePacket pkt;                                    // Reusable 16-byte sample packet buffer for streaming data over serial
-
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                           Potentiometer                           */
-
-struct PotFilter {                                        // This struct filters raw ADC readings from potentiometers to reduce:- random ADC spikes / EMI (median-of-3) - mechanical jitter / detent bounce (IIR smoothing) - +/-1 LSB chatter when the knob is not moving (deadband)
-  float    alpha        = 0.20f;                            // IIR coefficient (0..1): higher = faster response, lower = smoother
-  uint16_t deadband     = 6;                                // Output deadband (ADC counts): ignores tiny changes around the stable value
-  bool     initialized  = false;                            // One-time init flag (seeds the filter state on first use)
-  uint16_t raw_1        = 0;                                // Previous raw ADC sample (t-1)
-  uint16_t raw_2        = 0;                                // Previous raw ADC sample (t-2)
-  float    filt_f       = 0.0f;                             // Filter accumulator (float) for IIR
-  uint16_t filt_u       = 0;                                // Rounded filtered value (ADC counts)
-  uint16_t stable_u     = 0;                                // Deadbanded/stable output (ADC counts)
-
-  static inline uint16_t median3(uint16_t a, uint16_t b, uint16_t c) { // Returns the median of 3 values (robust spike rejection)
-    if (a > b) { uint16_t t = a; a = b; b = t; }            // Sort a/b
-    if (b > c) { uint16_t t = b; b = c; c = t; }            // Sort b/c
-    if (a > b) { uint16_t t = a; a = b; b = t; }            // Sort a/b again (now b is the median)
-    return b;                                               // Return the median value
-  }
-
-  inline void reset(uint16_t raw) {                       // Resets internal state to a known value (use at boot / mode changes)
-    initialized = true;                                     // Mark the filter as initialized
-    raw_1       = raw;                                      // Seed previous raw samples
-    raw_2       = raw;                                      // Seed previous raw samples
-    filt_f      = (float)raw;                               // Seed IIR accumulator
-    filt_u      = raw;                                      // Seed rounded output
-    stable_u    = raw;                                      // Seed stable (deadbanded) output
-  }
-
-  inline uint16_t update(uint16_t raw) {                  // Push a new raw ADC sample; returns the filtered stable value (0..4095)
-    if (!initialized) {                                     // If this is the first ever sample:
-      reset(raw);                                           // Seed the filter state from the first sample
-      return stable_u;                                      // Return a stable value immediately
-    }
-
-    const uint16_t m = median3(raw, raw_1, raw_2);          // Median-of-3: rejects single-sample spikes
-
-    raw_2 = raw_1;                                          // Shift history (t-2 <- t-1)
-    raw_1 = raw;                                            // Shift history (t-1 <- t)
-
-    filt_f += alpha * ((float)m - filt_f);                  // IIR low-pass: moves accumulator toward the median sample
-    filt_u  = (uint16_t)lroundf(filt_f);                    // Round float accumulator back to integer ADC counts
-
-    const int32_t d = (int32_t)filt_u - (int32_t)stable_u;  // Compute delta vs current stable output
-
-    if (d >= (int32_t)deadband || d <= -(int32_t)deadband) {// If change exceeds deadband threshold:
-      stable_u = filt_u;                                    // Accept the new value as the stable output
-    }
-
-    return stable_u;                                        // Return stable output (what you should use for mapping)
-  }
-};
-
-
-struct Potentiometer {
-  int      offset;                                          // Potentiometer zero offset to controle misreading
-  int      half_range;                                      // Potentiometer 12bits half-range :2047
-  float    alpha_pot;                                       // Default IIR alpha for all pot filters (0..1)
-  uint16_t deadband_detent;                                 // Deadband (counts) for detent pots (patch, stim, syn, PD): kills +/-1 LSB chatter
-  uint16_t deadband_smooth;                                 // Deadband (counts) for smooth pots (noise): keeps it responsive
-  bool     use_patch_pot;                                   // Boolean used for enabling Patch potentiometer
-  bool     use_noise_pot;                                   // Boolean used for enabling Noise potentiometer
-  bool     use_photodiode_pot;                              // Boolean used for enabling Photodiode potentiometer
-  bool     use_stimfrequency_pot;                           // Boolean used for enabling Stimulus Frequency potentiometer
-  bool     use_stimstrength_pot;                            // Boolean used for enabling Stimulus Strength potentiometer
-};
-inline Potentiometer pot = {
-  .offset                = bits12/15,
-  .half_range            = (bits12 + 1) / 2,
-  .alpha_pot             = 0.20f,
-  .deadband_detent       = 6,                               // Detent pots: stable at each click
-  .deadband_smooth       = 2,                               // Smooth pot (noise): more responsive
-  .use_patch_pot         = true,
-  .use_noise_pot         = true,
-  .use_photodiode_pot    = true,
-  .use_stimfrequency_pot = true,
-  .use_stimstrength_pot  = true
-};
-
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                          Pin Definition                           */
-
-struct SPI_pins {
-  uint8_t sck;                                              // Clock
-  uint8_t mosi;                                             // Data In
-  uint8_t miso;                                             // Data Out
-  uint8_t cs_adc1;                                          // Chip Selection 1
-  uint8_t cs_adc2;                                          // Chip Selection 2
-  uint8_t cs_dac;                                           // Chip Selection 3
-};
-
-struct MCP3208_pins {
-  uint8_t syn1_a;                                           // ADC 1.0: Input Analog pin for Synapse 1
-  uint8_t syn1_pot;                                         // ADC 1.1: Synapse 1 Gain potentiometer pin
-  uint8_t syn2_a;                                           // ADC 1.2:Input Analog pin for Synapse 2
-  uint8_t syn2_pot;                                         // ADC 1.3: Synapse 2 Gain potentiometer pin 
-  uint8_t current_in;                                       // ADC 1.4: Input Analog pin for CurrentIn stimuli
-  uint8_t current_in_pot;                                   // ADC 1.5: Inject Current potentiometer pin
-  uint8_t pd;                                               // ADC 1.6:Photodiode reading pin
-  uint8_t pd_pot;                                           // ADC 1.7: Photodiode Gain potentiometer pin
-  uint8_t stim_freq_pot;                                    // ADC 2.0: Stimulus frequency potentiometer pin
-  uint8_t stim_str_pot;                                     // ADC 2.1: Stimulus amplitude potentiometer pin
-  uint8_t noise_pot;                                        // ADC 2.2: Noise generator potentiometer pin                                                   
-};  
-
-struct MCP4922_pins {
-  uint8_t axon_a;                                           // OutputAnalog pin for the axon
-  uint8_t stim_a;                                           // Output Analog pin for the stimulating Current Input pin
-};
-
-struct GPIO_pins {
-  uint8_t syn1_d;                                           // Input Digital pin for Synapse 1
-  uint8_t syn2_d;                                           // Input Digital pin for Synapse 2
-  uint8_t axon_d;                                           // Output Digital pin for the axon
-  uint8_t stim_d;                                           // Output Digital pin for the stimulating LED   
-  uint8_t spike;                                            // Buzzer
-  uint8_t led_r;                                            // Red Vm LED
-  uint8_t led_g;                                            // Green Vm LED
-  uint8_t led_b;                                            // Blue Vm LED
-  uint8_t led_stim_r;                                       // Red Stimulus LED
-  uint8_t led_stim_g;                                       // Green Stimulus LED
-  uint8_t led_stim_b;                                       // Blue Stimulus LED
-  uint8_t buzzer_button;                                    // Buzzer switch button
-  uint8_t led_button;                                       // LED switch button
-};
-
-struct HardwarePins {
-  SPI_pins        spi;                                      // ESP32 SPI + chip selects
-  MCP3208_pins    adc1;                                     // MCP3208 #1 channels
-  MCP3208_pins    adc2;                                     // MCP3208 #2 channels
-  MCP4922_pins    dac;                                      // MCP4922 channels
-  GPIO_pins       gpio;                                     // ESP32 GPIOs
-};  
-
-inline const HardwarePins pins = {
-  .spi = {                                                // SPI pins (ESP32-S3) 
-    .sck     = 12,                                          // GPIO 18
-    .mosi    = 11,                                          // GPIO 32
-    .miso    = 13,                                          // GPIO 33
-    .cs_adc1 = 10,                                          // GPIO 0
-    .cs_adc2 = 9,                                           // GPIO 4
-    .cs_dac  = 3
-  },
-  .adc1 = {                                               // MCP3208 #1 (ADC1) channels 
-    .syn1_a          = 1,                                   // CH0 
-    .syn1_pot        = 0,                                   // CH1
-    .syn2_a          = 3,                                   // CH2
-    .syn2_pot        = 2,                                   // CH3
-    .current_in      = 7,                                   // CH4
-    .current_in_pot  = 6,                                   // CH5  
-    .pd              = 5,                                   // CH6
-    .pd_pot          = 4                                    // CH7
-  },
-  .adc2 = {                                               // MCP3208 #2 (ADC2) channels 
-    .stim_freq_pot       = 1,//0,                              // CH0
-    .stim_str_pot        = 2,//1,                              // CH1
-    .noise_pot           = 0//2,                               // CH2
-  },
-  .dac = {                                                // MCP4922 (DAC) channels 
-    .axon_a = 0,                                            // CH0
-    .stim_a = 1                                             // CH1
-  },
-  .gpio = {                                               // ESP32-S3 GPIO pins 
-    .syn1_d        = 38,                                    // GPIO 38
-    .syn2_d        = 39,                                    // GPIO 39
-    .axon_d        = 16,                                    // GPIO 16
-    .stim_d        = 15,                                    // GPIO 15
-    .spike         = 18,                                    // GPIO 18
-    .led_r         = 21,                                    // GPIO 21
-    .led_g         = 14,                                    // GPIO 14
-    .led_b         = 47,                                    // GPIO 47
-    .led_stim_r    = 5,                                     // GPIO 5
-    .led_stim_g    = 7,                                     // GPIO 7
-    .led_stim_b    = 6,                                     // GPIO 6
-    .buzzer_button = 8,                                     // GPIO 8
-    .led_button    = 17                                     // GPIO 17
-  }
-};
- 
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*           Button debounce state (shared across modules)           */
-
-struct ButtonDebounce {
-  uint8_t  lastStable;                                      // Debounced stable level
-  uint8_t  lastRaw;                                         // Last raw read level
-  uint32_t lastChange_ms;                                   // Timestamp of last raw transition
-  uint32_t debounce_ms;                                     // Debounce window
-  uint8_t  raw;                                             // Latest sampled raw level (filled by poll function)
-  uint32_t now_ms;                                          // Latest sampled time (filled by poll function)
-};
-inline ButtonDebounce buzzerButton {
-  .lastStable         = LOW,                                // Debounced stable level
-  .lastRaw            = LOW,                                // Last raw read level
-  .lastChange_ms      = 0,                                  // Timestamp of last raw transition
-  .debounce_ms        = 30,                                 // Debounce window (ms)
-  .raw                = LOW,                                // Latest sampled raw level (filled by poll)
-  .now_ms             = 0                                   // Latest sampled time (filled by poll)
-};
-inline ButtonDebounce ledButton {
-  .lastStable         = LOW,                                // Debounced stable level
-  .lastRaw            = LOW,                                // Last raw read level
-  .lastChange_ms      = 0,                                  // Timestamp of last raw transition
-  .debounce_ms        = 30,                                 // Debounce window (ms)
-  .raw                = LOW,                                // Latest sampled raw level (filled by poll)
-  .now_ms             = 0                                   // Latest sampled time (filled by poll)
-};
-
-
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                         Neuron parameters                         */
@@ -357,8 +129,6 @@ inline NeuronModel neuron = {
   .selected_model = static_cast<int16_t>(defaultModel),
   .custom_model   = false
 };
-
-
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                     Patch Clamp parameters                      */
@@ -479,55 +249,6 @@ inline Integrator pi {
 // Passive VC is independent of the Izhikevich state and shared input generators.
 inline vc::Runtime voltageClamp;
 
-
-
-// // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
-/*                                        Setting PatchClamp mode                                        */
-
-inline void setClampMode(ClampMode m) {
-  if (clampMode == m) return;
-  clampMode = m;
-  // Boot/calibration/USB waits are wall time, never a backlog of model steps.
-  // Re-anchor both handovers so the selected backend starts at its normal rate.
-  synchroniseModelClock();
-  voltageClamp.missed_wall_period = false;
-  // A handover cannot carry a half-committed pharmacology AP into CC outputs.
-  pharmacology.intrinsic.committed = false;
-  pharmacology.intrinsic.verified_event = false;
-  pharmacology.intrinsic.armed = true;
-  pharmacology.intrinsic.failed_passive = false;
-
-  // Reset PI state when entering/exiting voltage clamp
-  patch.e_int   = 0.0f;
-  patch.I_clamp = 0.0f;
-
-  // On entry to V-clamp, start by holding the present Vm (avoids sudden jumps)
-  if (clampMode == ClampMode::VoltageClamp) {
-    voltageClamp.cc_pot_enabled = pot.use_patch_pot;
-    voltageClamp.source = vc::Source::Hardware;
-    voltageClamp.tick = 0;
-    voltageClamp.flags = 0;
-    vc::usb_tx_fault = false;
-    voltageClamp.previous_loop_us = 0;
-    voltageClamp.reset(neuron.v);
-    patch.v_step = 0.0f;
-    patch.v_hold = constrain(neuron.v, vc::command_min, vc::command_max);
-    patch.v_cmd  = patch.v_hold;
-  } else {
-    // Continue from the presently simulated voltage, never an old pre-clamp Vm.
-    vc::diagnosticUsbMode(false);
-    voltageClamp.trace.stop();
-    neuron.v = voltageClamp.sample().voltage_mV;
-    voltageClamp.rearm_spike_output = neuron.v >= neuron.Vm_spike;
-    voltageClamp.diagnostic = false;
-    pot.use_patch_pot = voltageClamp.cc_pot_enabled;
-    // Leaving V-clamp: clear step so it won't “stick” next time
-    patch.v_step = 0.0f;
-  }
-}
-
-
-
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                         Noise parameters                          */
 
@@ -564,8 +285,6 @@ inline NoiseGenerator noise{
   .var             = 0.0f,
   .dist            = Gaussian(0.0f, 0.0f)                     
 };
-
-
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                      PhotoDiode parameters                        */
@@ -638,8 +357,6 @@ inline Photodiode PD = {
     .decay_enable    = true,
     .recovery_enable = true
 };
-
-
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                        Synapse parameters                         */
@@ -716,8 +433,6 @@ inline Synapse syn2 = {
   .use_syn_pot      = true,
   .decay_enable     = true
 };
-
-
 
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                        Stimuli parameters                         */
@@ -835,8 +550,6 @@ inline Stimulus stim{
   .serialTrigger_enable = false,
 };
 
-
-
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                         Axon parameters                           */
 
@@ -860,331 +573,6 @@ inline Axon axon{
   .dacVal       = 0
 };
 
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                         Spike parameters                          */
- 
- 
-struct Spike {
-  // --- LEDC PWM configuration
-  int      ledc_Resolution;                                 // PWM resolution in bits: duty cycle range 0 - 1023   
-  int      ledc_Max;                                        // Maximum duty count for current resolution (=(1<<res)-1)
-  int      ledc_Freq  = 20000;                              // PWM frequency in Hz (20 kHz, above audible range to avoid coil whine)
-  // --- Cached last duty values written to LEDC channels (used to skip redundant hardware writes)
-  uint16_t led_r_last;                                      // Last PWM duty sent to red channel
-  uint16_t led_g_last;                                      // Last PWM duty sent to green channel
-  uint16_t led_b_last;                                      // Last PWM duty sent to blue channel
-  // --- UI/host toggles
-  bool     Buzzer_enable;                                   // Enables spike buzzer / spike indicator GPIO output 
-  bool     LED_enable;                                      // Enables RGB LED Vm/spike visualization
-}; 
-inline Spike spike{
-  .ledc_Resolution = 10,
-  .ledc_Max        = (1 << 10) - 1,
-  .ledc_Freq       = 20000,
-  .led_r_last      = 0,
-  .led_g_last      = 0,
-  .led_b_last      = 0,
-  .Buzzer_enable   = true,
-  .LED_enable      = true,
-};
-
-
-
-/*                      RGB Vm LED colour palette                    */
-
-struct LedRgb8 {
-  uint8_t r;
-  uint8_t g;
-  uint8_t b;
-};
-
-// Explicit colour-to-RGB mapping.
-// Independent of the order of the VmLedColour enumeration.
-
-constexpr LedRgb8 getVmLedRgb(VmLedColour colour) {
-  switch (colour) {
-
-    // Red, orange and yellow
-    case VmLedColour::Red:        return {255,   0,   0};
-    case VmLedColour::Coral:      return {255,  96,  64};
-    case VmLedColour::Peach:      return {255, 173, 128};
-    case VmLedColour::Orange:     return {255,  55,   0};
-    case VmLedColour::Amber:      return {255, 110,   0};
-    case VmLedColour::Gold:       return {255, 160,  35};
-    case VmLedColour::Yellow:     return {255, 180,   0};
-
-    // Green and turquoise
-    case VmLedColour::Chartreuse: return {200, 255,   0};
-    case VmLedColour::Lime:       return {120, 255,   0};
-    case VmLedColour::Green:      return {  0, 255,   0};
-    case VmLedColour::Emerald:    return {  0, 255,  65};
-    case VmLedColour::Mint:       return {100, 255, 150};
-    case VmLedColour::Teal:       return {  0, 255, 150};
-    case VmLedColour::Turquoise:  return {  0, 255, 220};
-
-    // Blue and violet
-    case VmLedColour::Cyan:       return {  0, 180, 255};
-    case VmLedColour::IceBlue:    return {125, 220, 255};
-    case VmLedColour::SkyBlue:    return {  0,  90, 255};
-    case VmLedColour::Blue:       return {  0,   0, 255};
-    case VmLedColour::Indigo:     return { 64,   0, 255};
-    case VmLedColour::Violet:     return {110,   0, 255};
-    case VmLedColour::Purple:     return {180,   0, 255};
-
-    // Pink and pastel
-    case VmLedColour::Lavender:   return {180, 150, 255};
-    case VmLedColour::Magenta:    return {255,   0, 180};
-    case VmLedColour::Rose:       return {255,   0,  75};
-    case VmLedColour::Pink:       return {255,  40, 120};
-
-    // White
-    case VmLedColour::WarmWhite:  return {255, 200, 120};
-    case VmLedColour::White:      return {255, 255, 255};
-    case VmLedColour::CoolWhite:  return {170, 215, 255};
-  }
-
-  // Invalid or unimplemented colour.
-  return {0, 0, 0};
-}
-
-// Resolve the user-selected colour at compile time.
-inline constexpr LedRgb8 VM_LED_RGB =
-    getVmLedRgb(VM_LED_COLOUR);
-
-// Reject invalid or unimplemented colour selections.
-static_assert(
-  VM_LED_RGB.r != 0 ||
-  VM_LED_RGB.g != 0 ||
-  VM_LED_RGB.b != 0,
-  "VM_LED_COLOUR has no valid RGB definition"
-);
-
-
-
-inline void setLedc(uint8_t pin, uint16_t value, uint16_t &last) {
-  if (value != last) {
-    last = value;
-    ledcWrite(pin, value);
-  }
-}
-
-// Map Vm to approximately uniform perceived lightness, then to linear PWM.
-// Read live endpoints so parameter changes cannot leave a stale mapping gain.
-// Colour scaling follows this transfer function; white spikes bypass it.
-inline uint16_t vmLedDuty(float vm) {
-  const float minimum = neuron.Vm_min;
-  const float threshold = neuron.Vm_spike;
-  const float span = threshold - minimum;
-  const int maximum = spike.ledc_Max;
-  if (!std::isfinite(vm) || !std::isfinite(minimum) ||
-      !std::isfinite(threshold) || !std::isfinite(span) || span <= 0.0f ||
-      maximum <= 0 || maximum > 65535) return 0;
-  if (vm <= minimum) return 0;
-  if (vm >= threshold) return static_cast<uint16_t>(maximum);
-
-  const float x = (vm - minimum) / span;  // Desired L* / 100, in [0, 1].
-  float light;
-  if (x <= 0.08f) {
-    light = x * (2700.0f / 24389.0f);
-  } else {
-    const float t = (100.0f * x + 16.0f) / 116.0f;
-    light = t * t * t;  // Inverse CIE L*: no general power function needed.
-  }
-  const float duty = light * static_cast<float>(maximum);
-  return static_cast<uint16_t>(duty + 0.5f);
-}
-
-inline uint16_t scaleLedChannel(uint16_t vmDuty, uint8_t channel255) {
-  return (uint16_t)(((uint32_t)vmDuty * (uint32_t)channel255 + 127U) / 255U);
-}
-
-
-
-inline void setVmRgbLed(uint16_t vmDuty) {
-  const uint16_t r = scaleLedChannel(vmDuty, VM_LED_RGB.r);
-  const uint16_t g = scaleLedChannel(vmDuty, VM_LED_RGB.g);
-  const uint16_t b = scaleLedChannel(vmDuty, VM_LED_RGB.b);
-
-  setLedc(pins.gpio.led_r, r, spike.led_r_last);
-  setLedc(pins.gpio.led_g, g, spike.led_g_last);
-  setLedc(pins.gpio.led_b, b, spike.led_b_last);
-}
-
-
-
-inline void setSpikeRgbLedWhite() {
-  setLedc(pins.gpio.led_r, spike.ledc_Max, spike.led_r_last);
-  setLedc(pins.gpio.led_g, spike.ledc_Max, spike.led_g_last);
-  setLedc(pins.gpio.led_b, spike.ledc_Max, spike.led_b_last);
-}
-
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                    Buzzer / LED enable helpers                    */
-
-inline void setBuzzerEnabled(bool enable) {
-  spike.Buzzer_enable = enable;                             // Store the requested buzzer state
-  if (!spike.Buzzer_enable) {                               // If we just disabled the buzzer:
-    digitalWrite(pins.gpio.spike, LOW);                     // Force the buzzer GPIO LOW immediately (avoid stuck HIGH)
-  }
-}
-
-inline void toggleBuzzerEnabled() {
-  setBuzzerEnabled(!spike.Buzzer_enable);                   // Flip enable flag + apply hardware side-effect
-}
-
-inline void setLedEnabled(bool enable) {
-  spike.LED_enable = enable;                                // Store the requested LED state
-  if (!spike.LED_enable) {                                  // If we just disabled the RGB LEDs:
-    ledcWrite(pins.gpio.led_r, 0);                          // Force Red PWM to 0
-    ledcWrite(pins.gpio.led_g, 0);                          // Force Green PWM to 0
-    ledcWrite(pins.gpio.led_b, 0);                          // Force Blue PWM to 0
-    ledcWrite(pins.gpio.led_stim_r, 0);                     // Force stim Red OFF when LEDs disabled
-    ledcWrite(pins.gpio.led_stim_g, 0);                     // Force stim Green OFF when LEDs disabled
-    ledcWrite(pins.gpio.led_stim_b, 0);                     // Force stim Blue OFF when LEDs disabled
-    spike.led_r_last = 0;                                   // Reset cached last duty (so re-enable resumes correctly)
-    spike.led_g_last = 0;                                   // Reset cached last duty (so re-enable resumes correctly)
-    spike.led_b_last = 0;                                   // Reset cached last duty (so re-enable resumes correctly)
-  }
-}
-
-inline void toggleLedEnabled() {
-  setLedEnabled(!spike.LED_enable);                         // Flip enable flag + apply hardware side-effect
-}
-
-
-
-// // // // // // // // // // // // // // // // // // // // // // // //
-/*                         Hardware Settings                         */
-
-inline void init_PotFilters() {
-
-  // --- Patch knob (bipolar detent) ---
-  patch.pot_filt.alpha    = pot.alpha_pot;                  // Use global default smoothing
-  patch.pot_filt.deadband = pot.deadband_detent;            // Use detent deadband
-  patch.pot_filt.reset(ADC1.read(patch.pot_pin));           // Seed filter with a real reading
-
-  // --- Noise knob (unipolar, smooth) ---
-  noise.pot_filt.alpha    = pot.alpha_pot;                  // Same smoothing (tune if desired)
-  noise.pot_filt.deadband = pot.deadband_smooth;            // Smaller deadband for smooth control
-  noise.pot_filt.reset(ADC2.read(noise.pot_pin));           // Seed filter with a real reading
-
-  // --- Photodiode gain knob (bipolar detent) ---
-  PD.pot_filt.alpha       = pot.alpha_pot;                  // Use global default smoothing
-  PD.pot_filt.deadband    = pot.deadband_detent;            // Use detent deadband
-  PD.pot_filt.reset(ADC1.read(PD.pot_pin));                 // Seed filter with a real reading
-
-  // --- Synapse gain knobs (bipolar detent) ---
-  syn1.pot_filt.alpha     = pot.alpha_pot;                  // Use global default smoothing
-  syn1.pot_filt.deadband  = pot.deadband_detent;            // Use detent deadband
-  syn1.pot_filt.reset(ADC1.read(syn1.pot_pin));             // Seed filter with a real reading
-
-  syn2.pot_filt.alpha     = pot.alpha_pot;                  // Use global default smoothing
-  syn2.pot_filt.deadband  = pot.deadband_detent;            // Use detent deadband
-  syn2.pot_filt.reset(ADC1.read(syn2.pot_pin));             // Seed filter with a real reading
-
-  // --- Stimulus strength/frequency knobs (bipolar detent) ---
-  stim.strPot_filt.alpha    = pot.alpha_pot;                // Use global default smoothing
-  stim.strPot_filt.deadband = pot.deadband_detent;          // Use detent deadband
-  stim.strPot_filt.reset(ADC2.read(stim.pin_strPot));       // Seed filter with a real reading
-
-  stim.freqPot_filt.alpha    = pot.alpha_pot;               // Use global default smoothing
-  stim.freqPot_filt.deadband = pot.deadband_detent;         // Use detent deadband
-  stim.freqPot_filt.reset(ADC2.read(stim.pin_freqPot));     // Seed filter with a real reading
-}
-
-
-inline void HardwareSettings(){
-
-  delay(500);                                               // Give USB/Serial a moment after reset (ESP32-S3 can enumerate slowly)
-  vc::prepareDiagnosticUsb();                               // Preallocate CDC TX storage before interrupts own it.
-  Serial.begin(BaudRate);                                   // Start UART for CLI + streaming at the configured baud rate
-  delay(500);                                               // Extra settle time so the host opens the port before first prints
-
-
-
-  pinMode(pins.gpio.spike,         OUTPUT);                 // Buzzer / spike digital output pin (TTL gate for buzzer / spike pulse)
-  pinMode(pins.gpio.axon_d,        OUTPUT);                 // Axon digital output (TTL spike output to BNC / header)
-  pinMode(pins.gpio.stim_d,        OUTPUT);                 // Stimulus digital output (TTL stim gate / square-wave output)
-
-  pinMode(pins.gpio.led_r,         OUTPUT);                 // RGB LED (neuron state) - Red channel GPIO
-  pinMode(pins.gpio.led_g,         OUTPUT);                 // RGB LED (neuron state) - Green channel GPIO
-  pinMode(pins.gpio.led_b,         OUTPUT);                 // RGB LED (neuron state) - Blue channel GPIO
-
-  pinMode(pins.gpio.led_stim_r,    OUTPUT);                 // Stimulus LED RGB - Red channel GPIO
-  pinMode(pins.gpio.led_stim_g,    OUTPUT);                 // Stimulus LED RGB - Green channel GPIO
-  pinMode(pins.gpio.led_stim_b,    OUTPUT);                 // Stimulus LED RGB - Blue channel GPIO
-  
-  pinMode(pins.gpio.syn1_d,        INPUT);                  // Synapse 1 digital input (external trigger / synapse gate)
-  pinMode(pins.gpio.syn2_d,        INPUT);                  // Synapse 2 digital input (external trigger / synapse gate)
-
-  pinMode(pins.gpio.buzzer_button, INPUT_PULLDOWN);         // User button: toggle buzzer enable (released=LOW, pressed=HIGH)
-  pinMode(pins.gpio.led_button,    INPUT_PULLDOWN);         // User button: toggle LED enable (released=LOW, pressed=HIGH)
-
-
-
-  ledcAttach(pins.gpio.led_r, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to neuron RGB Red pin (hardware PWM)
-  ledcAttach(pins.gpio.led_g, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to neuron RGB Green pin
-  ledcAttach(pins.gpio.led_b, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to neuron RGB Blue pin
-
-  ledcAttach(pins.gpio.led_stim_r, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to stimulus LED Red channel
-  ledcAttach(pins.gpio.led_stim_g, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to stimulus LED Green channel
-  ledcAttach(pins.gpio.led_stim_b, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to stimulus LED Blue channel
-  
-  ledcAttach(pins.gpio.stim_d, spike.ledc_Freq, spike.ledc_Resolution); // Attach LEDC PWM to stim TTL pin (for analog-ish PWM output)
-
-
-  digitalWrite(pins.gpio.spike,      LOW);                  // Force buzzer/spike output LOW at boot (avoid accidental beep)
-  digitalWrite(pins.gpio.axon_d,     LOW);                  // Force axon TTL LOW at boot (avoid false spike on connected devices)
-  digitalWrite(pins.gpio.stim_d,     LOW);                  // Force stim TTL LOW at boot (avoid unintended stimulus)
-
-  digitalWrite(pins.gpio.led_r,      LOW);                  // Force RGB neuron LED channels LOW before PWM attach
-  digitalWrite(pins.gpio.led_g,      LOW);                  // Force RGB neuron LED channels LOW before PWM attach
-  digitalWrite(pins.gpio.led_b,      LOW);                  // Force RGB neuron LED channels LOW before PWM attach
-
-  digitalWrite(pins.gpio.led_stim_r, LOW);                  // Force RGB stim LED channels LOW (if used as plain GPIO)
-  digitalWrite(pins.gpio.led_stim_g, LOW);                  // Force RGB stim LED channels LOW (if used as plain GPIO)
-  digitalWrite(pins.gpio.led_stim_b, LOW);                  // Force RGB stim LED channels LOW (if used as plain GPIO)
-
-  ledcWrite(pins.gpio.led_r,         0);                    // Start PWM duty at 0 (LED fully off)
-  ledcWrite(pins.gpio.led_g,         0);                    // Start PWM duty at 0 (LED fully off)
-  ledcWrite(pins.gpio.led_b,         0);                    // Start PWM duty at 0 (LED fully off)
-
-  ledcWrite(pins.gpio.led_stim_r,    0);                    // Start stimulus LED Red OFF (0 duty)
-  ledcWrite(pins.gpio.led_stim_g,    0);                    // Start stimulus LED Green OFF (0 duty)
-  ledcWrite(pins.gpio.led_stim_b,    0);                    // Start stimulus LED Blue OFF (0 duty)
-
-  ledcWrite(pins.gpio.stim_d,        0);                    // Start stim PWM duty at 0 (no stimulus output)
-
-
-
-  buzzerButton.lastStable = buzzerButton.lastRaw = digitalRead(pins.gpio.buzzer_button); // Seed debouncer with current level (prevents boot toggle)
-  ledButton.lastStable    = ledButton.lastRaw    = digitalRead(pins.gpio.led_button);    // Seed debouncer with current level (prevents boot toggle)
-
-
-  randomSeed(esp_random());                                 // Seed pseudo-RNG using ESP32-S3 hardware RNG (used for noise, etc.)
-  
-
-  // Put all SPI chip-selects in a safe inactive state
-  pinMode(pins.spi.cs_adc1, OUTPUT); digitalWrite(pins.spi.cs_adc1, HIGH);
-  pinMode(pins.spi.cs_adc2, OUTPUT); digitalWrite(pins.spi.cs_adc2, HIGH);
-  pinMode(pins.spi.cs_dac,  OUTPUT); digitalWrite(pins.spi.cs_dac,  HIGH);
-  // Start SPI 
-  SPI.begin(pins.spi.sck, pins.spi.miso, pins.spi.mosi, -1);// Start SPI bus (explicit SCK/MISO/MOSI; no HW CS pin used here)
-  // Initialise devices (library-specific)
-  ADC1.begin(pins.spi.cs_adc1);                             // Initialize external ADC #1 with its chip-select pin
-  ADC2.begin(pins.spi.cs_adc2);                             // Initialize external ADC #2 with its chip-select pin
-  DAC.begin(pins.spi.cs_dac);                               // Initialize external DAC with its chip-select pin
-  DAC.write(stim_dac_zero, stim.pin_stim_current);          // zero-current output at boot
-
-  init_PotFilters();                                        // Seed all pot filters so first readings are stable (reduces startup jitter)
-}
-
-
-
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                          mapfloat helper                          */
 
@@ -1192,5 +580,3 @@ inline float mapfloat(float x, float in_min, float in_max, float out_min, float 
 {
   return (float)(x - in_min) * (out_max - out_min) / (float)(in_max - in_min) + out_min;
 }
-
-
