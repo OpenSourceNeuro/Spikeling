@@ -1,11 +1,11 @@
 #pragma once  
 
 #include <cstdint>
-#include <cmath>                                    // Finite checks for perceptual Vm LED mapping
-#include <Arduino.h>                                  // Required by the native USB transport layer
-#include "VoltageClamp_functions.h"                   // Passive / active VC solvers and guarded diagnostics
-#include "Pharmacology_functions.h"                   // Intrinsic and synaptic pharmacology, including release
-#include "STP_functions.h"                            // Independent per-synapse event plasticity
+#include <cmath>                                            // Finite checks for perceptual Vm LED mapping
+#include <Arduino.h>                                        // Required by the native USB transport layer
+#include "VoltageClamp_functions.h"                         // Passive / active VC solvers and guarded diagnostics
+#include "Pharmacology_functions.h"                         // Intrinsic and synaptic pharmacology, including release
+#include "STP_functions.h"                                  // Independent per-synapse event plasticity
 #include "User_settings.h"
 
 
@@ -890,7 +890,8 @@ inline Spike spike{
   .LED_enable      = true,
 };
 
-// // // // // // // // // // // // // // // // // // // // // // // //
+
+
 /*                      RGB Vm LED colour palette                    */
 
 struct LedRgb8 {
@@ -899,24 +900,68 @@ struct LedRgb8 {
   uint8_t b;
 };
 
-inline constexpr LedRgb8 VM_LED_PALETTE[] = {
-  {255,   0,   0},   // Red
-  {255,  55,   0},   // Orange
-  {255, 110,   0},   // Amber
-  {255, 180,   0},   // Yellow
-  {120, 255,   0},   // Lime
-  {  0, 255,   0},   // Green
-  {  0, 180, 255},   // Cyan
-  {  0,  90, 255},   // SkyBlue
-  {  0,   0, 255},   // Blue
-  {110,   0, 255},   // Violet
-  {255,   0, 180},   // Magenta
-  {255,  40, 120}    // Pink
-};
+// Explicit colour-to-RGB mapping.
+// Independent of the order of the VmLedColour enumeration.
 
-static_assert(static_cast<unsigned>(VM_LED_COLOUR) <
-        sizeof(VM_LED_PALETTE) / sizeof(VM_LED_PALETTE[0]),
-    "VM_LED_COLOUR must select an entry in VM_LED_PALETTE");
+constexpr LedRgb8 getVmLedRgb(VmLedColour colour) {
+  switch (colour) {
+
+    // Red, orange and yellow
+    case VmLedColour::Red:        return {255,   0,   0};
+    case VmLedColour::Coral:      return {255,  96,  64};
+    case VmLedColour::Peach:      return {255, 173, 128};
+    case VmLedColour::Orange:     return {255,  55,   0};
+    case VmLedColour::Amber:      return {255, 110,   0};
+    case VmLedColour::Gold:       return {255, 160,  35};
+    case VmLedColour::Yellow:     return {255, 180,   0};
+
+    // Green and turquoise
+    case VmLedColour::Chartreuse: return {200, 255,   0};
+    case VmLedColour::Lime:       return {120, 255,   0};
+    case VmLedColour::Green:      return {  0, 255,   0};
+    case VmLedColour::Emerald:    return {  0, 255,  65};
+    case VmLedColour::Mint:       return {100, 255, 150};
+    case VmLedColour::Teal:       return {  0, 255, 150};
+    case VmLedColour::Turquoise:  return {  0, 255, 220};
+
+    // Blue and violet
+    case VmLedColour::Cyan:       return {  0, 180, 255};
+    case VmLedColour::IceBlue:    return {125, 220, 255};
+    case VmLedColour::SkyBlue:    return {  0,  90, 255};
+    case VmLedColour::Blue:       return {  0,   0, 255};
+    case VmLedColour::Indigo:     return { 64,   0, 255};
+    case VmLedColour::Violet:     return {110,   0, 255};
+    case VmLedColour::Purple:     return {180,   0, 255};
+
+    // Pink and pastel
+    case VmLedColour::Lavender:   return {180, 150, 255};
+    case VmLedColour::Magenta:    return {255,   0, 180};
+    case VmLedColour::Rose:       return {255,   0,  75};
+    case VmLedColour::Pink:       return {255,  40, 120};
+
+    // White
+    case VmLedColour::WarmWhite:  return {255, 200, 120};
+    case VmLedColour::White:      return {255, 255, 255};
+    case VmLedColour::CoolWhite:  return {170, 215, 255};
+  }
+
+  // Invalid or unimplemented colour.
+  return {0, 0, 0};
+}
+
+// Resolve the user-selected colour at compile time.
+inline constexpr LedRgb8 VM_LED_RGB =
+    getVmLedRgb(VM_LED_COLOUR);
+
+// Reject invalid or unimplemented colour selections.
+static_assert(
+  VM_LED_RGB.r != 0 ||
+  VM_LED_RGB.g != 0 ||
+  VM_LED_RGB.b != 0,
+  "VM_LED_COLOUR has no valid RGB definition"
+);
+
+
 
 inline void setLedc(uint8_t pin, uint16_t value, uint16_t &last) {
   if (value != last) {
@@ -956,17 +1001,17 @@ inline uint16_t scaleLedChannel(uint16_t vmDuty, uint8_t channel255) {
 }
 
 
-inline void setVmRgbLed(uint16_t vmDuty) {
-  const LedRgb8 colour = VM_LED_PALETTE[(uint8_t)VM_LED_COLOUR];
 
-  const uint16_t r = scaleLedChannel(vmDuty, colour.r);
-  const uint16_t g = scaleLedChannel(vmDuty, colour.g);
-  const uint16_t b = scaleLedChannel(vmDuty, colour.b);
+inline void setVmRgbLed(uint16_t vmDuty) {
+  const uint16_t r = scaleLedChannel(vmDuty, VM_LED_RGB.r);
+  const uint16_t g = scaleLedChannel(vmDuty, VM_LED_RGB.g);
+  const uint16_t b = scaleLedChannel(vmDuty, VM_LED_RGB.b);
 
   setLedc(pins.gpio.led_r, r, spike.led_r_last);
   setLedc(pins.gpio.led_g, g, spike.led_g_last);
   setLedc(pins.gpio.led_b, b, spike.led_b_last);
 }
+
 
 
 inline void setSpikeRgbLedWhite() {
