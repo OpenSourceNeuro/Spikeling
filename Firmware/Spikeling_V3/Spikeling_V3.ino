@@ -51,6 +51,7 @@
   //#include "WiFi_functions.h"                                                          
   #include "Core_functions.h"
   #include "Serial_functions.h"
+  #include "User_settings.h"
 
   #if !ARDUINO_USB_CDC_ON_BOOT
   #error "Enable USB CDC On Boot"

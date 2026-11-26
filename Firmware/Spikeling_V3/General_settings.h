@@ -6,6 +6,7 @@
 #include "VoltageClamp_functions.h"                   // Passive / active VC solvers and guarded diagnostics
 #include "Pharmacology_functions.h"                   // Intrinsic and synaptic pharmacology, including release
 #include "STP_functions.h"                            // Independent per-synapse event plasticity
+#include "User_settings.h"
 
 
 
@@ -892,30 +893,6 @@ inline Spike spike{
 // // // // // // // // // // // // // // // // // // // // // // // //
 /*                      RGB Vm LED colour palette                    */
 
-// Change only this variable to select the Vm LED colour.
-// The spike event itself will still override the LED to white.
-enum class VmLedColour : uint8_t {
-  Red,
-  Orange,
-  Amber,
-  Yellow,
-  Lime,
-  Green,
-  Cyan,
-  SkyBlue,
-  Blue,
-  Violet,
-  Magenta,
-  Pink
-};
-
-inline constexpr VmLedColour VM_LED_COLOUR = VmLedColour::Violet;
-
-
-// RGB colour coefficients.
-// Each channel is expressed from 0 to 255.
-// The actual PWM output is scaled later against the current Vm duty,
-// whose maximum is spike.ledc_Max.
 struct LedRgb8 {
   uint8_t r;
   uint8_t g;
@@ -936,6 +913,10 @@ inline constexpr LedRgb8 VM_LED_PALETTE[] = {
   {255,   0, 180},   // Magenta
   {255,  40, 120}    // Pink
 };
+
+static_assert(static_cast<unsigned>(VM_LED_COLOUR) <
+        sizeof(VM_LED_PALETTE) / sizeof(VM_LED_PALETTE[0]),
+    "VM_LED_COLOUR must select an entry in VM_LED_PALETTE");
 
 inline void setLedc(uint8_t pin, uint16_t value, uint16_t &last) {
   if (value != last) {
