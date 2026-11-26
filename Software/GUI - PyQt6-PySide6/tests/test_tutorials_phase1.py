@@ -34,19 +34,20 @@ def standalone_installer():
     return path
 
 
-def load_catalogue():
-    name = "spikeling_tutorial_catalogue_static_test"
-    spec = importlib.util.spec_from_file_location(name, TUTORIALS / "catalogue.py")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+def test_catalogue_is_unique_and_covers_the_modules():
+    from spikeling_gui.features.tutorials import catalogue
 
-
-def test_catalogue_is_unique_and_has_three_pilots():
-    catalogue = load_catalogue()
     catalogue.validate_catalogue()
-    assert {t.id for t in catalogue.TUTORIALS} == {"NI-04", "EM-01", "DA-01"}
+    assert {"NI-04", "EM-01", "DA-01"} <= {t.id for t in catalogue.TUTORIALS}
+    assert {t.module for t in catalogue.NEURON_TUTORIALS} == {
+        "Neuron Interface", "Neuron Emulator", "Neuron Data Analysis",
+    }
+    assert {t.module for t in catalogue.IMAGING_TUTORIALS} == {
+        "Imaging", "Imaging Data Analysis",
+    }
+    assert {t.id for t in catalogue.NEURON_TUTORIALS}.isdisjoint(
+        t.id for t in catalogue.IMAGING_TUTORIALS
+    )
     assert all(t.steps for t in catalogue.TUTORIALS)
     assert any(s.completion == "board_connected" for t in catalogue.TUTORIALS for s in t.steps)
     assert any(s.completion == "emulator_running" for t in catalogue.TUTORIALS for s in t.steps)

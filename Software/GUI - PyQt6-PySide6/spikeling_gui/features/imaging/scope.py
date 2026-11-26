@@ -43,7 +43,7 @@ from spikeling_gui.widgets.recording import prepare_recording, style_recording_b
 from spikeling_gui.recording_metadata import stream_digest
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.features.imaging.controls import (
-    GECI_SLIDERS, IMAGING_SLIDERS, MODEL_FRAME_RATE_HZ, SAMPLE_INTERVAL,
+    IMAGING_SLIDERS, MODEL_FRAME_RATE_HZ, SAMPLE_INTERVAL,
     apply_geci_defaults, bind_imaging_sliders,
 )
 from spikeling_gui.features.imaging.presets import GECI
@@ -57,6 +57,7 @@ TIME_WINDOW_DISPLAY = 1000
 AUTO_RANGE_WINDOW_MS = 300.0
 STIM_MIN, STIM_MAX = -100, 100
 N_NEURONS = 3
+DEFAULT_INDICATOR = "GCaMP2"
 MAX_PACKETS_PER_TICK = 5000
 
 BOARD_PACKET_PERIOD_MS = 2.0
@@ -115,7 +116,7 @@ class ImagingGraph(QObject):
         self._t_last_spike_ms = np.full(N_NEURONS, -1e12, dtype=float)  # per neuron last spike time
 
         # Indicator / preset selection
-        self.indicator_name = "Generic"
+        self.indicator_name = DEFAULT_INDICATOR
 
         # Model selection flags (these may be driven by GUI later)
         # Allowed: "linear", "hill", "sigmoid"
@@ -448,35 +449,33 @@ class ImagingGraph(QObject):
 
     def initialise_controls(self):
         self._slider_bindings = bind_imaging_sliders(self.ui)
-        self.apply_indicator_preset("Generic")
+        for switch, label, tip in (
+            (self.ui.Imaging_Df_toggleButton, self.tr("Display percentage change in fluorescence"),
+             self.tr("Switch the displayed fluorescence between raw units and percentage change from the resting baseline.")),
+            (self.ui.Imaging_Linear_toggleButton, self.tr("Linear fluorescence response"),
+             self.tr("Use a proportional fluorescence response across the modelled calcium range.")),
+            (self.ui.Imaging_Equilibrium_toggleButton, self.tr("Hill equilibrium fluorescence response"),
+             self.tr("Use a saturating response controlled by calcium affinity and cooperativity.")),
+            (self.ui.Imaging_Logistic_toggleButton, self.tr("Logistic fluorescence response"),
+             self.tr("Use a saturating S-shaped response with a fixed midpoint and slope.")),
+        ):
+            switch.setAccessibleName(label)
+            switch.setToolTip(tip)
+        self.ui.Imaging_GECI_comboBox.setCurrentText(DEFAULT_INDICATOR)
+        self.apply_indicator_preset(DEFAULT_INDICATOR)
         for binding in self._slider_bindings.values():
             binding.valueChanged.connect(self._refresh_imaging_params)
-        self.SelectGECI()
         self.ui.Imaging_AutoRange_pushButton.clicked.connect(self.autorange_imaging_y)
         self._update_record_button()
 
     def apply_indicator_preset(self, name):
-        if self.record_flag:
+        if self.record_flag or name not in GECI:
             return
-        self.indicator_name = name if name in GECI else "Generic"
-        apply_geci_defaults(self._slider_bindings, GECI[self.indicator_name])
+        self.indicator_name = name
+        preset = GECI[name]
+        apply_geci_defaults(self._slider_bindings, preset)
         self._refresh_imaging_params()
 
-    def _show_active_indicator(self):
-        preset = GECI[self.indicator_name]
-        modified = any(
-            self._slider_bindings[name].value != round(spec.slider_position(preset[spec.preset_key]))
-            for name, spec in GECI_SLIDERS.items()
-        )
-        status = self.tr("Active: %1 (modified)") if modified else self.tr("Active: %1")
-        self.ui.Imaging_GECI_Active_label.setText(status.replace("%1", self.indicator_name))
-
-    def _on_geci_apply_clicked(self, _checked=False):
-        self.apply_indicator_preset(self.ui.Imaging_GECI_comboBox.currentText())
-
-    def SelectGECI(self):
-        """Preview the highlighted preset without changing the active state."""
-        preset = GECI.get(self.ui.Imaging_GECI_comboBox.currentText(), GECI["Generic"])
         for name, value in (
             ("Kd", f"{preset['Kd_uM']:.3f}"),
             ("Affinity", f"{preset['hill_n']:.2f}"),
@@ -1240,11 +1239,15 @@ class ImagingGraph(QObject):
         button.setChecked(self.record_flag)
         button.setEnabled(self._ready or self.record_flag or self._save_pending)
         label = self.tr("Record")
+        tip = self.tr("Save model samples, camera frames and acquisition metadata from the live source.")
         if self.record_flag:
             label = self.tr("Stop recording")
+            tip = self.tr("Finish the recording and save its sample, frame and metadata files.")
         elif self._save_pending:
             label = self.tr("Retry save")
+            tip = self.tr("Try saving the samples and frames still held in memory.")
         button.setText(label)
+        button.setToolTip(tip)
         self.ui.Imaging_DataRecording_File_lineEdit.setEnabled(not self.record_flag)
         self.ui.Imaging_DataRecording_Folder_pushButton.setEnabled(not self.record_flag)
         self.ui.Imaging_parameter_stackedWidget.setEnabled(not self.record_flag)
@@ -1370,17 +1373,18 @@ class ImagingGraph(QObject):
         p["PMT_excess_noise_sigma"] = self.pmt_excess_noise_sigma
         p["PMT_excess_noise_gamma"] = self.pmt_excess_noise_gamma
         self._update_F0_from_baseline()
-        self._show_active_indicator()
 
     def _set_source_status(self, text, detail=None):
         self.ui.Imaging_ConnectButton.setText(text)
         clock = (self.tr("Board model time: 0.1 ms per sample. Nominal USB cadence: 2 ms per packet.")
                  if self.source_mode == "spikeling" else self.tr("Emulator simulation time"))
-        self.ui.Imaging_ConnectButton.setToolTip(f"{detail} · {clock}" if detail else clock)
+        action = (self.tr("Disconnect imaging from the live source and finish any recording.")
+                  if self.parent.ImagingConnectionFlag else
+                  self.tr("Start imaging from the source selected above."))
+        self.ui.Imaging_ConnectButton.setToolTip("\n".join(filter(None, (action, detail, clock))))
 
     def bind_geci_controls(self):
-        self.ui.Imaging_GECI_comboBox.currentIndexChanged.connect(self.SelectGECI)
-        self.ui.Imaging_GECI_pushButton.clicked.connect(self._on_geci_apply_clicked)
+        self.ui.Imaging_GECI_comboBox.textActivated.connect(self.apply_indicator_preset)
 
     def cleanup(self):
         """Reset imaging state and clear plots."""

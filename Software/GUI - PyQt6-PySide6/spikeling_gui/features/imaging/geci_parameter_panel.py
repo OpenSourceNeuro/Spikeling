@@ -210,7 +210,9 @@ class GeciParameterPanel(QWidget):
 
             bar = ParameterBar(axis.colour, self)
             low, high = self._spans[axis.preset_key]
-            bar.setToolTip(f"library range {low:g} – {high:g} {axis.unit}".strip())
+            bar.setToolTip(self.tr(
+                "Indicator library range: {minimum:g}–{maximum:g}{unit}."
+            ).format(minimum=low, maximum=high, unit=f" {axis.unit}" if axis.unit else ""))
 
             value = QLabel("", self)
             value.setFixedWidth(VALUE_COLUMN_PX)
@@ -236,8 +238,7 @@ class GeciParameterPanel(QWidget):
         """
         Update every gauge to the parameters of ``geci_name``.
 
-        Unknown names blank the chart rather than falling back to ``Generic``,
-        so a missing preset is visible instead of being misread as real data.
+        Unknown names leave the chart blank.
         """
         preset = self._presets.get(geci_name)
         for axis in GECI_PARAMETER_AXES:

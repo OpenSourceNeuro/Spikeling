@@ -11,9 +11,9 @@ from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import QApplication, QDialog, QListWidgetItem, QMessageBox, QSizeGrip, QHBoxLayout, QWidget
 
 from spikeling_gui.appearance.theme_manager import theme_manager
-from spikeling_gui.features.tutorials.catalogue import TUTORIALS, get_tutorial
+from spikeling_gui.features.tutorials.catalogue import IMAGING_TUTORIALS, NEURON_TUTORIALS, get_tutorial
 from spikeling_gui.features.tutorials.observations import (
-    RecordingEvidence, SpikeEvidence, response_is_substantive,
+    RecordingEvidence, SpikeEvidence,
 )
 from spikeling_gui.features.tutorials.progress import TutorialProgress
 from spikeling_gui.features.tutorials.targets import WidgetTargetResolver
@@ -21,6 +21,16 @@ from spikeling_gui.hardware.connection_supervisor import ConnectionState
 from spikeling_gui.hardware.serial_manager import serial_manager
 from spikeling_gui.ui.generated.UI_TutorialCatalogue import Ui_TutorialCatalogue
 from spikeling_gui.ui.generated.UI_TutorialPanel import Ui_TutorialPanel
+
+
+PAGE_NAVIGATION = {
+    "page_Spikeling_NeuronInterface": "Neuron_pushButton",
+    "page_Spikeling_NeuronEmulator": "NeuronEmulator_pushButton",
+    "page_Spikeling_DataAnalysis": "NeuronDataAnalysis_pushButton",
+    "page_Imaging_ImagingSimulation": "ImagingStimulation_pushButton",
+    "page_Imaging_DataAnalysis": "ImagingDataAnalysis_pushButton",
+}
+BOARD_OPTIONAL_COMPLETIONS = {"board_disconnected", "recording_saved"}
 
 
 class TargetHighlight(QWidget):
@@ -84,7 +94,6 @@ class TutorialController(QObject):
         self._evidence_kind = {}
         self._highlight = None
         self._closing_completed = False
-        self._populating_response = False
         self._spike_evidence = SpikeEvidence()
         self._recording_evidence = RecordingEvidence()
         self._sample_connected = False
@@ -119,7 +128,8 @@ class TutorialController(QObject):
         ui.startButton.clicked.connect(self.start_selected)
         ui.closeButton.clicked.connect(self.close_catalogue)
 
-        host.ui.NeuronTutorial_pushButton.clicked.connect(self.show_catalogue)
+        host.ui.NeuronTutorial_pushButton.clicked.connect(self.show_neuron_catalogue)
+        host.ui.ImagingTutorial_pushButton.clicked.connect(self.show_imaging_catalogue)
         host.ui.mainbody_stackedWidget.currentChanged.connect(self._context_changed)
         panel = self.panel_ui
         panel.hintButton.clicked.connect(self.show_hint)
@@ -129,7 +139,6 @@ class TutorialController(QObject):
         panel.skipButton.clicked.connect(self.skip_step)
         panel.showControlButton.clicked.connect(self.show_relevant_control)
         panel.manualObservationButton.clicked.connect(self.confirm_visual_observation)
-        panel.reflectionEdit.textChanged.connect(self._on_response_changed)
         panel.attestationCheck.toggled.connect(self._refresh_state)
         self.panel.finished.connect(self._panel_finished)
 
@@ -137,6 +146,8 @@ class TutorialController(QObject):
         self._poll_timer = QTimer(self)
         self._poll_timer.setInterval(350)
         self._poll_timer.timeout.connect(self._poll_state)
+        self._catalogue_tutorials = ()
+        self._select_catalogue(NEURON_TUTORIALS, self.tr("Spikeling Tutorials"))
         self._populate_catalogue()
 
     def eventFilter(self, watched, event):
@@ -154,6 +165,63 @@ class TutorialController(QObject):
                 self._panel_drag_offset = None
                 return True
         return super().eventFilter(watched, event)
+
+    def show_neuron_catalogue(self):
+        self._select_catalogue(NEURON_TUTORIALS, self.tr("Spikeling Tutorials"))
+        self.show_catalogue()
+
+    def show_imaging_catalogue(self):
+        self._select_catalogue(IMAGING_TUTORIALS, self.tr("Imaging Tutorials"))
+        self.show_catalogue()
+
+    def _select_catalogue(self, tutorials, title):
+        if self._catalogue_tutorials is tutorials:
+            return
+        self._catalogue_tutorials = tutorials
+        modules = {tutorial.module for tutorial in tutorials}
+        ui = self.catalogue_ui
+        ui.titleLabel.setText(title)
+        self._configure_tutorial_help(ui, imaging=tutorials is IMAGING_TUTORIALS)
+        ui.allTutorialsTab.setChecked(True)
+        for button in ui.categoryButtons.buttons():
+            module = button.property("tutorialModule")
+            button.setVisible(not module or module in modules)
+        ui.searchEdit.clear()
+
+    def _configure_tutorial_help(self, ui, *, imaging):
+        # The catalogue and step guide are reused by both modules.
+        if ui is self.catalogue_ui:
+            hints = (
+                (ui.allTutorialsTab, self.tr("Show all Imaging lessons.") if imaging
+                 else self.tr("Show all Spikeling lessons.")),
+                (ui.imagingTab, self.tr("Show lessons for the live Imaging simulation.") if imaging else ""),
+                (ui.imagingAnalysisTab, self.tr("Show lessons for analysing saved Imaging recordings.") if imaging else ""),
+                (ui.neuronInterfaceTab, self.tr("Show lessons for the physical board and its controls.") if not imaging else ""),
+                (ui.neuronEmulatorTab, self.tr("Show lessons for the software neuron and its controls.") if not imaging else ""),
+                (ui.neuronAnalysisTab, self.tr("Show lessons for interpreting saved electrophysiology recordings.") if not imaging else ""),
+                (ui.searchEdit, self.tr("Filter the lessons by title, description or lesson ID.")),
+                (ui.tutorialList, self.tr("Select a lesson to read its description. Double-click to open it.")),
+                (ui.startButton, self.tr("Open the selected lesson or resume it at its saved step.")),
+                (ui.closeButton, self.tr("Return to the page you opened the tutorial catalogue from.")),
+            )
+        else:
+            hints = (
+                (ui.headerCard, self.tr("Drag this header to move the step guide.")),
+                (ui.tutorialTitle, self.tr("Drag the title to move the step guide.")),
+                (ui.stepCount, self.tr("Drag the step counter to move the step guide.")),
+                (ui.attestationCheck, self.tr("Confirm the observation requested in this step to enable its completion controls.")),
+                (ui.showControlButton, self.tr("Reveal the controls for this step or return to its page.")),
+                (ui.hintButton, self.tr("Show extra guidance for the current step.")),
+                (ui.verifyButton, self.tr("Confirm the instruction or check whether the required GUI state is present.")),
+                (ui.backButton, self.tr("Return to the previous step.")),
+                (ui.skipButton, self.tr("Move on without completing this step. The lesson can resume at the first skipped step.")),
+                (ui.nextButton, self.tr("Continue after completing this step, or finish if this is the final step.")),
+            )
+        for widget, tip in hints:
+            widget.setToolTip(tip)
+        if ui is self.panel_ui:
+            ui.titleCloseButton.setToolTip(self.tr("Close the step guide while keeping saved tutorial progress."))
+            ui.titleCloseButton.setAccessibleName(self.tr("Close tutorial"))
 
     def show_catalogue(self):
         if self._active is not None and self.panel.isVisible():
@@ -178,7 +246,7 @@ class TutorialController(QObject):
         category = ui.categoryButtons.checkedButton().property("tutorialModule")
         ui.tutorialList.blockSignals(True)
         ui.tutorialList.clear()
-        for tutorial in TUTORIALS:
+        for tutorial in self._catalogue_tutorials:
             if category and category != tutorial.module:
                 continue
             if term not in (tutorial.title + " " + tutorial.description + " " + tutorial.id).casefold():
@@ -217,9 +285,7 @@ class TutorialController(QObject):
         )
         ui.descriptionText.setPlainText(
             tutorial.description + "\n\n"
-            "Perform real actions in the existing interface. Your predictions and "
-            "observations are saved locally in tutorial preferences, not experimental data. "
-            "The guide never changes scientific settings on your behalf."
+            "Follow each step in the live interface and confirm actions as you complete them."
         )
         saved = self.progress.get_resume()
         ui.statusLabel.setText(
@@ -240,7 +306,7 @@ class TutorialController(QObject):
 
     def start_selected(self):
         tutorial = get_tutorial(self._selected_id())
-        if tutorial is None:
+        if tutorial is None or tutorial not in self._catalogue_tutorials:
             return
         if self._recording_active():
             QMessageBox.information(
@@ -254,6 +320,7 @@ class TutorialController(QObject):
             QMessageBox.warning(self.host, "Tutorial unavailable", "The required GUI page was not found.")
             return
         self._active = tutorial
+        self._configure_tutorial_help(self.panel_ui, imaging=tutorial in IMAGING_TUTORIALS)
         self._step_index = 0
         self._done_steps.clear()
         self._skipped_steps.clear()
@@ -261,7 +328,11 @@ class TutorialController(QObject):
         saved = self.progress.get_resume()
         if saved and saved[0] == tutorial.id:
             self._step_index = next((i for i, s in enumerate(tutorial.steps) if s.id == saved[1]), 0)
-        self.host.ui.mainbody_stackedWidget.setCurrentWidget(page)
+        navigation = PAGE_NAVIGATION.get(tutorial.page)
+        if navigation:
+            self.targets.reveal(navigation)
+        else:
+            self.host.ui.mainbody_stackedWidget.setCurrentWidget(page)
         self.panel_ui.tutorialTitle.setText(tutorial.title)
         self.panel.setWindowTitle(f"Spikeling tutorial — {tutorial.title}")
         self.panel.show()
@@ -293,10 +364,13 @@ class TutorialController(QObject):
         return bool(self._active and self.host.ui.mainbody_stackedWidget.currentWidget()
                     is getattr(self.host.ui, self._active.page, None))
 
-    def _board_connected(self):
+    def _board_state(self):
         graph = getattr(self.host, "spikeling_graph", None)
         supervisor = getattr(graph, "supervisor", None)
-        return bool(supervisor and supervisor.state == ConnectionState.CONNECTED)
+        return supervisor.state if supervisor else None
+
+    def _board_connected(self):
+        return self._board_state() == ConnectionState.CONNECTED
 
     def _cc_ready(self):
         ui = self.host.ui
@@ -332,18 +406,6 @@ class TutorialController(QObject):
         ui.progressBar.setValue(round(100 * self._step_index / len(self._active.steps)))
         ui.stepTitle.setText(step.title)
         ui.instructionText.setText(step.instruction)
-        labels = {"predict": "Predict before observing", "observe": "Observe and describe evidence",
-                  "explain": "Explain the experimental result"}
-        ui.phaseLabel.setText(labels.get(step.response_kind, "Carry out the indicated task"))
-        ui.reflectionPrompt.setText(step.prompt)
-        ui.reflectionCard.setVisible(bool(step.prompt))
-        ui.reflectionPrompt.setVisible(bool(step.prompt))
-        ui.reflectionEdit.setVisible(bool(step.prompt))
-        self._populating_response = True
-        try:
-            ui.reflectionEdit.setPlainText(self.progress.get_response(self._active.id, step.id))
-        finally:
-            self._populating_response = False
         ui.confirmationCard.setVisible(bool(step.confirmation))
         ui.attestationCheck.setVisible(bool(step.confirmation))
         ui.confirmationDetails.setText(step.confirmation)
@@ -367,33 +429,13 @@ class TutorialController(QObject):
         ui.stepScrollArea.verticalScrollBar().setValue(0)
         self._context_changed()
 
-    def _remember_response(self):
-        step = self._current_step()
-        if step is not None and step.prompt:
-            self.progress.save_response(self._active.id, step.id,
-                                        self.panel_ui.reflectionEdit.toPlainText())
-
-    def _on_response_changed(self):
-        if self._populating_response or self._active is None:
-            return
-        step = self._current_step()
-        if step and step.require_response and not response_is_substantive(
-                self.panel_ui.reflectionEdit.toPlainText()):
-            self._done_steps.discard(step.id)
-        self._refresh_state()
-
     def _prerequisites_ready(self, step):
         if not self._on_module_page():
             return False
-        # Do not let a disconnected board masquerade as a completed live
-        # experiment. A previously saved recording remains an exception.
-        if self._active.requires_hardware and step.completion != "recording_saved":
+        if self._active.requires_hardware and step.completion not in BOARD_OPTIONAL_COMPLETIONS:
             if not self._board_connected():
                 return False
-            # After setup, CI-specific learning activities must remain in CC
-            # with the physical potentiometer enabled. GUI state is not a
-            # firmware acknowledgement, so the user must still observe Vm.
-            if self._active.id == "NI-04" and self._step_index >= 3:
+            if step.physical_cc:
                 return self._cc_ready()
         return True
 
@@ -403,9 +445,8 @@ class TutorialController(QObject):
             return True
         if kind == "board_connected":
             return self._board_connected()
-        if kind == "vm_visible":
-            widget = getattr(self.host.ui, "Spikeling_VmCheckbox", None)
-            return bool(widget and widget.isChecked())
+        if kind == "board_disconnected":
+            return self._board_state() == ConnectionState.IDLE
         if kind == "cc_ready":
             return self._cc_ready()
         if kind == "spike_seen":
@@ -414,17 +455,19 @@ class TutorialController(QObject):
             return self._recording_evidence.saved
         if kind == "emulator_running":
             return bool(getattr(self.host.ui, "EmulatorConnectedFlag", False))
+        if kind == "imaging_receiving":
+            imaging = getattr(self.host, "imaging_graph", None)
+            return bool(getattr(self.host, "ImagingConnectionFlag", False)
+                        and getattr(imaging, "_ready", False))
+        if kind == "imaging_recording_loaded":
+            analysis = getattr(self.host, "imaging_analysis_page", None)
+            return getattr(analysis, "recording", None) is not None
         if kind == "recording_loaded":
             return getattr(self.host, "analysis_recording", None) is not None
         return False
 
     def _user_requirements_met(self, step):
-        if step.require_response and not response_is_substantive(
-                self.panel_ui.reflectionEdit.toPlainText()):
-            return False
-        if step.confirmation and not self.panel_ui.attestationCheck.isChecked():
-            return False
-        return True
+        return not step.confirmation or self.panel_ui.attestationCheck.isChecked()
 
     def _poll_state(self):
         if self._active is None or not self.panel.isVisible():
@@ -434,10 +477,8 @@ class TutorialController(QObject):
             graph = getattr(self.host, "spikeling_graph", None)
             if graph is not None:
                 status_label = getattr(self.host.ui, "Spikeling_DataRecording_Record_label", None)
-                recording_mode = getattr(graph, "_recording_mode_at_start", None)
-                recording_in_cc = bool(recording_mode is not None and not recording_mode[0])
                 self._recording_evidence.observe(
-                    active=bool(getattr(graph, "record_flag", False)) and recording_in_cc,
+                    active=bool(getattr(graph, "record_flag", False)),
                     pending=bool(getattr(graph, "_recording_save_pending", False)),
                     path=getattr(graph, "_current_save_path", None),
                     label=status_label.text() if status_label is not None else "",
@@ -456,31 +497,31 @@ class TutorialController(QObject):
         self._update_highlight(step)
         active_page = self._on_module_page()
         available = self._prerequisites_ready(step)
-        response_ready = self._user_requirements_met(step)
+        confirmation_ready = self._user_requirements_met(step)
         condition_ready = self._condition(step) if available else False
         already_done = step.id in self._done_steps
         manual_step = step.completion == "manual"
 
         # Condition-based steps can become complete automatically, but this
         # never silently advances the tutorial or performs a scientific action.
-        if available and condition_ready and response_ready and not manual_step:
+        if available and condition_ready and confirmation_ready and not manual_step:
             self._done_steps.add(step.id)
             self._skipped_steps.discard(step.id)
             self._evidence_kind.setdefault(step.id, "stream" if step.completion == "spike_seen"
                                            else "application_state")
             already_done = True
         ui.verifyButton.setEnabled(available and not already_done and
-                                   response_ready and (manual_step or condition_ready))
-        ui.nextButton.setEnabled(available and already_done and response_ready)
-        ui.manualObservationButton.setEnabled(available and response_ready and not already_done)
+                                   confirmation_ready and (manual_step or condition_ready))
+        ui.nextButton.setEnabled(available and already_done and confirmation_ready)
+        ui.manualObservationButton.setEnabled(available and confirmation_ready and not already_done)
         ui.manualObservationButton.setVisible(step.completion == "spike_seen" and not already_done)
 
         if not active_page:
             status = "You are on another page. Select Show relevant controls to return."
-        elif self._active.requires_hardware and not self._board_connected() and step.completion != "recording_saved":
+        elif (self._active.requires_hardware and step.completion not in BOARD_OPTIONAL_COMPLETIONS
+              and not self._board_connected()):
             status = "Board disconnected. Reconnect before confirming this step; no settings were changed."
-        elif (self._active.id == "NI-04" and self._step_index >= 3
-              and step.completion != "recording_saved" and not self._cc_ready()):
+        elif step.physical_cc and not self._cc_ready():
             status = "Return to CC and disable the GUI patch-clamp override before continuing."
         elif already_done:
             method = self._evidence_kind.get(step.id, "manual")
@@ -489,16 +530,20 @@ class TutorialController(QObject):
                 if method == "manual_observation" else
                 "Application state or stream event observed. Continue when ready."
                 if method != "manual" else
-                "Your response/action is confirmed by you. Continue when ready."
+                "Step confirmed. Continue when ready."
             )
-        elif not response_ready:
-            status = "Write a short response and tick the confirmation box if shown."
+        elif not confirmation_ready:
+            status = "Tick the confirmation box when you have completed the action."
         elif step.completion == "cc_ready" and not condition_ready:
             status = "Choose CC and turn OFF the GUI patch-clamp override; then centre the physical knob."
         elif step.completion == "spike_seen" and not condition_ready:
             status = "No spike detected in the stream since this step began. You may confirm a visible spike manually."
+        elif step.completion == "board_disconnected" and not condition_ready:
+            status = "Use the board connection button to close the serial connection."
         elif step.completion == "recording_saved" and not condition_ready:
             status = "Start a new recording, stop it and wait for the file to be saved."
+        elif step.completion == "imaging_receiving" and not condition_ready:
+            status = "Connect Imaging to a source that is already streaming."
         elif not condition_ready:
             status = "Required state not yet detected. Check the relevant control."
         elif manual_step:
@@ -550,6 +595,11 @@ class TutorialController(QObject):
                 self.host.ui.mainbody_stackedWidget.setCurrentWidget(page)
         if step.panel and not self.targets.visible(step.target):
             self.targets.reveal(step.panel)
+            if step.panel == "DataAnalysis_navRecording":
+                ui = self.host.ui
+                ui.DataAnalysis_recordingStack.setCurrentWidget(ui.DataAnalysis_recordingOverview)
+            elif step.panel == "ImagingAnalysis_navRecording":
+                self.host.imaging_analysis_page.show_overview()
         # Panel opening may animate; follow up once the layout settles.
         QTimer.singleShot(300, self._context_changed)
 
@@ -563,7 +613,7 @@ class TutorialController(QObject):
         if step is None or not self._prerequisites_ready(step):
             return
         if not self._user_requirements_met(step):
-            self._last_failure = "Complete the requested reflection and confirmation first."
+            self._last_failure = "Tick the confirmation box first."
         elif self._condition(step):
             self._done_steps.add(step.id)
             self._skipped_steps.discard(step.id)
@@ -571,7 +621,6 @@ class TutorialController(QObject):
                                             else "stream" if step.completion == "spike_seen"
                                             else "application_state")
             self._last_failure = ""
-            self._remember_response()
         else:
             self._last_failure = "The required condition has not been observed."
         self._refresh_state()
@@ -586,19 +635,16 @@ class TutorialController(QObject):
         self._skipped_steps.discard(step.id)
         self._evidence_kind[step.id] = "manual_observation"
         self._last_failure = ""
-        self._remember_response()
         self._refresh_state()
 
     def go_back(self):
         if self._active is not None and self._step_index:
-            self._remember_response()
             self._step_index -= 1
             self._render_step()
 
     def skip_step(self):
         step = self._current_step()
         if step is not None:
-            self._remember_response()
             self._skipped_steps.add(step.id)
             self._done_steps.discard(step.id)
             self._advance()
@@ -607,7 +653,6 @@ class TutorialController(QObject):
         step = self._current_step()
         if (step and self._prerequisites_ready(step) and step.id in self._done_steps
                 and self._user_requirements_met(step)):
-            self._remember_response()
             self._advance()
 
     def _advance(self):
@@ -634,8 +679,6 @@ class TutorialController(QObject):
         self._closing_completed = False
 
     def _panel_finished(self, *_):
-        if self._active is not None:
-            self._remember_response()
         self._poll_timer.stop()
         self._disconnect_sample_observer()
         self._remove_highlight()

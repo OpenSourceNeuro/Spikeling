@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 from dataclasses import dataclass
-from PySide6.QtCore import QSignalBlocker
+from PySide6.QtCore import QSignalBlocker, Qt
 
 
 from spikeling_gui.widgets.recording import prepare_recording, recording_path, style_recording_button
@@ -64,12 +64,6 @@ class Scope():
     # Page selection
     # ------------------------------------------------------------------
     def ShowPage(self):
-        self.ui.ExtraCellular_CAR_toggleButton.setToolTip(self.parent.tr(
-            "Subtract the four-contact mean. Shared noise and shared neuronal signal can cancel; identical contacts become zero. The neuron continues to run."))
-        self.ui.ExtraCellular_AutoRange_pushButton.setToolTip(self.parent.tr(
-            "Fit the current visible interval using one voltage scale for all four contacts. Refit after changing CAR. Reset restores the standard range."))
-        self.ui.Extracellular_Tetrode_Threshold_checkBox.setToolTip(self.parent.tr(
-            "Show the fixed negative threshold on the processed trace. A crossing is a candidate event."))
         self.ui.mainbody_stackedWidget.setCurrentWidget(self.ui.page_ExtraCellular_Scope)
 
 
@@ -206,6 +200,9 @@ class Scope():
             message += " " + status
             if graph.last_discontinuity is not None:
                 message += " " + tr(graph.last_discontinuity.reason)
+        action = (tr("Start acquisition from the selected live source.") if graph.acquisition is None
+                  else tr("Stop acquisition and finalise any active recording."))
+        message = action + "\n" + message
         if button.toolTip() != message:
             self.ui.ExtraCellular_AcquisitionStatus_label.setText(summary)
             button.setToolTip(message)
@@ -253,7 +250,10 @@ class Scope():
         button.setToolTip(
             tr("Correct the destination or enter another filename, then retry saving.")
             + "\n" + graph.recording_detail if state == "error" else
-            graph.recording_detail if state == "session_failed" else ""
+            graph.recording_detail if state == "session_failed" else
+            tr("Stop collecting samples and finalise the recording.") if graph.recording_active else
+            tr("Wait for the recording to finish saving.") if state == "saving" else
+            tr("Start a recording in the selected format. Connect the Scope and start its source first.")
         )
 
         for widget in (
@@ -331,12 +331,59 @@ class Scope():
     # Electrode Parameters
     # ------------------------------------------------------------------
     def bind_sliders(self):
+        tr = self.parent.tr
+        for toggle, name, tip in (
+            (self.ui.ExtraCellular_SignalMode_toggleButton, tr("Waveform mode"),
+             tr("Choose a standard waveform or a gated dV/dt proxy to generate the four-contact signal.")),
+            (self.ui.ExtraCellular_CAR_toggleButton, tr("Common-average referencing"),
+             tr("Subtract the four-contact mean from each trace. This can remove shared noise and shared neural signal.")),
+        ):
+            toggle.setAccessibleName(name)
+            toggle.setToolTip(tip)
+        for combo, tips in (
+            (self.ui.ExtraCellular_Source_comboBox, (
+                tr("Use live samples from a board connected through the Neuron Interface."),
+                tr("Use live samples from the running Neuron Emulator."),
+            )),
+            (self.ui.ExtraCellular_TraceStage_comboBox, (
+                tr("Show the voltages after the current Scope reference and filter settings."),
+                tr("Show contact voltages before referencing and filtering."),
+                tr("Overlay processed traces with dashed broadband traces."),
+            )),
+            (self.ui.ExtraCellular_RecordingFormat_comboBox, (
+                tr("Save processed contact traces as CSV with accompanying metadata."),
+                tr("Save a versioned session with broadband, live processed traces and acquisition metadata for offline analysis."),
+            )),
+            (self.ui.ExtraCellular_Bandpass_comboBox, (
+                tr("Keep frequencies from 300 to 3,000 Hz for detecting spikes."),
+                tr("Keep a wider band from 100 to 4,750 Hz."),
+                tr("Keep slower variations from 1 to 300 Hz."),
+                tr("Turn off bandpass filtering. Referencing still applies when enabled."),
+                tr("Set your own lower and upper cutoff frequencies."),
+            )),
+            (self.ui.ExtraCellular_HumPickup_comboBox, (
+                tr("Apply the same 50 Hz pickup amplitude to all four contacts."),
+                tr("Apply 100%, 75%, 50% and 25% of the chosen 50 Hz amplitude to E1–E4."),
+            )),
+        ):
+            for index, tip in enumerate(tips):
+                combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+
+        override_names = {
+            "spread": tr("Spatial fall-off"),
+            "baseline_noise": tr("Independent contact noise"),
+            "shared_noise": tr("Shared noise"),
+            "hum_noise": tr("50 Hz pickup"),
+        }
         self.slider_bindings = {}
         for key, control in EXTRACELLULAR_CONTROLS.items():
             toggle = getattr(self.ui, control.toggle)
             editor = getattr(self.ui, control.readout)
             scale = control.display_scale
             default = f"{control.reset_value * scale:g}"
+            toggle.setAccessibleName(tr("{parameter} override").format(parameter=override_names[key]))
+            toggle.setToolTip(tr("Enable manual adjustment. Switch off to restore the default value of {value}.")
+                              .format(value=default))
             binding = SliderBinding(
                 slider=getattr(self.ui, control.slider),
                 editor=editor,

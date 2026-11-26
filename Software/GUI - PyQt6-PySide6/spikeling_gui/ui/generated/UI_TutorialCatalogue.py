@@ -151,6 +151,28 @@ class Ui_TutorialCatalogue(object):
 
         self.categoryLayout.addWidget(self.neuronAnalysisTab)
 
+        self.imagingTab = QPushButton(TutorialCatalogue)
+        self.categoryButtons.addButton(self.imagingTab)
+        self.imagingTab.setObjectName(u"imagingTab")
+        self.imagingTab.setFont(font1)
+        self.imagingTab.setMinimumHeight(34)
+        self.imagingTab.setCheckable(True)
+        self.imagingTab.setProperty(u"tutorialModule", u"Imaging")
+        self.imagingTab.setProperty(u"tutorialTab", True)
+
+        self.categoryLayout.addWidget(self.imagingTab)
+
+        self.imagingAnalysisTab = QPushButton(TutorialCatalogue)
+        self.categoryButtons.addButton(self.imagingAnalysisTab)
+        self.imagingAnalysisTab.setObjectName(u"imagingAnalysisTab")
+        self.imagingAnalysisTab.setFont(font1)
+        self.imagingAnalysisTab.setMinimumHeight(34)
+        self.imagingAnalysisTab.setCheckable(True)
+        self.imagingAnalysisTab.setProperty(u"tutorialModule", u"Imaging Data Analysis")
+        self.imagingAnalysisTab.setProperty(u"tutorialTab", True)
+
+        self.categoryLayout.addWidget(self.imagingAnalysisTab)
+
         self.categorySpacer = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
         self.categoryLayout.addItem(self.categorySpacer)
@@ -256,6 +278,8 @@ class Ui_TutorialCatalogue(object):
         self.neuronInterfaceTab.setText(QCoreApplication.translate("TutorialCatalogue", u"Neuron Interface", None))
         self.neuronEmulatorTab.setText(QCoreApplication.translate("TutorialCatalogue", u"Neuron Emulator", None))
         self.neuronAnalysisTab.setText(QCoreApplication.translate("TutorialCatalogue", u"Neuron Data Analysis", None))
+        self.imagingTab.setText(QCoreApplication.translate("TutorialCatalogue", u"Imaging Simulation", None))
+        self.imagingAnalysisTab.setText(QCoreApplication.translate("TutorialCatalogue", u"Imaging Data Analysis", None))
         self.searchEdit.setPlaceholderText(QCoreApplication.translate("TutorialCatalogue", u"Search tutorials", None))
 #if QT_CONFIG(accessibility)
         self.searchEdit.setAccessibleName(QCoreApplication.translate("TutorialCatalogue", u"Search tutorials", None))

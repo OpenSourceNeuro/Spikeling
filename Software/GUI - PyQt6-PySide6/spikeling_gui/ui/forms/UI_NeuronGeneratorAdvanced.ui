@@ -26,6 +26,9 @@
       </property>
       <item row="0" column="0">
        <widget class="QLabel" name="photoGainLabel">
+        <property name="toolTip">
+         <string>Set the strength and sign of the current driven by the photoreceptor, in percent.</string>
+        </property>
         <property name="wordWrap">
          <bool>true</bool>
         </property>
@@ -45,6 +48,9 @@
       </item>
       <item row="0" column="1">
        <widget class="QLineEdit" name="photoGain">
+        <property name="toolTip">
+         <string>Set the strength and sign of the current driven by the photoreceptor, in percent.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>
@@ -55,6 +61,9 @@
       </item>
       <item row="1" column="0">
        <widget class="QLabel" name="photoDecayLabel">
+        <property name="toolTip">
+         <string>Set how quickly the response fades during illumination, in ms⁻¹.</string>
+        </property>
         <property name="wordWrap">
          <bool>true</bool>
         </property>
@@ -74,6 +83,9 @@
       </item>
       <item row="1" column="1">
        <widget class="QLineEdit" name="photoDecay">
+        <property name="toolTip">
+         <string>Set how quickly the response fades during illumination, in ms⁻¹.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>
@@ -84,6 +96,9 @@
       </item>
       <item row="2" column="0">
        <widget class="QLabel" name="photoRecoveryLabel">
+        <property name="toolTip">
+         <string>Set how quickly the photoreceptor regains sensitivity, in ms⁻¹.</string>
+        </property>
         <property name="wordWrap">
          <bool>true</bool>
         </property>
@@ -103,6 +118,9 @@
       </item>
       <item row="2" column="1">
        <widget class="QLineEdit" name="photoRecovery">
+        <property name="toolTip">
+         <string>Set how quickly the photoreceptor regains sensitivity, in ms⁻¹.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>
@@ -134,6 +152,9 @@
       </property>
       <item row="0" column="0">
        <widget class="QLabel" name="syn1GainLabel">
+        <property name="toolTip">
+         <string>Set the strength and sign of the current from Synapse 1, in percent.</string>
+        </property>
         <property name="wordWrap">
          <bool>true</bool>
         </property>
@@ -153,6 +174,9 @@
       </item>
       <item row="0" column="1">
        <widget class="QLineEdit" name="syn1Gain">
+        <property name="toolTip">
+         <string>Set the strength and sign of the current from Synapse 1, in percent.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>
@@ -164,7 +188,7 @@
       <item row="1" column="0">
        <widget class="QLabel" name="syn1DecayLabel">
         <property name="toolTip">
-         <string>Fraction of synaptic current retained after each update.</string>
+         <string>Set the fraction of Synapse 1 current retained per update. Values nearer 1 make it last longer.</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -185,6 +209,9 @@
       </item>
       <item row="1" column="1">
        <widget class="QLineEdit" name="syn1Decay">
+        <property name="toolTip">
+         <string>Set the fraction of Synapse 1 current retained per update. Values nearer 1 make it last longer.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>
@@ -216,6 +243,9 @@
       </property>
       <item row="0" column="0">
        <widget class="QLabel" name="syn2GainLabel">
+        <property name="toolTip">
+         <string>Set the strength and sign of the current from Synapse 2, in percent.</string>
+        </property>
         <property name="wordWrap">
          <bool>true</bool>
         </property>
@@ -235,6 +265,9 @@
       </item>
       <item row="0" column="1">
        <widget class="QLineEdit" name="syn2Gain">
+        <property name="toolTip">
+         <string>Set the strength and sign of the current from Synapse 2, in percent.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>
@@ -246,7 +279,7 @@
       <item row="1" column="0">
        <widget class="QLabel" name="syn2DecayLabel">
         <property name="toolTip">
-         <string>Fraction of synaptic current retained after each update.</string>
+         <string>Set the fraction of Synapse 2 current retained per update. Values nearer 1 make it last longer.</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -267,6 +300,9 @@
       </item>
       <item row="1" column="1">
        <widget class="QLineEdit" name="syn2Decay">
+        <property name="toolTip">
+         <string>Set the fraction of Synapse 2 current retained per update. Values nearer 1 make it last longer.</string>
+        </property>
         <property name="minimumSize">
          <size>
           <width>116</width>

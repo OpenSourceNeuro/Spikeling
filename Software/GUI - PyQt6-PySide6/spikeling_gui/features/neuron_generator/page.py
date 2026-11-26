@@ -165,6 +165,14 @@ def EditAdvancedParameters(host):
         host.neuron_generator_advanced_parameters = parameters
         dialog.accept()
 
+    standard = QDialogButtonBox.StandardButton
+    for button, tooltip in (
+        (standard.Ok, QCoreApplication.translate("NeuronGenerator", "Keep these advanced settings for the current neuron.")),
+        (standard.Cancel, QCoreApplication.translate("NeuronGenerator", "Close the dialog and discard edits made since opening it.")),
+        (standard.RestoreDefaults, QCoreApplication.translate("NeuronGenerator", "Fill the fields with the default values. Click OK to keep them.")),
+    ):
+        ui.buttonBox.button(button).setToolTip(tooltip)
+
     defaults = ui.buttonBox.button(QDialogButtonBox.StandardButton.RestoreDefaults)
     defaults.clicked.connect(lambda: populate(_ADVANCED_DEFAULTS))
     ui.buttonBox.accepted.connect(save)
@@ -175,6 +183,15 @@ def EditAdvancedParameters(host):
 
 def ShowPage(self):
     self.ui.mainbody_stackedWidget.setCurrentWidget(self.ui.page_NeuronGenerator)
+    selector = self.ui.NeuronGenerator_protocol_combo
+    for index, tip in enumerate((
+        QCoreApplication.translate("NeuronGenerator", "Apply a constant current from 50 to 200 ms."),
+        QCoreApplication.translate("NeuronGenerator", "Increase current linearly from zero to the chosen amplitude between 50 and 200 ms."),
+        QCoreApplication.translate("NeuronGenerator", "Apply two brief pulses, from 50 to 60 ms and 100 to 110 ms."),
+        QCoreApplication.translate("NeuronGenerator", "Apply inhibitory current from 50 to 150 ms and inspect firing after release."),
+    )):
+        selector.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+
     NeuronGenerator.SetGraph(self)
 
 

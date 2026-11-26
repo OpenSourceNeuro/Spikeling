@@ -231,7 +231,6 @@ class Spikeling103:
         ui.Spikeling_DataAnalysis_SaveImage_pushButton.clicked.connect(lambda: Spikeling103.SaveRawDataImage(self))
         ui.DataAnalysis_neuronCombo.currentIndexChanged.connect(lambda: Spikeling103.DisplayRawData(self))
         ui.DataAnalysis_inputCombo.currentIndexChanged.connect(lambda: Spikeling103.DisplayRawData(self))
-        ui.DataAnalysis_inputCombo.setToolTip("A recorded clamp command is from the main neuron.")
         for checkbox in recording_trace_checks(ui):
             checkbox.toggled.connect(lambda: Spikeling103.DisplayRawData(self))
         ui.DataAnalysis_conditionEdit.textChanged.connect(lambda text: sync_sweep_condition(self, text))

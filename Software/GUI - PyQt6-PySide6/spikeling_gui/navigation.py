@@ -3,7 +3,7 @@
 #                          Libraries import                            #
 
 from PySide6 import QtWidgets
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QSlider
 
 from spikeling_gui.features.extracellular.tetrode_window import TetrodeGeometryWindow
@@ -60,6 +60,51 @@ def Buttons(self):
     self.ui.menu_pushButton.clicked.connect(lambda: toggleMenu(self, self.ui.leftMenuContainer, leftMenu_min, leftMenu_max, animation_speed,
                                                             self.ui.menu_pushButton, self.icon_MenuLeft, self.icon_DropMenuLeft, True))
 
+
+    # Option help complements the controls' Designer tooltips.
+    for selectors, tips in (
+        ((
+            self.ui.Spikeling_PatchClamp_MembraneModel_comboBox,
+            self.ui.Emulator_PatchClamp_MembraneModel_comboBox,
+        ), (
+            self.tr("Include voltage-dependent membrane currents in voltage clamp."),
+            self.tr("Use a passive membrane with leak and capacitance in voltage clamp."),
+        )),
+        ((
+            self.ui.Spikeling_Synapse1_STP_comboBox,
+            self.ui.Spikeling_Synapse2_STP_comboBox,
+            self.ui.Emulator_Synapse1_STP_comboBox,
+            self.ui.Emulator_Synapse2_STP_comboBox,
+        ), (
+            self.tr("Keep synaptic strength independent of recent spikes."),
+            self.tr("Allow closely spaced spikes to temporarily strengthen the synapse."),
+            self.tr("Allow repeated spikes to temporarily weaken the synapse as release resources are used."),
+            self.tr("Model both temporary strengthening and depletion of release resources."),
+        )),
+        ((
+            self.ui.DataAnalysis_sweepModeCombo,
+        ), (
+            self.tr("Align complete repetitions using their recorded cycle starts."),
+            self.tr("Align responses to the start of each input step."),
+        )),
+        ((
+            self.ui.DataAnalysis_Sweeps_methodCombo,
+        ), (
+            self.tr("Locate input steps automatically from changes in the recorded signal."),
+            self.tr("Locate steps using the timing you enter and a cycle trigger or manual anchor."),
+        )),
+        ((
+            self.ui.DataAnalysis_Compare_presetCombo,
+        ), (
+            self.tr("Compare voltage and firing responses to matched input steps in current clamp."),
+            self.tr("Compare measured currents at matched voltage commands in voltage clamp."),
+            self.tr("Compare the second response with the first in pairs of synaptic inputs."),
+            self.tr("Compare how responses change during a sequence of synaptic inputs."),
+        )),
+    ):
+        for combo in selectors:
+            for index, tip in enumerate(tips):
+                combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
     # Left Menu Container
     self.ui.SpikelingMenu_pushButton.clicked.connect(lambda: expandMenu(self, self.ui.centerMenuContainer, centerMenu_min, centerMenu_max, animation_speed, True))
@@ -271,6 +316,11 @@ def Buttons(self):
     self.imaging_page = Page_Imaging_ImagingSimulation.Imaging(self)
     for index, source in enumerate(("spikeling", "emulator")):
         self.ui.Imaging_Source_comboBox.setItemData(index, source)
+    for index, tip in enumerate((
+        self.tr("Receive live samples from a Spikeling board connected in Neuron Interface."),
+        self.tr("Receive live samples from the running Neuron Emulator."),
+    )):
+        self.ui.Imaging_Source_comboBox.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
     # Connect the button to the instance method
     self.ui.Imaging_ConnectButton.clicked.connect(lambda: Page_Imaging_ImagingSimulation.Imaging.UpdateSource(self))

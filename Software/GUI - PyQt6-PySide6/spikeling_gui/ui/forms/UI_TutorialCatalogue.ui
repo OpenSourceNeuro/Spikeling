@@ -160,6 +160,62 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="imagingTab">
+       <property name="text">
+        <string>Imaging Simulation</string>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="minimumHeight">
+        <number>34</number>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="tutorialModule" stdset="0">
+        <string notr="true">Imaging</string>
+       </property>
+       <property name="tutorialTab" stdset="0">
+        <bool>true</bool>
+       </property>
+       <attribute name="buttonGroup">
+        <string notr="true">categoryButtons</string>
+       </attribute>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="imagingAnalysisTab">
+       <property name="text">
+        <string>Imaging Data Analysis</string>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="minimumHeight">
+        <number>34</number>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="tutorialModule" stdset="0">
+        <string notr="true">Imaging Data Analysis</string>
+       </property>
+       <property name="tutorialTab" stdset="0">
+        <bool>true</bool>
+       </property>
+       <attribute name="buttonGroup">
+        <string notr="true">categoryButtons</string>
+       </attribute>
+      </widget>
+     </item>
+     <item>
       <spacer name="categorySpacer">
        <property name="orientation">
         <enum>Qt::Horizontal</enum>

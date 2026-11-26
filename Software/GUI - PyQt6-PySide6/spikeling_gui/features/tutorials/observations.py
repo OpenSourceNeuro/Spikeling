@@ -55,8 +55,3 @@ class RecordingEvidence:
                 valid_file = False
             self.saved = self.saved or (valid_file and "saved" in label.casefold())
         return self.saved
-
-
-def response_is_substantive(text: str) -> bool:
-    """A low-friction prompt guard; not an automated scientific assessment."""
-    return len(text.strip()) >= 8

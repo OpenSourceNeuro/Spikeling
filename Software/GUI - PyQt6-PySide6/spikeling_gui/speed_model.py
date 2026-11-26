@@ -15,12 +15,11 @@ previously disagreed:
 
 * **Hardware** sets the firmware loop period, ``DT`` in microseconds, so
   $ s = \\\\Delta t_{\\\\text{model}} / \\\\mathrm{DT} $.
-* **Emulator** sets how many fixed 0.1 ms Euler steps run per 50 ms GUI tick,
-  so $ s = n_{\\\\text{steps}} \\\\, \\\\Delta t_{\\\\text{model}} / T_{\\\\text{tick}} $.
+* **Emulator** uses elapsed wall time to schedule fixed 0.1 ms Euler steps.
+  The GUI redraws on a separate nominal 50 ms cadence.
 
-Deriving both from a single table of factors makes the displayed number
-identical by construction, and makes the slider index mean the same thing on
-both pages.
+Both pages share the lower speed settings and the default. The board slider
+has its own upper limit.
 
 Notes
 -----
@@ -45,14 +44,13 @@ GUI_TICK_MS = 50.0         # emulator QTimer period
 #: Integration steps per GUI tick corresponding to biological real time.
 REALTIME_STEPS_PER_TICK = GUI_TICK_MS / MODEL_DT_MS      # 500.0
 
-#: Shortest firmware loop period that the 500 kBaud link can sustain.
-#: A 16-byte payload plus a 2-byte header is 180 bit-times, so the serial
-#: layer saturates near 360 us; 200 us is the firmware floor already in use.
+#: Minimum period accepted by SetRefreshRate in the Spikeling V3 firmware.
 HARDWARE_MIN_DT_US = 200
 
-#: Speed ladder shared by both pages. Indices 0-6 are reachable on hardware;
-#: 7-8 are emulator-only, kept so long synthetic recordings can still be
-#: produced faster than real time.
+#: Fastest setting offered by the Board speed slider.
+BOARD_SLIDER_MAX_FACTOR = 0.2
+
+#: Emulator speed settings. The board reuses the settings below its maximum.
 SPEED_FACTORS: Tuple[float, ...] = (
     0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0,
 )
@@ -64,7 +62,7 @@ DEFAULT_SPEED_INDEX = 3
 @dataclass(frozen=True)
 class SpeedSetting:
     """
-    One rung of the shared speed ladder.
+    One slider setting.
 
     Attributes
     ----------
@@ -104,10 +102,10 @@ class SpeedSetting:
         return format_speed_label(self.factor)
 
 
-def _build_ladder() -> Tuple[SpeedSetting, ...]:
+def _build_ladder(factors: Tuple[float, ...]) -> Tuple[SpeedSetting, ...]:
     """Derive the firmware period of every rung from its speed factor."""
     rungs = []
-    for index, factor in enumerate(SPEED_FACTORS):
+    for index, factor in enumerate(factors):
         dt_us = int(round(MODEL_DT_US / factor))
         rungs.append(SpeedSetting(
             index=index,
@@ -117,10 +115,14 @@ def _build_ladder() -> Tuple[SpeedSetting, ...]:
     return tuple(rungs)
 
 
-SPEED_LADDER: Tuple[SpeedSetting, ...] = _build_ladder()
+SPEED_LADDER: Tuple[SpeedSetting, ...] = _build_ladder(SPEED_FACTORS)
+HARDWARE_SPEED_LADDER = _build_ladder(
+    tuple(factor for factor in SPEED_FACTORS if factor < BOARD_SLIDER_MAX_FACTOR)
+    + (BOARD_SLIDER_MAX_FACTOR,)
+)
 
-#: Highest slider index the board can honour.
-HARDWARE_MAX_INDEX = max(s.index for s in SPEED_LADDER if s.available_on_hardware)
+#: Highest index offered by the Board speed slider.
+HARDWARE_MAX_INDEX = HARDWARE_SPEED_LADDER[-1].index
 EMULATOR_MAX_INDEX = SPEED_LADDER[-1].index
 
 
@@ -156,7 +158,7 @@ def clamp_index(index: int, hardware: bool = False) -> int:
     Returns
     -------
     int
-        Valid index into :data:`SPEED_LADDER`.
+        Valid index for the selected slider.
     """
     upper = HARDWARE_MAX_INDEX if hardware else EMULATOR_MAX_INDEX
     return max(0, min(int(index), upper))
@@ -181,7 +183,8 @@ def setting_for_index(index: int, hardware: bool = False) -> SpeedSetting:
     SpeedSetting
         Always a valid rung.
     """
-    return SPEED_LADDER[clamp_index(index, hardware)]
+    ladder = HARDWARE_SPEED_LADDER if hardware else SPEED_LADDER
+    return ladder[clamp_index(index, hardware)]
 
 
 class FractionalStepScheduler:
@@ -205,21 +208,21 @@ class FractionalStepScheduler:
     def __init__(self) -> None:
         self._carry = 0.0
 
-    def take(self, steps_per_tick: float) -> int:
+    def take(self, requested_steps: float) -> int:
         """
         Return the whole steps owed this tick and bank the remainder.
 
         Parameters
         ----------
-        steps_per_tick : float
-            Target rate, from :attr:`SpeedSetting.emulator_steps_per_tick`.
+        requested_steps : float
+            Step budget for this redraw, which may be fractional.
 
         Returns
         -------
         int
             Steps to integrate now.
         """
-        total = self._carry + float(steps_per_tick)
+        total = self._carry + float(requested_steps)
         whole = int(total)
         self._carry = total - whole
         return whole
@@ -231,7 +234,7 @@ class FractionalStepScheduler:
 
 def configure_speed_slider(slider, label, hardware: bool) -> SpeedSetting:
     """
-    Put one speed slider on the shared ladder and show its label.
+    Configure a speed slider and show its default label.
 
     Parameters
     ----------
@@ -259,7 +262,7 @@ def configure_speed_slider(slider, label, hardware: bool) -> SpeedSetting:
     if hasattr(slider, "set_num_ticks"):
         slider.set_num_ticks(upper + 1)
 
-    setting = SPEED_LADDER[DEFAULT_SPEED_INDEX]
+    setting = setting_for_index(DEFAULT_SPEED_INDEX, hardware)
     if label is not None:
         label.setText(setting.label)
     return setting
@@ -267,7 +270,7 @@ def configure_speed_slider(slider, label, hardware: bool) -> SpeedSetting:
 
 def apply_speed_sliders(ui) -> None:
     """
-    Put both speed sliders on the shared ladder at the same start-up rung.
+    Set both speed sliders to the same start-up factor.
 
     Call once during window construction, *before* the ``valueChanged``
     handlers are connected, so seeding the default position cannot emit a
@@ -281,6 +284,8 @@ def apply_speed_sliders(ui) -> None:
     configure_speed_slider(getattr(ui, "Spikeling_Speed_slider", None),
                            getattr(ui, "Spikeling_Speed_value", None),
                            hardware=True)
-    configure_speed_slider(getattr(ui, "Emulator_Speed_slider", None),
-                           getattr(ui, "Emulator_Speed_value", None),
+    configure_speed_slider(ui.Emulator_Speed_slider, ui.Emulator_Speed_value,
                            hardware=False)
+    ui.Emulator_Speed_slider.valueChanged.connect(
+        lambda index: ui.Emulator_Speed_value.setText(setting_for_index(index).label)
+    )

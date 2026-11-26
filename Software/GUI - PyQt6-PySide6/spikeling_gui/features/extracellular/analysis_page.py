@@ -67,7 +67,30 @@ class AnalysisPage(QObject):
                         self.ui.groupingEdit, self.ui.preEdit, self.ui.postEdit, self.ui.snippetEdit,
                         self.ui.firstGroupEdit, self.ui.groupCountEdit):
             control.textChanged.connect(self._recipe_edited)
+        self._set_option_tooltips()
         self.set_reader(None)
+
+    def _set_option_tooltips(self):
+        for combo, tips in (
+            (self.ui.referenceCombo, (
+                self.tr("Analyse each contact without subtracting a reference signal."),
+                self.tr("Subtract the mean of the selected reference contacts from all four signals."),
+                self.tr("Subtract one chosen contact from all four signals."),
+            )),
+            (self.ui.notchCombo, (
+                self.tr("Apply no mains-frequency notch."),
+                self.tr("Reduce interference close to 50 Hz."),
+                self.tr("Reduce interference close to 60 Hz."),
+            )),
+            (self.ui.polarityCombo, (
+                self.tr("Accept crossings below the negative threshold."),
+                self.tr("Accept crossings above the positive threshold."),
+                self.tr("Accept crossings in either direction using the same threshold magnitude."),
+            )),
+        ):
+            for index, tip in enumerate(tips):
+                combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+
 
     def _checks(self, prefix):
         return tuple(getattr(self.ui, f"{prefix}{channel}") for channel in range(1, 5))
@@ -115,13 +138,20 @@ class AnalysisPage(QObject):
         combo = self.ui.sourceCombo
         combo.clear()
         combo.addItem(self.tr("Hide source events"), "")
+        combo.setItemData(combo.count() - 1, self.tr("Hide source-event markers and compare the recipe outputs alone."),
+                          Qt.ItemDataRole.ToolTipRole)
         if self._eligible():
             combo.addItem(self.tr("Inferred Vm launches (proxy)"), "waveform_launch")
+            combo.setItemData(combo.count() - 1, self.tr("Compare with source spikes estimated from upward membrane-voltage crossings."),
+                              Qt.ItemDataRole.ToolTipRole)
             if self.reader.manifest["native_truth"]:
                 combo.addItem(self.tr("Reveal native emulator events"), "native_model_spike")
+                combo.setItemData(combo.count() - 1, self.tr("Compare with event flags emitted by the emulator’s neuron model."),
+                                  Qt.ItemDataRole.ToolTipRole)
         combo.setCurrentIndex(max(0, combo.findData(selected)))
 
     def retranslate(self):
+        self._set_option_tooltips()
         self._source_options(self.ui.sourceCombo.currentData())
         if self.plots is not None:
             self.plots.translate()

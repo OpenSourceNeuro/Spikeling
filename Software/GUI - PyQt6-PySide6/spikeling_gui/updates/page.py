@@ -103,7 +103,14 @@ class GitHubPage:
         if not is_frozen():
             ui.GitHub_PlatformValue_label.setText(
                 self.parent.tr("%1 (running from source)").replace("%1", platform_name))
-        ui.GitHub_InstallPathValue_label.setText(str(install_root()))
+        location = str(install_root())
+        ui.GitHub_InstallPathValue_label.setText(location)
+        ui.GitHub_InstallPathValue_label.setToolTip(location)
+        tabs = ui.GitHub_tabWidget
+        tabs.setTabToolTip(tabs.indexOf(ui.GitHub_Updates_tab), self.parent.tr(
+            "Check desktop GUI versions, read release notes and access available updates."))
+        tabs.setTabToolTip(tabs.indexOf(ui.GitHub_Project_tab), self.parent.tr(
+            "Find source files, documentation, issue reporting and contribution guidance."))
         self._progress.hide()
 
         self._check_button.clicked.connect(self.CheckForUpdates)

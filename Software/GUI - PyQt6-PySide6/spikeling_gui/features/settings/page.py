@@ -33,7 +33,8 @@ class TracePreview:
         self.manager = manager
         self.widget = pg.GraphicsLayoutWidget(host)
         self.widget.setObjectName("Settings_TracePreview_graph")
-        self.widget.setToolTip(QCoreApplication.translate("SettingsPage", "Illustrative appearance preview; not a live recording or model simulation."))
+        self.widget.setToolTip(QCoreApplication.translate(
+            "SettingsPage", "Preview pending styles on example voltage and current traces."))
         layout = host.layout()
         if layout is None:
             layout = QVBoxLayout(host)
@@ -130,12 +131,11 @@ class SettingsPage:
         self.ui.Settings_Apply_pushButton.clicked.connect(self.ApplyTheme)
         self.ui.Settings_Revert_pushButton.clicked.connect(self.RevertTheme)
         self.ui.Settings_Defaults_pushButton.clicked.connect(self.ResetTheme)
-        self.ui.Settings_Defaults_pushButton.setToolTip(QCoreApplication.translate(
-            "SettingsPage", "Restore default appearance and English. Changes wait for Apply."))
         configure_recording_folder(
             self.parent, self.ui.Settings_RecordingFolder_lineEdit,
             self.ui.Settings_RecordingFolderBrowse_pushButton,
         )
+        self._configure_colour_tab_help()
         self._configure_languages()
         self.ui.Settings_Language_comboBox.currentIndexChanged.connect(self._language_changed)
         self._preview = TracePreview(self.ui.Settings_TracePreview_widget, manager)
@@ -149,6 +149,20 @@ class SettingsPage:
         self._sync_controls()
         QTimer.singleShot(0, self._preview.redraw_after_show)
 
+    def _configure_colour_tab_help(self):
+        tabs = self.ui.Settings_SignalColours_tabWidget
+        for tab, tip in (
+            (self.ui.Settings_NeuronColours_tab,
+             QCoreApplication.translate("SettingsPage", "Choose colours for voltage, current, stimulus and synaptic traces on the Neuron Interface and Emulator.")),
+            (self.ui.Settings_ImagingColours_tab,
+             QCoreApplication.translate("SettingsPage", "Choose colours for fluorescence, calcium, voltage and stimulus traces in Imaging.")),
+            (self.ui.Settings_ExtracellularColours_tab,
+             QCoreApplication.translate("SettingsPage", "Choose colours for the four extracellular contacts and the detection threshold.")),
+            (self.ui.Settings_AnalysisColours_tab,
+             QCoreApplication.translate("SettingsPage", "Choose colours for spike-rate traces and individual repetitions in analysis plots.")),
+        ):
+            tabs.setTabToolTip(tabs.indexOf(tab), tip)
+
     def _configure_languages(self):
         """Preserve flag icons and disable languages without installed catalogues."""
         combo = self.ui.Settings_Language_comboBox
@@ -158,9 +172,9 @@ class SettingsPage:
             combo.setItemData(index, code)
             available = language_available(code)
             combo.model().item(index).setEnabled(available)
-            combo.setItemData(index, QCoreApplication.translate("SettingsPage", "Translation catalogue not installed.") if not available else "",
-                              Qt.ItemDataRole.ToolTipRole)
-        combo.setToolTip(QCoreApplication.translate("SettingsPage", "Language changes take effect after restarting. Languages without an installed translation are unavailable."))
+            tip = (QCoreApplication.translate("SettingsPage", "Click Apply and restart to use this language.")
+                   if available else QCoreApplication.translate("SettingsPage", "Translation catalogue not installed."))
+            combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
     def _language_changed(self, index):
         code = self.ui.Settings_Language_comboBox.itemData(index)

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pyqtgraph as pg
 from pyqtgraph.graphicsItems.LegendItem import ItemSample
-from PySide6.QtCore import QObject, QRectF, QSignalBlocker
+from PySide6.QtCore import QObject, QRectF, QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QLabel, QTableWidgetItem, QVBoxLayout,
 )
@@ -86,13 +86,6 @@ class CompareView(QObject):
         ]
         for index, button in enumerate((ui.refLoad, ui.cmpLoad)):
             button.clicked.connect(lambda checked=False, i=index: self.open_csv(i))
-        ui.responseFloorEdit.setToolTip(
-            "Minimum absolute response amplitude in the selected signal units. Unscorable windows are excluded."
-        )
-        ui.probeEdit.setToolTip(
-            "Optional. A single pulse after the train is a probe when its gap exceeds the within-train maximum "
-            "and does not exceed this value."
-        )
         ui.presetCombo.currentTextChanged.connect(self.preset_changed)
         ui.sourceCombo.currentTextChanged.connect(self.source_changed)
         ui.advancedButton.clicked.connect(self.edit_advanced_settings)
@@ -168,6 +161,17 @@ class CompareView(QObject):
         ui.sourceCombo.blockSignals(True)
         ui.sourceCombo.clear()
         ui.sourceCombo.addItems([*EVENT_SOURCES, PROXY] if preset in (STP, TRAIN) else [STIM, COMMAND])
+        source_tips = ((
+            self.tr("Align to recorded markers of incoming spikes."),
+            self.tr("Align to recorded incoming spikes on Synapse 1."),
+            self.tr("Align to recorded incoming spikes on Synapse 2."),
+            self.tr("Approximate input event times using pulses in the recorded stimulus."),
+        ) if preset in (STP, TRAIN) else (
+            self.tr("Align to changes in the recorded stimulus amplitude."),
+            self.tr("Align to recorded injected-current or holding-voltage steps."),
+        ))
+        for index, tip in enumerate(source_tips):
+            ui.sourceCombo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
         if preset == VC:
             ui.sourceCombo.setCurrentText(COMMAND)
         ui.sourceCombo.blockSignals(False)

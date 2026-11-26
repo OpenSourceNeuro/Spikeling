@@ -9,6 +9,7 @@ from spikeling_gui.widgets.toggle_buttons import PyToggle
 from spikeling_gui.widgets.sliders import SliderBinding, configure_styled_slider
 
 from spikeling_gui.hardware.serial_manager import serial_manager
+from spikeling_gui.speed_model import setting_for_index
 import os
 import math
 import numpy as np
@@ -459,30 +460,13 @@ class Spikeling():
         port = self.ui.Spikeling_SelectPortComboBox.currentData()
         self.COM = port.port_name if port is not None else ""
 
-    # Modifu microcontroller loop time
     def ChangeSpeed(self):
-        self.Speed_SliderValue = self.ui.Spikeling_Speed_slider.value()
-        if self.Speed_SliderValue == 0:
-            self.Speed = 20000
-        elif self.Speed_SliderValue == 1:
-            self.Speed = 10000
-        elif self.Speed_SliderValue == 2:
-            self.Speed = 4000
-        elif self.Speed_SliderValue == 3:
-            self.Speed = 2000
-        elif self.Speed_SliderValue == 4:
-            self.Speed = 1000
-        elif self.Speed_SliderValue == 5:
-            self.Speed = 400
-        elif self.Speed_SliderValue == 6:
-            self.Speed = 200
-
-        self.DT_Display = round(0.1 / self.Speed * 1000, 3)
-        self.DT_Speed = self.Speed
-        self.ui.Spikeling_Speed_value.setText("x " + str(self.DT_Display))
+        """Send the selected board pacing period and display its speed factor."""
+        setting = setting_for_index(self.ui.Spikeling_Speed_slider.value(), hardware=True)
+        self.ui.Spikeling_Speed_value.setText(setting.label)
 
         if serial_port.is_open:
-            serial_port.write('DT ' + str(self.DT_Speed) + '\n')
+            serial_port.write(f"DT {setting.firmware_dt_us}\n")
 
     # Control buzzer sound
     def ControlBuzzer(self):

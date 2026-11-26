@@ -55,9 +55,6 @@ class GeciStructure:
 
 
 GECI_STRUCTURES: dict[str, GeciStructure] = {
-    "Generic": GeciStructure(
-        "cpGFP + CaM + M13", "3EK4", "GCaMP calcium sensor",
-        True, "Representative GCaMP-family scaffold (Ca²⁺-bound)"),
     "GCaMP2": GeciStructure(
         "cpEGFP + CaM + M13", "3EK4", "GCaMP2 calcium sensor crystal structure",
         False, "GCaMP2, Ca²⁺-bound"),

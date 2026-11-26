@@ -22,14 +22,12 @@ def test_designer_form_has_compact_responsive_structure():
     nodes = {w.get('name'): w for w in form.iter('widget')}
     parent = {child: ancestor for ancestor in form.iter() for child in ancestor}
     assert nodes['instructionText'].get('class') == 'QLabel'
-    assert nodes['reflectionEdit'].get('class') == 'QPlainTextEdit'
     assert nodes['stepScrollArea'].get('class') == 'QScrollArea'
     assert nodes['titleCloseButton'].get('class') == 'QPushButton'
     assert nodes['resizeGripHost'].get('class') == 'QWidget'
     assert nodes['confirmationDetails'].find("property[@name='wordWrap']/bool").text == 'true'
     assert nodes['progressBar'].find("property[@name='textVisible']/bool").text == 'false'
     assert nodes['stepScrollArea'].find("property[@name='widgetResizable']/bool").text == 'true'
-    assert parent[parent[nodes['reflectionCard']]].get('name') == 'contentLayout'
     assert parent[parent[nodes['statusCard']]].get('name') == 'footerLayout'
     assert parent[parent[nodes['nextButton']]].get('name') == 'bottomLayout'
     assert parent[parent[nodes['footerCard']]].get('name') == 'rootLayout'
@@ -65,7 +63,6 @@ def test_style_is_qt_designer_owned_and_uses_spikeling_palette():
     assert 'rgb(190, 205, 205)' in qss
     assert 'rgb(38, 139, 210)' in qss
     assert 'QDialog#TutorialPanel QPushButton' in qss
-    assert 'QDialog#TutorialPanel QPlainTextEdit#reflectionEdit' in qss
     assert 'QDialog#TutorialPanel QPushButton#nextButton' in qss
     assert 'QDialog#TutorialPanel QProgressBar#progressBar' in qss
     # Python controls behaviour, not ad hoc appearance overrides.
@@ -76,7 +73,6 @@ def test_controller_uses_wrapping_text_and_visible_status():
     source = CONTROLLER.read_text(encoding='utf-8')
     ast.parse(source)
     assert 'ui.instructionText.setText(step.instruction)' in source
-    assert 'ui.reflectionCard.setVisible(bool(step.prompt))' in source
     assert 'ui.confirmationCard.setVisible(bool(step.confirmation))' in source
     assert 'ui.confirmationDetails.setText(step.confirmation)' in source
     assert 'ui.stepScrollArea.verticalScrollBar().setValue(0)' in source
@@ -90,7 +86,7 @@ def test_qt_widget_smoke_if_pyside6_is_installed(monkeypatch):
     pytest.importorskip('PySide6')
     # Use Qt's offscreen platform only for this isolated test; don't affect the real GUI.
     monkeypatch.setenv('QT_QPA_PLATFORM', 'offscreen')
-    from PySide6.QtWidgets import QApplication, QDialog, QScrollArea, QLabel
+    from PySide6.QtWidgets import QApplication, QDialog, QScrollArea, QLabel, QLineEdit, QTextEdit, QPlainTextEdit
     # The test suite operates from GUI root, so the module can be imported directly.
     from spikeling_gui.ui.generated.UI_TutorialPanel import Ui_TutorialPanel
     app = QApplication.instance() or QApplication([])
@@ -101,9 +97,10 @@ def test_qt_widget_smoke_if_pyside6_is_installed(monkeypatch):
     assert isinstance(ui.stepScrollArea, QScrollArea)
     assert ui.stepScrollArea.widgetResizable()
     assert not ui.progressBar.isTextVisible()
-    assert ui.reflectionEdit.minimumHeight() >= 80
     assert ui.nextButton.styleSheet() == ''  # Scoped designer QSS remains on root.
     assert dialog.styleSheet()
+    for editor_type in (QLineEdit, QTextEdit, QPlainTextEdit):
+        assert not dialog.findChildren(editor_type)
     dialog.close()
 
 

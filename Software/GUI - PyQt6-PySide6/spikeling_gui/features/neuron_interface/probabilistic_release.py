@@ -23,12 +23,14 @@ def edit_release_settings(parent, synapse, sites, seed):
     locale.setNumberOptions(QLocale.NumberOption.RejectGroupSeparator)
     sites_validator.setLocale(locale)
     sites_field.setValidator(sites_validator)
+    sites_field.setToolTip(tr("Set how many sites can independently release transmitter at this synapse."))
     form.addRow(tr("Release sites"), sites_field)
 
     seed_field = QLineEdit(str(seed), dialog)
     seed_field.setValidator(QRegularExpressionValidator(
         QRegularExpression("[0-9]{1,10}"), seed_field,
     ))
+    seed_field.setToolTip(tr("Set the starting point for both random release sequences to make runs repeatable."))
     form.addRow(tr("Random seed"), seed_field)
     hint = QLabel(tr("The seed is shared by both synapses. Changing it restarts both release sequences."), dialog)
     hint.setWordWrap(True)

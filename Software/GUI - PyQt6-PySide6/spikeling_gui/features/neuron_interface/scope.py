@@ -5,7 +5,7 @@ This module provides functionality for plotting and recording data from the Spik
 It handles serial communication, data visualization, and data export.
 """
 
-from PySide6.QtCore import QObject, QTimer, Qt, QSignalBlocker
+from PySide6.QtCore import QEvent, QObject, QTimer, Qt, QSignalBlocker
 from PySide6.QtWidgets import QMessageBox
 from spikeling_gui.widgets.recording import recording_path
 
@@ -17,7 +17,7 @@ import numpy as np
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.appearance.palette import DarkSolarized
 from spikeling_gui.hardware.serial_manager import serial_manager
-from spikeling_gui.plotting.graph_core import RingBuffer, apply_scope_timebase, configure_scope, safe_reconnect
+from spikeling_gui.plotting.graph_core import RingBuffer, configure_scope, safe_reconnect
 
 from spikeling_gui.stimulus_schedule import NO_STEP, VOLTAGE_LOOP_COLUMN, save_step_channels
 from spikeling_gui.recording_metadata import RecordingMetadata, drug_setting, write_recording
@@ -38,6 +38,13 @@ N_STREAM_CHANNELS = 8
 
 # Suppress redundant serial writes when the custom stimulus value is unchanged
 # (a 50 % duty square wave then costs 2 writes per period instead of ~10 000).
+
+class ScopeOverlay(pg.ViewBox):
+    """Draw linked traces while the main ViewBox handles mouse drags."""
+
+    def mouseDragEvent(self, event, axis=None):
+        event.ignore()
+
 
 class SpikelingGraph(QObject):
     """
@@ -92,6 +99,7 @@ class SpikelingGraph(QObject):
         # Timer for GUI updates
         self.timer = QTimer()
         self.timer.timeout.connect(self.update_plot)
+        self.ui.Spikeling_Oscilloscope_widget.viewport().installEventFilter(self)
 
         # Serial manager signals
         serial_manager.sample_received.connect(self.on_data_received)
@@ -148,12 +156,6 @@ class SpikelingGraph(QObject):
             serial_port.write('CON' + '\n')
 
         self.ui.Spikeling_ConnectButton.setText("Connect Spikeling Screen")
-        self.ui.Spikeling_ConnectButton.setStyleSheet(
-            f"color: rgb{tuple(DarkSolarized[14])};\n"
-            f"background-color: rgb{tuple(DarkSolarized[2])};\n"
-            f"border: 1px solid rgb{tuple(DarkSolarized[14])};\n"
-            f"border-radius: 10px;"
-        )
 
     def on_connection_changed(self, is_connected: bool):
         """
@@ -244,6 +246,26 @@ class SpikelingGraph(QObject):
             controller.advance_after_packet()
 
 
+    def eventFilter(self, watched, event):
+        """Zoom the shared time axis before Qt routes wheel input to the scene."""
+        if event.type() != QEvent.Type.Wheel or self.current_plots is None:
+            return super().eventFilter(watched, event)
+
+        # Some trackpads supply only pixel deltas. The graphics scene's
+        # wheel event exposes an angle delta, losing that input.
+        delta = event.angleDelta().y() or event.pixelDelta().y()
+        if not delta:
+            return super().eventFilter(watched, event)
+
+        scope = self.ui.Spikeling_Oscilloscope_widget
+        view = scope.getViewBox()
+        cursor = view.mapSceneToView(scope.mapToScene(event.position().toPoint()))
+        left, right = view.viewRange()[0]
+        anchor_x = max(left, min(right, cursor.x()))
+        view.scaleBy(x=0.75 ** (delta / 120.0), center=(anchor_x, cursor.y()))
+        event.accept()
+        return True
+
     def update_plot(self):
         """Main loop: called periodically by QTimer."""
         try:
@@ -276,20 +298,8 @@ class SpikelingGraph(QObject):
         # Set button appearance
         if self.ui.Spikeling_ConnectButton.isChecked() and serial_manager.is_open:
             self.ui.Spikeling_ConnectButton.setText("Connected")
-            self.ui.Spikeling_ConnectButton.setStyleSheet(
-                f"color: rgb{tuple(DarkSolarized[3])};\n"
-                f"background-color: rgb{tuple(DarkSolarized[11])};\n"
-                f"border: 1px solid rgb{tuple(DarkSolarized[14])};\n"
-                f"border-radius: 10px;"
-            )
         else:
             self.ui.Spikeling_ConnectButton.setText("Connect Spikeling Screen")
-            self.ui.Spikeling_ConnectButton.setStyleSheet(
-                f"color: rgb{tuple(DarkSolarized[14])};\n"
-                f"background-color: rgb{tuple(DarkSolarized[2])};\n"
-                f"border: 1px solid rgb{tuple(DarkSolarized[14])};\n"
-                f"border-radius: 10px;"
-            )
     # -------------------------------------------------------------------------
     # Automatic connection management
     # -------------------------------------------------------------------------
@@ -428,12 +438,6 @@ class SpikelingGraph(QObject):
         if not recovering:
             with QSignalBlocker(self.ui.Spikeling_ConnectButton):
                 self.ui.Spikeling_ConnectButton.setChecked(False)
-            self.ui.Spikeling_ConnectButton.setStyleSheet(
-                f"color: rgb{tuple(DarkSolarized[14])};\n"
-                f"background-color: rgb{tuple(DarkSolarized[2])};\n"
-                f"border: 1px solid rgb{tuple(DarkSolarized[14])};\n"
-                f"border-radius: 10px;"
-            )
             self.populate_port_combobox()
 
         if self._disconnect_dialog is None:
@@ -492,9 +496,8 @@ class SpikelingGraph(QObject):
         """
         Build the Spikeling oscilloscope: Vm on the left axis, currents right.
 
-        The timebase is pinned through :func:`graph_core.apply_scope_timebase`
-        rather than ``setRange``, so the initial window is exactly
-        ``TIME_WINDOW_DISPLAY`` regardless of widget geometry or launch mode.
+        Start with the latest 250 ms visible. Wheel zoom and dragging
+        change the shared time range while the y scales stay fixed.
         """
         pw = self.ui.Spikeling_Oscilloscope_widget
         # Remove secondary ViewBoxes from an earlier connection.
@@ -516,7 +519,11 @@ class SpikelingGraph(QObject):
         plot_item = pw.getPlotItem()
         vb = plot_item.getViewBox()
 
-        plot_item.setMouseEnabled(x=True, y=False)
+        vb.setMouseMode(pg.ViewBox.PanMode)
+        vb.setMouseEnabled(x=True, y=False)
+        vb.disableAutoRange()
+        vb.setLimits(xMin=-TIME_WINDOW, xMax=0, minXRange=SAMPLE_INTERVAL)
+        vb.setYRange(VM_MIN, VM_MAX, padding=0.0)
         pw.showGrid(x=True, y=True)
         pw.setLabel('left', 'Membrane potential', 'mV')
         pw.setLabel('bottom', 'time', 'ms')
@@ -524,13 +531,10 @@ class SpikelingGraph(QObject):
         pw.setAntialiasing(True)
 
         configure_scope(plot_item)
-        apply_scope_timebase(plot_item, TIME_WINDOW, TIME_WINDOW_DISPLAY,
-                             y_range=(VM_MIN, VM_MAX))
-
         # --- Secondary ViewBox: currents on the right axis ----------------
-        self.current_plots = pg.ViewBox()
+        self.current_plots = ScopeOverlay()
         # Independent stimulus plotting area.
-        self.stimulus_plots = pg.ViewBox()
+        self.stimulus_plots = ScopeOverlay()
         self.stimulus_plots.setMouseEnabled(
             x=False,
             y=False
@@ -551,10 +555,6 @@ class SpikelingGraph(QObject):
         self.current_plots.setMenuEnabled(False)
         pw.scene().addItem(self.current_plots)
         self.current_plots.setXLink(pw)
-        self._timebase = apply_scope_timebase(plot_item, TIME_WINDOW,
-                                              TIME_WINDOW_DISPLAY,
-                                              y_range=(VM_MIN, VM_MAX))
-
         # Zero padding here too: a padded current axis makes a +/-100 a.u.
         # trace render at a height that depends on the widget size.
         self.current_plots.enableAutoRange(axis=pg.ViewBox.YAxis, enable=False)
@@ -584,6 +584,7 @@ class SpikelingGraph(QObject):
         )
 
         self._update_views()
+        vb.setXRange(-TIME_WINDOW_DISPLAY, 0, padding=0.0)
 
         # The main oscilloscope ViewBox survives device reconnects.
         # Connect the resize handler only once.

@@ -106,6 +106,9 @@ QLabel[analysisStatus="true"] {
      </property>
      <item>
       <widget class="QPushButton" name="navRecording">
+       <property name="toolTip">
+        <string>Open a recording and inspect its saved signals, acquisition settings and metadata.</string>
+       </property>
        <property name="checked">
         <bool>true</bool>
        </property>
@@ -134,6 +137,9 @@ QLabel[analysisStatus="true"] {
      </item>
      <item>
       <widget class="QPushButton" name="navProcessing">
+       <property name="toolTip">
+        <string>Set the reference and filters to apply to the saved broadband in recipe B.</string>
+       </property>
        <property name="checked">
         <bool>false</bool>
        </property>
@@ -162,6 +168,9 @@ QLabel[analysisStatus="true"] {
      </item>
      <item>
       <widget class="QPushButton" name="navDetection">
+       <property name="toolTip">
+        <string>Set how recipe B finds and groups threshold crossings across contacts.</string>
+       </property>
        <property name="checked">
         <bool>false</bool>
        </property>
@@ -190,6 +199,9 @@ QLabel[analysisStatus="true"] {
      </item>
      <item>
       <widget class="QPushButton" name="navWaveforms">
+       <property name="toolTip">
+        <string>Inspect voltage snippets aligned to detections and update their selection in recipe B.</string>
+       </property>
        <property name="checked">
         <bool>false</bool>
        </property>
@@ -218,6 +230,9 @@ QLabel[analysisStatus="true"] {
      </item>
      <item>
       <widget class="QPushButton" name="navComparison">
+       <property name="toolTip">
+        <string>Compare completed recipe B with a pinned baseline A or available source-event markers.</string>
+       </property>
        <property name="checked">
         <bool>false</bool>
        </property>
@@ -246,6 +261,9 @@ QLabel[analysisStatus="true"] {
      </item>
      <item>
       <widget class="QPushButton" name="navSpectrum">
+       <property name="toolTip">
+        <string>Inspect how the completed recipe B distributes signal power across frequencies for one contact.</string>
+       </property>
        <property name="checked">
         <bool>false</bool>
        </property>
@@ -344,6 +362,9 @@ QLabel[analysisStatus="true"] {
                <layout class="QHBoxLayout" name="openLayout">
                 <item>
                  <widget class="QPushButton" name="openButton">
+                  <property name="toolTip">
+                   <string>Open a session manifest or an extracellular CSV. Broadband recipe analysis requires a versioned session.</string>
+                  </property>
                   <property name="text">
                    <string>Load extracellular recording…</string>
                   </property>
@@ -358,7 +379,7 @@ QLabel[analysisStatus="true"] {
                 <item>
                  <widget class="QPushButton" name="metadataButton">
                   <property name="toolTip">
-                   <string>View the acquisition settings and source evidence for the loaded recording.</string>
+                   <string>Inspect the loaded recording’s acquisition settings, schema and source details.</string>
                   </property>
                   <property name="enabled">
                    <bool>false</bool>
@@ -413,7 +434,7 @@ QLabel[analysisStatus="true"] {
                 <item>
                  <widget class="QComboBox" name="stageCombo">
                   <property name="toolTip">
-                   <string>Broadband is before reference/filtering. Live processed is the saved output of the original Scope settings. Offline analysis always starts from broadband.</string>
+                   <string>Choose a saved signal for preview and CSV export. Offline recipes start from saved broadband.</string>
                   </property>
                   <property name="minimumWidth">
                    <number>160</number>
@@ -442,7 +463,7 @@ QLabel[analysisStatus="true"] {
                    <string notr="true">0</string>
                   </property>
                   <property name="toolTip">
-                   <string>Accepted recording index, which may start above zero. Changing the interval clears A and B.</string>
+                   <string>Enter the first accepted sample index. Changing the interval clears the completed A and B results.</string>
                   </property>
                  </widget>
                 </item>
@@ -469,6 +490,9 @@ QLabel[analysisStatus="true"] {
                 </item>
                 <item>
                  <widget class="QLineEdit" name="countEdit">
+                  <property name="toolTip">
+                   <string>Enter how many accepted samples to include from the starting index. Changing the interval clears A and B.</string>
+                  </property>
                   <property name="maximumWidth">
                    <number>85</number>
                   </property>
@@ -482,6 +506,9 @@ QLabel[analysisStatus="true"] {
                 </item>
                 <item>
                  <widget class="QPushButton" name="previewButton">
+                  <property name="toolTip">
+                   <string>Plot every available contact for the selected saved signal and sample interval.</string>
+                  </property>
                   <property name="text">
                    <string>Preview</string>
                   </property>
@@ -495,6 +522,9 @@ QLabel[analysisStatus="true"] {
                 </item>
                 <item>
                  <widget class="QPushButton" name="exportButton">
+                  <property name="toolTip">
+                   <string>Export the chosen stage and sample interval from a versioned session as CSV.</string>
+                  </property>
                   <property name="text">
                    <string>Export CSV…</string>
                   </property>
@@ -530,6 +560,9 @@ QLabel[analysisStatus="true"] {
            </item>
            <item>
             <widget class="QFrame" name="plotHost">
+             <property name="toolTip">
+              <string>Inspect the saved contact voltages in µV against model time in milliseconds.</string>
+             </property>
              <property name="analysisPanel" stdset="0">
               <bool>true</bool>
              </property>
@@ -640,7 +673,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QComboBox" name="referenceCombo">
               <property name="toolTip">
-               <string>Subtract one contact or the mean of the selected contacts from all four recorded signals.</string>
+               <string>Subtract one contact or the mean of selected contacts from each broadband trace in recipe B.</string>
               </property>
               <item>
                <property name="text">
@@ -668,6 +701,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="reference1">
+              <property name="toolTip">
+               <string>Include contact E1 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
               <property name="text">
                <string>E1</string>
               </property>
@@ -678,6 +714,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="reference2">
+              <property name="toolTip">
+               <string>Include contact E2 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
               <property name="text">
                <string>E2</string>
               </property>
@@ -688,6 +727,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="reference3">
+              <property name="toolTip">
+               <string>Include contact E3 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
               <property name="text">
                <string>E3</string>
               </property>
@@ -698,6 +740,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="reference4">
+              <property name="toolTip">
+               <string>Include contact E4 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
               <property name="text">
                <string>E4</string>
               </property>
@@ -709,7 +754,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QComboBox" name="singleReferenceCombo">
               <property name="toolTip">
-               <string>Subtract this contact from all four signals. Its own output becomes zero.</string>
+               <string>Subtract this contact from all four signals. Its own referenced signal becomes zero.</string>
               </property>
               <item>
                <property name="text">
@@ -747,7 +792,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QCheckBox" name="bandpassCheck">
               <property name="toolTip">
-               <string>Filter a fresh copy of the saved broadband. Warm-up rows after each reset are excluded from detection.</string>
+               <string>Filter signals to the chosen band. Detection skips filter warm-up samples after a reset.</string>
               </property>
               <property name="text">
                <string>Causal bandpass</string>
@@ -769,6 +814,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QLineEdit" name="lowEdit">
+              <property name="toolTip">
+               <string>Set the lower frequency cutoff in Hz for recipe B.</string>
+              </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
@@ -792,6 +840,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QLineEdit" name="highEdit">
+              <property name="toolTip">
+               <string>Set the upper frequency cutoff in Hz for recipe B.</string>
+              </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
@@ -816,7 +867,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QComboBox" name="notchCombo">
               <property name="toolTip">
-               <string>Causal notch, Q = 30. Turn off bandpass to isolate the notch effect.</string>
+               <string>Reduce interference near 50 or 60 Hz using a narrow filter.</string>
               </property>
               <item>
                <property name="text">
@@ -859,6 +910,9 @@ QLabel[analysisStatus="true"] {
        </item>
        <item>
         <widget class="QFrame" name="analysisPlotHost">
+         <property name="toolTip">
+          <string>Inspect recipe B traces and detections on the shared model-time axis.</string>
+         </property>
          <property name="analysisPanel" stdset="0">
           <bool>true</bool>
          </property>
@@ -933,7 +987,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QComboBox" name="polarityCombo">
               <property name="toolTip">
-               <string>Both applies symmetric positive and negative thresholds with one refractory timer per contact.</string>
+               <string>Choose downward, upward or both kinds of threshold crossing.</string>
               </property>
               <item>
                <property name="text">
@@ -974,7 +1028,7 @@ QLabel[analysisStatus="true"] {
                <number>85</number>
               </property>
               <property name="toolTip">
-               <string>Use a negative value for Negative, a positive value for Positive, and a positive magnitude for Both.</string>
+               <string>Enter a voltage in µV: negative for downward crossings, positive for upward, and a positive magnitude for both.</string>
               </property>
              </widget>
             </item>
@@ -1000,7 +1054,7 @@ QLabel[analysisStatus="true"] {
                <number>85</number>
               </property>
               <property name="toolTip">
-               <string>Minimum time between accepted crossings on one contact. A filter can create multiple crossings from one source waveform.</string>
+               <string>Set the minimum time in milliseconds between accepted crossings on the same contact.</string>
               </property>
              </widget>
             </item>
@@ -1020,7 +1074,7 @@ QLabel[analysisStatus="true"] {
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
               <property name="toolTip">
-               <string>The grouping window starts at the first accepted crossing. A crossing at exact expiry starts a new group.</string>
+               <string>Set the time window in milliseconds for grouping crossings after the first accepted crossing.</string>
               </property>
               <property name="text">
                <string notr="true">0.4</string>
@@ -1050,6 +1104,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="detector1">
+              <property name="toolTip">
+               <string>Include contact E1 when finding crossings and grouping detection events.</string>
+              </property>
               <property name="text">
                <string>E1</string>
               </property>
@@ -1060,6 +1117,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="detector2">
+              <property name="toolTip">
+               <string>Include contact E2 when finding crossings and grouping detection events.</string>
+              </property>
               <property name="text">
                <string>E2</string>
               </property>
@@ -1070,6 +1130,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="detector3">
+              <property name="toolTip">
+               <string>Include contact E3 when finding crossings and grouping detection events.</string>
+              </property>
               <property name="text">
                <string>E3</string>
               </property>
@@ -1080,6 +1143,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QCheckBox" name="detector4">
+              <property name="toolTip">
+               <string>Include contact E4 when finding crossings and grouping detection events.</string>
+              </property>
               <property name="text">
                <string>E4</string>
               </property>
@@ -1174,7 +1240,7 @@ QLabel[analysisStatus="true"] {
                <number>85</number>
               </property>
               <property name="toolTip">
-               <string>Duration before the grouped detection anchor. Windows crossing an interval, segment, epoch or warm-up boundary are excluded.</string>
+               <string>Set the time in milliseconds before each detection. Windows crossing a recording or warm-up boundary are excluded.</string>
               </property>
              </widget>
             </item>
@@ -1190,6 +1256,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QLineEdit" name="postEdit">
+              <property name="toolTip">
+               <string>Set the time in milliseconds after each detection. Windows must fit inside one settled block.</string>
+              </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
@@ -1223,7 +1292,7 @@ QLabel[analysisStatus="true"] {
                <number>85</number>
               </property>
               <property name="toolTip">
-               <string>Display up to this many individual windows. The mean still uses all valid selected groups.</string>
+               <string>Limit the number of individual waveforms shown. The mean uses all valid selected groups.</string>
               </property>
              </widget>
             </item>
@@ -1250,6 +1319,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QLineEdit" name="firstGroupEdit">
+              <property name="toolTip">
+               <string>Choose the first numbered detection group to include when extracting waveforms.</string>
+              </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
@@ -1273,6 +1345,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QLineEdit" name="groupCountEdit">
+              <property name="toolTip">
+               <string>Limit how many detection groups to include. Leave blank to include all remaining groups.</string>
+              </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
               </property>
@@ -1289,6 +1364,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QPushButton" name="rerunButton">
+              <property name="toolTip">
+               <string>Run recipe B again using the current settings and selected waveform windows.</string>
+              </property>
               <property name="text">
                <string>Update B waveforms</string>
               </property>
@@ -1328,6 +1406,9 @@ QLabel[analysisStatus="true"] {
        </item>
        <item>
         <widget class="QFrame" name="waveformPlotHost">
+         <property name="toolTip">
+          <string>Inspect contact voltage in µV. Time zero is the grouped detection anchor.</string>
+         </property>
          <property name="analysisPanel" stdset="0">
           <bool>true</bool>
          </property>
@@ -1400,7 +1481,11 @@ QLabel[analysisStatus="true"] {
              </widget>
             </item>
             <item>
-             <widget class="QComboBox" name="sourceCombo" />
+             <widget class="QComboBox" name="sourceCombo" >
+              <property name="toolTip">
+               <string>Choose whether to reveal inferred source launches or native emulator events when available.</string>
+              </property>
+             </widget>
             </item>
             <item>
              <spacer name="sourceEvidenceSpacer">
@@ -1435,12 +1520,15 @@ QLabel[analysisStatus="true"] {
                <number>85</number>
               </property>
               <property name="toolTip">
-               <string>Maximum timing difference for one-to-one matching. Larger tolerance can associate unrelated nearby events.</string>
+               <string>Set the maximum timing difference in milliseconds for matching events one to one.</string>
               </property>
              </widget>
             </item>
             <item>
              <widget class="QPushButton" name="matchButton">
+              <property name="toolTip">
+               <string>Recalculate agreement for the completed recipes or selected source events using the current tolerance.</string>
+              </property>
               <property name="text">
                <string>Refresh agreement</string>
               </property>
@@ -1448,6 +1536,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QPushButton" name="analysisExportButton">
+              <property name="toolTip">
+               <string>Export the completed recipes, events and analysis details. Refresh agreement after changing the matching tolerance.</string>
+              </property>
               <property name="text">
                <string>Export analysis…</string>
               </property>
@@ -1477,7 +1568,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QLineEdit" name="baselineStartEdit">
               <property name="toolTip">
-               <string>Absolute accepted sample index within the analysed interval. Choose a quiet portion of the trace.</string>
+               <string>Enter the first accepted sample index of a quiet interval within the analysed region.</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -1500,7 +1591,7 @@ QLabel[analysisStatus="true"] {
             <item>
              <widget class="QLineEdit" name="baselineCountEdit">
               <property name="toolTip">
-               <string>Choose at least two samples in one settled, contiguous block.</string>
+               <string>Enter at least two samples from one settled, uninterrupted block to measure baseline noise.</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignmentFlag::AlignCenter</set>
@@ -1554,6 +1645,9 @@ QLabel[analysisStatus="true"] {
        </item>
        <item>
         <widget class="QTableWidget" name="measurementTable">
+         <property name="toolTip">
+          <string>Inspect measurements for the completed analysis and selected quiet baseline interval.</string>
+         </property>
          <property name="selectionMode">
           <enum>QAbstractItemView::SelectionMode::NoSelection</enum>
          </property>
@@ -1639,6 +1733,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QComboBox" name="spectrumContact">
+              <property name="toolTip">
+               <string>Choose one contact for the recipe B spectrum and the baseline A spectrum when available.</string>
+              </property>
               <item>
                <property name="text">
                 <string>E1</string>
@@ -1663,6 +1760,9 @@ QLabel[analysisStatus="true"] {
             </item>
             <item>
              <widget class="QLabel" name="spectrumStatus">
+              <property name="toolTip">
+               <string>Run B on at least 0.5 s of contiguous settled samples to display power in µV²/Hz.</string>
+              </property>
               <property name="wordWrap">
                <bool>true</bool>
               </property>
@@ -1688,6 +1788,9 @@ QLabel[analysisStatus="true"] {
        </item>
        <item>
         <widget class="QFrame" name="spectrumHost">
+         <property name="toolTip">
+          <string>Inspect power spectral density in µV²/Hz against frequency in Hz.</string>
+         </property>
          <property name="analysisPanel" stdset="0">
           <bool>true</bool>
          </property>
@@ -1736,6 +1839,9 @@ QLabel[analysisStatus="true"] {
        <layout class="QHBoxLayout" name="analysisActions">
         <item>
          <widget class="QPushButton" name="runButton">
+          <property name="toolTip">
+           <string>Process the selected broadband interval, detect events and extract waveforms using the current recipe B.</string>
+          </property>
           <property name="text">
            <string>Run B · apply current settings</string>
           </property>
@@ -1749,6 +1855,9 @@ QLabel[analysisStatus="true"] {
         </item>
         <item>
          <widget class="QPushButton" name="pinButton">
+          <property name="toolTip">
+           <string>Save the completed B result as baseline A for comparison with a later run.</string>
+          </property>
           <property name="text">
            <string>Save completed B as baseline A</string>
           </property>
@@ -1777,6 +1886,9 @@ QLabel[analysisStatus="true"] {
       </item>
       <item>
        <widget class="QLabel" name="analysisSelection">
+        <property name="toolTip">
+         <string>Load a non-empty broadband session and choose a sample interval on the Recording page to run recipe B.</string>
+        </property>
         <property name="analysisStatus" stdset="0">
          <bool>true</bool>
         </property>

@@ -5,9 +5,6 @@
 #   largely reflect cellular Ca2+ clearance, not intrinsic indicator off-kinetics.
 
 GECI = {
-    # Educational default
-    "Generic"  : dict(Kd_uM=0.200, hill_n=2.0, Ind_tau_rise_ms=50.0,  Ind_tau_decay_ms=300.0,  dff_max=20.0),
-
     # Green GECIs
     # Affinity/cooperativity are well-documented; dynamic range varies by construct/assay.
     "GCaMP2"   : dict(Kd_uM=0.146, hill_n=3.8, Ind_tau_rise_ms=150.0, Ind_tau_decay_ms=1200.0, dff_max=3.9),

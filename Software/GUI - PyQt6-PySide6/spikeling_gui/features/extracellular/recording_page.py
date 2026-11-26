@@ -6,7 +6,7 @@ from threading import Thread
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import QEvent, QTimer
+from PySide6.QtCore import QEvent, QTimer, Qt
 from PySide6.QtWidgets import QButtonGroup, QFileDialog, QWidget
 
 from spikeling_gui.appearance.theme_manager import EXTRACELLULAR_CHANNEL_KEYS, theme_manager
@@ -172,6 +172,9 @@ class RecordingPage(QWidget):
         for stage in self.reader.stages:
             label = self.tr("Synthetic broadband") if stage == "broadband" else self.tr("Live processed")
             self.ui.stageCombo.addItem(label, stage)
+            tip = (self.tr("Preview or export synthetic contact voltages before referencing and filtering.")
+                   if stage == "broadband" else self.tr("Preview or export processed voltages produced by the original Scope settings."))
+            self.ui.stageCombo.setItemData(self.ui.stageCombo.count() - 1, tip, Qt.ItemDataRole.ToolTipRole)
         index = self.ui.stageCombo.findData(selected)
         if index >= 0:
             self.ui.stageCombo.setCurrentIndex(index)

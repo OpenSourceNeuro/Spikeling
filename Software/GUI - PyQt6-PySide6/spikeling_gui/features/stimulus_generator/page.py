@@ -1,5 +1,7 @@
 """Qt actions for the Stimulus Generator page."""
 
+from PySide6.QtCore import QCoreApplication, Qt
+
 from spikeling_gui.appearance.dialogs import show_popup
 from spikeling_gui.appearance.theme_manager import theme_manager
 
@@ -17,6 +19,23 @@ def ShowPage(self):
     ui.mainbody_stackedWidget.setCurrentWidget(ui.page_StimulusGenerator)
     ChangeStimulusParameter(self)
     ChangeChirpParameter(self)
+    for selector, descriptions in (
+        (ui.StimulusGenerator_Selection_comboBox, (
+            QCoreApplication.translate("StimulusGenerator", "Build a series of constant levels with optional gaps."),
+            QCoreApplication.translate("StimulusGenerator", "Build a smooth periodic wave."),
+            QCoreApplication.translate("StimulusGenerator", "Build a periodic wave with straight rising and falling segments."),
+            QCoreApplication.translate("StimulusGenerator", "Sweep frequency or ramp amplitude during an oscillation."),
+            QCoreApplication.translate("StimulusGenerator", "Draw a reproducible random sequence from two levels."),
+            QCoreApplication.translate("StimulusGenerator", "Build command-voltage steps in mV for voltage-clamp playback."),
+        )),
+        (ui.Chirp_comboBox, (
+            QCoreApplication.translate("StimulusGenerator", "Sweep frequency at a constant rate in Hz per second."),
+            QCoreApplication.translate("StimulusGenerator", "Sweep frequency by a constant ratio over equal time intervals. Both frequencies must be positive."),
+            QCoreApplication.translate("StimulusGenerator", "Keep frequency fixed and increase amplitude linearly from zero."),
+        )),
+    ):
+        for index, tip in enumerate(descriptions):
+            selector.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
 
 def ChangeStimulusParameter(self):

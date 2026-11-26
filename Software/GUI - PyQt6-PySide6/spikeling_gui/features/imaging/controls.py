@@ -3,7 +3,7 @@
 import math
 from typing import NamedTuple
 
-from PySide6.QtCore import QSignalBlocker
+from PySide6.QtCore import QCoreApplication, QSignalBlocker
 
 from spikeling_gui.features.imaging.presets import GECI
 from spikeling_gui.widgets.sliders import SliderBinding
@@ -76,6 +76,26 @@ def bind_imaging_sliders(ui):
             interval_ms=0,
         )
         toggle.toggled.connect(binding.set_active)
+        label = getattr(ui, f"{prefix}_Label")
+        title = label.text()
+        if name == "PhotoShotNoise":
+            title = QCoreApplication.translate("ImagingControls", "Photon shot noise")
+        toggle.setAccessibleName(
+            QCoreApplication.translate("ImagingControls", "{parameter} override").format(parameter=title)
+        )
+        if spec.preset_key:
+            tip = QCoreApplication.translate(
+                "ImagingControls", "Enable manual adjustment. Switch off to restore the selected indicator’s preset value."
+            )
+        elif name == "FrameRate":
+            tip = QCoreApplication.translate(
+                "ImagingControls", "Enable manual sampling. Switch off to sample once per 0.1 ms model step."
+            )
+        else:
+            tip = QCoreApplication.translate(
+                "ImagingControls", "Enable manual adjustment. Switch off to restore this control’s default value."
+            )
+        toggle.setToolTip(tip)
         bindings[name] = binding
     return bindings
 

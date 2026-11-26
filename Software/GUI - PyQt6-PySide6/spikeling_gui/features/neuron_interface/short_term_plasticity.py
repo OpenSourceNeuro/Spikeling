@@ -35,13 +35,6 @@ class SynapseSTPControl(QObject):
         self._last_sent_command = None
 
         selector.setCurrentIndex(0)
-        selector.setToolTip(self.tr(
-            "Choose how recent presynaptic spikes change this synapse's response. "
-            "The selected preset is applied when the Spikeling board connects."
-        ))
-        reset_button.setToolTip(self.tr(
-            "Clear the effects of recent spikes while keeping the current STP parameters."
-        ))
         selector.activated.connect(self._apply_selection)
         selector.currentIndexChanged.connect(self._update_buttons)
         advanced_button.clicked.connect(self._edit_parameters)
@@ -135,15 +128,18 @@ def edit_stp_settings(selector, synapse, mode, current_parameters, apply_paramet
     numeric_locale.setNumberOptions(QLocale.NumberOption.RejectGroupSeparator)
     validator.setLocale(numeric_locale)
     utilisation.setValidator(validator)
+    utilisation.setToolTip(selector.tr("Set the starting fraction of available resources used by an incoming spike."))
     form.addRow(selector.tr("Resting utilisation"), utilisation)
 
     time_fields = []
-    for label, default in (
-        (selector.tr("Facilitation time constant (ms)"), PRESETS[mode][1]),
-        (selector.tr("Resource recovery time constant (ms)"), PRESETS[mode][2]),
+    for label, default, tip in (
+        (selector.tr("Facilitation time constant (ms)"), PRESETS[mode][1],
+         selector.tr("Set how quickly spike-induced strengthening fades, in milliseconds of model time.")),
+        (selector.tr("Resource recovery time constant (ms)"), PRESETS[mode][2],
+         selector.tr("Set how quickly depleted synaptic resources recover, in milliseconds of model time.")),
     ):
         field = QLineEdit(dialog)
-        field.setToolTip(selector.tr("Time constant in milliseconds of model time."))
+        field.setToolTip(tip)
         if default:
             time_validator = QIntValidator(1, 60000, field)
             time_validator.setLocale(numeric_locale)
@@ -183,6 +179,9 @@ def edit_stp_settings(selector, synapse, mode, current_parameters, apply_paramet
     standard = QDialogButtonBox.StandardButton
     buttons = QDialogButtonBox(standard.Ok | standard.Cancel | standard.RestoreDefaults, dialog)
     buttons.button(standard.RestoreDefaults).setText(selector.tr("Restore Defaults"))
+    buttons.button(standard.RestoreDefaults).setToolTip(
+        selector.tr("Restore the preset values in this dialog. Click OK to apply them.")
+    )
     buttons.button(standard.RestoreDefaults).clicked.connect(lambda: populate(PRESETS[mode]))
     buttons.accepted.connect(save)
     buttons.rejected.connect(dialog.reject)

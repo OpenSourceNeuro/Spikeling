@@ -43,27 +43,35 @@ def installer():
     return path
 
 
-def test_catalogue_has_complete_current_injection_learning_sequence():
-    module = load_module("catalogue")
-    module.validate_catalogue()
-    assert {x.id for x in module.TUTORIALS} == {"NI-04", "EM-01", "DA-01"}
-    tutorial = module.get_tutorial("NI-04")
-    assert len(tutorial.steps) >= 10
-    assert {s.response_kind for s in tutorial.steps} >= {"predict", "observe", "explain"}
-    assert {s.completion for s in tutorial.steps} >= {
-        "board_connected", "cc_ready", "spike_seen", "recording_saved"
+def test_intro_is_separate_from_current_clamp_voltage_clamp_and_recording():
+    from spikeling_gui.features.tutorials.catalogue import get_tutorial
+
+    intro = get_tutorial("NI-04")
+    assert {step.completion for step in intro.steps} == {
+        "board_connected", "manual", "board_disconnected",
     }
-    assert any(s.confirmation and "physical" in s.instruction.lower() for s in tutorial.steps)
-    assert all(s.id.startswith("NI-04-") for s in tutorial.steps)
-    assert len({s.id for s in tutorial.steps}) == len(tutorial.steps)
+    assert all(step.panel is None for step in intro.steps)
+
+    current_clamp = get_tutorial("NI-02")
+    assert {step.completion for step in current_clamp.steps} >= {"cc_ready", "spike_seen"}
+    assert any(step.confirmation and step.completion == "cc_ready" for step in current_clamp.steps)
+    assert {step.id for step in current_clamp.steps if step.physical_cc} == {"NI-02-02", "NI-02-03"}
+
+    voltage_clamp = get_tutorial("NI-03")
+    assert any(step.target == "Spikeling_PatchClamp_MembraneModel_comboBox"
+               for step in voltage_clamp.steps)
+    assert any(step.completion == "recording_saved" for step in get_tutorial("NI-13").steps)
 
 
 def test_ui_designer_form_agrees_with_generated_class():
-    required = {"phaseLabel", "progressBar", "reflectionPrompt", "reflectionEdit",
+    required = {"progressBar",
                 "attestationCheck", "showControlButton", "manualObservationButton"}
     xml = ET.parse(FORMS / "UI_TutorialPanel.ui").getroot()
     xml_names = {w.get("name") for w in xml.iter("widget")}
     assert required <= xml_names
+    assert not {w.get("class") for w in xml.iter("widget")} & {
+        "QLineEdit", "QTextEdit", "QPlainTextEdit",
+    }
     tree = ast.parse((GENERATED / "UI_TutorialPanel.py").read_text(encoding="utf-8"))
     names = {call.args[0].value for call in ast.walk(tree)
              if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
@@ -85,8 +93,6 @@ def test_spike_detector_counts_new_crossings_without_claiming_causality():
     assert detector.count == 2
     assert not detector.observe([float("nan")])
     assert not detector.observe([])
-    assert module.response_is_substantive("Vm increased")
-    assert not module.response_is_substantive(" ")
 
 
 def test_recording_evidence_requires_new_cycle_successful_save(tmp_path):
@@ -101,7 +107,7 @@ def test_recording_evidence_requires_new_cycle_successful_save(tmp_path):
     assert evidence.observe(active=False, pending=False, path=sample, label="Stopped • Saved 12 samples")
 
 
-def test_progress_uses_versioned_local_keys_and_stores_responses(monkeypatch):
+def test_progress_uses_versioned_local_keys(monkeypatch):
     class Store:
         def __init__(self): self.values = {}
         def value(self, key, default=""): return self.values.get(key, default)
@@ -118,13 +124,9 @@ def test_progress_uses_versioned_local_keys_and_stores_responses(monkeypatch):
     saved = Store()
     p = module.TutorialProgress(saved)
     p.save_resume("NI-04", "NI-04-05")
-    p.save_response("NI-04", "NI-04-05", "A negative current should lower Vm")
     assert p.get_resume() == ("NI-04", "NI-04-05")
-    assert p.get_response("NI-04", "NI-04-05").startswith("A negative")
     p.mark_complete("NI-04")
     assert p.get_resume() is None and p.is_complete("NI-04")
-    p.save_response("NI-04", "NI-04-05", "")
-    assert p.get_response("NI-04", "NI-04-05") == ""
 
 
 def test_controller_never_writes_serial_or_starts_recording():
@@ -138,8 +140,7 @@ def test_controller_never_writes_serial_or_starts_recording():
     assert "serial_manager.write" not in source
     assert "graph.start_recording" not in source
     assert "graph.stop_recording" not in source
-    assert 'self._active.id == "NI-04" and self._step_index >= 3' in source
-    assert "recording_in_cc" in source
+    assert 'if step.physical_cc:' in source
     assert all(not (isinstance(c.func, ast.Attribute) and c.func.attr == "write") for c in calls)
 
 

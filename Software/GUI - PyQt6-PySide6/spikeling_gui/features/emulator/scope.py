@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, replace
 from math import copysign
+from time import perf_counter
 
 from PySide6.QtCore import QTimer
 import pyqtgraph as pg
@@ -19,15 +20,13 @@ from spikeling_gui.widgets.recording import style_recording_button
 
 from .models import CURRENT_TO_NA, IntrinsicPharmacology, Synapse, VoltageClamp, izhikevich
 
-# --- Speed control ---------------------------------------------------------
-# STEPS_PER_UPDATE_BY_SLIDER, REALTIME_STEPS_PER_UPDATE and GUI_TICK_MS have
-# moved to speed_model, which the hardware page shares. The old denominator
-# of 10000 was 20x the correct GUI_TICK_MS / dt = 500, so every emulator
-# speed was reported twenty times too slow.
+# The plot redraw cadence is independent of the simulation speed.
 GUI_TICK_MS = int(speed.GUI_TICK_MS)
+# Bound catch-up work after a long GUI stall or system sleep.
+MAX_ELAPSED_MS = 2 * GUI_TICK_MS
 
 # --- Display / buffering ---------------------------------------------------
-EMULATOR_SAMPLE_INTERVAL_MS = 0.1       # integration step, matches firmware dt
+EMULATOR_SAMPLE_INTERVAL_MS = speed.MODEL_DT_MS
 EMULATOR_TIME_WINDOW_MS = 5000          # rolling buffer length
 EMULATOR_TIME_WINDOW_DISPLAY_MS = 500   # initial visible x-range
 N_EMULATOR_CHANNELS = 8
@@ -177,6 +176,7 @@ def EmulatorPlot(self):
 
         self.Emulator_timer = QTimer(self)
         self.Emulator_timer.timeout.connect(lambda: UpdatePlot(self))
+        self._emulator_last_update = perf_counter()
         self.Emulator_timer.start(GUI_TICK_MS)
         return
 
@@ -261,16 +261,15 @@ def UpdatePlot(self):
     """
     Advance the emulator by one GUI tick and refresh the oscilloscope.
 
-    The speed slider indexes the ladder shared with the hardware page, so the
-    same position yields the same displayed factor on both. Fractional step
-    counts (2.5 per tick at ``x 0.005``) are carried by
-    :class:`speed_model.FractionalStepScheduler` rather than truncated, which
-    would otherwise run the model up to 20 % slow.
+    Schedule fixed model steps using elapsed wall time. Carry fractional
+    steps across redraws so Qt timer jitter does not bias playback speed.
     """
+    now = perf_counter()
+    elapsed_ms = min((now - self._emulator_last_update) * 1000.0, MAX_ELAPSED_MS)
+    self._emulator_last_update = now
     setting = speed.setting_for_index(self.ui.Emulator_Speed_slider.value())
     steps_per_update = self._emulator_step_scheduler.take(
-        setting.emulator_steps_per_tick)
-    self.ui.Emulator_Speed_value.setText(setting.label)
+        elapsed_ms * setting.factor / EMULATOR_SAMPLE_INTERVAL_MS)
 
     # --- Once-per-tick UI sampling and RNG ------------------------------
     controls = self.emulator_controls

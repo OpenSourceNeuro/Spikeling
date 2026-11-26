@@ -33,15 +33,3 @@ class TutorialProgress:
         self.store.remove(f"{PREFIX}/active_tutorial")
         self.store.remove(f"{PREFIX}/active_step")
         self.store.sync()
-
-    def save_response(self, tutorial_id: str, step_id: str, text: str) -> None:
-        """Optional free text stays in the user's local Qt settings only."""
-        key = f"{PREFIX}/{tutorial_id}/{step_id}/response"
-        if text.strip():
-            self.store.setValue(key, text)
-        else:
-            self.store.remove(key)
-        self.store.sync()
-
-    def get_response(self, tutorial_id: str, step_id: str) -> str:
-        return str(self.store.value(f"{PREFIX}/{tutorial_id}/{step_id}/response", ""))

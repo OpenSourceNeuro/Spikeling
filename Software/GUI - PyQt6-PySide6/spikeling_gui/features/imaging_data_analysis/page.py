@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QButtonGroup, QFileDialog
 from pyqtgraph.exporters import ImageExporter
 
@@ -92,8 +92,104 @@ class ImagingDataAnalysisPage(QObject):
         self.transients_view = ImagingTransientsView(self)
         self.inference_view = ImagingInferenceView(self)
         self.compare_view = ImagingCompareView(self)
+        self._configure_option_help()
         self.open_tab(0)
         theme_manager.themeChanged.connect(self.refresh_theme)
+
+    def _configure_option_help(self):
+        # Explain domain-specific choices while keeping the visible labels compact.
+        for combo, tooltips in (
+            (self.ui.ImagingAnalysis_processing_baselineMethodCombo, (
+                self.tr("Use one percentile of fluorescence over each uninterrupted segment."),
+                self.tr("Estimate a changing baseline using a moving percentile window."),
+                self.tr("Use the median fluorescence within a time window you choose."),
+            )),
+            (self.ui.ImagingAnalysis_processing_backgroundMethodCombo, (
+                self.tr("Keep the recorded detector background in the input."),
+                self.tr("Subtract the detector offset stored in acquisition metadata."),
+                self.tr("Subtract the constant background you enter."),
+            )),
+            (self.ui.ImagingAnalysis_processing_filterMethodCombo, (
+                self.tr("Keep the processed signal unsmoothed."),
+                self.tr("Smooth fluctuations by averaging nearby samples."),
+                self.tr("Smooth fluctuations by fitting a polynomial across nearby samples."),
+            )),
+            (self.ui.ImagingAnalysis_align_sourceCombo, (
+                self.tr("Align to recorded trigger onsets."),
+                self.tr("Align to upward crossings of the chosen stimulus threshold."),
+            )),
+            (self.ui.ImagingAnalysis_align_signalCombo, (
+                self.tr("Use the simulator’s recorded percent change from its resting baseline."),
+                self.tr("Use recorded fluorescence in arbitrary units."),
+                self.tr("Use percent change calculated by the Processing tab."),
+                self.tr("Use fluorescence corrected by the Processing tab, in arbitrary units."),
+            )),
+            (self.ui.ImagingAnalysis_transients_responseSourceCombo, (
+                self.tr("Detect optical events without associating them with stimulation."),
+                self.tr("Associate optical peaks with recorded trigger onsets."),
+                self.tr("Associate optical peaks with upward crossings of the stimulus threshold."),
+            )),
+            (self.ui.ImagingAnalysis_transients_signalCombo, (
+                self.tr("Detect events in the simulator’s saved ΔF/F₀ trace."),
+                self.tr("Detect events in the ΔF/F₀ calculated in Processing."),
+            )),
+            (self.ui.ImagingAnalysis_inference_signalCombo, (
+                self.tr("Fit the simulator’s saved ΔF/F₀ trace."),
+                self.tr("Fit the ΔF/F₀ calculated in Processing."),
+            )),
+            (self.ui.ImagingAnalysis_inference_modelCombo, (
+                self.tr("Fit an event response with an immediate rise followed by exponential decay."),
+                self.tr("Fit an event response with separate rise and decay time constants."),
+            )),
+            (self.ui.ImagingAnalysis_compare_sourceCombo, (
+                self.tr("Compare using the baseline saved by the simulator for each acquisition."),
+                self.tr("Estimate each baseline independently using the same percentile."),
+                self.tr("Apply the current Processing settings independently to both recordings."),
+                self.tr("Overlay raw fluorescence in arbitrary units. Subtraction is unavailable."),
+            )),
+            (self.ui.ImagingAnalysis_compare_modeCombo, (
+                self.tr("Average stimulus cycles separately, then compare the averages relative to cycle onset."),
+                self.tr("Set time zero to the start of each acquisition."),
+                self.tr("Set time zero to the first detected trigger or stimulus onset in each recording."),
+            )),
+            (self.ui.ImagingAnalysis_compare_anchorCombo, (
+                self.tr("Use recorded trigger onsets to define time zero."),
+                self.tr("Use upward stimulus crossings to define time zero."),
+            )),
+            (self.ui.ImagingAnalysis_compare_differenceDirectionCombo, (
+                self.tr("Subtract the comparison trace from the reference trace."),
+                self.tr("Subtract the reference trace from the comparison trace."),
+            )),
+        ):
+            for index, tip in enumerate(tooltips):
+                combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+
+        for tabs, tooltips in (
+            (self.ui.ImagingAnalysis_processing_resultsTabs, (
+                self.tr("Inspect the processed and original fluorescence traces."),
+                self.tr("Review frame coverage, noise estimates and processing warnings."),
+                self.tr("Set the baseline, background, drift correction and smoothing recipe."),
+            )),
+            (self.ui.ImagingAnalysis_transients_resultsTabs, (
+                self.tr("Inspect the optical signal and detected fluorescence peaks."),
+                self.tr("Review individual optical events and their measured timing and amplitude."),
+                self.tr("Set how fluorescence peaks are detected and associated with stimulation."),
+            )),
+            (self.ui.ImagingAnalysis_inference_resultsTabs, (
+                self.tr("Inspect the optical fit and estimated event activity."),
+                self.tr("Review times and amplitudes of candidate events inferred from the optical signal."),
+                self.tr("Set the fluorescence response model and the fitting controls."),
+            )),
+            (self.ui.ImagingAnalysis_compare_resultsTabs, (
+                self.tr("Inspect optical signals and any difference on the selected aligned time axis."),
+                self.tr("Review quantitative differences between the optical responses."),
+                self.tr("Inspect the two acquisition settings and comparison provenance."),
+                self.tr("Choose the optical signal, timing alignment and subtraction order."),
+            )),
+        ):
+            for index, tip in enumerate(tooltips):
+                tabs.setTabToolTip(index, tip)
+
 
     def show_page(self):
         self.ui.mainbody_stackedWidget.setCurrentWidget(self.ui.page_Imaging_DataAnalysis)
