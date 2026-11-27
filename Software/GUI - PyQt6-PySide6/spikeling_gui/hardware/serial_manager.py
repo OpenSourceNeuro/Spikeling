@@ -64,6 +64,9 @@ class SerialPortManager(QObject):
 
         super().__init__()
         self._serial_port = QSerialPort()
+        # Avoid restoring stale serial settings on disconnection.
+        if hasattr(self._serial_port, "setSettingsRestoredOnClose"):
+            self._serial_port.setSettingsRestoredOnClose(False)
         self._port_name = ""
         self._baud_rate = DEFAULT_BAUD_RATE
         self._buffer = bytearray()
