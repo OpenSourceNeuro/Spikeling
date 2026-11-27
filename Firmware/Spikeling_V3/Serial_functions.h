@@ -453,7 +453,6 @@ inline void applyNeuronParameters(float a, float b, float c, float d, float v_re
   neuron.u = neuron.b * neuron.v;
   neuron.v_out = neuron.v;
   neuron.total_current = 0.0f;
-  neuron.spike = false;
   pharmResetIntrinsic(neuron.v);
 
   // Reset clamp-related state as well, otherwise an old V-clamp / current state

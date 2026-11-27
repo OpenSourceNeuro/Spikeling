@@ -113,16 +113,16 @@ void loop() {
   Current clamp (CC) preserves the original cadence; voltage clamp (VC) skips overdue periods to avoid bursts of input sampling. 
   ====================================================================================================================================================== */
 
-  timing.current_us = micros();                                                       // Read the current microsecond timestamp from the ESP32 clock.
+  const uint32_t current_us = micros();                                                       // Read the current microsecond timestamp from the ESP32 clock.
 
-  const uint32_t elapsed_us = timing.current_us - timing.lastStep_us;                 // Compute elapsed wall-clock time since the last scheduled model step; unsigned subtraction handles timer wraparound.
+  const uint32_t elapsed_us = current_us - timing.lastStep_us;                 // Compute elapsed wall-clock time since the last scheduled model step; unsigned subtraction handles timer wraparound.
 
   if (elapsed_us >= timing.step_us) {                                                 // Execute one model step only when the configured wall-clock interval has elapsed.
     const bool wasVoltageClamp = clampMode == ClampMode::VoltageClamp;                  // Record the clamp mode before serial commands are processed in this step.
     voltageClamp.missed_wall_period = wasVoltageClamp && uint64_t(elapsed_us) >= 2ULL*timing.step_us; // Flag a missed wall-clock period in VC when at least two step intervals have elapsed.
 
     if (wasVoltageClamp) {                                                            // Use the voltage-clamp scheduling policy if the step began in VC.
-      timing.lastStep_us = timing.current_us;                                           // Resynchronise VC to the current time; do not replay overdue ADC, noise or synaptic updates in a burst.
+      timing.lastStep_us = current_us;                                           // Resynchronise VC to the current time; do not replay overdue ADC, noise or synaptic updates in a burst.
     } 
     else {                                                                            // Otherwise, use the current-clamp scheduling policy.
       timing.lastStep_us += timing.step_us;                                             // Advance the scheduled time by one interval to preserve the original CC cadence.

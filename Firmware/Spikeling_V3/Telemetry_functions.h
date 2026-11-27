@@ -170,10 +170,10 @@ inline void send_SamplePacket() {
   }
   pkt.v_q         = q_round(neuron.v_out * V_SCALE);                                            // Membrane Potential
   pkt.stim_state  = (int16_t)stim.state;                                                        // Stimulus State  
-  patch.I_for_gui = (clampMode == ClampMode::VoltageClamp)                                      // Depending on the Patch Clamp mode:
+  const float I_for_gui = (clampMode == ClampMode::VoltageClamp)                                      // Depending on the Patch Clamp mode:
                   ? patch.I_clamp                                                                 // In VC: interval-average passive clamp current (nA).
                   : neuron.total_current;                                                         // In CC: keep reporting the full injected current (command + syn + PD + noise).
-  pkt.Itot_q      = q_round(patch.I_for_gui * I_SCALE);                                         // Current In
+  pkt.Itot_q      = q_round(I_for_gui * I_SCALE);                                         // Current In
   pkt.syn1_vm_q   = q_round(syn1.Vm * SYN_V_SCALE);                                             // Synapse 1 Membrane Potential
   pkt.Isyn1_q     = q_round((clampMode == ClampMode::VoltageClamp
                     ? (pharmacology.enabled ? pharmacology.syn[0].effective_current : syn1.current) * vc::Runtime::nA_per_legacy_unit
