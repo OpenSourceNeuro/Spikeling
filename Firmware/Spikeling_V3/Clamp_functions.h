@@ -273,20 +273,11 @@ inline void update_CurrentIn() {
     return;                                                                           // Begin normal decoding only on a later update.
   }
 
-  // --- Normal bipolar decoding and slow zero-drift tracking ---
+  // --- Normal bipolar decoding using the acquired electrical zero ---
+  // Keep the accepted zero fixed while armed. A stable external DC command is
+  // indistinguishable from baseline drift without an independent idle reference.
+  // Do not use the mapping dead zone as permission to recalibrate during an experiment.
   patch.current_in_centered = float(patch.input_value) - patch.current_in_zero;              // Express the filtered external input relative to the learned zero (counts).
-
-  // Adapt the baseline only if the input is settled and both raw and filtered values remain near zero.
-  // This reduces the risk of learning a stimulus transition as a new electrical offset.
-  if (input_stable && isNearNominalCurrentInZero(patch.input_value_raw) &&            // Require stable filtered movement and proximity to nominal midscale.
-      fabsf(float(patch.input_value_raw) - patch.current_in_zero) < patch.current_in_deadzone_counts &&     // Require the raw input to be close to the learned zero too.
-      fabsf(patch.current_in_centered) < patch.current_in_deadzone_counts) {                                       // Require the filtered input to be inside the learned-zero dead zone.
-    static spikeling_timing::StepAlpha drift_alpha;
-    const float drift = drift_alpha.get(0.005f, spikeling_timing::wallStepRatio(timing.step_us));
-    patch.current_in_zero = (1.0f - drift) * patch.current_in_zero + drift * float(patch.input_value);
-
-    patch.current_in_centered = float(patch.input_value) - patch.current_in_zero;            // Recalculate displacement using the updated baseline.
-  }
 
   // Remove the mapping dead zone around the electrical zero, preserving the sign of the input.
   if (patch.current_in_centered >= patch.current_in_deadzone_counts) {

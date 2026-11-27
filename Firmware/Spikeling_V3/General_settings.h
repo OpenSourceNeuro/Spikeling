@@ -194,7 +194,7 @@ struct PatchClamp{
   // --- Current clamp and Current-In zero acquisition ---
   float       current_clamp;                                                        // CC command current from the physical knob or host (legacy model units).
   float       i_current;                                                            // External Current-In term selected for the total-current sum (zero in VC).
-  float       current_in_zero;                                                      // Learned Current-In zero level (counts); slowly tracked only for stable near-zero input.
+  float       current_in_zero;                                                      // Acquired Current-In zero (counts); held fixed once the input is armed.
   bool        current_in_ready;                                                     // True once a valid near-midscale Current-In zero has been acquired.
   uint16_t    current_in_stable_count;                                              // Number of consecutive qualifying samples during Current-In arming.
   uint16_t    current_in_prev_value;                                                // Previous rounded filtered Current-In sample (counts), used to detect stability.
@@ -234,7 +234,7 @@ inline PatchClamp patch{
   .frac                        = 0.0f,                                              // Normalised physical VC knob position, constrained to -1 to +1.
   .current_clamp               = 0.0f,                                              // CC command current from the physical knob or host (legacy model units).
   .i_current                   = 0.0f,                                              // External Current-In term selected for the total-current sum (zero in VC).
-  .current_in_zero             = 0.0f,                                              // Learned Current-In zero level (counts); slowly tracked only for stable near-zero input.
+  .current_in_zero             = 0.0f,                                              // Acquired Current-In zero (counts); held fixed once the input is armed.
   .current_in_ready            = false,                                             // Keep external Current-In neutral until valid zero acquisition.
   .current_in_stable_count     = 0,                                                 // Number of consecutive qualifying samples during Current-In arming.
   .current_in_prev_value       = 0,                                                 // Previous rounded filtered Current-In sample (counts), used to detect stability.
