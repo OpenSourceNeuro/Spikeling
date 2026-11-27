@@ -93,6 +93,34 @@ inline void init_PotFilters() {                                                 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                      Hardware initialisation                                       */
 
+// PWM startup diagnostics: one bit per physical output, independent of GPIO numbering.
+// These masks are latched for the current boot and are not part of the serial protocol.
+// A successful API call does not independently prove the electrical output voltage.
+namespace hardware_pwm {
+  enum Channel : uint8_t {
+    VmRed = 1U << 0, VmGreen = 1U << 1, VmBlue = 1U << 2,
+    StimRed = 1U << 3, StimGreen = 1U << 4, StimBlue = 1U << 5,
+    LightStimulus = 1U << 6
+  };
+  inline volatile uint8_t attach_fault_mask = 0;
+  inline volatile uint8_t zero_fault_mask = 0;
+
+  inline void recordResult(volatile uint8_t &mask, Channel channel, bool success) {
+    if (!success) mask = uint8_t(mask | uint8_t(channel));
+  }
+
+  inline void attach(uint8_t pin, Channel channel) {
+    recordResult(attach_fault_mask, channel,
+                 ledcAttach(pin, spike.ledc_Freq, spike.ledc_Resolution));
+  }
+
+  inline void recordZero(Channel channel, bool confirmed) {
+    // An unsuccessful attachment cannot establish a valid PWM zero.
+    recordResult(zero_fault_mask, channel,
+                 confirmed && !(attach_fault_mask & uint8_t(channel)));
+  }
+}
+
 inline void HardwareSettings(){                                                       // Initialise physical hardware and communication before the model loop starts.
 
 /*====================================================================================================*/
@@ -125,15 +153,17 @@ inline void HardwareSettings(){                                                 
 /*====================================================================================================*/
 /*                                     Hardware PWM configuration                                     */
 
-  ledcAttach(pins.gpio.led_r, spike.ledc_Freq, spike.ledc_Resolution);                // Attach hardware PWM to the red membrane-voltage indicator channel.
-  ledcAttach(pins.gpio.led_g, spike.ledc_Freq, spike.ledc_Resolution);                // Attach hardware PWM to the green membrane-voltage indicator channel.
-  ledcAttach(pins.gpio.led_b, spike.ledc_Freq, spike.ledc_Resolution);                // Attach hardware PWM to the blue membrane-voltage indicator channel.
+  hardware_pwm::attach_fault_mask = 0;
+  hardware_pwm::zero_fault_mask = 0;
+  hardware_pwm::attach(pins.gpio.led_r, hardware_pwm::VmRed);
+  hardware_pwm::attach(pins.gpio.led_g, hardware_pwm::VmGreen);
+  hardware_pwm::attach(pins.gpio.led_b, hardware_pwm::VmBlue);
 
-  ledcAttach(pins.gpio.led_stim_r, spike.ledc_Freq, spike.ledc_Resolution);           // Attach hardware PWM to the red stimulus-status indicator channel.
-  ledcAttach(pins.gpio.led_stim_g, spike.ledc_Freq, spike.ledc_Resolution);           // Attach hardware PWM to the green stimulus-status indicator channel.
-  ledcAttach(pins.gpio.led_stim_b, spike.ledc_Freq, spike.ledc_Resolution);           // Attach hardware PWM to the blue stimulus-status indicator channel.
+  hardware_pwm::attach(pins.gpio.led_stim_r, hardware_pwm::StimRed);
+  hardware_pwm::attach(pins.gpio.led_stim_g, hardware_pwm::StimGreen);
+  hardware_pwm::attach(pins.gpio.led_stim_b, hardware_pwm::StimBlue);
 
-  ledcAttach(pins.gpio.stim_d, spike.ledc_Freq, spike.ledc_Resolution);               // Attach hardware PWM to the light-stimulus output, independently of the RGB status indicator.
+  hardware_pwm::attach(pins.gpio.stim_d, hardware_pwm::LightStimulus);
 
 /*====================================================================================================*/
 /*                               Initial digital and PWM output states                                */
@@ -141,15 +171,16 @@ inline void HardwareSettings(){                                                 
   digitalWrite(pins.gpio.spike,      LOW);                                            // Keep the buzzer silent at startup.
   digitalWrite(pins.gpio.axon_d,     LOW);                                            // Keep the axonal output LOW to avoid reporting an unintended spike.
 
-  ledcWrite(pins.gpio.led_r,          0);                                             // Set the red membrane-voltage LED PWM duty to zero.
-  ledcWrite(pins.gpio.led_g,          0);                                             // Set the green membrane-voltage LED PWM duty to zero.
-  ledcWrite(pins.gpio.led_b,          0);                                             // Set the blue membrane-voltage LED PWM duty to zero.
+  clearIndicatorOutputs();  // Request darkness through the shared RGB cache.
+  hardware_pwm::recordZero(hardware_pwm::VmRed, spike.led_r_last == 0U);
+  hardware_pwm::recordZero(hardware_pwm::VmGreen, spike.led_g_last == 0U);
+  hardware_pwm::recordZero(hardware_pwm::VmBlue, spike.led_b_last == 0U);
+  hardware_pwm::recordZero(hardware_pwm::StimRed, spike.led_stim_r_last == 0U);
+  hardware_pwm::recordZero(hardware_pwm::StimGreen, spike.led_stim_g_last == 0U);
+  hardware_pwm::recordZero(hardware_pwm::StimBlue, spike.led_stim_b_last == 0U);
 
-  ledcWrite(pins.gpio.led_stim_r,     0);                                             // Set the red stimulus-status LED PWM duty to zero.
-  ledcWrite(pins.gpio.led_stim_g,     0);                                             // Set the green stimulus-status LED PWM duty to zero.
-  ledcWrite(pins.gpio.led_stim_b,     0);                                             // Set the blue stimulus-status LED PWM duty to zero.
-
-  ledcWrite(pins.gpio.stim_d,         0);                                             // Set the light-stimulus PWM duty to zero, disabling the light stimulus at startup.
+  // The light stimulus is independent of the RGB indicators; keep its original zero write.
+  hardware_pwm::recordZero(hardware_pwm::LightStimulus, ledcWrite(pins.gpio.stim_d, 0));
 
 /*====================================================================================================*/
 /*                              Physical button debounce initialisation                               */

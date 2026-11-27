@@ -1,6 +1,7 @@
 #pragma once     
 
 #include "General_settings.h"                              // Shared runtime and protocol state.
+#include "Telemetry_protocol.h"  // Shared telemetry scales and protocol state.
 #include "Indicator_functions.h"                           // LED and buzzer serial controls.
 #include "Clamp_functions.h"                               // Current/voltage clamp mode transitions.
 #include <SerialCommand.h>                                  // SerialCommand Library by Shyd (based on Steven Cogswell)  https://github.com/shyd/Arduino-SerialCommand
@@ -737,29 +738,22 @@ inline void Syn2STPMode() {
 
 inline void Buzzer_on(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  spike.Buzzer_enable = true;
+  setBuzzerEnabled(true);
 }
 inline void Buzzer_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  spike.Buzzer_enable = false;
-  digitalWrite(pins.gpio.spike, LOW);
+  setBuzzerEnabled(false);
 }
 
 
 
 inline void LED_on(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  spike.LED_enable = true;
+  setLedEnabled(true);
 }
 inline void LED_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  spike.LED_enable = false;
-  ledcWrite(pins.gpio.led_r, 0);
-  ledcWrite(pins.gpio.led_g, 0);
-  ledcWrite(pins.gpio.led_b, 0);
-  ledcWrite(pins.gpio.led_stim_r, 0);                                         
-  ledcWrite(pins.gpio.led_stim_g, 0);                                          
-  ledcWrite(pins.gpio.led_stim_b, 0);                                          
+  setLedEnabled(false);
 }
 
 

@@ -6,6 +6,7 @@
 
 // Pulls in: timing, stim, IC, noise, syn1, syn2, PD, pkt, scaling constants, etc.
 #include "Serial_functions.h"   // includes General_settings.h
+#include "Telemetry_protocol.h"  // SamplePacket wire layout; optional Wi-Fi path remains disabled.
 
 // -----------------------------
 // WiFi / WebSocket configuration

@@ -33,6 +33,7 @@
 #include <cstdint>                                                                    // Fixed-width integer types for ADC samples and counters.
 #include <math.h>                                                                     // Absolute value, rounding and exponential functions.
 #include "General_settings.h"                                                         // Shared clamp, neuronal, pharmacology, timing and protocol state.
+#include "Telemetry_protocol.h"  // Shared telemetry scales and protocol state.
 #include "Hardware_settings.h"                                                        // External ADC configuration and DAC scaling constants.
 
 

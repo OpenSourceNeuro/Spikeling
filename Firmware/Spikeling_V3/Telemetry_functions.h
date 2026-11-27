@@ -7,6 +7,9 @@
 
 #include "General_settings.h"
 #include <string.h>
+#include "Telemetry_protocol.h"  // Binary sample layout and negotiated VC extension.
+
+inline SamplePacket pkt;                                                            // Reusable payload buffer filled before each normal telemetry transmission.
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
 /*                                              Serial                                                   */

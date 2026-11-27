@@ -74,16 +74,25 @@ inline ButtonDebounce ledButton {                                               
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                      Indicator configuration                                         */
 
+// PWM duty codes occupy at most 16 bits; this wider sentinel cannot be a valid duty.
+inline constexpr uint32_t PWM_DUTY_UNKNOWN = UINT32_MAX;
+// Preserve the existing integer attenuation of the positive stimulus-status LED.
+inline constexpr uint16_t STIM_LED_RED_DIVISOR = 10;
+static_assert(STIM_LED_RED_DIVISOR > 0, "Stimulus red divisor must be positive");
+
 struct Spike {
   // --- Hardware PWM configuration ---
   int      ledc_Resolution;                                                               // LEDC duty resolution in bits (10 bits by default).
   int      ledc_Max;                                                                      // Maximum Vm LED duty code, normally (2^resolution - 1).
   int      ledc_Freq  = 20000;                                                            // PWM carrier frequency (Hz); 20 kHz by default.
 
-  // --- Cached membrane-voltage RGB duty values ---
-  uint16_t led_r_last;                                                                    // Last requested red-channel duty code; used to avoid redundant writes.
-  uint16_t led_g_last;                                                                    // Last requested green-channel duty code.
-  uint16_t led_b_last;                                                                    // Last requested blue-channel duty code.
+  // --- Cached, confirmed PWM duties (unknown until a successful write) ---
+  uint32_t led_r_last;
+  uint32_t led_g_last;
+  uint32_t led_b_last;
+  uint32_t led_stim_r_last;
+  uint32_t led_stim_g_last;
+  uint32_t led_stim_b_last;
 
   // --- Indicator enable flags ---
   bool     Buzzer_enable;                                                                 // Allow the model's spike indication to drive the buzzer GPIO.
@@ -94,9 +103,12 @@ inline Spike spike{                                                             
   .ledc_Resolution = 10,                                                                  // Use 1024 possible PWM duty codes (0 to 1023).
   .ledc_Max        = (1 << 10) - 1,                                                       // Maximum duty code for the default 10-bit resolution (1023).
   .ledc_Freq       = 20000,                                                               // Configure the hardware PWM carrier at 20 kHz.
-  .led_r_last      = 0,                                                                   // Assume the red Vm LED channel starts with zero duty.
-  .led_g_last      = 0,                                                                   // Assume the green Vm LED channel starts with zero duty.
-  .led_b_last      = 0,                                                                   // Assume the blue Vm LED channel starts with zero duty.
+  .led_r_last = PWM_DUTY_UNKNOWN,
+  .led_g_last = PWM_DUTY_UNKNOWN,
+  .led_b_last = PWM_DUTY_UNKNOWN,
+  .led_stim_r_last = PWM_DUTY_UNKNOWN,
+  .led_stim_g_last = PWM_DUTY_UNKNOWN,
+  .led_stim_b_last = PWM_DUTY_UNKNOWN,
   .Buzzer_enable   = true,                                                                // Enable audible spike indication by default.
   .LED_enable      = true,                                                                // Enable visual Vm and stimulus-status indication by default.
 };
@@ -180,11 +192,25 @@ static_assert(
 
 // --- Cached PWM output ---
 
-inline void setLedc(uint8_t pin, uint16_t value, uint16_t &last) {                      // Update a PWM channel only when its requested duty changes.
-  if (value != last) {                                                                    // Compare the requested duty with the cached value.
-    last = value;                                                                         // Record the new requested duty code.
-    ledcWrite(pin, value);                                                                // Apply the duty using the LEDC peripheral, not digitalWrite().
-  }
+inline void setLedc(uint8_t pin, uint16_t value, uint32_t &last) {
+  if (value == last) return;  // Confirmed unchanged duty: no peripheral call.
+  // A failed write leaves the hardware state uncertain. Retry the next request,
+  // even if that request equals the previously confirmed duty.
+  last = ledcWrite(pin, value) ? uint32_t(value) : PWM_DUTY_UNKNOWN;
+}
+
+inline void setStimulusRgbLed(uint16_t r, uint16_t g, uint16_t b) {
+  setLedc(pins.gpio.led_stim_r, r, spike.led_stim_r_last);
+  setLedc(pins.gpio.led_stim_g, g, spike.led_stim_g_last);
+  setLedc(pins.gpio.led_stim_b, b, spike.led_stim_b_last);
+}
+
+// Shared startup and disable path. A failed off-write remains eligible for retry.
+inline void clearIndicatorOutputs() {
+  setLedc(pins.gpio.led_r, 0, spike.led_r_last);
+  setLedc(pins.gpio.led_g, 0, spike.led_g_last);
+  setLedc(pins.gpio.led_b, 0, spike.led_b_last);
+  setStimulusRgbLed(0, 0, 0);
 }
 
 // --- Perceptual membrane-voltage brightness mapping ---
@@ -262,19 +288,10 @@ inline void toggleBuzzerEnabled() {                                             
   setBuzzerEnabled(!spike.Buzzer_enable);                                                 // Apply the new state through the shared enable helper.
 }
 
-inline void setLedEnabled(bool enable) {                                                // Set the enable state shared by the two RGB indicators.
-  spike.LED_enable = enable;                                                              // Store the requested enable state.
-  if (!spike.LED_enable) {                                                                // If visual indication has been disabled:
-    ledcWrite(pins.gpio.led_r, 0);                                                          // Turn off the red Vm LED PWM channel immediately.
-    ledcWrite(pins.gpio.led_g, 0);                                                          // Turn off the green Vm LED PWM channel immediately.
-    ledcWrite(pins.gpio.led_b, 0);                                                          // Turn off the blue Vm LED PWM channel immediately.
-    ledcWrite(pins.gpio.led_stim_r, 0);                                                     // Turn off the red stimulus-status LED channel.
-    ledcWrite(pins.gpio.led_stim_g, 0);                                                     // Turn off the green stimulus-status LED channel.
-    ledcWrite(pins.gpio.led_stim_b, 0);                                                     // Turn off the blue stimulus-status LED channel.
-    spike.led_r_last = 0;                                                                   // Synchronise the red Vm duty cache with the explicit zero-duty write.
-    spike.led_g_last = 0;                                                                   // Synchronise the green Vm duty cache with the explicit zero-duty write.
-    spike.led_b_last = 0;                                                                   // Synchronise the blue Vm duty cache with the explicit zero-duty write.
-  }                                                                                         // Re-enabling allows the normal rendering routines to restore the indicators.
+inline void setLedEnabled(bool enable) {
+  spike.LED_enable = enable;
+  if (!enable) clearIndicatorOutputs();  // Immediately request darkness on both RGB LEDs.
+  // Re-enabling allows the regular renderers to restore the current colours.
 }
 
 inline void toggleLedEnabled() {                                                          // Invert the current visual-indicator enable state.
@@ -349,40 +366,29 @@ inline uint32_t ledcMaxDuty() {                                                 
 // Positive stimulus: red. Negative stimulus: blue. Inactive stimulus: off.
 // The absolute stimulus magnitude is mapped linearly from 0 to 100 onto the PWM duty range.
 // Unlike the Vm LED, this indicator does not use the perceptual lightness mapping or the user colour palette.
-// The positive red channel additionally uses a fixed factor of 1/10; the negative blue channel is unscaled.
+// The positive red channel uses STIM_LED_RED_DIVISOR; the negative blue channel is unscaled.
 
-inline void update_StimulusStatusLED() {                                                // Render the current stimulus state on the separate RGB indicator.
-
-  const uint32_t maxDuty = ledcMaxDuty();                                               // Obtain the maximum duty code for the configured PWM resolution.
-
-  if (!spike.LED_enable) {                                                              // If visual indication is disabled:
-    ledcWrite(pins.gpio.led_stim_r, 0);                                                   // Force the red stimulus-status channel off.
-    ledcWrite(pins.gpio.led_stim_g, 0);                                                   // Force the green stimulus-status channel off.
-    ledcWrite(pins.gpio.led_stim_b, 0);                                                   // Force the blue stimulus-status channel off.
-    return;                                                                               // Skip stimulus colour and intensity calculations.
+inline void update_StimulusStatusLED() {
+  if (!spike.LED_enable) {
+    // Retry any failed off-write, including Vm channels whose renderer is disabled.
+    clearIndicatorOutputs();
+    return;
   }
 
-  const float signedStim = stim.state;                                                  // Read the outgoing signed stimulus state (nominal scale -100 to +100).
-
-  if (fabsf(signedStim) < 0.5f) {                                                       // Treat magnitudes below half a stimulus unit as inactive.
-    ledcWrite(pins.gpio.led_stim_r, 0);                                                   // Turn off the red channel between pulses or at negligible amplitude.
-    ledcWrite(pins.gpio.led_stim_g, 0);                                                   // Turn off the green channel.
-    ledcWrite(pins.gpio.led_stim_b, 0);                                                   // Turn off the blue channel.
-    return;                                                                               // No active stimulus to display.
+  const float signedStim = stim.state;
+  // Treat invalid display input as inactive; never convert NaN or infinity to a duty code.
+  if (!std::isfinite(signedStim) || fabsf(signedStim) < 0.5f) {
+    setStimulusRgbLed(0, 0, 0);
+    return;
   }
 
-  float mag = fabsf(signedStim);                                                        // Use the absolute magnitude for brightness, independently of polarity.
-  if (mag > 100.0f) mag = 100.0f;                                                       // Saturate the displayed magnitude at the nominal full-scale value.
-
-  const uint32_t duty = (uint32_t)lroundf((mag / 100.0f) * (float)maxDuty);             // Convert the normalised magnitude to the nearest PWM duty code.
-
-  if (signedStim > 0.0f) {                                                              // Positive stimulus: display red.
-    ledcWrite(pins.gpio.led_stim_r, duty / 10);                                           // Apply the existing red-channel attenuation (integer division by 10).
-    ledcWrite(pins.gpio.led_stim_g, 0);                                                   // Keep the green channel off.
-    ledcWrite(pins.gpio.led_stim_b, 0);                                                   // Keep the blue channel off.
-  } else {                                                                              // Negative stimulus: display blue.
-    ledcWrite(pins.gpio.led_stim_r, 0);                                                   // Keep the red channel off.
-    ledcWrite(pins.gpio.led_stim_g, 0);                                                   // Keep the green channel off.
-    ledcWrite(pins.gpio.led_stim_b, duty);                                                // Apply the full magnitude-dependent duty to the blue channel.
+  float mag = fabsf(signedStim);
+  if (mag > 100.0f) mag = 100.0f;
+  const uint32_t maxDuty = ledcMaxDuty();
+  const uint16_t duty = static_cast<uint16_t>(lroundf((mag / 100.0f) * float(maxDuty)));
+  if (signedStim > 0.0f) {
+    setStimulusRgbLed(duty / STIM_LED_RED_DIVISOR, 0, 0);
+  } else {
+    setStimulusRgbLed(0, 0, duty);
   }
 }
