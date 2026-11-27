@@ -58,6 +58,7 @@
   #include "User_settings.h"                                                          // Load user-configurable firmware settings.
 
 
+
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
 /*                                       Firmware modules                                                */ 
 
@@ -89,7 +90,7 @@
 void setup() {
   HardwareSettings();                                                                 // Initialise the board hardware and firmware settings before taking input measurements.
   calibrate_PhotodiodeBaseline();  // Measure the startup optical baseline with stimulus outputs disabled.
-  calibrate_StimulusCurrentInZero();                                                  // Measure the stimulus current-input zero offset while stimulus outputs remain neutral.
+  calibrate_CurrentInZero();                                                  // Measure the external Current-In zero offset while stimulus outputs remain neutral.
   SerialFunctions();                                                                  // Initialise the serial interface and register supported serial commands.
   pharmSeed(pharmacology.seed);                                                       // Seed the pharmacology random-number generator with the configured seed.
   pharmResetIntrinsic(neuron.v);                                                      // Reset the intrinsic pharmacology model using the initial membrane voltage.
@@ -173,7 +174,7 @@ void loop() {
 
     update_StimulusOutput();                                                          // Update the analogue and digital stimulus outputs.
     
-    update_StimulusCurrentIn();                                                       // Update the current contribution from the stimulus current input.
+    update_CurrentIn();                                                               // Decode the external Current-In signal as CC current or a VC voltage increment.
 
     update_StimulusStatusLED();                                                       // Update the stimulus RGB LED to reflect stimulus intensity and polarity.
                                                                  
@@ -188,7 +189,7 @@ void loop() {
 /*                 Membrane model selection: voltage clamp, pharmacological CC or Izhikevich CC          */
 
     if (clampMode == ClampMode::VoltageClamp) {                                       // Select the voltage-clamp backend when VC mode is active.
-      update_PassiveVoltageClamp();                                                     // Run the voltage-clamp update routine instead of the current-clamp equations.
+      update_VoltageClamp();                                                     // Run the voltage-clamp update routine instead of the current-clamp equations.
     } 
     else if (pharmacology.enabled) {                                                  // In current clamp, select the pharmacology-aware model if pharmacology is enabled.
       pharmStepIntrinsic(neuron.v, neuron.u, neuron.a, neuron.b, neuron.c, neuron.d,    // Advance the pharmacology-aware intrinsic model using the neuron state, model parameters, time step, total current and spike peak threshold. The call also passes false as its mode argument.
@@ -230,8 +231,8 @@ void loop() {
       voltageClamp.trace.mark(vc::TraceStage::Output,micros());                         // Timestamp completion of the spike-output update.
     }
 
-    send_SamplePacket();                                                              // Quantise the current sample and transmit it as a compact binary packet to the host GUI.
-    
+    send_SamplePacket();
+   
     if (voltageClamp.trace.capturing){                                                // Finalise the timing trace only if diagnostic capture is active.
       voltageClamp.trace.finish(static_cast<uint32_t>(voltageClamp.tick),voltageClamp.solve_us,micros(),timing.step_us); // Record the VC tick, solver duration, end timestamp and configured step period.
     }

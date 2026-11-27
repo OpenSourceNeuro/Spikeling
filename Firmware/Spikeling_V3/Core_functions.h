@@ -31,6 +31,7 @@ inline void writeAxonVmOutput() {
 inline void renderSpikeOutputs(bool indicateSpike) {
   neuron.v_out = indicateSpike ? neuron.Vm_peak : neuron.v;
   digitalWrite(axon.pin_digital, indicateSpike ? HIGH : LOW);
+
   if (spike.LED_enable) {
     if (indicateSpike) setSpikeRgbLedWhite();
     else setVmRgbLed(vmLedDuty(neuron.v_out));
@@ -55,16 +56,16 @@ inline void update_Noise() {
     const uint16_t noise_raw = ADC2.read(noise.pot_pin);                      // Read the physical noise knob.
     noise.pot_value = (int16_t)noise.pot_filt.update(noise_raw, timing.step_us);      // Filter the ADC reading.
 
-    if (noise.pot_value <= pot.offset) {             // Treat the bottom dead zone as zero amplitude.
+    if (noise.pot_value <= pot.deadzone_counts) {             // Treat the bottom dead zone as zero amplitude.
       noise.amp = 0.0f;
     } 
     else {
-      noise.amp = (noise.pot_value - pot.offset) * noise.pot_scaling;                         // Preserve the existing knob-to-amplitude mapping.
+      noise.amp = (noise.pot_value - pot.deadzone_counts) * noise.pot_scaling;                         // Preserve the existing knob-to-amplitude mapping.
     }
   } 
   
   else if (noise.gui_amplitude_enabled) {
-    const float knob_max_amp = (float(bits12) - float(pot.offset)) * noise.pot_scaling; // Calculate the maximum amplitude available from the physical knob.
+    const float knob_max_amp = (float(bits12) - float(pot.deadzone_counts)) * noise.pot_scaling; // Calculate the maximum amplitude available from the physical knob.
     noise.amp = (noise.gui_amp / 100.0f) * knob_max_amp; // Interpret the GUI level as a percentage of that amplitude.
 
   }
@@ -152,10 +153,10 @@ inline void update_Photodiode() {
     PD.adc = PD.pot_filt.update(PD.raw, timing.step_us);                                                        // Filtered ADC (median + IIR + deadband)
     PD.pot_value = (int16_t)((int32_t)PD.adc - (int32_t)pot.half_range);                        // Center to -2048..+2047
     
-    if (PD.pot_value >= pot.offset){                                                            // If PD potentiometer value is above the offset:
-        PD.gain = (PD.pot_value - pot.offset) * PD.pot_scaling;                                   // Generates gain value from the reading, subtracts the offset and scales it from parameters
-    }else if (PD.pot_value <= -pot.offset){                                                     // If PD potentiometer value is below the offset:
-      PD.gain = (PD.pot_value + pot.offset) * PD.pot_scaling;                                     // Generates gain value from the reading, add the offset and scales it from parameters
+    if (PD.pot_value >= pot.deadzone_counts){                                                            // If PD potentiometer value is above the offset:
+        PD.gain = (PD.pot_value - pot.deadzone_counts) * PD.pot_scaling;                                   // Generates gain value from the reading, subtracts the offset and scales it from parameters
+    }else if (PD.pot_value <= -pot.deadzone_counts){                                                     // If PD potentiometer value is below the offset:
+      PD.gain = (PD.pot_value + pot.deadzone_counts) * PD.pot_scaling;                                     // Generates gain value from the reading, add the offset and scales it from parameters
     }else{                                                                                      // If PD potentiometer value is within offset range:
       PD.gain = 0.0f;                                                                             // Set PD Gain to 0
     }
@@ -208,10 +209,10 @@ inline void update_Synapse(Synapse &syn, float defaultDecay) {
     syn.pot_raw_filter = syn.pot_filt.update(syn.pot_raw, timing.step_us);                                      // Filtered ADC (median + IIR + deadband)
     syn.pot_value = (int16_t)((int32_t)syn.pot_raw_filter - (int32_t)pot.half_range);           // Center to -2048..+2047
     
-    if (syn.pot_value >= pot.offset){                                                           // If the Synaptic Gain is above offset:
-      syn.gain = (syn.pot_value - pot.offset) * syn.pot_scaling;                                  // Generates Synaptic Amplification 1 from the reading, substracts the offset and scales it from parameters
-    }else if (syn.pot_value <= -pot.offset){                                                    // If the Synaptic Gain is below offset:
-      syn.gain = (syn.pot_value + pot.offset) * syn.pot_scaling;                                  // Generates Synaptic Amplification from the reading, adds the offset and scales it from parameters
+    if (syn.pot_value >= pot.deadzone_counts){                                                           // If the Synaptic Gain is above offset:
+      syn.gain = (syn.pot_value - pot.deadzone_counts) * syn.pot_scaling;                                  // Generates Synaptic Amplification 1 from the reading, substracts the offset and scales it from parameters
+    }else if (syn.pot_value <= -pot.deadzone_counts){                                                    // If the Synaptic Gain is below offset:
+      syn.gain = (syn.pot_value + pot.deadzone_counts) * syn.pot_scaling;                                  // Generates Synaptic Amplification from the reading, adds the offset and scales it from parameters
     }else{                                                                                      // If the Synaptic Gain is within offset range:
       syn.gain = 0.0f;                                                                            // Set Synaptic Amplication to 0
     }

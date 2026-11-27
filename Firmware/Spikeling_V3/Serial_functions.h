@@ -457,7 +457,6 @@ inline void applyNeuronParameters(float a, float b, float c, float d, float v_re
 
   // Reset clamp-related state as well, otherwise an old V-clamp / current state
   // can make it look as if the model immediately reverted or became unstable.
-  patch.e_int = 0.0f;
   patch.I_clamp = 0.0f;
 
   if (clampMode == ClampMode::VoltageClamp) {
@@ -617,7 +616,6 @@ inline void VSpan_set() {
 }
 inline void VClampReset() {
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  patch.e_int = 0;
   patch.I_clamp = 0;
   voltageClamp.reset(neuron.v);
   voltageClamp.source = vc::Source::Hardware;

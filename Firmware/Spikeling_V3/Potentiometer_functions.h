@@ -20,7 +20,7 @@
   Note         :
     Filter initialisation is performed in Hardware_functions.h. A filter reset seeds its history from
     the present ADC reading; it does not redefine the electrical midpoint or calibrate a zero offset.
-    The mapping dead zone (pot.offset) is separate from the filter deadband and is applied by the
+    The physical mapping dead zone (pot.deadzone_counts) is separate from the filter deadband and is applied by the
     calling modules. GUI overrides select the command source without changing the filter algorithm.
 
   ---------------------------------------------------------------------------------------------------------
@@ -123,13 +123,13 @@ struct PotFilter {                                                              
 
 // The mapping dead zone and midpoint are distinct from the per-knob temporal filtering above.
 // Bipolar controls subtract the midpoint before applying the central dead zone. Noise uses a
-// unipolar mapping with a dead zone at the bottom of the range. The offset is also reused by
-// the Current-In processing code. It is not a measured startup zero correction.
+// unipolar mapping with a dead zone at the bottom of the range. Current-In has its own independent dead-zone threshold.
+// Neither threshold is a measured startup zero correction.
 
 struct Potentiometer {                                                                // Shared mapping parameters, filter defaults and physical-control flags.
-  int      offset;                                                                      // Mapping dead-zone threshold in ADC counts; also used by Current-In processing.
+  int      deadzone_counts;                                                                      // Physical knob mapping dead-zone threshold in ADC counts.
   int      half_range;                                                                  // Nominal 12-bit ADC midpoint (2048); centred range is -2048 to +2047 counts.
-  float    alpha_pot;                                                                   // Default IIR coefficient shared by the physical knob filters.
+  float    alpha_pot;                                                                   // Reference IIR coefficient at a 2 ms wall-clock interval.
   uint16_t deadband_detent;                                                             // Output deadband for centre-detent controls (ADC counts).
   uint16_t deadband_smooth;                                                             // Output deadband for the smooth noise-amplitude control (ADC counts).
 
@@ -145,9 +145,9 @@ struct Potentiometer {                                                          
 // Synapse gain control-selection flags are stored separately in the individual synapse states.
 
 inline Potentiometer pot = {                                                          // Single shared settings instance used by the firmware.
-  .offset                = bits12/15,                                                   // 273 ADC counts with 12-bit conversion; sets the mapping dead-zone threshold.
+  .deadzone_counts                = bits12/15,                                                   // 273 ADC counts with 12-bit conversion; sets the mapping dead-zone threshold.
   .half_range            = (bits12 + 1) / 2,                                            // 2048 ADC counts; fixed nominal midpoint for bipolar controls.
-  .alpha_pot             = 0.20f,                                                       // Move 20% towards the median input at each IIR update.
+  .alpha_pot             = 0.20f,                                                       // Move 20% towards the median at the reference 2 ms interval.
   .deadband_detent       = 6,                                                           // Accept changes of at least 6 counts on centre-detent controls.
   .deadband_smooth       = 2,                                                           // Accept changes of at least 2 counts on the smooth noise control.
   .use_patch_pot         = true,                                                        // Enable the physical patch command knob at startup.

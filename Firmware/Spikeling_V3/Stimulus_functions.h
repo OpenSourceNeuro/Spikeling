@@ -22,12 +22,12 @@ inline void update_StimulusOutput() {
       stim.strPot_f = stim.strPot_filt.filt_f;                                                    // Keep float accumulator (debug / legacy)
       stim.strPot_centered = stim.strPot - pot.half_range;                                        // Center the potentiometer around 0
       
-      if (stim.strPot_centered >= pot.offset) {                                                   // If the Stimulus Strength is above offset:
-        stim.strPot_adj  = stim.strPot_centered - pot.offset;                                       // Remove the positive dead-zone
+      if (stim.strPot_centered >= pot.deadzone_counts) {                                                   // If the Stimulus Strength is above offset:
+        stim.strPot_adj  = stim.strPot_centered - pot.deadzone_counts;                                       // Remove the positive dead-zone
         stim.str_digital = (int16_t)lroundf(stim.strPot_adj * stim.str_digitalMap);                 // Maps this value from -100 to 100 that will correspond to the digital (LED output) stimulus strength %
         stim.str_analog  = (int16_t)lroundf(stim.strPot_adj * stim.str_analogMap);                  // Maps this value from 0 to 100 that will correspond to the analog (Input Current) stimulus strength %
-      } else if (stim.strPot_centered <= -pot.offset) {                                           // If the Stimulus Strength is below offset:
-        stim.strPot_adj  = stim.strPot_centered + pot.offset;                                       // Remove the negative dead-zone
+      } else if (stim.strPot_centered <= -pot.deadzone_counts) {                                           // If the Stimulus Strength is below offset:
+        stim.strPot_adj  = stim.strPot_centered + pot.deadzone_counts;                                       // Remove the negative dead-zone
         stim.str_digital = (int16_t)lroundf(stim.strPot_adj * stim.str_digitalMap);                 // Maps this value from -100 to 100 that will correspond to the digital (LED output) stimulus strength %
         stim.str_analog  = (int16_t)lroundf(stim.strPot_adj * stim.str_analogMap);                  // Maps this value from 0 to 100 that will correspond to the analog (Input Current) stimulus strength %
       } else {                                                                                    // If the Stimulus Strength is within offset range:
@@ -52,14 +52,14 @@ inline void update_StimulusOutput() {
       stim.freqPot_f = stim.freqPot_filt.filt_f;                                                // Convert filtered float to an integer ADC count (0..4095)
       stim.freqPot_centered = stim.freqPot - pot.half_range;                                    // Center the potentiometer around 0
 
-      stim.denom = float(pot.half_range - pot.offset);                                          // Usable half-span outside dead-zone
+      stim.denom = float(pot.half_range - pot.deadzone_counts);                                          // Usable half-span outside dead-zone
       stim.freq_map_full = 100.0f / ((stim.denom > 1.0f) ? stim.denom : 1.0f);                  // Prevent divide-by-zero if offset is mis-set
 
-      if (stim.freqPot_centered >= pot.offset) {                                                // If the Stimulus Frequency is above offset:
-        stim.freqPot_adj = stim.freqPot_centered - pot.offset;                                    // Remove the positive dead-zone
+      if (stim.freqPot_centered >= pot.deadzone_counts) {                                                // If the Stimulus Frequency is above offset:
+        stim.freqPot_adj = stim.freqPot_centered - pot.deadzone_counts;                                    // Remove the positive dead-zone
         stim.freq = (int16_t)lroundf(-stim.freqPot_adj * stim.freq_map_full);                     // Maps this value from 100 to -100
-      } else if (stim.freqPot_centered <= -pot.offset) {                                        // If the Stimulus Frequency is below offset:
-        stim.freqPot_adj = stim.freqPot_centered + pot.offset;                                    // Remove the negative dead-zone
+      } else if (stim.freqPot_centered <= -pot.deadzone_counts) {                                        // If the Stimulus Frequency is below offset:
+        stim.freqPot_adj = stim.freqPot_centered + pot.deadzone_counts;                                    // Remove the negative dead-zone
         stim.freq = (int16_t)lroundf(-stim.freqPot_adj * stim.freq_map_full);                     // Maps this value from 100 to -100
       } else {                                                                                  // If the Stimulus Frequency is within offset range:
         stim.freqPot_adj = 0;                                                                     // Zero adjusted value in the dead-zone

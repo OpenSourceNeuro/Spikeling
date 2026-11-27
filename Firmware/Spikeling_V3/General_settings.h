@@ -179,13 +179,14 @@ struct PatchClamp{
   float       alpha_in;                                                             // Dimensionless Current-In IIR coefficient (0 to 1).
   float       input_scaling;                                                        // CC conversion from dead-zone-adjusted Current-In counts to legacy current units.
   float       current_input;                                                        // External Current-In contribution in CC (model current units); zero in VC.
+  float       current_in_centered;                                                         // External Current-In reading relative to its learned zero (counts; not the patch knob).
+  int         current_in_deadzone_counts;  // External Current-In dead zone, independent of the physical knobs.
+  float       current_in_adjusted;                                                              // External Current-In counts after removal of the mapping dead zone.
 
   // --- Physical patch potentiometer and mapping state ---
   uint8_t     pot_pin;                                                              // ADC1 channel for the front-panel patch command knob.
   PotFilter   pot_filt;                                                             // Independent median/IIR/deadband filter for the physical patch knob.
-  float       pot_centered;                                                         // External Current-In reading relative to its learned zero (counts; not the patch knob).
   float       pot_value;                                                            // Centred physical patch knob value (counts); adjusted in place for the VC dead zone.
-  float       pot_adj;                                                              // External Current-In counts after removal of the mapping dead zone.
   float       pot_scaling;                                                          // CC physical knob gain (legacy current units per adjusted ADC count).
   float       denom;                                                                // Effective VC knob half-range after the mapping dead zone (counts).
   float       frac;                                                                 // Normalised physical VC knob position, constrained to -1 to +1.
@@ -208,13 +209,8 @@ struct PatchClamp{
   float       i_command;                                                            // Primary CC command term for the current sum (legacy units; zero in VC).
   float       magnitude;                                                            // Magnitude of the mapped external Current-In voltage step before applying its sign (mV).
 
-  // --- Legacy PI fields and recorded clamp current ---
-  float       Kp;                                                                   // Legacy proportional gain; not the active equivalent-circuit solver coefficient.
-  float       Ki;                                                                   // Legacy integral gain; not the active equivalent-circuit solver coefficient.
-  float       e_int;                                                                // Legacy accumulated voltage error state, reset during mode transitions.
+  // --- Recorded clamp current ---
   float       I_clamp;                                                              // Recorded clamp current (nA), supplied by the current VC backend.
-  float       I_min;                                                                // Legacy PI lower compliance field; distinct from the runtime VC solver limits.
-  float       I_max;                                                                // Legacy PI upper compliance field; distinct from the runtime VC solver limits.
 
   // --- Current reported to GUI ---
   float       I_for_gui;                                                            // Telemetry current: total CC input in model units, or recorded VC clamp current in nA.
@@ -228,10 +224,11 @@ inline PatchClamp patch{
   .alpha_in                    = 0.25f,                                             // IIR accepts 25% of the remaining input difference per update.
   .input_scaling               = 0.1f,                                              // Map each adjusted count to 0.1 legacy current units in CC.
   .current_input               = 0.0f,                                              // External Current-In contribution in CC (model current units); zero in VC.
+  .current_in_centered                = 0.0f,                                              // External Current-In reading relative to its learned zero (counts; not the patch knob).
+  .current_in_deadzone_counts = bits12 / 15,  // Preserve the existing 273-count threshold.
+  .current_in_adjusted                     = 0.0f,                                              // External Current-In counts after removal of the mapping dead zone.
   .pot_pin                     = pins.adc1.current_in_pot,                          // ADC1 channel for the front-panel patch command knob.
-  .pot_centered                = 0.0f,                                              // External Current-In reading relative to its learned zero (counts; not the patch knob).
   .pot_value                   = 0.0f,                                              // Centred physical patch knob value (counts); adjusted in place for the VC dead zone.
-  .pot_adj                     = 0.0f,                                              // External Current-In counts after removal of the mapping dead zone.
   .pot_scaling                 = 1.0f / (bits12/200.0f),                            // Preserve the existing physical knob-to-current gain.
   .denom                       = 0.0f,                                              // Effective VC knob half-range after the mapping dead zone (counts).
   .frac                        = 0.0f,                                              // Normalised physical VC knob position, constrained to -1 to +1.
@@ -249,42 +246,11 @@ inline PatchClamp patch{
   .v_step_max                  = 70.0f,                                             // Maximum magnitude of the external Current-In voltage step (mV).
   .i_command                   = 0.0f,                                              // Primary CC command term for the current sum (legacy units; zero in VC).
   .magnitude                   = 0.0f,                                              // Magnitude of the mapped external Current-In voltage step before applying its sign (mV).
-  .Kp                          = 7.5f,                                              // Legacy proportional gain; not the active equivalent-circuit solver coefficient.
-  .Ki                          = 0.10f,                                             // Legacy integral gain; not the active equivalent-circuit solver coefficient.
-  .e_int                       = 0.0f,                                              // Legacy accumulated voltage error state, reset during mode transitions.
   .I_clamp                     = 0.0f,                                              // Recorded clamp current (nA), supplied by the current VC backend.
-  .I_min                       = -200.0f,                                           // Preserve legacy lower compliance default; not a new VC limit.
-  .I_max                       = 300.0f,                                            // Preserve legacy upper compliance default; not a new VC limit.
   .I_for_gui                   = 0.0f                                               // Telemetry current: total CC input in model units, or recorded VC clamp current in nA.
 };
 
 
-  // --- Legacy PI controller state (retained for compatibility) ---
-struct Integrator {
-  float       e;                                                                    // Legacy voltage error (command minus measured voltage).
-  float       p;                                                                    // Legacy proportional contribution to the PI output.
-  float       i_hold;                                                               // Legacy held/candidate integral contribution.
-  float       i_final;                                                              // Legacy final integral contribution.
-  float       out_unsat_hold;                                                       // Legacy candidate unsaturated PI output.
-  float       out_unsat;                                                            // Legacy unsaturated PI output.
-  float       out_sat;                                                              // Legacy compliance-limited PI output.
-  bool        saturated_high;                                                       // Legacy upper saturation flag.
-  bool        saturated_low;                                                        // Legacy lower saturation flag.
-  bool        allow_integrate;                                                      // Legacy anti-windup integration-permission flag.
-};
-
-inline Integrator pi {
-  .e                           = 0.0f,                                              // Legacy voltage error (command minus measured voltage).
-  .p                           = 0.0f,                                              // Legacy proportional contribution to the PI output.
-  .i_hold                      = 0.0f,                                              // Legacy held/candidate integral contribution.
-  .i_final                     = 0.0f,                                              // Legacy final integral contribution.
-  .out_unsat_hold              = 0.0f,                                              // Legacy candidate unsaturated PI output.
-  .out_unsat                   = 0.0f,                                              // Legacy unsaturated PI output.
-  .out_sat                     = 0.0f,                                              // Legacy compliance-limited PI output.
-  .saturated_high              = false,                                             // Legacy upper saturation flag.
-  .saturated_low               = false,                                             // Legacy lower saturation flag.
-  .allow_integrate             = false                                              // Legacy anti-windup integration-permission flag.
-};
 
 inline vc::Runtime voltageClamp;                                                    // Runtime for passive/active VC, commands, solver samples, limits and diagnostics.
 
@@ -584,9 +550,9 @@ inline Stimulus stim{
   .strPot_f                    = bits12 * 0.5f,                                     // Initial mirrored accumulator near midscale; real filter seeded at startup.
   .strPot_centered             = 0,                                                 // Strength knob code relative to midscale (-2048 to +2047 counts).
   .strPot_adj                  = 0,                                                 // Centred strength count after removal of the mapping dead zone.
-  .str_digitalMap              = 100.0f / ((bits12 / 2) - pot.offset),              // Scale from adjusted ADC counts to signed light-strength command (%).
+  .str_digitalMap              = 100.0f / ((bits12 / 2) - pot.deadzone_counts),              // Scale from adjusted ADC counts to signed light-strength command (%).
   .str_digital                 = 0,                                                 // Signed light-strength command; only positive values produce light PWM.
-  .str_analogMap               = 100.0f / ((bits12 / 2) - pot.offset),              // Scale from adjusted ADC counts to signed analogue-strength command (%).
+  .str_analogMap               = 100.0f / ((bits12 / 2) - pot.deadzone_counts),              // Scale from adjusted ADC counts to signed analogue-strength command (%).
   .str_analog                  = 0,                                                 // Signed analogue stimulus strength (nominally -100 to +100 percent).
   .str_analog_min              = 5,                                                 // Activate analogue stimulus for magnitude at least 5 percentage points.
   .freqPot_raw                 = 0,                                                 // Raw frequency knob ADC reading (0 to 4095 counts).

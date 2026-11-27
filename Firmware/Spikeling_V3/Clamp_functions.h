@@ -44,7 +44,8 @@
 // A learned zero is accepted only near nominal midscale. Runtime acquisition also requires stability.
 constexpr uint16_t current_in_nominal_zero  = (bits12 + 1) / 2;                       // Nominal zero: ADC code 2048 for the 12-bit converter.
 constexpr uint16_t current_in_stable_delta  = 8;                                      // Maximum absolute change between successive filtered samples (ADC counts).
-constexpr uint16_t current_in_arm_samples   = 50;                                     // Consecutive qualifying updates required to arm Current-In (about 100 ms at the default 2 ms cadence).
+constexpr uint32_t current_in_arm_us = 100000U;  // Require 100 ms of qualifying observations.
+constexpr uint32_t current_in_max_gap_us = 20000U;  // Reject long gaps without ADC observations.
 
 
 
@@ -67,8 +68,6 @@ inline void setClampMode(ClampMode m) {
   pharmacology.intrinsic.verified_event = false;                                      // Discard a previously latched verified spike event.
   pharmacology.intrinsic.armed = true;                                                // Allow subsequent valid spike detection, subject to output rearming.
   pharmacology.intrinsic.failed_passive = false;                                      // Clear the failed-upstroke/passive-event flag.
-
-  patch.e_int   = 0.0f;                                                               // Clear retained legacy PI integral state.
   patch.I_clamp = 0.0f;                                                               // Clear the previously reported clamp current (nA).
 
   // --- Enter voltage clamp ---
@@ -114,15 +113,15 @@ inline void update_PatchInput() {
     patch.pot_value = float((int32_t)pot_adc - (int32_t)pot.half_range);              // Centre the ADC code around 2048 (-2048 to +2047 counts).
 
     // Remove the central mapping dead zone, maintaining continuity at both boundaries.
-    if (patch.pot_value >= pot.offset) {                                              // Positive displacement outside the neutral region.
-      patch.pot_value -= pot.offset;                                                  // Subtract the positive dead-zone boundary.
-    } else if (patch.pot_value <= -pot.offset) {                                      // Negative displacement outside the neutral region.
-      patch.pot_value += pot.offset;                                                  // Add the negative dead-zone magnitude.
+    if (patch.pot_value >= pot.deadzone_counts) {                                              // Positive displacement outside the neutral region.
+      patch.pot_value -= pot.deadzone_counts;                                                  // Subtract the positive dead-zone boundary.
+    } else if (patch.pot_value <= -pot.deadzone_counts) {                                      // Negative displacement outside the neutral region.
+      patch.pot_value += pot.deadzone_counts;                                                  // Add the negative dead-zone magnitude.
     } else {                                                                          // Position lies inside the neutral region.
       patch.pot_value = 0.0f;                                                         // Select exactly zero displacement from the holding baseline.
     }
 
-    patch.denom = float(pot.half_range - pot.offset);                                 // Nominal usable half-span after removing the mapping dead zone (counts).
+    patch.denom = float(pot.half_range - pot.deadzone_counts);                                 // Nominal usable half-span after removing the mapping dead zone (counts).
     patch.frac = (patch.denom > 1.0f) ? (patch.pot_value / patch.denom) : 0.0f;       // Normalise the displacement; avoid dividing by an invalid or tiny span.
     patch.frac = constrain(patch.frac, -1.0f, 1.0f);                                  // Bound the dimensionless knob position to [-1, +1].
 
@@ -138,10 +137,10 @@ inline void update_PatchInput() {
     const uint16_t pot_adc = patch.pot_filt.update(pot_raw, timing.step_us);                          // Apply the same independent physical-knob filter.
     patch.pot_value = float((int32_t)pot_adc - (int32_t)pot.half_range);              // Centre the filtered reading around the nominal midpoint (counts).
 
-    if (patch.pot_value >= pot.offset) {                                              // Positive displacement beyond the dead zone.
-      patch.current_clamp = (patch.pot_value - pot.offset) * patch.pot_scaling;       // Positive injected current in legacy model units.
-    } else if (patch.pot_value <= -pot.offset) {                                      // Negative displacement beyond the dead zone.
-      patch.current_clamp = (patch.pot_value + pot.offset) * patch.pot_scaling;       // Negative injected current in legacy model units.
+    if (patch.pot_value >= pot.deadzone_counts) {                                              // Positive displacement beyond the dead zone.
+      patch.current_clamp = (patch.pot_value - pot.deadzone_counts) * patch.pot_scaling;       // Positive injected current in legacy model units.
+    } else if (patch.pot_value <= -pot.deadzone_counts) {                                      // Negative displacement beyond the dead zone.
+      patch.current_clamp = (patch.pot_value + pot.deadzone_counts) * patch.pot_scaling;       // Negative injected current in legacy model units.
     } else {                                                                          // Physical knob within its neutral region.
       patch.current_clamp = 0.0f;                                                     // Command no injection from the knob.
     }
@@ -154,13 +153,13 @@ inline void update_PatchInput() {
 /*                                 External Current-In zero calibration                                 */
 
 inline bool isNearNominalCurrentInZero(float counts) {
-  return fabsf(counts - current_in_nominal_zero) < pot.offset;                        // Accept only ADC values strictly within the nominal midscale dead zone.
+  return fabsf(counts - current_in_nominal_zero) < patch.current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal midscale dead zone.
 }
 
 // Perform a startup zero measurement with the stimulus output idle. Do not adopt a large external
 // command or out-of-range disconnected input as zero. Near-midscale values alone do not establish
 // that an external source is absent; the measurement assumes a genuinely neutral input.
-inline void calibrate_StimulusCurrentInZero() {
+inline void calibrate_CurrentInZero() {
 
   const int n = 256;                                                                  // Number of ADC samples in the startup zero estimate.
   uint32_t acc = 0;                                                                   // Accumulate the raw samples without overflowing a 16-bit value.
@@ -180,10 +179,10 @@ inline void calibrate_StimulusCurrentInZero() {
 }
 
 // While no valid external-input zero exists, suppress its effect in either clamp mode.
-inline void neutralise_StimulusCurrentIn() {
+inline void neutralise_CurrentIn() {
 
-  patch.pot_centered  = 0.0f;                                                         // Clear the external-input displacement relative to zero (not the knob position).
-  patch.pot_adj       = 0.0f;                                                         // Clear the external-input displacement after dead-zone removal.
+  patch.current_in_centered  = 0.0f;                                                         // Clear the external-input displacement relative to zero (not the knob position).
+  patch.current_in_adjusted       = 0.0f;                                                         // Clear the external-input displacement after dead-zone removal.
   patch.current_input = 0.0f;                                                         // Suppress the external CC current contribution.
 
   if (clampMode == ClampMode::VoltageClamp) {
@@ -200,7 +199,7 @@ inline void neutralise_StimulusCurrentIn() {
 // Current-In is the analogue input connector; a physical loopback from Stimulus-Out is one possible
 // source. In CC its decoded value is an injected current, whereas in VC it adds a voltage step to
 // the holding command. It must not be counted as both a voltage step and an injected current.
-inline void update_StimulusCurrentIn() {
+inline void update_CurrentIn() {
 
   // --- Acquire and filter the external analogue input ---
   patch.input_value_raw = ADC1.read(patch.pin);                                       // Acquire a raw 12-bit ADC sample from Current-In.
@@ -222,25 +221,42 @@ inline void update_StimulusCurrentIn() {
   patch.current_in_prev_value = patch.input_value;                                    // Save this filtered sample for the next update's stability test.
 
   // --- Acquire a valid zero after unsuccessful startup calibration ---
-  // Require consecutive stable updates with both raw and filtered values near nominal midscale.
+  // Require stable observations spanning 100 ms, with raw and filtered values near nominal midscale.
   // Checking the raw value as well reduces false arming while the IIR passes through midscale.
   // This is an acquisition gate, not a general cable-disconnect detector once the input is armed.
   if (!patch.current_in_ready) {
+    // Keep the Phase 1 PatchClamp layout and use the existing count as a sequence marker.
+    static uint32_t started_us = 0U;
+    static uint32_t last_us = 0U;
+    static uint32_t acquisition_step_us = 0U;
 
     if (input_stable && isNearNominalCurrentInZero(patch.input_value_raw) &&          // Require bounded filtered movement and a raw near-zero reading.
         isNearNominalCurrentInZero(patch.input_value)) {                              // The filtered signal must also be within the nominal dead zone.
 
-      if (patch.current_in_stable_count == 0) {                                       // First qualifying sample in a new acquisition sequence.
+      const uint32_t now_us = micros();  // Timestamp only an eligible observation.
+      const uint32_t step_us = timing.step_us;
+      // Bound before doubling, to avoid overflow. Allow jitter but not long blind gaps.
+      const uint32_t gap_limit_us = step_us >= current_in_max_gap_us / 2U
+          ? current_in_max_gap_us : (step_us <= 2000U ? 4000U : 2U * step_us);
+      if (patch.current_in_stable_count == 0 ||
+          acquisition_step_us != step_us || uint32_t(now_us - last_us) > gap_limit_us) {
+        patch.current_in_stable_count = 0;
+        started_us = now_us;
+        acquisition_step_us = step_us;
         patch.current_in_candidate_zero = (float)patch.input_value;                   // Seed the provisional zero directly from the filtered reading.
       } else {
-        patch.current_in_candidate_zero =                                             // Refine the provisional baseline with a slow IIR (alpha = 0.05 per qualifying update).
-          0.95f * patch.current_in_candidate_zero +                                   // Retain 95% of the previous estimate.
-          0.05f * (float)patch.input_value;                                           // Incorporate 5% of the new filtered reading.
+        // Cache against the configured cadence, NOT the jittering measured interval.
+        // At the reference 2 ms cadence the original 0.05 coefficient is retained.
+        static spikeling_timing::StepAlpha candidate_alpha;
+        const float weight = candidate_alpha.get(0.05f, spikeling_timing::wallStepRatio(step_us));
+        patch.current_in_candidate_zero = (1.0f - weight) * patch.current_in_candidate_zero +
+                                           weight * float(patch.input_value);
       }
 
-      patch.current_in_stable_count++;                                                // Count consecutive qualifying updates.
+      last_us = now_us;  // Update after every qualifying observation.
+      if (patch.current_in_stable_count < UINT16_MAX) ++patch.current_in_stable_count;
 
-      if (patch.current_in_stable_count >= current_in_arm_samples) {                  // Accept the estimate only after 50 consecutive updates by default.
+      if (patch.current_in_stable_count >= 2U && uint32_t(now_us - started_us) >= current_in_arm_us) {
         patch.current_in_zero = patch.current_in_candidate_zero;                      // Commit the provisional zero as the electrical reference.
         patch.input_value_f   = patch.current_in_zero;                                // Re-anchor the IIR accumulator to the accepted zero.
         patch.input_value     = (uint16_t)lroundf(patch.current_in_zero);             // Seed the rounded filtered ADC code at the new baseline.
@@ -253,39 +269,39 @@ inline void update_StimulusCurrentIn() {
       patch.current_in_candidate_zero = (float)patch.input_value;                     // Reset the provisional estimate while waiting for the next qualifying sample.
     }
 
-    neutralise_StimulusCurrentIn();                                                   // Keep Current-In neutral even on the update that first arms the input.
+    neutralise_CurrentIn();                                                   // Keep Current-In neutral even on the update that first arms the input.
     return;                                                                           // Begin normal decoding only on a later update.
   }
 
   // --- Normal bipolar decoding and slow zero-drift tracking ---
-  patch.pot_centered = float(patch.input_value) - patch.current_in_zero;              // Express the filtered external input relative to the learned zero (counts).
+  patch.current_in_centered = float(patch.input_value) - patch.current_in_zero;              // Express the filtered external input relative to the learned zero (counts).
 
   // Adapt the baseline only if the input is settled and both raw and filtered values remain near zero.
   // This reduces the risk of learning a stimulus transition as a new electrical offset.
   if (input_stable && isNearNominalCurrentInZero(patch.input_value_raw) &&            // Require stable filtered movement and proximity to nominal midscale.
-      fabsf(float(patch.input_value_raw) - patch.current_in_zero) < pot.offset &&     // Require the raw input to be close to the learned zero too.
-      fabsf(patch.pot_centered) < pot.offset) {                                       // Require the filtered input to be inside the learned-zero dead zone.
+      fabsf(float(patch.input_value_raw) - patch.current_in_zero) < patch.current_in_deadzone_counts &&     // Require the raw input to be close to the learned zero too.
+      fabsf(patch.current_in_centered) < patch.current_in_deadzone_counts) {                                       // Require the filtered input to be inside the learned-zero dead zone.
     static spikeling_timing::StepAlpha drift_alpha;
     const float drift = drift_alpha.get(0.005f, spikeling_timing::wallStepRatio(timing.step_us));
     patch.current_in_zero = (1.0f - drift) * patch.current_in_zero + drift * float(patch.input_value);
 
-    patch.pot_centered = float(patch.input_value) - patch.current_in_zero;            // Recalculate displacement using the updated baseline.
+    patch.current_in_centered = float(patch.input_value) - patch.current_in_zero;            // Recalculate displacement using the updated baseline.
   }
 
   // Remove the mapping dead zone around the electrical zero, preserving the sign of the input.
-  if (patch.pot_centered >= pot.offset) {
-    patch.pot_adj = patch.pot_centered - pot.offset;                                  // Positive external-input displacement beyond the dead zone (counts).
-  } else if (patch.pot_centered <= -pot.offset) {
-    patch.pot_adj = patch.pot_centered + pot.offset;                                  // Negative external-input displacement beyond the dead zone (counts).
+  if (patch.current_in_centered >= patch.current_in_deadzone_counts) {
+    patch.current_in_adjusted = patch.current_in_centered - patch.current_in_deadzone_counts;                                  // Positive external-input displacement beyond the dead zone (counts).
+  } else if (patch.current_in_centered <= -patch.current_in_deadzone_counts) {
+    patch.current_in_adjusted = patch.current_in_centered + patch.current_in_deadzone_counts;                                  // Negative external-input displacement beyond the dead zone (counts).
   } else {
-    patch.pot_adj = 0.0f;                                                             // Treat the learned-zero region as exactly neutral.
+    patch.current_in_adjusted = 0.0f;                                                             // Treat the learned-zero region as exactly neutral.
   }
 
   float currentInSign = 0.0f;                                                         // Determine polarity separately from magnitude; zero denotes no external command.
 
-  if (patch.pot_adj > 0.0f) {
+  if (patch.current_in_adjusted > 0.0f) {
     currentInSign = +1.0f;                                                            // Positive displacement from the learned baseline.
-  } else if (patch.pot_adj < 0.0f) {
+  } else if (patch.current_in_adjusted < 0.0f) {
     currentInSign = -1.0f;                                                            // Negative displacement from the learned baseline.
   }
 
@@ -304,7 +320,7 @@ inline void update_StimulusCurrentIn() {
     }
 
     patch.magnitude =                                                                 // Convert the absolute adjusted ADC displacement into a voltage increment (mV).
-      (fabsf(patch.pot_adj) / (float)stim_dac_span) * patch.v_step_max;               // Use the configured 2047-count stimulus span as the normalisation reference.
+      (fabsf(patch.current_in_adjusted) / (float)stim_dac_span) * patch.v_step_max;               // Use the configured 2047-count stimulus span as the normalisation reference.
 
     patch.magnitude = constrain(patch.magnitude, 0.0f, patch.v_step_max);             // Limit the magnitude to the configured maximum step (70 mV by default).
 
@@ -321,7 +337,7 @@ inline void update_StimulusCurrentIn() {
   if (currentInSign == 0.0f) {
     patch.current_input = 0.0f;                                                       // No external current within the electrical dead zone.
   } else {
-    patch.current_input = patch.pot_adj * patch.input_scaling;                        // Convert signed adjusted ADC counts to legacy current units (0.1 unit/count by default).
+    patch.current_input = patch.current_in_adjusted * patch.input_scaling;                        // Convert signed adjusted ADC counts to legacy current units (0.1 unit/count by default).
   }
 }
 
@@ -330,12 +346,12 @@ inline void update_StimulusCurrentIn() {
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                 Voltage-clamp solver integration                                    */
 
-// Despite its historical name, update_PassiveVoltageClamp() dispatches both passive and active VC.
+// update_VoltageClamp() dispatches both passive and active VC.
 // The model loop prepares the shared input currents before calling this function. The selected solver
 // integrates one numerical interval and returns membrane voltage and interval-averaged clamp current.
 // No Izhikevich action potential is generated here; recovery and selected pharmacology states evolve
 // so that a later return to CC does not simply restore their pre-clamp values.
-inline void update_PassiveVoltageClamp() {
+inline void update_VoltageClamp() {
   patch.v_cmd = voltageClamp.command(patch.v_cmd, patch.v_hold);                      // Resolve the runtime command source/protocol for this model interval.
   vc::Inputs input;                                                                   // Prepare the equivalent-circuit solver input bundle.
   input.inward_nA = neuron.total_current * vc::Runtime::nA_per_legacy_unit;           // Convert summed legacy input current to the VC inward-current convention (nA).
