@@ -7,6 +7,7 @@ from PySide6.QtCore import QObject
 
 from spikeling_gui.appearance.theme_manager import theme_manager
 
+from .translation import tr
 from . import page
 from .spike_timing import isi_edges, psth, timing_edges
 from .sweep_view import number
@@ -22,15 +23,14 @@ class SpikeTimingView(QObject):
             "contextLabel", "rasterPlot", "psthPlot", "histogramPlot", "sequencePlot",
             "binEdit", "isiBinEdit", "rateCombo", "exportButton", "summaryLabel",
         ))
-        for plot, left, bottom in (
+        self.axes = (
             (ui.rasterPlot, "Sweep", "Time from onset (ms)"),
             (ui.psthPlot, "Rate (Hz)", "Time from onset (ms)"),
             (ui.histogramPlot, "Intervals", "ISI (ms)"),
             (ui.sequencePlot, "ISI (ms)", "Interval number"),
-        ):
+        )
+        for plot, _, _ in self.axes:
             theme_manager.set_plot_background_role(plot, "panel_background")
-            plot.setLabel("left", left)
-            plot.setLabel("bottom", bottom)
             plot.showGrid(x=True, y=True, alpha=.25)
         ui.psthPlot.addLegend(offset=(6, 5))
         ui.rasterPlot.setXLink(ui.psthPlot)
@@ -38,6 +38,14 @@ class SpikeTimingView(QObject):
         ui.isiBinEdit.editingFinished.connect(self.draw)
         ui.rateCombo.currentIndexChanged.connect(self.draw)
         ui.exportButton.clicked.connect(self.export)
+        self.retranslate()
+
+    def retranslate(self):
+        for plot, left, bottom in self.axes:
+            plot.setLabel("left", tr(left))
+            plot.setLabel("bottom", tr(bottom))
+        if self.groups:
+            self.draw()
 
     def load(self, groups, neuron, threshold, context):
         self.groups = groups
@@ -59,7 +67,7 @@ class SpikeTimingView(QObject):
             ui.summaryLabel.setText(str(error))
             return
         use_count = ui.rateCombo.currentIndex() == 1
-        ui.psthPlot.setLabel("left", "Spike count" if use_count else "Rate (Hz)")
+        ui.psthPlot.setLabel("left", tr("Spike count") if use_count else tr("Rate (Hz)"))
         raster, histogram, sequence = [], [], []
         status, ticks, total = [], [], 0
         roles = ("neuron_vm", "neuron_current")
@@ -83,8 +91,9 @@ class SpikeTimingView(QObject):
             )
             support = contributors[contributors > 0]
             coverage = f"{min(support)}–{max(support)}" if len(support) else "0"
-            status.append(f"{condition}: {len(rows)} sweeps, {count.sum()} spikes, {len(active_isi)} ISIs"
-                          f" ({coverage} sweeps per observed bin)")
+            status.append(tr("{condition} · Trials: {trials} · Spikes: {spikes} · ISIs: {intervals} · "
+                             "Trials per observed bin: {coverage}", condition=condition, trials=len(rows),
+                             spikes=count.sum(), intervals=len(active_isi), coverage=coverage))
             for i in range(len(count)):
                 histogram.append((condition, edges[i], edges[i+1], count[i], exposure[i],
                                   contributors[i], rate[i] if np.isfinite(rate[i]) else ""))
@@ -96,7 +105,7 @@ class SpikeTimingView(QObject):
         ui.rasterPlot.getAxis("left").setTicks([ticks])
         ui.rasterPlot.setYRange(.5, total + .5, padding=0)
         ui.psthPlot.setXRange(edges[0], edges[-1], padding=0)
-        ui.summaryLabel.setText(" · ".join(status) + " · ISIs measured within the active step")
+        ui.summaryLabel.setText(" · ".join(status) + " · " + tr("ISIs measured within the active step"))
         prefix = ("Condition", "Sweep", "Recording ID", "Onset (ms)", "Neuron", "Threshold (mV)")
         self.tables = {
             "psth": (("Condition", "Bin start (ms)", "Bin end (ms)", "Spikes", "Observed sweep-time (ms)",
@@ -113,7 +122,7 @@ class SpikeTimingView(QObject):
         theme_manager.themed_plot(plot, x, y, role, connect="finite", name=name)
 
     def export(self):
-        folder = page.choose_export_folder("Data", "Export spike timing")
+        folder = page.choose_export_folder("Data", tr("Export spike timing"))
         if folder is None:
             return
         try:
@@ -123,4 +132,4 @@ class SpikeTimingView(QObject):
                     writer.writerow(header)
                     writer.writerows(rows)
         except OSError as error:
-            page.show_error(self.window.ui, "Cannot export spike timing", error)
+            page.show_error(self.window.ui, tr("Cannot export spike timing"), error)

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.appearance.theme_manager import theme_manager
+from .i18n import Message, tr
 from .installer import InstallError, can_install, cleanup_staging, launch_installer, stage_update
 from .service import ReleaseInfo, UpdateService, UpdateStage, host_platform_key, install_root, is_frozen
 from spikeling_gui.version import __version__, ISSUES_URL, RELEASES_URL, REPOSITORY_URL
@@ -49,6 +50,11 @@ class GitHubPage:
         self.service = service or UpdateService(parent=parent)
 
         self._latest: Optional[ReleaseInfo] = None
+        self._status: Message | str | Exception | None = None
+        self._status_detail: Message | str | None = None
+        self._latest_caption: Message | str | None = None
+        self._notes_missing = False
+        self._progress_bytes = None
         self._archive: Optional[Path] = None
         self._checked_once = False
 
@@ -96,21 +102,11 @@ class GitHubPage:
         self._install_button = ui.GitHub_Install_pushButton
         self._prerelease_box = ui.GitHub_Prereleases_checkBox
 
-        platform = host_platform_key()
-        platform_name = PLATFORM_LABELS.get(platform, platform)
         ui.GitHub_InstalledValue_label.setText(__version__)
-        ui.GitHub_PlatformValue_label.setText(platform_name)
-        if not is_frozen():
-            ui.GitHub_PlatformValue_label.setText(
-                self.parent.tr("%1 (running from source)").replace("%1", platform_name))
         location = str(install_root())
         ui.GitHub_InstallPathValue_label.setText(location)
         ui.GitHub_InstallPathValue_label.setToolTip(location)
-        tabs = ui.GitHub_tabWidget
-        tabs.setTabToolTip(tabs.indexOf(ui.GitHub_Updates_tab), self.parent.tr(
-            "Check desktop GUI versions, read release notes and access available updates."))
-        tabs.setTabToolTip(tabs.indexOf(ui.GitHub_Project_tab), self.parent.tr(
-            "Find source files, documentation, issue reporting and contribution guidance."))
+        self.retranslate()
         self._progress.hide()
 
         self._check_button.clicked.connect(self.CheckForUpdates)
@@ -129,6 +125,25 @@ class GitHubPage:
         for button, url in links:
             button.clicked.connect(lambda checked=False, target=url: self._open(target))
 
+    def retranslate(self):
+        ui = self.ui
+        platform = host_platform_key()
+        name = PLATFORM_LABELS.get(platform, platform)
+        ui.GitHub_PlatformValue_label.setText(
+            name if is_frozen() else tr("{platform} (running from source)", platform=name))
+        if self._status is not None:
+            self._refresh_status_text()
+        if self._latest_caption is not None:
+            self._latest_label.setText(str(self._latest_caption))
+        if self._notes_missing:
+            self._notes.setMarkdown(tr("_No release notes provided._"))
+        self._refresh_progress_format()
+        tabs = ui.GitHub_tabWidget
+        tabs.setTabToolTip(tabs.indexOf(ui.GitHub_Updates_tab), tr(
+            "Check desktop GUI versions, read release notes and access available updates."))
+        tabs.setTabToolTip(tabs.indexOf(ui.GitHub_Project_tab), tr(
+            "Find source files, documentation, issue reporting and contribution guidance."))
+
     @staticmethod
     def _open(url: str) -> None:
         """Open a URL in the system browser."""
@@ -140,7 +155,7 @@ class GitHubPage:
 
     def CheckForUpdates(self) -> None:
         """Query GitHub for the newest release."""
-        self._set_status("Checking github.com for new releases...")
+        self._set_status(Message("Checking github.com for new releases..."))
         self._install_button.setEnabled(False)
         self.service.check_for_updates(
             include_prereleases=self._prerelease_box.isChecked())
@@ -153,9 +168,10 @@ class GitHubPage:
         permitted, reason = can_install()
         if not permitted:
             themed_message_box(
-                self.parent, "Cannot install automatically",
-                f"{reason}\n\nThe release page will open so "
-                "the archive can be installed manually.",
+                self.parent, tr("Cannot install automatically"),
+                str(reason) + "\n\n" + tr(
+                    "The release page will open so the archive can be installed manually."
+                ),
                 QMessageBox.Icon.Information,
             ).exec()
             self._open(self._latest.url or RELEASES_URL)
@@ -163,12 +179,14 @@ class GitHubPage:
 
         size_mb = self._latest.asset.size / (1024 * 1024)
         box = themed_message_box(
-            self.parent, "Install update",
-            f"Download {self._latest.asset.name} ({size_mb:.1f} MB) and install "
-            f"it into:\n\n{install_root()}\n\n"
-            f"Spikeling will close and reopen automatically. Recordings, "
-            f"neurons and stimuli already on disk are preserved.\n\n"
-            f"Stop any running acquisition before continuing.",
+            self.parent, tr("Install update"),
+            tr(
+                "Download {archive} ({size:.1f} MB) and install it in {folder}?\n\n"
+                "Spikeling will close and reopen automatically. Recordings, neuron models "
+                "and stimuli already on disk are preserved.\n\n"
+                "Stop any running acquisition before continuing.",
+                archive=self._latest.asset.name, size=size_mb, folder=install_root(),
+            ),
             QMessageBox.Icon.Question,
         )
         box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
@@ -179,7 +197,9 @@ class GitHubPage:
 
         self._progress.setVisible(True)
         self._progress.setValue(0)
-        self._set_status(f"Downloading {self._latest.asset.name}...")
+        self._progress_bytes = None
+        self._refresh_progress_format()
+        self._set_status(Message("Downloading {archive}...", archive=self._latest.asset.name))
         self.service.download(self._latest, install_root() / ".spikeling_update")
 
     # ------------------------------------------------------------------
@@ -191,60 +211,73 @@ class GitHubPage:
         self._latest = release
 
         if release is None:
-            self._latest_label.setText("None found")
-            self._set_status("No published release matched the current filter.")
+            self._set_latest_caption(Message("None found"))
+            self._set_status(Message("No published release matched the current filter."))
             return
 
-        suffix = "  (pre-release)" if release.prerelease else ""
-        self._latest_label.setText(f"{release.tag}{suffix}")
-        self._notes.setMarkdown(release.notes or "_No release notes provided._")
+        caption = Message("{release} (pre-release)", release=release.tag) if release.prerelease else release.tag
+        self._set_latest_caption(caption)
+        self._notes_missing = not release.notes
+        self._notes.setMarkdown(release.notes or tr("_No release notes provided._"))
 
         if not release.is_newer_than_running:
             self._install_button.setEnabled(False)
-            self._set_status(f"Spikeling {__version__} is up to date.", good=True)
+            self._set_status(Message("Spikeling {version} is up to date.", version=__version__), good=True)
             return
 
         if release.asset is None:
             self._install_button.setEnabled(False)
-            platform_name = PLATFORM_LABELS.get(host_platform_key(), host_platform_key())
-            self._set_status(
-                f"{release.tag} is available but publishes no {platform_name} "
-                f"build. Open the release page to check manually.")
+            platform = host_platform_key()
+            self._set_status(Message(
+                "{release} is available but publishes no {platform} build. Open the release page to check manually.",
+                release=release.tag, platform=PLATFORM_LABELS.get(platform, platform),
+            ))
             return
 
         permitted, reason = can_install()
         self._install_button.setEnabled(permitted)
-        size_mb = release.asset.size / (1024 * 1024)
-        self._set_status(
-            f"{release.tag} is available ({release.asset.name}, {size_mb:.1f} MB)."
-            + ("" if permitted else f"  {reason}"), attention=True)
+        available = Message("{release} is available ({archive}, {size:.1f} MB).", release=release.tag,
+                            archive=release.asset.name, size=release.asset.size / (1024 * 1024))
+        self._set_status(available, attention=True, detail=reason)
 
-    def _on_check_failed(self, reason: str) -> None:
+    def _set_latest_caption(self, caption):
+        self._latest_caption = caption
+        self._latest_label.setText(str(caption))
+
+    def _on_check_failed(self, reason: Message | str) -> None:
         """Report a failed release query."""
-        self._latest_label.setText("Check failed")
+        self._set_latest_caption(Message("Check failed"))
         self._set_status(reason, bad=True)
 
     def _on_progress(self, received: int, total: int) -> None:
         """Update the download progress bar."""
         if total <= 0:
-            self._progress.setRange(0, 0)       # indeterminate
+            self._progress.setRange(0, 0)
             return
         self._progress.setRange(0, 100)
         self._progress.setValue(int(received * 100 / total))
-        self._progress.setFormat(
-            f"{received / (1024 * 1024):.1f} / {total / (1024 * 1024):.1f} MB  (%p%)")
+        self._progress_bytes = received, total
+        self._refresh_progress_format()
+
+    def _refresh_progress_format(self):
+        if self._progress_bytes is None:
+            self._progress.setFormat("%p%")
+            return
+        received, total = self._progress_bytes
+        self._progress.setFormat(tr("{received:.1f} / {total:.1f} MB  (%p%)",
+                                    received=received / (1024 * 1024), total=total / (1024 * 1024)))
 
     def _on_download_finished(self, path: str) -> None:
         """Stage the archive and hand over to the external installer."""
         self._archive = Path(path)
         self._progress.setVisible(False)
-        self._set_status("Download verified. Preparing installation...")
+        self._set_status(Message("Download verified. Preparing installation..."))
 
         try:
             plan = stage_update(self._archive)
         except (InstallError, OSError) as error:
-            self._set_status(f"Installation could not be prepared: {error}", bad=True)
-            themed_message_box(self.parent, "Update failed", str(error)).exec()
+            self._set_status(Message("Installation could not be prepared: {error}", error=error), bad=True)
+            themed_message_box(self.parent, tr("Update failed"), str(error)).exec()
             return
 
         if plan.preserved:
@@ -253,21 +286,23 @@ class GitHubPage:
         try:
             launch_installer(plan)
         except InstallError as error:
-            self._set_status(str(error), bad=True)
-            themed_message_box(self.parent, "Update failed", str(error)).exec()
+            self._set_status(error, bad=True)
+            themed_message_box(self.parent, tr("Update failed"), str(error)).exec()
             return
 
         themed_message_box(
-            self.parent, "Restarting",
-            "Spikeling will now close and reopen on the new version.\n\n"
-            "If it does not reappear within a few seconds, launch it manually "
-            f"from:\n{install_root()}",
+            self.parent, tr("Restarting"),
+            tr(
+                "Spikeling will now close and reopen on the new version.\n\n"
+                "If it does not reappear within a few seconds, launch it from {folder}.",
+                folder=install_root(),
+            ),
             QMessageBox.Icon.Information,
         ).exec()
 
         QApplication.instance().quit()
 
-    def _on_download_failed(self, reason: str) -> None:
+    def _on_download_failed(self, reason: Message | str) -> None:
         """Report a failed download."""
         self._progress.setVisible(False)
         self._set_status(reason, bad=True)
@@ -285,14 +320,16 @@ class GitHubPage:
     # Status line
     # ------------------------------------------------------------------
 
-    def _set_status(self, text: str, good: bool = False, bad: bool = False,
-                    attention: bool = False) -> None:
+    def _set_status(self, text: Message | str | Exception, good: bool = False, bad: bool = False,
+                    attention: bool = False, detail: Message | str | None = None) -> None:
         """
         Write the status line, tinted from the active theme.
 
         Colours are pulled from the theme rather than hard-coded so the line
         stays legible in both light and dark modes.
         """
+        self._status = text
+        self._status_detail = detail
         if bad:
             colour = theme_manager.active_colour("neuron_vm")
         elif good:
@@ -304,6 +341,12 @@ class GitHubPage:
 
         self._status_label.setStyleSheet(
             f"color: {colour}; font: 700 9pt; background: transparent;")
+        self._refresh_status_text()
+
+    def _refresh_status_text(self):
+        text = str(self._status)
+        if self._status_detail:
+            text += "  " + str(self._status_detail)
         self._status_label.setText(text)
 
 

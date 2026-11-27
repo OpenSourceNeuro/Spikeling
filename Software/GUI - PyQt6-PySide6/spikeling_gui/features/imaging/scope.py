@@ -44,9 +44,10 @@ from spikeling_gui.recording_metadata import stream_digest
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.features.imaging.controls import (
     IMAGING_SLIDERS, MODEL_FRAME_RATE_HZ, SAMPLE_INTERVAL,
-    apply_geci_defaults, bind_imaging_sliders,
+    apply_geci_defaults, bind_imaging_sliders, retranslate_slider_help,
 )
 from spikeling_gui.features.imaging.presets import GECI
+from .i18n import tr
 from spikeling_gui.hardware.serial_manager import serial_manager
 from spikeling_gui.plotting.graph_core import RingBuffer, configure_scope
 from spikeling_gui.hardware.protocol import parse_spikeling_packet
@@ -199,6 +200,8 @@ class ImagingGraph(QObject):
         self.record_flag = False
         self._save_pending = False
         self._recording_path = None
+        self._source_status = ("Connect imaging to source", None)
+        self._record_status = ("Ready to record", {})
 
         serial_manager.data_received.connect(self.on_data_received)
         serial_manager.connection_changed.connect(self.on_hardware_connection_changed)
@@ -211,10 +214,12 @@ class ImagingGraph(QObject):
         if self.parent.ImagingConnectionFlag:
             if enabled and mode == self.source_mode:
                 return
-            self.disconnect(self.tr("Source changed") if enabled else self.tr("Disconnected"))
+            self.disconnect("Source changed" if enabled else "Disconnected")
         self.source_mode = mode
         if enabled:
             self.connect()
+        else:
+            self._refresh_source_status()
 
     def connect(self):
         """Start a display session using the current controls."""
@@ -225,7 +230,7 @@ class ImagingGraph(QObject):
         self._reset_model_state()
         self.parent.ImagingConnectionFlag = True
         self._ready = False
-        self._set_source_status(self.tr("Waiting for source"))
+        self._set_source_status("Waiting for source")
         self._update_record_button()
         self._rx_timer.start()
 
@@ -237,17 +242,17 @@ class ImagingGraph(QObject):
         self._drain_hardware()
         self.cleanup()
         self.ui.Imaging_ConnectButton.setChecked(False)
-        self._set_source_status(self.tr("Connect imaging to source"), reason)
-        self.stop_recording(reason or self.tr("Disconnected"))
+        self._set_source_status("Connect imaging to source", reason)
+        self.stop_recording(reason or "Disconnected")
         self._update_record_button()
 
     def on_hardware_connection_changed(self, connected):
         if self.source_mode == "spikeling" and self.parent.ImagingConnectionFlag and not connected:
-            self.disconnect(self.tr("Hardware source disconnected"))
+            self.disconnect("Hardware source disconnected")
 
     def on_emulator_stopped(self):
         if self.source_mode == "emulator" and self.parent.ImagingConnectionFlag:
-            self.disconnect(self.tr("Emulator stopped"))
+            self.disconnect("Emulator stopped")
 
     def on_data_received(self, data):
         if self.source_mode != "spikeling" or not self.parent.ImagingConnectionFlag:
@@ -334,7 +339,7 @@ class ImagingGraph(QObject):
         clamp_changed = self._last_clamped is not None and soma_clamped != self._last_clamped
         self._last_clamped = soma_clamped
         if clamp_changed and self.record_flag:
-            self.stop_recording(self.tr("Clamp mode changed"), drain=False)
+            self.stop_recording("Clamp mode changed", drain=False)
 
         rate = self._imaging_params["frame_rate"]
         follows_model = rate == MODEL_FRAME_RATE_HZ
@@ -352,7 +357,7 @@ class ImagingGraph(QObject):
                 skipped = math.floor((t_ms - self._next_frame_ms) / period_ms) + 1
                 self._next_frame_ms += skipped * period_ms
             self._reset_model_state()
-            self._set_source_status(self.tr("Receiving · timing interrupted"), self.tr(interruption))
+            self._set_source_status("Receiving · timing interrupted", interruption)
             if self.record_flag:
                 self._rec_meta["timing_interruptions"].append(
                     {"t_ms": t_ms, "interval_ms": interval, "reason": interruption}
@@ -361,7 +366,7 @@ class ImagingGraph(QObject):
         if not self._ready and self.parent.ImagingConnectionFlag:
             self._ready = True
             if not interruption:
-                self._set_source_status(self.tr("Receiving"))
+                self._set_source_status("Receiving")
             self._update_record_button()
 
         frame_time = None
@@ -449,24 +454,34 @@ class ImagingGraph(QObject):
 
     def initialise_controls(self):
         self._slider_bindings = bind_imaging_sliders(self.ui)
-        for switch, label, tip in (
-            (self.ui.Imaging_Df_toggleButton, self.tr("Display percentage change in fluorescence"),
-             self.tr("Switch the displayed fluorescence between raw units and percentage change from the resting baseline.")),
-            (self.ui.Imaging_Linear_toggleButton, self.tr("Linear fluorescence response"),
-             self.tr("Use a proportional fluorescence response across the modelled calcium range.")),
-            (self.ui.Imaging_Equilibrium_toggleButton, self.tr("Hill equilibrium fluorescence response"),
-             self.tr("Use a saturating response controlled by calcium affinity and cooperativity.")),
-            (self.ui.Imaging_Logistic_toggleButton, self.tr("Logistic fluorescence response"),
-             self.tr("Use a saturating S-shaped response with a fixed midpoint and slope.")),
-        ):
-            switch.setAccessibleName(label)
-            switch.setToolTip(tip)
         self.ui.Imaging_GECI_comboBox.setCurrentText(DEFAULT_INDICATOR)
         self.apply_indicator_preset(DEFAULT_INDICATOR)
         for binding in self._slider_bindings.values():
             binding.valueChanged.connect(self._refresh_imaging_params)
         self.ui.Imaging_AutoRange_pushButton.clicked.connect(self.autorange_imaging_y)
         self._update_record_button()
+
+    def retranslate(self):
+        retranslate_slider_help(self.ui)
+        self.ui.Imaging_DataRecording_File_lineEdit.setPlaceholderText(tr("Enter a file name"))
+        self.ui.Imaging_DataRecording_Folder_pushButton.setText(tr("Open folder"))
+        for switch, label, tip in (
+            (self.ui.Imaging_Df_toggleButton, tr("Display percentage change in fluorescence"),
+             tr("Switch the displayed fluorescence between raw units and percentage change from the resting baseline.")),
+            (self.ui.Imaging_Linear_toggleButton, tr("Linear fluorescence response"),
+             tr("Use a proportional fluorescence response across the modelled calcium range.")),
+            (self.ui.Imaging_Equilibrium_toggleButton, tr("Hill equilibrium fluorescence response"),
+             tr("Use a saturating response controlled by calcium affinity and cooperativity.")),
+            (self.ui.Imaging_Logistic_toggleButton, tr("Logistic fluorescence response"),
+             tr("Use a saturating S-shaped response with a fixed midpoint and slope.")),
+        ):
+            switch.setAccessibleName(label)
+            switch.setToolTip(tip)
+        self._refresh_source_status()
+        self._refresh_record_status()
+        self._update_record_button()
+        if self._plots_ready:
+            self._refresh_axis_labels()
 
     def apply_indicator_preset(self, name):
         if self.record_flag or name not in GECI:
@@ -898,11 +913,19 @@ class ImagingGraph(QObject):
     def _update_fluorescence_axis(self):
         axis = self.ui.Imaging_Oscilloscope_widget.getPlotItem().getAxis("left")
         if self.use_dff and not np.any(self.F0 - self._imaging_params["FluoOffset"] > 1e-12):
-            axis.setLabel(self.tr("ΔF/F₀ unavailable"))
+            axis.setLabel(tr("ΔF/F₀ unavailable"))
         elif self.use_dff:
             axis.setLabel("ΔF/F₀", units="%")
         else:
-            axis.setLabel(self.tr("Fluorescence"), units="a.u.")
+            axis.setLabel(tr("Fluorescence"), units=tr("a.u."))
+
+    def _refresh_axis_labels(self):
+        plot = self.ui.Imaging_Oscilloscope_widget.getPlotItem()
+        time_label = tr("Model time (nominal)") if self.source_mode == "spikeling" else tr("Simulation time")
+        plot.getAxis("bottom").setLabel(time_label, units="ms")
+        plot.getAxis("right").setLabel(tr("Stimulus / Vm"), units=tr("a.u. / mV"))
+        self.calciumAxis.setLabel(tr("Calcium"), units="µM")
+        self._update_fluorescence_axis()
 
     def ActivateDf(self, checked=None) -> None:
         """
@@ -987,13 +1010,6 @@ class ImagingGraph(QObject):
         ax_bottom = pi.getAxis("bottom")
 
         ax_bottom.enableAutoSIPrefix(False)
-        clock_label = (self.tr("Model time (nominal)") if self.source_mode == "spikeling"
-                       else self.tr("Simulation time"))
-        ax_bottom.setLabel(clock_label, units="ms")
-
-        self._update_fluorescence_axis()
-
-        ax_right.setLabel("Stimulus / Vm", units="a.u. / mV")
 
         # Main ViewBox
         vb = pi.getViewBox()
@@ -1034,7 +1050,7 @@ class ImagingGraph(QObject):
 
         # Extra right axis for Calcium + its VB
         self.calciumAxis = pg.AxisItem("right")
-        self.calciumAxis.setLabel("Calcium", units="µM")
+        self._refresh_axis_labels()
         pi.layout.addItem(self.calciumAxis, 2, 3)
 
         self.calciumVB = pg.ViewBox()
@@ -1180,7 +1196,7 @@ class ImagingGraph(QObject):
 
     def on_record_clicked(self):
         if self.record_flag:
-            self.stop_recording(self.tr("Stopped"))
+            self.stop_recording("Stopped")
             return
         if not self._ready and not self._save_pending:
             self._update_record_button()
@@ -1228,24 +1244,33 @@ class ImagingGraph(QObject):
             "columns": {"samples_csv": SAMPLE_COLUMNS, "frames_csv": FRAME_COLUMNS},
         }
         self.record_flag = True
-        self.ui.Imaging_DataRecording_Record_label.setText(self.tr("Recording"))
-        self.ui.Imaging_DataRecording_Record_label_2.setText(
-            f"{self._recording_path.name} · {self.indicator_name} · {self.source_mode}"
-        )
+        self._set_record_status("Recording")
         self._update_record_button()
+
+    def _set_record_status(self, source, **values):
+        self._record_status = source, values
+        self._refresh_record_status()
+
+    def _refresh_record_status(self):
+        source, values = self._record_status
+        self.ui.Imaging_DataRecording_Record_label.setText(tr(source, **values))
+        if self.record_flag:
+            origin = tr("Board") if self.source_mode == "spikeling" else tr("Emulator")
+            self.ui.Imaging_DataRecording_Record_label_2.setText(
+                f"{self._recording_path.name} · {self.indicator_name} · {origin}")
 
     def _update_record_button(self):
         button = self.ui.Imaging_DataRecording_Record_pushButton
         button.setChecked(self.record_flag)
         button.setEnabled(self._ready or self.record_flag or self._save_pending)
-        label = self.tr("Record")
-        tip = self.tr("Save model samples, camera frames and acquisition metadata from the live source.")
+        label = tr("Record")
+        tip = tr("Save model samples, camera frames and acquisition metadata from the live source.")
         if self.record_flag:
-            label = self.tr("Stop recording")
-            tip = self.tr("Finish the recording and save its sample, frame and metadata files.")
+            label = tr("Stop recording")
+            tip = tr("Finish the recording and save its sample, frame and metadata files.")
         elif self._save_pending:
-            label = self.tr("Retry save")
-            tip = self.tr("Try saving the samples and frames still held in memory.")
+            label = tr("Retry save")
+            tip = tr("Try saving the samples and frames still held in memory.")
         button.setText(label)
         button.setToolTip(tip)
         self.ui.Imaging_DataRecording_File_lineEdit.setEnabled(not self.record_flag)
@@ -1259,13 +1284,13 @@ class ImagingGraph(QObject):
         if not self.record_flag and not self._save_pending:
             return True
         if self.record_flag:
-            self._rec_meta["stop_reason"] = reason or self.tr("Stopped")
+            self._rec_meta["stop_reason"] = reason or "Stopped"
             self._rec_meta["recording_stop_iso"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
         self.record_flag = False
         status = self.ui.Imaging_DataRecording_Record_label
         count = len(self._samples)
         if not count:
-            status.setText(self.tr("Stopped: no samples received"))
+            self._set_record_status("Stopped: no samples received")
             self._update_record_button()
             return True
         try:
@@ -1273,10 +1298,10 @@ class ImagingGraph(QObject):
         except (OSError, ValueError) as error:
             self._save_pending = True
             self._update_record_button()
-            status.setText(self.tr("Save failed: samples retained"))
+            self._set_record_status("Save failed: samples retained")
             themed_message_box(
-                self.parent, self.tr("Imaging recording could not be saved"),
-                self.tr("Samples are still in memory. Correct the destination or change the name, then click Retry save.")
+                self.parent, tr("Imaging recording could not be saved"),
+                tr("Samples are still in memory. Correct the destination or change the name, then click Retry save.")
                 + "\n\n" + str(error),
             ).exec()
             return False
@@ -1284,7 +1309,7 @@ class ImagingGraph(QObject):
         self._samples.clear()
         self._frames.clear()
         self.ui.Imaging_DataRecording_Record_label_2.setText(self._recording_path.name)
-        status.setText(self.tr("Saved %1 samples").replace("%1", f"{count:,}"))
+        self._set_record_status("Saved {count} samples", count=count)
         status.setToolTip(str(self._recording_path))
         self._update_record_button()
         return True
@@ -1374,14 +1399,19 @@ class ImagingGraph(QObject):
         p["PMT_excess_noise_gamma"] = self.pmt_excess_noise_gamma
         self._update_F0_from_baseline()
 
-    def _set_source_status(self, text, detail=None):
-        self.ui.Imaging_ConnectButton.setText(text)
-        clock = (self.tr("Board model time: 0.1 ms per sample. Nominal USB cadence: 2 ms per packet.")
-                 if self.source_mode == "spikeling" else self.tr("Emulator simulation time"))
-        action = (self.tr("Disconnect imaging from the live source and finish any recording.")
-                  if self.parent.ImagingConnectionFlag else
-                  self.tr("Start imaging from the source selected above."))
-        self.ui.Imaging_ConnectButton.setToolTip("\n".join(filter(None, (action, detail, clock))))
+    def _set_source_status(self, source, detail=None):
+        self._source_status = source, detail
+        self._refresh_source_status()
+
+    def _refresh_source_status(self):
+        source, detail = self._source_status
+        self.ui.Imaging_ConnectButton.setText(tr(source))
+        clock = (tr("Board model time: 0.1 ms per sample. Nominal USB cadence: 2 ms per packet.")
+                 if self.source_mode == "spikeling" else tr("Emulator simulation time"))
+        action = (tr("Disconnect imaging from the live source and finish any recording.")
+                  if getattr(self.parent, "ImagingConnectionFlag", False) else
+                  tr("Start imaging from the source selected above."))
+        self.ui.Imaging_ConnectButton.setToolTip("\n".join(filter(None, (action, tr(detail) if detail else None, clock))))
 
     def bind_geci_controls(self):
         self.ui.Imaging_GECI_comboBox.textActivated.connect(self.apply_indicator_preset)

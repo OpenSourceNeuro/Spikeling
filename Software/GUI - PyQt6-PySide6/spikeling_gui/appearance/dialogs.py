@@ -1,9 +1,13 @@
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import QInputDialog, QMessageBox, QWidget
 
 from spikeling_gui.appearance.theme_manager import theme_manager
+
+
+def _tr(text):
+    return QCoreApplication.translate("SharedDialogs", text)
 
 
 def themed_message_box(
@@ -42,13 +46,13 @@ def confirm_overwrite(self, file_path: Path):
     if not isinstance(parent, QWidget):
         parent = None
     msg = themed_message_box(
-        parent, "File Already Exists",
-        f"The file '{file_path.name}' already exists.\nWhat do you want to do?",
+        parent, _tr("File Already Exists"),
+        _tr("The file '{filename}' already exists.\nWhat do you want to do?").format(filename=file_path.name),
     )
     msg.setStandardButtons(QMessageBox.StandardButton.NoButton)
-    overwrite_btn = msg.addButton("Overwrite", QMessageBox.ButtonRole.AcceptRole)
-    rename_btn = msg.addButton("Rename", QMessageBox.ButtonRole.ActionRole)
-    cancel_btn = msg.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+    overwrite_btn = msg.addButton(_tr("Overwrite"), QMessageBox.ButtonRole.AcceptRole)
+    rename_btn = msg.addButton(_tr("Rename"), QMessageBox.ButtonRole.ActionRole)
+    cancel_btn = msg.addButton(_tr("Cancel"), QMessageBox.ButtonRole.RejectRole)
 
     msg.setDefaultButton(overwrite_btn)
     msg.exec()
@@ -59,8 +63,8 @@ def confirm_overwrite(self, file_path: Path):
     elif clicked == rename_btn:
         # Ask user for a new file name
         rename_dialog = QInputDialog(parent)
-        rename_dialog.setWindowTitle("Rename File")
-        rename_dialog.setLabelText("Enter new file name:")
+        rename_dialog.setWindowTitle(_tr("Rename File"))
+        rename_dialog.setLabelText(_tr("Enter new file name:"))
         rename_dialog.setTextValue(file_path.stem)
         rename_dialog.setStyleSheet(theme_manager.stylesheet())
         ok = rename_dialog.exec()

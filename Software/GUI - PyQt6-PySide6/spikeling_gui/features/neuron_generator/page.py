@@ -7,11 +7,15 @@ import numpy as np
 import pandas as pd
 import pyqtgraph as pg
 from spikeling_gui.appearance.dialogs import show_popup
-from spikeling_gui.neuron_csv import NEURON_COLUMNS, read_neuron_csv
+from spikeling_gui.neuron_csv import NEURON_COLUMNS, NeuronCsvError, read_neuron_csv
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.neuron_presets import IzhikevichNeurons
 from spikeling_gui.paths import save_dialog_directory, data_directory
 from spikeling_gui.ui.generated.UI_NeuronGeneratorAdvanced import Ui_NeuronGeneratorAdvanced
+
+
+def _tr(source):
+    return QCoreApplication.translate("NeuronGenerator", source)
 
 
 # CSV keys in the order shown in the dialog.
@@ -35,13 +39,15 @@ def _number(text, name, lower, upper):
     except (TypeError, ValueError, OverflowError):
         value = float("nan")
     if not isfinite(value) or not lower <= value <= upper:
-        raise ValueError(f"{name}: enter a finite number between {lower:g} and {upper:g}.")
+        raise ValueError(_tr("{name}: enter a finite number between {lower:g} and {upper:g}.").format(
+            name=_tr(name), lower=lower, upper=upper,
+        ))
     return value
 
 
 def _validated_advanced(parameters):
     if len(parameters) != len(_ADVANCED_LIMITS):
-        raise ValueError("Advanced parameters require seven values. Restore Defaults and try again.")
+        raise ValueError(_tr("Advanced parameters require seven values. Restore Defaults and try again."))
     return tuple(_number(value, *limits) for value, limits in zip(parameters, _ADVANCED_LIMITS))
 
 
@@ -94,7 +100,7 @@ def _simulate(parameters, v_rest=-65.0, protocol=_STEP):
         v += _DT_MS * (0.04 * v * v + 5.0 * v + 140.0 - u + float(injected))
         u += _DT_MS * a * (b * v - u)
         if not isfinite(v) or not isfinite(u) or abs(v) > 1e6 or abs(u) > 1e6:
-            raise ValueError("The simulation became unstable. Reduce the parameter magnitudes or load a preset.")
+            raise ValueError(_tr("The simulation became unstable. Reduce the parameter magnitudes or load a preset."))
         if v >= 30.0:
             voltage[index] = 30.0
             spikes.append(times[index])
@@ -115,16 +121,16 @@ def _measure(preview, protocol):
     return spikes.size, spikes.size * 1000 / _DURATION_MS, latency, adaptation
 
 
-def _show_measurements(ui, preview, protocol):
-    count, rate, latency, adaptation = _measure(preview, protocol)
+def _show_measurements(ui, measurements, protocol):
+    count, rate, latency, adaptation = measurements
     latency_text = "—" if latency is None else f"{latency:.1f} ms"
     adaptation_text = "—" if adaptation is None else f"{adaptation:.2f}×"
     if protocol == _REBOUND:
-        latency_label = QCoreApplication.translate("NeuronGenerator", "Release latency")
+        latency_label = _tr("Release latency")
     else:
-        latency_label = QCoreApplication.translate("NeuronGenerator", "First-spike latency")
-    template = QCoreApplication.translate(
-        "NeuronGenerator", "Last display · Spikes: {count} · Mean rate: {rate:g} Hz · "
+        latency_label = _tr("First-spike latency")
+    template = _tr(
+        "Last display · Spikes: {count} · Mean rate: {rate:g} Hz · "
         "{latency_label}: {latency} · Adaptation: {adaptation}"
     )
     ui.NeuronGenerator_metrics_label.setText(template.format(
@@ -166,12 +172,14 @@ def EditAdvancedParameters(host):
         dialog.accept()
 
     standard = QDialogButtonBox.StandardButton
-    for button, tooltip in (
-        (standard.Ok, QCoreApplication.translate("NeuronGenerator", "Keep these advanced settings for the current neuron.")),
-        (standard.Cancel, QCoreApplication.translate("NeuronGenerator", "Close the dialog and discard edits made since opening it.")),
-        (standard.RestoreDefaults, QCoreApplication.translate("NeuronGenerator", "Fill the fields with the default values. Click OK to keep them.")),
+    for button, caption, tooltip in (
+        (standard.Ok, _tr("OK"), _tr("Keep these advanced settings for the current neuron.")),
+        (standard.Cancel, _tr("Cancel"), _tr("Close the dialog and discard edits made since opening it.")),
+        (standard.RestoreDefaults, _tr("Restore Defaults"), _tr("Fill the fields with the default values. Click OK to keep them.")),
     ):
-        ui.buttonBox.button(button).setToolTip(tooltip)
+        control = ui.buttonBox.button(button)
+        control.setText(caption)
+        control.setToolTip(tooltip)
 
     defaults = ui.buttonBox.button(QDialogButtonBox.StandardButton.RestoreDefaults)
     defaults.clicked.connect(lambda: populate(_ADVANCED_DEFAULTS))
@@ -181,17 +189,35 @@ def EditAdvancedParameters(host):
     dialog.exec()
 
 
-def ShowPage(self):
-    self.ui.mainbody_stackedWidget.setCurrentWidget(self.ui.page_NeuronGenerator)
-    selector = self.ui.NeuronGenerator_protocol_combo
+def _set_protocol_help(ui):
+    selector = ui.NeuronGenerator_protocol_combo
     for index, tip in enumerate((
-        QCoreApplication.translate("NeuronGenerator", "Apply a constant current from 50 to 200 ms."),
-        QCoreApplication.translate("NeuronGenerator", "Increase current linearly from zero to the chosen amplitude between 50 and 200 ms."),
-        QCoreApplication.translate("NeuronGenerator", "Apply two brief pulses, from 50 to 60 ms and 100 to 110 ms."),
-        QCoreApplication.translate("NeuronGenerator", "Apply inhibitory current from 50 to 150 ms and inspect firing after release."),
+        _tr("Apply a constant current from 50 to 200 ms."),
+        _tr("Increase current linearly from zero to the chosen amplitude between 50 and 200 ms."),
+        _tr("Apply two brief pulses, from 50 to 60 ms and 100 to 110 ms."),
+        _tr("Apply inhibitory current from 50 to 150 ms and inspect firing after release."),
     )):
         selector.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
+
+
+def _translate_axes(graph):
+    graph.setLabel("left", _tr("Membrane potential"), "mV")
+    graph.setLabel("bottom", _tr("time"), "ms")
+    graph.setLabel("right", _tr("Input current"), _tr("a.u."))
+
+
+def Retranslate(host):
+    _set_protocol_help(host.ui)
+    if (graph := getattr(host, "_neuron_generator_graph", None)) is not None:
+        _translate_axes(graph)
+    if (result := getattr(host, "_neuron_generator_measurements", None)) is not None:
+        _show_measurements(host.ui, *result)
+
+
+def ShowPage(self):
+    self.ui.mainbody_stackedWidget.setCurrentWidget(self.ui.page_NeuronGenerator)
+    _set_protocol_help(self.ui)
     NeuronGenerator.SetGraph(self)
 
 
@@ -204,7 +230,7 @@ class NeuronGenerator():
             original = _reference_model(self)
             preview = _simulate(parameters, original[4], protocol)
         except (ValueError, TypeError, OverflowError) as error:
-            show_popup(self, "Cannot display neuron", str(error))
+            show_popup(self, _tr("Cannot display neuron"), str(error))
             return
         NeuronGenerator.SetGraph(self)
         self.a, self.b, self.c, self.d, self.I_dc = parameters
@@ -221,7 +247,8 @@ class NeuronGenerator():
         else:
             self.NeuronReferenceCurve.setData(reference.time, reference.voltage)
         checkbox.setEnabled(reference is not None)
-        _show_measurements(self.ui, preview, protocol)
+        self._neuron_generator_measurements = (_measure(preview, protocol), protocol)
+        _show_measurements(self.ui, *self._neuron_generator_measurements)
         graph = self.ui.NeuronGenerator_Oscilloscope_widget
         lowest = min(float(preview.voltage.min()), float(reference.voltage.min())) if reference else float(preview.voltage.min())
         graph.setYRange(min(-90, lowest - 5), 40, padding=0)
@@ -242,9 +269,7 @@ class NeuronGenerator():
             return
         graph.setRange(xRange=[0, 250], yRange=[-90, 40], padding=0)
         graph.getViewBox().setLimits(xMin=0, xMax=250)
-        graph.setLabel('left', 'Membrane potential', 'mV')
-        graph.setLabel('bottom', 'time', 'ms')
-        graph.setLabel('right', 'Current Input', 'a.u.')
+        _translate_axes(graph)
         graph.showAxis('right')
         self.StimPlot = pg.ViewBox()
         graph.scene().addItem(self.StimPlot)
@@ -283,7 +308,7 @@ class NeuronGenerator():
 
     def OpenNeuron(self):
         filename, _ = QFileDialog.getOpenFileName(
-            self, "Open neuron CSV", str(data_directory("Neurons")), "CSV files (*.csv)"
+            self, _tr("Open neuron CSV"), str(data_directory("Neurons")), _tr("CSV files (*.csv)")
         )
         if not filename:
             return
@@ -293,7 +318,8 @@ class NeuronGenerator():
                           for value, limits in zip(parameters[:4], _MAIN_LIMITS[:4]))
             advanced = _validated_advanced(parameters[4:])
         except (OSError, ValueError) as error:
-            show_popup(self, "Cannot open neuron", str(error))
+            message = _tr(error.source).format(**error.values) if isinstance(error, NeuronCsvError) else str(error)
+            show_popup(self, _tr("Cannot open neuron"), message)
             return
         with QSignalBlocker(self.ui.LoadNeuron_comboBox):
             self.ui.LoadNeuron_comboBox.setCurrentIndex(0)
@@ -307,24 +333,24 @@ class NeuronGenerator():
             _simulate(values, _reference_model(self)[4],
                       self.ui.NeuronGenerator_protocol_combo.currentIndex())
         except (ValueError, TypeError, OverflowError) as error:
-            show_popup(self, "Cannot save neuron", str(error))
+            show_popup(self, _tr("Cannot save neuron"), str(error))
             return
         frame = pd.DataFrame([values[:4] + advanced], columns=NEURON_COLUMNS)
         filename, _ = QFileDialog.getSaveFileName(
-            caption='Save current neuron parameters',
+            caption=_tr('Save current neuron parameters'),
             dir=save_dialog_directory(data_directory("Neurons")),
-            filter='csv files (*.csv)')
+            filter=_tr('CSV files (*.csv)'))
         if not filename:
             return
         # Atomic replacement protects an existing CSV from a failed write.
         output = QSaveFile(filename)
         payload = frame.to_csv(index=False).encode("utf-8")
         if not output.open(QIODevice.OpenModeFlag.WriteOnly):
-            show_popup(self, "Cannot save neuron", output.errorString())
+            show_popup(self, _tr("Cannot save neuron"), output.errorString())
             return
         if output.write(payload) != len(payload):
             message = output.errorString()
             output.cancelWriting()
-            show_popup(self, "Cannot save neuron", message)
+            show_popup(self, _tr("Cannot save neuron"), message)
         elif not output.commit():
-            show_popup(self, "Cannot save neuron", output.errorString())
+            show_popup(self, _tr("Cannot save neuron"), output.errorString())

@@ -1,12 +1,12 @@
 """Qt actions for the Stimulus Generator page."""
 
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import Qt
 
 from spikeling_gui.appearance.dialogs import show_popup
 from spikeling_gui.appearance.theme_manager import theme_manager
 
 from .binary_noise import read_noise
-from .cycle import draw_cycle, save_cycle, stimulus_frame
+from .cycle import draw_cycle, refresh_plot_text, save_cycle, stimulus_frame, tr
 from .intensity_steps import read_steps, read_voltage_steps
 from .waveforms import read_chirp, read_periodic
 
@@ -19,19 +19,25 @@ def ShowPage(self):
     ui.mainbody_stackedWidget.setCurrentWidget(ui.page_StimulusGenerator)
     ChangeStimulusParameter(self)
     ChangeChirpParameter(self)
+    Retranslate(self)
+
+
+def Retranslate(self):
+    ui = self.ui
+    refresh_plot_text(self, voltage=ui.StimulusGenerator_Selection_comboBox.currentIndex() == VOLTAGE_MODE_INDEX)
     for selector, descriptions in (
         (ui.StimulusGenerator_Selection_comboBox, (
-            QCoreApplication.translate("StimulusGenerator", "Build a series of constant levels with optional gaps."),
-            QCoreApplication.translate("StimulusGenerator", "Build a smooth periodic wave."),
-            QCoreApplication.translate("StimulusGenerator", "Build a periodic wave with straight rising and falling segments."),
-            QCoreApplication.translate("StimulusGenerator", "Sweep frequency or ramp amplitude during an oscillation."),
-            QCoreApplication.translate("StimulusGenerator", "Draw a reproducible random sequence from two levels."),
-            QCoreApplication.translate("StimulusGenerator", "Build command-voltage steps in mV for voltage-clamp playback."),
+            tr("Build a series of constant levels with optional gaps."),
+            tr("Build a smooth periodic wave."),
+            tr("Build a periodic wave with straight rising and falling segments."),
+            tr("Sweep frequency or ramp amplitude during an oscillation."),
+            tr("Draw a reproducible random sequence from two levels."),
+            tr("Build command-voltage steps in mV for voltage-clamp playback."),
         )),
         (ui.Chirp_comboBox, (
-            QCoreApplication.translate("StimulusGenerator", "Sweep frequency at a constant rate in Hz per second."),
-            QCoreApplication.translate("StimulusGenerator", "Sweep frequency by a constant ratio over equal time intervals. Both frequencies must be positive."),
-            QCoreApplication.translate("StimulusGenerator", "Keep frequency fixed and increase amplitude linearly from zero."),
+            tr("Sweep frequency at a constant rate in Hz per second."),
+            tr("Sweep frequency by a constant ratio over equal time intervals. Both frequencies must be positive."),
+            tr("Keep frequency fixed and increase amplitude linearly from zero."),
         )),
     ):
         for index, tip in enumerate(descriptions):
@@ -47,10 +53,9 @@ def ChangeStimulusParameter(self):
     ui.StimulusGenerator_PreLevel_edit.setVisible(not voltage)
     plot = ui.StimulusGenerator_Oscilloscope_widget
     plot.clear()
-    plot.setTitle("")
+    self._stimulus_preview = None
     plot.showGrid(x=True, y=True)
-    plot.setLabel("left", "Command voltage" if voltage else "Stimulus", units="mV" if voltage else "%")
-    plot.setLabel("bottom", "Model time", units="ms")
+    refresh_plot_text(self, voltage=voltage)
     theme_manager.set_plot_background_role(plot, "panel_background")
 
 
@@ -79,7 +84,7 @@ def preview_cycle(window, *, save=False):
     try:
         samples, steps = build_cycle(window)
     except ValueError as error:
-        show_popup(window, "Invalid stimulus settings", str(error))
+        show_popup(window, tr("Invalid stimulus settings"), str(error))
         return
     if save and not save_cycle(window, steps.frame if steps is not None else lambda: stimulus_frame(samples)):
         return

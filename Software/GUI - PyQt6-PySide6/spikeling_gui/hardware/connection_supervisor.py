@@ -344,9 +344,9 @@ class SpikelingConnectionSupervisor(QObject):
 
         if self._consecutive_failures >= FAILURES_BEFORE_HINT and not self._hint_emitted:
             self._hint_emitted = True
-            self.manual_action_required.emit(
+            self.manual_action_required.emit(self.tr(
                 "A Spikeling board was detected but no data arrived.\n\n"
                 "Close any other program holding the serial port (Arduino IDE "
                 "serial monitor, PuTTY), then press RESET on the board. "
                 "Reconnection is automatic."
-            )
+            ))

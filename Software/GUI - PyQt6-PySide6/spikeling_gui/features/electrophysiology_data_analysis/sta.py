@@ -1,5 +1,6 @@
 """Spike-triggered stimulus averages with within-segment circular controls."""
 
+from .translation import AnalysisError
 from dataclasses import dataclass
 
 import numpy as np
@@ -22,15 +23,15 @@ def spike_triggered_average(recording, stimulus, events, lookback_ms, shuffles=2
     """Average complete sample-aligned histories, including the spike sample."""
     step = recording.nominal_step_ms
     if not np.isfinite(lookback_ms) or lookback_ms < step:
-        raise ValueError(f"Look-back must be at least one sample ({step:g} ms).")
+        raise AnalysisError("Look-back must be at least one sample ({step:g} ms).", step=step)
     if lookback_ms >= len(stimulus) * step:
-        raise ValueError("The look-back window is longer than the recording.")
+        raise AnalysisError("The look-back window is longer than the recording.")
     history = int(round(lookback_ms / step))
     width = history + 1
     if width > len(stimulus):
-        raise ValueError("The look-back window is longer than the recording.")
+        raise AnalysisError("The look-back window is longer than the recording.")
     if not 0 <= shuffles <= 200:
-        raise ValueError("Use 0 to disable the control or up to 200 shuffles.")
+        raise AnalysisError("Use 0 to disable the control or up to 200 shuffles.")
 
     # Every eligible history must have finite stimulus samples and a continuous,
     # near-regular time axis. Discrete stimulus values are never interpolated.
@@ -45,9 +46,9 @@ def spike_triggered_average(recording, stimulus, events, lookback_ms, shuffles=2
     events = np.asarray(events, dtype=int)
     kept = events[eligible[events]]
     if not len(kept):
-        raise ValueError("No spikes have a complete stimulus history. Try a shorter look-back or review spike detection.")
+        raise AnalysisError("No spikes have a complete stimulus history. Try a shorter look-back or review spike detection.")
     if width * len(kept) * (1 + shuffles) > 200_000_000:
-        raise ValueError("This calculation is large. Shorten the look-back or reduce the number of shuffles.")
+        raise AnalysisError("This calculation is large. Shorten the look-back or reduce the number of shuffles.")
 
     windows = np.lib.stride_tricks.sliding_window_view(stimulus, width)
     batch = max(1, 1_000_000 // width)

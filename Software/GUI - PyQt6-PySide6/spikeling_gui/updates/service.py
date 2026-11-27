@@ -34,6 +34,7 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 
 from spikeling_gui.paths import application_directory
 from spikeling_gui.version import GITHUB_OWNER, GITHUB_REPO, __version__
+from .i18n import Message
 
 import json
 
@@ -276,23 +277,23 @@ class UpdateService(QObject):
     checkFinished : Signal(object)
         Emitted with the newest :class:`ReleaseInfo`, or ``None`` when the
         repository publishes nothing usable.
-    checkFailed : Signal(str)
+    checkFailed : Signal(object)
         Emitted with a user-facing reason when the query fails.
     downloadProgress : Signal(int, int)
         ``(received, total)`` in bytes; ``total`` is ``-1`` while unknown.
     downloadFinished : Signal(str)
         Emitted with the path of the verified archive.
-    downloadFailed : Signal(str)
+    downloadFailed : Signal(object)
         Emitted with a user-facing reason when the download fails.
     stageChanged : Signal(object)
         Emitted on every :class:`UpdateStage` transition.
     """
 
     checkFinished = Signal(object)
-    checkFailed = Signal(str)
+    checkFailed = Signal(object)
     downloadProgress = Signal(int, int)
     downloadFinished = Signal(str)
-    downloadFailed = Signal(str)
+    downloadFailed = Signal(object)
     stageChanged = Signal(object)
 
     def __init__(self, owner: str = GITHUB_OWNER, repo: str = GITHUB_REPO,
@@ -376,12 +377,12 @@ class UpdateService(QObject):
             payload = json.loads(bytes(reply.readAll().data()).decode("utf-8"))
         except (ValueError, UnicodeDecodeError) as error:
             self._set_stage(UpdateStage.FAILED)
-            self.checkFailed.emit(f"Malformed response from GitHub: {error}")
+            self.checkFailed.emit(Message("Malformed response from GitHub: {error}", error=error))
             return
 
         if not isinstance(payload, list):
             self._set_stage(UpdateStage.FAILED)
-            self.checkFailed.emit("Unexpected response from GitHub.")
+            self.checkFailed.emit(Message("Unexpected response from GitHub."))
             return
 
         releases = [
@@ -401,25 +402,28 @@ class UpdateService(QObject):
         self.checkFinished.emit(ranked[0] if ranked else None)
 
     @staticmethod
-    def _describe_error(reply: QNetworkReply) -> str:
+    def _describe_error(reply: QNetworkReply) -> Message:
         """Turn a Qt network failure into an actionable message."""
         status = reply.attribute(QNetworkRequest.HttpStatusCodeAttribute)
 
         if status == 403:
-            return ("GitHub rate limit reached for this network. "
+            return Message("GitHub rate limit reached for this network. "
                     "Try again in an hour, or open the releases page manually.")
         if status == 404:
-            return "Repository or release not found. Check the configured repository."
+            return Message("Repository or release not found. Check the configured repository.")
         if reply.error() in (QNetworkReply.HostNotFoundError,
                              QNetworkReply.UnknownNetworkError,
                              QNetworkReply.NetworkSessionFailedError):
-            return ("Could not reach github.com. Check the network connection, "
+            return Message("Could not reach github.com. Check the network connection, "
                     "or a proxy if this machine sits behind one.")
         if reply.error() in (QNetworkReply.SslHandshakeFailedError,
                              QNetworkReply.UnknownServerError):
-            return ("Secure connection failed. This build may be missing its Qt "
+            return Message("Secure connection failed. This build may be missing its Qt "
                     "TLS plugin; please report it with your platform.")
-        return reply.errorString() or "Unknown network error."
+        detail = reply.errorString()
+        if detail:
+            return Message("Network error: {error}", error=detail)
+        return Message("Unknown network error.")
 
     # ------------------------------------------------------------------
     # Download
@@ -480,7 +484,8 @@ class UpdateService(QObject):
         try:
             self._handle = open(self._destination, "wb")
         except OSError as error:
-            self._fail_download(f"Cannot write to {self._destination.parent}: {error}")
+            self._fail_download(Message("Cannot write to {directory}: {error}",
+                                        directory=self._destination.parent, error=error))
             return
 
         self._digest = hashlib.sha256()
@@ -518,26 +523,26 @@ class UpdateService(QObject):
         path = self._destination
         release = self._pending_release
         if path is None or release is None:
-            self._fail_download("Download completed with no destination recorded.")
+            self._fail_download(Message("Download completed with no destination recorded."))
             return
 
         actual = self._digest.hexdigest() if self._digest else ""
         if self._expected_sha256 and actual != self._expected_sha256:
             path.unlink(missing_ok=True)
-            self._fail_download(
-                "Checksum mismatch: the download is corrupt and was discarded.")
+            self._fail_download(Message(
+                "Checksum mismatch: the download is corrupt and was discarded."))
             return
 
         expected_size = release.asset.size
         if expected_size and path.stat().st_size != expected_size:
             path.unlink(missing_ok=True)
-            self._fail_download("Download is incomplete and was discarded.")
+            self._fail_download(Message("Download is incomplete and was discarded."))
             return
 
         self._set_stage(UpdateStage.READY)
         self.downloadFinished.emit(str(path))
 
-    def _fail_download(self, reason: str) -> None:
+    def _fail_download(self, reason: Message) -> None:
         """Abandon the download and report a reason."""
         if self._handle is not None:
             self._handle.close()

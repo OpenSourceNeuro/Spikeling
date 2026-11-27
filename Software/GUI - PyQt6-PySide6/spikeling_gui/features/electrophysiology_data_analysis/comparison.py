@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from .translation import AnalysisError
 from .recording import detect_spikes, presynaptic_event_indices
 from .sweep_analysis import (
     Step, command_windows, detect_steps, measure_sweep, review_windows, sample_bounds, scheduled_steps,
@@ -95,7 +96,8 @@ def source_signal(recording, settings):
     role, label = SIGNALS[(settings.preset, settings.source)]
     values = recording.extra_channels.get(role)
     if values is None or not np.isfinite(values).any():
-        raise ValueError(f"{recording.source.name} has no usable {label} channel. Select an available input source.")
+        raise AnalysisError("{file} has no usable {channel} channel. Select an available input source.",
+                            file=recording.source.name, channel=label)
     return values, label
 
 
@@ -108,7 +110,7 @@ def response_signal(recording, settings):
 def condition_trials(condition, settings):
     rec = condition.recording
     if settings.preset in (CC, VC) and rec.clamp_mode != settings.preset[:2]:
-        raise ValueError(f"{condition.label} requires a {settings.preset[:2]} recording.")
+        raise AnalysisError("{condition} requires a {mode} recording.", condition=condition.label, mode=settings.preset[:2])
     stimulus, _ = source_signal(rec, settings)
     signal, unit = response_signal(rec, settings)
     if settings.preset == STP:

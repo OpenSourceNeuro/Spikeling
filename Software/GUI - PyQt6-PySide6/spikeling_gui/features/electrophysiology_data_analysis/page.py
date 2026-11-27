@@ -16,6 +16,7 @@ from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.paths import recordings_directory, save_dialog_directory
 
+from .translation import signal_caption, tr
 from .recording import (
     NEURON_NAMES,
     STIMULUS_COLUMN,
@@ -93,7 +94,7 @@ def set_recording_plot_visibility(window):
     ui.Spikeling_DataAnalysis_SaveImage_pushButton.setEnabled(loaded and bottom is not None)
     for plot in plots:
         is_bottom = plot is bottom
-        plot.setLabel("bottom", TIME_COLUMN if is_bottom else "")
+        plot.setLabel("bottom", tr(TIME_COLUMN) if is_bottom else "")
         plot.getAxis("bottom").setStyle(showValues=is_bottom)
 
 
@@ -183,13 +184,14 @@ def set_cycle_plot_visibility(window):
     ui.DataAnalysis_Cycles_imageButton.setEnabled(bottom is not None)
     for plot in plots:
         is_bottom = plot is bottom
-        plot.setLabel("bottom", "Time from trigger (ms)" if is_bottom else "")
+        plot.setLabel("bottom", tr("Time from trigger (ms)") if is_bottom else "")
         plot.getAxis("bottom").setStyle(showValues=is_bottom)
 
 
 def clear_cycles(window):
     window.analysis_cycles = None
-    window.ui.DataAnalysis_Cycles_summaryLabel.setText("Average stimulus cycles to view the aligned response.")
+    window.analysis_cycle_error = None
+    window.ui.DataAnalysis_Cycles_summaryLabel.setText(tr("Average stimulus cycles to view the aligned response."))
     for plot in cycle_plots(window.ui):
         plot.clear()
     set_cycle_plot_visibility(window)
@@ -424,16 +426,16 @@ class Spikeling103:
     def LoadData(self):
         ui = self.ui
         filename, _ = QFileDialog.getOpenFileName(
-            caption="Select recording file to load",
+            caption=tr("Select recording file to load"),
             dir=save_dialog_directory(recordings_directory()),
-            filter="CSV files (*.csv)",
+            filter=tr("CSV files (*.csv)"),
         )
         if not filename:
             return
         try:
             recording = load_recording(filename)
         except (OSError, ValueError) as error:
-            show_error(ui, "Cannot load recording", error)
+            show_error(ui, tr("Cannot load recording"), error)
             return
 
         for index, checkbox in enumerate(recording_trace_checks(ui)):
@@ -443,23 +445,7 @@ class Spikeling103:
         clear_results(self)
         ui.DataAnalysis_conditionEdit.clear()
         ui.DataAnalysis_metadataText.clear()
-        gap_count = int(recording.gap_before.sum())
-        summary = f"{recording.source.name} · {recording.clamp_mode}"
-        if gap_count:
-            summary += f" · {gap_count} time gaps"
-        detail = "Recorded CSV time"
-        if recording.acquisition is not None:
-            metadata = recording.acquisition
-            summary += f" · {metadata['source']}"
-            kind = metadata["timebase"]["kind"]
-            detail = {"nominal_sample_index": "Nominal model time",
-                      "emulator_integration_step": "Emulator integration time"}.get(kind, kind)
-        elif recording.acquisition_warning:
-            summary += " · metadata ignored"
-        ui.Spikeling_DataAnalysis_LoadData_label.setText(summary)
-        ui.Spikeling_DataAnalysis_LoadData_label.setToolTip(
-            f"{recording.source}\n{recording.acquisition_warning or detail}"
-        )
+        Spikeling103.RefreshRecordingCaption(self)
         combo = ui.DataAnalysis_inputCombo
         command = "command_voltage" if recording.clamp_mode == "VC" else "command_current"
 
@@ -480,7 +466,49 @@ class Spikeling103:
         time = recording.time_ms
         ui.DataAnalysis_voltagePlot.setXRange(time[0], time[-1], padding=.015)
 
-    def DisplayRawData(self):
+    def Retranslate(self):
+        if not hasattr(self, "analysis_tabs"):
+            return
+        if getattr(self, "analysis_recording", None) is not None:
+            Spikeling103.RefreshRecordingCaption(self)
+            Spikeling103.DisplayRawData(self, clear=False)
+        else:
+            set_recording_plot_visibility(self)
+        if self.analysis_cycles is not None:
+            Spikeling103.DisplayCycles(self)
+        else:
+            self.ui.DataAnalysis_Cycles_summaryLabel.setText(
+                str(self.analysis_cycle_error) if self.analysis_cycle_error else
+                tr("Average stimulus cycles to view the aligned response.")
+            )
+            set_cycle_plot_visibility(self)
+        for attr in ("analysis_sweep_view", "analysis_compare_view", "analysis_sta_view", "analysis_timing_view"):
+            view = getattr(self, attr, None)
+            if view is not None:
+                view.retranslate()
+
+    def RefreshRecordingCaption(self):
+        ui = self.ui
+        recording = self.analysis_recording
+        gap_count = int(recording.gap_before.sum())
+        summary = f"{recording.source.name} · {recording.clamp_mode}"
+        if gap_count:
+            summary += " · " + tr("Time gaps: {count}", count=gap_count)
+        detail = tr("Recorded CSV time")
+        if recording.acquisition is not None:
+            metadata = recording.acquisition
+            summary += f" · {metadata['source']}"
+            kind = metadata["timebase"]["kind"]
+            detail = {"nominal_sample_index": tr("Nominal model time"),
+                      "emulator_integration_step": tr("Emulator integration time")}.get(kind, kind)
+        elif recording.acquisition_warning:
+            summary += " · " + tr("Metadata ignored")
+        ui.Spikeling_DataAnalysis_LoadData_label.setText(summary)
+        ui.Spikeling_DataAnalysis_LoadData_label.setToolTip(
+            f"{recording.source}\n{recording.acquisition_warning or detail}"
+        )
+
+    def DisplayRawData(self, *, clear=True):
         recording = getattr(self, "analysis_recording", None)
         if recording is None:
             return
@@ -489,6 +517,9 @@ class Spikeling103:
         key = ui.DataAnalysis_inputCombo.currentData()
         spikes = getattr(self, "analysis_spikes", None)
         set_recording_plot_visibility(self)
+        if not clear:
+            Spikeling103.RefreshRawCaptions(self, recording, neuron)
+            return
         for widget in recording_plots(ui):
             widget.clear()
             widget.enableAutoRange(axis="y")
@@ -496,22 +527,22 @@ class Spikeling103:
         stimulus = recording.extra_channels[key] if key else recording.stimulus
         voltage = recording.voltage[neuron]
         set_trace_title(ui.DataAnalysis_inputPlot, ui.DataAnalysis_inputCombo.currentText())
-        set_trace_title(ui.DataAnalysis_voltagePlot, "Membrane voltage (mV)")
+        set_trace_title(ui.DataAnalysis_voltagePlot, tr("Membrane voltage (mV)"))
         plot_recorded(ui.DataAnalysis_inputPlot, recording, stimulus, "neuron_stimulus")
         plot_recorded(ui.DataAnalysis_voltagePlot, recording, voltage, VOLTAGE_ROLES[neuron])
         if not ui.DataAnalysis_currentPlot.isHidden():
-            set_trace_title(ui.DataAnalysis_currentPlot, recording.current_columns[neuron])
+            set_trace_title(ui.DataAnalysis_currentPlot, signal_caption(recording.current_columns[neuron]))
             plot_recorded(ui.DataAnalysis_currentPlot, recording, recording.current[neuron], CURRENT_ROLES[neuron])
         if not ui.DataAnalysis_synapticPlot.isHidden():
             unit = "nA" if recording.clamp_mode == "VC" else "a.u."
-            set_trace_title(ui.DataAnalysis_synapticPlot, f"Synaptic input ({unit})")
+            set_trace_title(ui.DataAnalysis_synapticPlot, tr("Synaptic input ({unit})", unit=tr(unit)))
             for aux in (1, 2):
                 plot_recorded(ui.DataAnalysis_synapticPlot, recording, recording.current[aux], CURRENT_ROLES[aux])
         if not ui.DataAnalysis_ratePlot.isHidden():
-            set_trace_title(ui.DataAnalysis_ratePlot, "Instantaneous rate (Hz)")
+            set_trace_title(ui.DataAnalysis_ratePlot, tr("Instantaneous rate (Hz)"))
             plot_recorded(ui.DataAnalysis_ratePlot, recording, spikes.rates_hz[neuron], "analysis_spike_rate")
         if spikes is None:
-            ui.Spikeling_DataAnalysis_Spike_result_label.setText("Spikes not detected")
+            ui.Spikeling_DataAnalysis_Spike_result_label.setText(tr("Spikes not detected"))
         else:
             events = spikes.indices[neuron]
             colour = theme_manager.active_colour("text_muted")
@@ -526,8 +557,24 @@ class Spikeling103:
                     np.full(events.shape, marker_height), "analysis_spike_rate",
                     symbol="o", symbol_size=4,
                 )
-            ui.Spikeling_DataAnalysis_Spike_result_label.setText(f"Detected spikes: {len(events)}")
+            ui.Spikeling_DataAnalysis_Spike_result_label.setText(tr("Detected spikes: {count}", count=len(events)))
         theme_manager.style_traces()
+
+    def RefreshRawCaptions(self, recording, neuron):
+        ui = self.ui
+        set_trace_title(ui.DataAnalysis_inputPlot, ui.DataAnalysis_inputCombo.currentText())
+        set_trace_title(ui.DataAnalysis_voltagePlot, tr("Membrane voltage (mV)"))
+        set_trace_title(ui.DataAnalysis_currentPlot, signal_caption(recording.current_columns[neuron]))
+        unit = "nA" if recording.clamp_mode == "VC" else "a.u."
+        set_trace_title(ui.DataAnalysis_synapticPlot, tr("Synaptic input ({unit})", unit=tr(unit)))
+        set_trace_title(ui.DataAnalysis_ratePlot, tr("Instantaneous rate (Hz)"))
+        spikes = self.analysis_spikes
+        if spikes is not None:
+            ui.Spikeling_DataAnalysis_Spike_result_label.setText(
+                tr("Detected spikes: {count}", count=len(spikes.indices[neuron]))
+            )
+        elif ui.Spikeling_DataAnalysis_Spike_result_label.text():
+            ui.Spikeling_DataAnalysis_Spike_result_label.setText(tr("Spikes not detected"))
 
     def InvalidateSpikeAnalysis(self):
         if getattr(self, "analysis_spikes", None) is not None:
@@ -543,7 +590,7 @@ class Spikeling103:
             threshold = float(ui.Spikeling_DataAnalysis_Spike_lineEdit.text())
             spikes = detect_spikes(recording, threshold)
         except ValueError:
-            show_error(ui, "Invalid spike threshold", "Enter a finite voltage threshold in mV.")
+            show_error(ui, tr("Invalid spike threshold"), tr("Enter a finite voltage threshold in mV."))
             return
         self.analysis_spikes = spikes
         clear_cycles(self)
@@ -563,6 +610,7 @@ class Spikeling103:
         try:
             self.analysis_cycles = align_cycles(recording, getattr(self, "analysis_spikes", None))
         except ValueError as error:
+            self.analysis_cycle_error = error
             ui.DataAnalysis_Cycles_summaryLabel.setText(str(error))
             set_actions(self)
             return
@@ -577,23 +625,23 @@ class Spikeling103:
         recording = self.analysis_recording
         neuron = ui.DataAnalysis_Cycles_neuronCombo.currentIndex()
         stimulus, raster, voltage, current, synaptic, rate = cycle_plots(ui)
-        summary = f"{len(cycles.starts_ms)} cycles · {cycles.duration_ms:g} ms"
+        summary = tr("Cycles: {count} · Duration: {duration:g} ms", count=len(cycles.starts_ms), duration=cycles.duration_ms)
         if cycles.protocol_aligned:
-            summary += " · verified custom stimulus timing"
+            summary += " · " + tr("Verified custom stimulus timing")
         if cycles.excluded:
-            summary += f" · {cycles.excluded} incomplete or irregular"
+            summary += " · " + tr("Incomplete or irregular cycles: {count}", count=cycles.excluded)
         mean_rate = None if cycles.rates_hz is None else mean_trace(cycles.rates_hz[neuron])
         show_rate = mean_rate is not None and bool(np.isfinite(mean_rate).any())
         if mean_rate is None:
-            summary += " · Detect spikes in Recording, then average cycles again to show spike rate."
+            summary += " · " + tr("Detect spikes in Recording, then average cycles again to show spike rate.")
         elif not show_rate:
-            summary += " · No usable interspike intervals for this neuron."
+            summary += " · " + tr("No usable interspike intervals for this neuron.")
         ui.DataAnalysis_Cycles_summaryLabel.setText(summary)
         synaptic_unit = "nA" if recording.clamp_mode == "VC" else "a.u."
         for plot, label in zip(
             cycle_plots(ui),
-            (STIMULUS_COLUMN, "Sweep", "Membrane voltage (mV)", recording.current_columns[neuron],
-             f"Synaptic input ({synaptic_unit})", "Mean spike rate (Hz)"),
+            (tr(STIMULUS_COLUMN), tr("Sweep"), tr("Membrane voltage (mV)"), signal_caption(recording.current_columns[neuron]),
+             tr("Synaptic input ({unit})", unit=tr(synaptic_unit)), tr("Mean spike rate (Hz)")),
         ):
             plot.clear()
             set_trace_title(plot, label)
@@ -628,7 +676,7 @@ class Spikeling103:
             return
         ui = self.ui
         neuron = ui.DataAnalysis_neuronCombo.currentIndex()
-        folder = choose_export_folder("Graphs", "Select folder to save visible recording plots")
+        folder = choose_export_folder("Graphs", tr("Select folder to save visible recording plots"))
         if folder is None:
             return
         channel = ui.DataAnalysis_inputCombo.currentData()
@@ -639,12 +687,12 @@ class Spikeling103:
                 if not plot.isHidden():
                     ImageExporter(plot.plotItem).export(str(folder / f"{NEURON_NAMES[neuron]} {label}.png"))
         except (OSError, RuntimeError, ValueError) as error:
-            show_error(ui, "Cannot export graphs", error)
+            show_error(ui, tr("Cannot export graphs"), error)
 
     def SaveAverageImage(self):
         if getattr(self, "analysis_cycles", None) is None:
             return
-        folder = choose_export_folder("Graphs", "Select folder to save aligned cycle plots")
+        folder = choose_export_folder("Graphs", tr("Select folder to save aligned cycle plots"))
         if folder is None:
             return
         ui = self.ui
@@ -656,7 +704,7 @@ class Spikeling103:
                 if not plot.isHidden():
                     ImageExporter(plot.plotItem).export(str(folder / f"{prefix} {label}.png"))
         except (OSError, RuntimeError, ValueError) as error:
-            show_error(ui, "Cannot export graphs", error)
+            show_error(ui, tr("Cannot export graphs"), error)
 
     def SaveSpikeTraces(self):
         ui = self.ui
@@ -664,7 +712,7 @@ class Spikeling103:
         spikes = getattr(self, "analysis_spikes", None)
         if spikes is None:
             return
-        folder = choose_export_folder("Data", "Save spike data")
+        folder = choose_export_folder("Data", tr("Save spike data"))
         if folder is None:
             return
         recording = self.analysis_recording
@@ -682,7 +730,7 @@ class Spikeling103:
                 "Instantaneous spike rate (Hz)": spikes.rates_hz[neuron],
             }).to_csv(folder / f"{prefix}_spikerate.csv", index=False)
         except (OSError, ValueError) as error:
-            show_error(ui, "Cannot export spike data", error)
+            show_error(ui, tr("Cannot export spike data"), error)
 
     def SaveAverageTraces(self):
         ui = self.ui
@@ -690,7 +738,7 @@ class Spikeling103:
         cycles = getattr(self, "analysis_cycles", None)
         if cycles is None:
             return
-        folder = choose_export_folder("Data", "Save aligned cycles")
+        folder = choose_export_folder("Data", tr("Save aligned cycles"))
         if folder is None:
             return
         recording = self.analysis_recording
@@ -720,4 +768,4 @@ class Spikeling103:
                     "Time from trigger (ms)": np.concatenate(sweeps),
                 }).to_csv(folder / f"{prefix}_rasterplot.csv", index=False)
         except (OSError, ValueError) as error:
-            show_error(ui, "Cannot export aligned cycles", error)
+            show_error(ui, tr("Cannot export aligned cycles"), error)

@@ -2,7 +2,7 @@
 ########################################################################
 #                          Libraries import                            #
 
-from PySide6.QtCore import QSize
+from PySide6.QtCore import QCoreApplication, QSize
 
 from spikeling_gui.widgets.recording import prepare_recording, style_recording_button
 
@@ -30,7 +30,7 @@ class Emulator():
     # Data Recording Functions
     def RecordButton(self):
         button = self.ui.Emulator_DataRecording_Record_pushButton
-        if button.text() == "Retry save":
+        if getattr(self, "_emulator_save_pending", False):
             path = prepare_recording(self, self.ui.Emulator_DataRecording_File_lineEdit.text())
             if path is None:
                 button.setChecked(False)
@@ -44,7 +44,9 @@ class Emulator():
             return
         if not getattr(self.ui, "EmulatorConnectedFlag", False):
             button.setChecked(False)
-            show_popup(self, "Spikeling not connected", "Start the Spikeling emulator before recording.")
+            title = QCoreApplication.translate("Emulator", "Emulator stopped")
+            message = QCoreApplication.translate("Emulator", "Start the Spikeling emulator before recording.")
+            show_popup(self, title, message)
             return
         filename = self.ui.Emulator_DataRecording_File_lineEdit
         path = prepare_recording(self, filename.text())
@@ -52,7 +54,6 @@ class Emulator():
             button.setChecked(False)
             return
         self.ui.Emulator_recording_path = path
-        button.setText("Stop recording")
         style_recording_button(button, True)
         filename.setEnabled(False)
         self.ui.Emulator_DataRecording_Folder_pushButton.setEnabled(False)

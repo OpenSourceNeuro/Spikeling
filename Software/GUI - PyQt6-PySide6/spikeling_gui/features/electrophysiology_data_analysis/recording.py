@@ -1,5 +1,6 @@
 """CSV recordings and time-domain analysis shared by the analysis views."""
 
+from .translation import AnalysisError
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -89,7 +90,7 @@ def load_recording(source):
         frame = pd.read_csv(handle)
 
     if "Clamp current (nA)" in frame and "Total Current Input (a.u.)" in frame:
-        raise ValueError("The recording contains both current-clamp and voltage-clamp headers.")
+        raise AnalysisError("The recording contains both current-clamp and voltage-clamp headers.")
     vc = "Clamp current (nA)" in frame
     unit = "nA" if vc else "a.u."
     current = (
@@ -100,7 +101,7 @@ def load_recording(source):
     columns = (TIME_COLUMN, STIMULUS_COLUMN, TRIGGER_COLUMN, *VOLTAGE_COLUMNS, *current)
     missing = [column for column in columns if column not in frame]
     if missing:
-        raise ValueError("Missing recording columns: " + ", ".join(missing))
+        raise AnalysisError("Missing recording columns: {columns}", columns=", ".join(missing))
 
     optional = {role: name for role, name in OPTIONAL_COLUMNS.items() if name in frame}
     values = {}
@@ -108,15 +109,15 @@ def load_recording(source):
         try:
             data = pd.to_numeric(frame[column], errors="raise").to_numpy(dtype=float)
         except (TypeError, ValueError) as error:
-            raise ValueError(f"{column} contains non-numeric values.") from error
+            raise AnalysisError("{column} contains non-numeric values.", column=column) from error
         if np.isinf(data).any():
-            raise ValueError(f"{column} contains infinite values.")
+            raise AnalysisError("{column} contains infinite values.", column=column)
         values[column] = data
 
     time = values[TIME_COLUMN]
     steps = np.diff(time)
     if time.size < 2 or not np.isfinite(time).all() or not np.all(steps > 0):
-        raise ValueError("Time (ms) must contain at least two finite, strictly increasing samples.")
+        raise AnalysisError("Time (ms) must contain at least two finite, strictly increasing samples.")
     step = float(np.median(steps))
     mode = "VC" if vc else "CC"
     acquisition, warning = read_metadata(source, digest, len(time), mode)
@@ -147,7 +148,7 @@ def presynaptic_event_indices(recording, role):
 
 def detect_spikes(recording, threshold_mv):
     if not np.isfinite(threshold_mv):
-        raise ValueError("Enter a finite voltage threshold in mV.")
+        raise AnalysisError("Enter a finite voltage threshold in mV.")
     indices = []
     rates = []
     time = recording.time_ms
@@ -277,7 +278,7 @@ def align_cycles(recording, spikes=None):
         interval_ms = np.diff(start_times)
     else:
         if onsets.size < 2:
-            raise ValueError("Two observed trigger onsets are needed to estimate the cycle duration.")
+            raise AnalysisError("Two observed trigger onsets are needed to estimate the cycle duration.")
         start_times = time[onsets]
         interval_ms = np.diff(start_times)
         # Intervals within one sample of a candidate period support that estimate.
@@ -288,7 +289,7 @@ def align_cycles(recording, spikes=None):
         support = right - left
         best = np.flatnonzero(support == support.max())
         if ordered[best[-1]] - ordered[best[0]] > step:
-            raise ValueError("Trigger intervals have no clear repeated duration.")
+            raise AnalysisError("Trigger intervals have no clear repeated duration.")
         central = best[len(best) // 2]
         duration = float(np.median(ordered[left[central]:right[central]]))
     samples = max(1, int(round(duration / step)))
@@ -319,7 +320,7 @@ def align_cycles(recording, spikes=None):
         ends.append(min(end, start_times[i + 1]) if i + 1 < len(onsets) else end)
 
     if not kept:
-        raise ValueError("No complete cycles with a continuous time axis were found.")
+        raise AnalysisError("No complete cycles with a continuous time axis were found.")
     starts = time[kept]
     targets = starts[:, None] + relative
     # Map a common relative grid onto recorded samples. Stimulus and rate are held

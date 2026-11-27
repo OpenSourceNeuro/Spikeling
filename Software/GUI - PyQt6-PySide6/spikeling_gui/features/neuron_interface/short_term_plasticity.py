@@ -1,6 +1,6 @@
 """Configure short-term plasticity independently for each hardware synapse."""
 
-from PySide6.QtCore import QLocale, QObject
+from PySide6.QtCore import QCoreApplication, QLocale, QObject
 from PySide6.QtGui import QDoubleValidator, QIntValidator
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit
 
@@ -115,7 +115,7 @@ class SynapseSTPControl(QObject):
 def edit_stp_settings(selector, synapse, mode, current_parameters, apply_parameters):
     """Edit one STP preset, committing only after the backend accepts it."""
     dialog = QDialog(selector.window())
-    dialog.setWindowTitle(selector.tr("Synapse {synapse} STP · {mode}").format(
+    dialog.setWindowTitle(QCoreApplication.translate("ShortTermPlasticity", "Synapse {synapse} STP · {mode}").format(
         synapse=synapse, mode=selector.currentText(),
     ))
     dialog.setStyleSheet(theme_manager.stylesheet())
@@ -128,15 +128,15 @@ def edit_stp_settings(selector, synapse, mode, current_parameters, apply_paramet
     numeric_locale.setNumberOptions(QLocale.NumberOption.RejectGroupSeparator)
     validator.setLocale(numeric_locale)
     utilisation.setValidator(validator)
-    utilisation.setToolTip(selector.tr("Set the starting fraction of available resources used by an incoming spike."))
-    form.addRow(selector.tr("Resting utilisation"), utilisation)
+    utilisation.setToolTip(QCoreApplication.translate("ShortTermPlasticity", "Set the starting fraction of available resources used by an incoming spike."))
+    form.addRow(QCoreApplication.translate("ShortTermPlasticity", "Resting utilisation"), utilisation)
 
     time_fields = []
     for label, default, tip in (
-        (selector.tr("Facilitation time constant (ms)"), PRESETS[mode][1],
-         selector.tr("Set how quickly spike-induced strengthening fades, in milliseconds of model time.")),
-        (selector.tr("Resource recovery time constant (ms)"), PRESETS[mode][2],
-         selector.tr("Set how quickly depleted synaptic resources recover, in milliseconds of model time.")),
+        (QCoreApplication.translate("ShortTermPlasticity", "Facilitation time constant (ms)"), PRESETS[mode][1],
+         QCoreApplication.translate("ShortTermPlasticity", "Set how quickly spike-induced strengthening fades, in milliseconds of model time.")),
+        (QCoreApplication.translate("ShortTermPlasticity", "Resource recovery time constant (ms)"), PRESETS[mode][2],
+         QCoreApplication.translate("ShortTermPlasticity", "Set how quickly depleted synaptic resources recover, in milliseconds of model time.")),
     ):
         field = QLineEdit(dialog)
         field.setToolTip(tip)
@@ -145,7 +145,7 @@ def edit_stp_settings(selector, synapse, mode, current_parameters, apply_paramet
             time_validator.setLocale(numeric_locale)
             field.setValidator(time_validator)
         else:
-            field.setText(selector.tr("Inactive"))
+            field.setText(QCoreApplication.translate("ShortTermPlasticity", "Inactive"))
             field.setEnabled(False)
         form.addRow(label, field)
         time_fields.append(field)
@@ -165,22 +165,22 @@ def edit_stp_settings(selector, synapse, mode, current_parameters, apply_paramet
         if not utilisation.hasAcceptableInput() or any(
             field.isEnabled() and not field.hasAcceptableInput() for field in time_fields
         ):
-            status.setText(selector.tr("Enter a utilisation from 0.001 to 1 and active time constants from 1 to 60000 ms."))
+            status.setText(QCoreApplication.translate("ShortTermPlasticity", "Enter a utilisation from 0.001 to 1 and active time constants from 1 to 60000 ms."))
             return
         parameters = (
             numeric_locale.toDouble(utilisation.text())[0],
             *(numeric_locale.toInt(field.text())[0] if field.isEnabled() else 0 for field in time_fields),
         )
         if not apply_parameters(parameters):
-            status.setText(selector.tr("The STP settings could not be sent. Check the connection and try again."))
+            status.setText(QCoreApplication.translate("ShortTermPlasticity", "The STP settings could not be sent. Check the connection and try again."))
             return
         dialog.accept()
 
     standard = QDialogButtonBox.StandardButton
     buttons = QDialogButtonBox(standard.Ok | standard.Cancel | standard.RestoreDefaults, dialog)
-    buttons.button(standard.RestoreDefaults).setText(selector.tr("Restore Defaults"))
+    buttons.button(standard.RestoreDefaults).setText(QCoreApplication.translate("ShortTermPlasticity", "Restore Defaults"))
     buttons.button(standard.RestoreDefaults).setToolTip(
-        selector.tr("Restore the preset values in this dialog. Click OK to apply them.")
+        QCoreApplication.translate("ShortTermPlasticity", "Restore the preset values in this dialog. Click OK to apply them.")
     )
     buttons.button(standard.RestoreDefaults).clicked.connect(lambda: populate(PRESETS[mode]))
     buttons.accepted.connect(save)

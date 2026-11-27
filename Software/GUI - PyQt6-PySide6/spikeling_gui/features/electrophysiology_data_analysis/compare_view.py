@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import pyqtgraph as pg
 from pyqtgraph.graphicsItems.LegendItem import ItemSample
-from PySide6.QtCore import QObject, QRectF, QSignalBlocker, Qt
+from PySide6.QtCore import QSignalBlocker, QObject, QRectF, QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QLabel, QTableWidgetItem, QVBoxLayout,
 )
@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.paths import recordings_directory, save_dialog_directory
 
+from .translation import AnalysisError, add_choice, refresh_choices, tr
 from . import page
 from .comparison import (
     CC, VC, STP, TRAIN, COMMAND, EVENT_SOURCES, PROXY, STIM, METRICS, Condition, Settings,
@@ -77,6 +78,7 @@ class CompareView(QObject):
         self.timing_button.clicked.connect(self.show_timing)
         self.conditions = [None, None]
         self.groups = []
+        self.comparison_error = None
         self.unmatched = ([], [])
         self.settings = None
         self.table_trials = []
@@ -86,13 +88,15 @@ class CompareView(QObject):
         ]
         for index, button in enumerate((ui.refLoad, ui.cmpLoad)):
             button.clicked.connect(lambda checked=False, i=index: self.open_csv(i))
-        ui.presetCombo.currentTextChanged.connect(self.preset_changed)
-        ui.sourceCombo.currentTextChanged.connect(self.source_changed)
+        for index, preset in enumerate((CC, VC, STP, TRAIN)):
+            ui.presetCombo.setItemData(index, preset)
+        ui.presetCombo.currentIndexChanged.connect(self.preset_changed)
+        ui.sourceCombo.currentIndexChanged.connect(self.source_changed)
         ui.advancedButton.clicked.connect(self.edit_advanced_settings)
         ui.runButton.clicked.connect(self.run_comparison)
         ui.exportButton.clicked.connect(self.export)
         ui.groupCombo.currentIndexChanged.connect(self.draw_group)
-        ui.metricCombo.currentTextChanged.connect(self.draw_metrics)
+        ui.metricCombo.currentIndexChanged.connect(self.draw_metrics)
         ui.differenceCheck.toggled.connect(self.refresh_difference_iv)
         ui.differenceDirectionCombo.currentIndexChanged.connect(self.refresh_difference_iv)
         ui.differenceIvCheck.toggled.connect(self.refresh_difference_iv)
@@ -131,9 +135,9 @@ class CompareView(QObject):
             start = number(ui.traceStartEdit, "view start")
             end = number(ui.traceEndEdit, "view end")
             if end <= start:
-                raise ValueError("View end must be after view start.")
+                raise AnalysisError("View end must be after view start.")
         except ValueError as error:
-            page.show_error(self.window.ui, "Invalid trace range", error)
+            page.show_error(self.window.ui, tr("Invalid trace range"), error)
             for field, value in zip((ui.traceStartEdit, ui.traceEndEdit), self.trace_window):
                 field.setText(f"{value:g}")
             return
@@ -157,35 +161,22 @@ class CompareView(QObject):
 
     def preset_changed(self):
         ui = self.form
-        preset = ui.presetCombo.currentText()
+        preset = ui.presetCombo.currentData()
         ui.sourceCombo.blockSignals(True)
         ui.sourceCombo.clear()
-        ui.sourceCombo.addItems([*EVENT_SOURCES, PROXY] if preset in (STP, TRAIN) else [STIM, COMMAND])
-        source_tips = ((
-            self.tr("Align to recorded markers of incoming spikes."),
-            self.tr("Align to recorded incoming spikes on Synapse 1."),
-            self.tr("Align to recorded incoming spikes on Synapse 2."),
-            self.tr("Approximate input event times using pulses in the recorded stimulus."),
-        ) if preset in (STP, TRAIN) else (
-            self.tr("Align to changes in the recorded stimulus amplitude."),
-            self.tr("Align to recorded injected-current or holding-voltage steps."),
-        ))
-        for index, tip in enumerate(source_tips):
-            ui.sourceCombo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+        for source in (*EVENT_SOURCES, PROXY) if preset in (STP, TRAIN) else (STIM, COMMAND):
+            add_choice(ui.sourceCombo, source, source)
         if preset == VC:
-            ui.sourceCombo.setCurrentText(COMMAND)
+            ui.sourceCombo.setCurrentIndex(ui.sourceCombo.findData(COMMAND))
         ui.sourceCombo.blockSignals(False)
         ui.signalCombo.setEnabled(preset in (STP, TRAIN))
         ui.windowPanel.setVisible(preset == VC)
         ui.neuronCombo.setEnabled(preset != VC)
-        ui.windowFieldLabel.setText("Late window (ms)" if preset == VC else "Response window (ms)")
         ui.historyCheck.setVisible(preset in (CC, VC))
         for widget in (ui.thresholdEdit, ui.thresholdFieldLabel):
             widget.setVisible(preset == CC)
         for widget in (ui.intervalEdit, ui.intervalFieldLabel):
             widget.setVisible(preset in (STP, TRAIN))
-        ui.intervalFieldLabel.setText("Max within-train gap (ms)" if preset == TRAIN else "Max pair interval (ms)")
-        ui.responseFloorLabel.setText("Response threshold (signal units)")
         for widget in (ui.responseFloorEdit, ui.responseFloorLabel, ui.probeEdit, ui.probeLabel):
             widget.setVisible(preset == TRAIN)
         for widget in (ui.floorEdit, ui.floorFieldLabel):
@@ -194,29 +185,79 @@ class CompareView(QObject):
         ui.differenceCheck.setVisible(preset == VC)
         ui.metricCombo.blockSignals(True)
         ui.metricCombo.clear()
-        ui.metricCombo.addItems(METRICS[preset])
+        for metric in METRICS[preset]:
+            add_choice(ui.metricCombo, metric, metric)
         ui.metricCombo.setCurrentIndex(1 if preset == CC else 2 if preset == STP else 0)
         ui.metricCombo.blockSignals(False)
         self.source_changed()
 
     def source_changed(self):
         ui = self.form
-        source = ui.sourceCombo.currentText()
-        preset = ui.presetCombo.currentText()
-        if source == COMMAND:
-            unit = "mV" if preset == VC else "a.u."
-        else:
-            unit = "%"
-        ui.baselineFieldLabel.setText(f"Input baseline ({unit})")
-        ui.ampFieldLabel.setText(f"Amplitude tolerance ({unit})")
+        source = ui.sourceCombo.currentData()
+        self.refresh_setting_captions()
         for field in (ui.baselineEdit, ui.baselineFieldLabel, ui.ampEdit, ui.ampFieldLabel,
                       ui.minEdit, ui.minFieldLabel):
             field.setVisible(source not in EVENT_SOURCES)
         self.invalidate()
 
+    def refresh_setting_captions(self):
+        ui = self.form
+        preset = ui.presetCombo.currentData()
+        source = ui.sourceCombo.currentData()
+        source_tips = ((
+            tr("Align to recorded markers of incoming spikes."),
+            tr("Align to recorded incoming spikes on Synapse 1."),
+            tr("Align to recorded incoming spikes on Synapse 2."),
+            tr("Approximate input event times using pulses in the recorded stimulus."),
+        ) if preset in (STP, TRAIN) else (
+            tr("Align to changes in the recorded stimulus amplitude."),
+            tr("Align to recorded injected-current or holding-voltage steps."),
+        ))
+        for index, tip in enumerate(source_tips):
+            ui.sourceCombo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+        ui.windowFieldLabel.setText(tr("Late window (ms)") if preset == VC else tr("Response window (ms)"))
+        ui.intervalFieldLabel.setText(tr("Max within-train gap (ms)") if preset == TRAIN else tr("Max pair interval (ms)"))
+        ui.responseFloorLabel.setText(tr("Response threshold (signal units)"))
+        if source == COMMAND:
+            unit = "mV" if preset == VC else "a.u."
+        else:
+            unit = "%"
+        ui.baselineFieldLabel.setText(tr("Input baseline ({unit})", unit=tr(unit)))
+        ui.ampFieldLabel.setText(tr("Amplitude tolerance ({unit})", unit=tr(unit)))
+
+    @staticmethod
+    def recording_tooltip(condition):
+        provenance = (tr("Reviewed sweeps · {source}", source=tr(condition.reviewed_source))
+                      if condition.reviewed is not None else tr("Recording · detected input events"))
+        return f"{condition.recording.source}\n{provenance}"
+
+    def retranslate(self):
+        ui = self.form
+        refresh_choices(ui.sourceCombo)
+        refresh_choices(ui.metricCombo)
+        self.refresh_setting_captions()
+        for condition, (_, _, _, file_label) in zip(self.conditions, self.fields):
+            if condition is not None:
+                file_label.setToolTip(self.recording_tooltip(condition))
+        if self.settings is None:
+            if self.comparison_error is None:
+                self.show_ready_message()
+            else:
+                ui.summaryLabel.setText(str(self.comparison_error))
+            return
+        self.show_result_message(*self.result_conditions)
+        row = ui.trialTable.currentRow()
+        with QSignalBlocker(ui.groupCombo):
+            for index, (left, _) in enumerate(self.groups):
+                ui.groupCombo.setItemText(index, self.group_label(left[0]))
+        self.draw_group()
+        if 0 <= row < ui.trialTable.rowCount():
+            ui.trialTable.setCurrentCell(row, 0)
+        self.draw_metrics()
+
     def edit_advanced_settings(self):
         ui = self.form
-        pulse_analysis = ui.presetCombo.currentText() in (STP, TRAIN)
+        pulse_analysis = ui.presetCombo.currentData() in (STP, TRAIN)
         fields = [ui.ampEdit, ui.timeEdit, ui.minEdit, ui.preEdit, ui.floorEdit,
                   ui.responseFloorEdit, ui.probeEdit]
         if pulse_analysis:
@@ -275,6 +316,7 @@ class CompareView(QObject):
 
     def invalidate(self, *args):
         self.groups = []
+        self.comparison_error = None
         self.unmatched = ([], [])
         self.settings = None
         self.table_trials = []
@@ -288,27 +330,31 @@ class CompareView(QObject):
             plot.clear()
         ui.exportButton.setEnabled(False)
         self.timing_button.setEnabled(False)
-        message = "Choose two conditions, then compare."
+        self.show_ready_message()
+
+    def show_ready_message(self):
+        ui = self.form
+        message = tr("Choose two conditions, then compare.")
         if all(c is not None for c in self.conditions):
-            source = ui.sourceCombo.currentText()
+            source = ui.sourceCombo.currentData()
             if source == STIM:
-                message = "Ready. Matching uses the recorded stimulus in %, which is the input shown on the axis."
+                message = tr("Ready. Matching uses the recorded stimulus in %, which is the input shown on the axis.")
             elif source == PROXY:
-                message = "Use this source when the recorded stimulus pulses represent presynaptic input."
+                message = tr("Use this source when the recorded stimulus pulses represent presynaptic input.")
             else:
-                message = "Ready. Click Compare to match the recordings."
+                message = tr("Ready. Click Compare to match the recordings.")
         ui.summaryLabel.setText(message)
 
     def open_csv(self, index):
         filename, _ = QFileDialog.getOpenFileName(
-            self.widget, "Open condition recording", save_dialog_directory(recordings_directory()), "CSV files (*.csv)"
+            self.widget, tr("Open condition recording"), save_dialog_directory(recordings_directory()), tr("CSV files (*.csv)")
         )
         if not filename:
             return
         try:
             recording = load_recording(filename)
         except (OSError, ValueError) as error:
-            page.show_error(self.window.ui, "Cannot load recording", error)
+            page.show_error(self.window.ui, tr("Cannot load recording"), error)
             return
         self.assign(index, recording)
 
@@ -321,12 +367,12 @@ class CompareView(QObject):
         start.clear()
         end.clear()
         label.setText(f"{recording.source.name} · {recording.clamp_mode}")
-        label.setToolTip(f"{recording.source}\n{provenance}")
+        label.setToolTip(self.recording_tooltip(self.conditions[index]))
         self.invalidate()
 
     def selected_conditions(self):
         if any(condition is None for condition in self.conditions):
-            raise ValueError("Load a recording for each condition.")
+            raise AnalysisError("Load a recording for each condition.")
         result = []
         for condition, (name, start, end, _) in zip(self.conditions, self.fields):
             lower = number(start, "condition start", optional=True)
@@ -335,20 +381,20 @@ class CompareView(QObject):
             lower = condition.start if lower is None else lower
             upper = condition.end if upper is None else upper
             if not label or not condition.start <= lower < upper <= condition.end:
-                raise ValueError("Each condition needs a name and a range within its recording.")
+                raise AnalysisError("Each condition needs a name and a range within its recording.")
             result.append(replace(condition, label=label, start=lower, end=upper))
         ref, cmp = result
         if ref.label.casefold() == cmp.label.casefold():
-            raise ValueError("Give the two conditions different names.")
+            raise AnalysisError("Give the two conditions different names.")
         if ref.recording.recording_id == cmp.recording.recording_id and max(ref.start, cmp.start) < min(ref.end, cmp.end):
-            raise ValueError("Conditions from the same recording must use non-overlapping ranges.")
+            raise AnalysisError("Conditions from the same recording must use non-overlapping ranges.")
         if ref.recording.clamp_mode != cmp.recording.clamp_mode:
-            raise ValueError("Use the same clamp mode for both conditions.")
+            raise AnalysisError("Use the same clamp mode for both conditions.")
         return result
 
     def collect_settings(self):
         ui = self.form
-        preset, source = ui.presetCombo.currentText(), ui.sourceCombo.currentText()
+        preset, source = ui.presetCombo.currentData(), ui.sourceCombo.currentData()
         return Settings(
             preset, source,
             baseline=number(ui.baselineEdit, "input baseline") if source not in EVENT_SOURCES else 0,
@@ -374,27 +420,20 @@ class CompareView(QObject):
             ref, cmp = self.selected_conditions()
             settings = self.collect_settings()
             if settings.probe_limit is not None and settings.probe_limit <= settings.pair_interval:
-                raise ValueError("The maximum recovery gap must exceed the within-train gap.")
+                raise AnalysisError("The maximum recovery gap must exceed the within-train gap.")
             left, excluded_left = condition_trials(ref, settings)
             right, excluded_right = condition_trials(cmp, settings)
             self.groups, left_only, right_only = matched_groups(left, right, settings)
         except ValueError as error:
+            self.comparison_error = error
             ui.summaryLabel.setText(str(error))
             return
         self.settings = settings
         self.unmatched = left_only, right_only
         self.excluded_counts = excluded_left, excluded_right
         _, self.input_label = source_signal(ref.recording, settings)
-        result = (
-            f"{len(self.groups)} matched groups · unmatched groups: {ref.label} {len(left_only)}, {cmp.label} {len(right_only)}"
-            f" · skipped candidates: {excluded_left}, {excluded_right}"
-        )
-        if settings.source == STIM:
-            result += " · matching on recorded stimulus (%)"
-        ui.summaryLabel.setText(result)
-        unmatched_labels = ["; ".join(self.group_label(g[0]) for g in side) for side in self.unmatched]
-        ui.summaryLabel.setToolTip(f"Unmatched {ref.label}: {unmatched_labels[0] or 'None'}\n"
-                                   f"Unmatched {cmp.label}: {unmatched_labels[1] or 'None'}")
+        self.result_conditions = ref, cmp
+        self.show_result_message(ref, cmp)
         ui.exportButton.setEnabled(bool(self.groups or left_only or right_only))
         ui.groupCombo.blockSignals(True)
         for left_group, _ in self.groups:
@@ -403,7 +442,45 @@ class CompareView(QObject):
         self.draw_group()
         self.draw_metrics()
 
-    def group_label(self, trial):
+    def show_result_message(self, ref, cmp):
+        left_only, right_only = self.unmatched
+        excluded_left, excluded_right = self.excluded_counts
+        result = tr(
+            "Matched groups: {matched} · Unmatched: {reference} {left}, {comparison} {right} · "
+            "Skipped candidates: {skipped_left}, {skipped_right}",
+            matched=len(self.groups), reference=ref.label, left=len(left_only),
+            comparison=cmp.label, right=len(right_only), skipped_left=excluded_left,
+            skipped_right=excluded_right,
+        )
+        if self.settings.source == STIM:
+            result += " · " + tr("Matching on recorded stimulus (%)")
+        self.form.summaryLabel.setText(result)
+        self.form.summaryLabel.setToolTip("\n".join(
+            tr("Unmatched {condition}: {groups}", condition=condition.label,
+               groups="; ".join(self.group_label(g[0]) for g in side) or tr("None"))
+            for condition, side in zip((ref, cmp), self.unmatched)
+        ))
+
+    def group_label(self, trial, *, translated=True):
+        if not translated:
+            return self.export_group_label(trial)
+        if self.settings.preset == TRAIN:
+            pulses = [pulse for pulse in trial.pulses if not pulse.recovery]
+            intervals = "/".join(f"{b.onset - a.onset:g}" for a, b in zip(pulses, pulses[1:]))
+            label = tr("Pulses: {count} · {intervals}", count=len(pulses), intervals=f"{intervals} ms")
+            if trial.pulses[-1].recovery:
+                label += " · " + tr("Probe after {gap:g} ms", gap=trial.pulses[-1].onset - pulses[-1].onset)
+            return label
+        if self.settings.preset == STP and self.settings.source == PROXY:
+            interval, first, second = trial.key[:3]
+            return tr("{interval:g} ms · pulses {first:g}/{second:g}%", interval=interval, first=first, second=second)
+        if self.settings.preset == STP:
+            return trial.label
+        amplitude, duration, holding, *_ = trial.key
+        return tr("{level:g} · {duration:g} ms · baseline {holding:g}",
+                  level=holding + amplitude, duration=duration, holding=holding)
+
+    def export_group_label(self, trial):
         if self.settings.preset == TRAIN:
             return trial.label
         if self.settings.preset == STP:
@@ -448,23 +525,23 @@ class CompareView(QObject):
         if 0 <= index < len(self.groups):
             left, right = self.groups[index]
             names = METRICS[self.settings.preset]
-            headers = ["Condition", "Onset (ms)", *(self.metric_label(n) for n in names), "Review"]
+            headers = [tr("Condition"), tr("Onset (ms)"), *(self.metric_label(n) for n in names), tr("Review")]
             rows = []
             if self.settings.preset == TRAIN:
-                headers.insert(2, "Pulse")
+                headers.insert(2, tr("Pulse"))
                 for trial in left + right:
                     for pulse in trial.pulses:
                         self.table_trials.append(trial)
                         self.table_pulses.append(pulse.number)
                         values = pulse.metrics()
                         rows.append([trial.condition.label, display(pulse.onset),
-                                     "Probe" if pulse.recovery else str(pulse.number),
+                                     tr("Probe") if pulse.recovery else str(pulse.number),
                                      *(display(values[name]) for name in names),
-                                     "Unscored" if pulse.success is None else ""])
+                                     tr("Unscored") if pulse.success is None else ""])
             else:
                 self.table_trials = left + right
                 rows = [[trial.condition.label, display(trial.onset),
-                         *(display(trial.metrics[name]) for name in names), trial.review] for trial in self.table_trials]
+                         *(display(trial.metrics[name]) for name in names), tr(trial.review) if trial.review else ""] for trial in self.table_trials]
             table.setColumnCount(len(headers))
             table.setHorizontalHeaderLabels(headers)
             table.setRowCount(len(rows))
@@ -489,20 +566,21 @@ class CompareView(QObject):
         if not 0 <= index < len(self.groups):
             ui.differenceLabel.clear()
             return
-        metric = ui.metricCombo.currentText()
+        metric = ui.metricCombo.currentData()
         if not metric:
             return
         left, right = self.groups[index]
         groups = (left, right)
         if self.settings.preset == TRAIN:
-            labels = [f"{group[0].condition.label}: {len(group)} trains" for group in groups]
-            ui.differenceLabel.setText(" · ".join(labels) + " · Points show trials. Lines connect pulse means.")
+            labels = [tr("{condition} · Trains: {count}", condition=group[0].condition.label, count=len(group)) for group in groups]
+            ui.differenceLabel.setText(" · ".join(labels) + " · " + tr("Points show trials. Lines connect pulse means."))
             return
         values = [[t.metrics[metric] for t in group if t.metrics[metric] is not None] for group in groups]
         means = [float(np.mean(v)) if v else None for v in values]
         labels = [group[0].condition.label for group in groups]
         delta = means[1] - means[0] if all(v is not None for v in means) else None
-        details = [f"{label} {display(avg)} ({len(v)}/{len(group)} sweeps)"
+        details = [tr("{condition} {value} ({used}/{total} sweeps)",
+                      condition=label, value=display(avg), used=len(v), total=len(group))
                    for label, avg, v, group in zip(labels, means, values, groups)]
         ui.differenceLabel.setText(
             f"{self.metric_label(metric)} · " + " · ".join(details)
@@ -513,9 +591,9 @@ class CompareView(QObject):
         ui = self.form
         ui.inputPlot.clear()
         ui.responsePlot.clear()
-        is_vc = ui.presetCombo.currentText() == VC
+        is_vc = ui.presetCombo.currentData() == VC
         subtract = is_vc and ui.differenceCheck.isChecked()
-        can_overlay = subtract and ui.sourceCombo.currentText() == COMMAND
+        can_overlay = subtract and ui.sourceCombo.currentData() == COMMAND
         overlay = can_overlay and ui.differenceOverlayCheck.isChecked()
         ui.differenceDirectionCombo.setVisible(subtract)
         ui.differenceOverlayCheck.setVisible(can_overlay)
@@ -532,8 +610,8 @@ class CompareView(QObject):
         left, right = self.groups[index]
         legend = ui.inputPlot.addLegend(offset=(8, 6)) if ui.inputPlot.plotItem.legend is None else ui.inputPlot.plotItem.legend
         legend.clear()
-        ui.inputPlot.setLabel("left", self.input_label)
-        ui.responsePlot.setLabel("bottom", "Time from onset (ms)")
+        ui.inputPlot.setLabel("left", tr(self.input_label))
+        ui.responsePlot.setLabel("bottom", tr("Time from onset (ms)"))
         if overlay:
             self.draw_voltage_differences()
             self.shade_difference_window()
@@ -548,7 +626,7 @@ class CompareView(QObject):
             self.shade_difference_window()
         else:
             unit = left[0].response_unit
-            ui.responsePlot.setLabel("left", f"Response ({unit})")
+            ui.responsePlot.setLabel("left", tr("Response ({unit})", unit=tr(unit)))
             for trials, role in zip((left, right), ROLES):
                 self.overlay(ui.responsePlot, trials, "signal", role)
             row = ui.trialTable.currentRow()
@@ -586,7 +664,7 @@ class CompareView(QObject):
             label = f"{holding + amplitude:g} mV"
             if sum(abs(other[0].key[0] + other[0].key[2] - holding - amplitude) < 1e-9
                    for other, _ in self.groups) > 1:
-                label += f" · {duration:g} ms · hold {holding:g} mV"
+                label += " · " + tr("{duration:g} ms · hold {holding:g} mV", duration=duration, holding=holding)
             ui.responsePlot.plot(x, y, pen=pen, name=label, connect="finite")
             time, command = trace(trial, trial.stimulus, self.trace_window)
             ui.inputPlot.plot(time, command, pen=pen, connect="finite")
@@ -599,14 +677,15 @@ class CompareView(QObject):
             y.extend((values, [np.nan]))
         theme_manager.themed_plot(plot, np.concatenate(x), np.concatenate(y), role, name=name, connect="finite")
 
-    def metric_label(self, metric):
+    def metric_label(self, metric, *, translated=True):
         if metric in ("Response 1", "Response 2", "Response amplitude", "Successful response amplitude") and self.groups:
-            return f"{metric} ({self.groups[0][0][0].response_unit})"
-        return metric
+            unit = self.groups[0][0][0].response_unit
+            return f"{tr(metric)} ({tr(unit)})" if translated else f"{metric} ({unit})"
+        return tr(metric) if translated else metric
 
     def difference_iv_active(self):
         ui = self.form
-        return (ui.presetCombo.currentText() == VC and ui.sourceCombo.currentText() == COMMAND
+        return (ui.presetCombo.currentData() == VC and ui.sourceCombo.currentData() == COMMAND
                 and ui.differenceCheck.isChecked() and ui.differenceIvCheck.isChecked())
 
     def refresh_difference_iv(self, *args):
@@ -619,7 +698,7 @@ class CompareView(QObject):
         start = number(ui.differenceStartEdit, "measurement window start", 0)
         end = number(ui.differenceEndEdit, "measurement window end", 0)
         if end <= start:
-            raise ValueError("Measurement window end must be after its start.")
+            raise AnalysisError("Measurement window end must be after its start.")
         return start, end
 
     def shade_difference_window(self):
@@ -666,14 +745,15 @@ class CompareView(QObject):
         left, right = self.groups[index]
         first, second = self.subtraction_order(left, right)
         ui.differenceLabel.setText(
-            f"{self.subtraction_label(first, second)} · {len(left)} {left[0].condition.label} sweeps"
-            f" · {len(right)} {right[0].condition.label} sweeps"
+            " · ".join([self.subtraction_label(first, second),
+                        *(tr("{condition}: {count} sweeps", condition=group[0].condition.label,
+                              count=len(group)) for group in (left, right))])
         )
 
     def draw_difference_iv(self, plot):
         plot.getAxis("bottom").setTicks(None)
-        plot.setLabel("bottom", "Command voltage (mV)")
-        plot.setLabel("left", "Minimum difference current", units="nA")
+        plot.setLabel("bottom", tr("Command voltage (mV)"))
+        plot.setLabel("left", tr("Minimum difference current"), units="nA")
         plot.getAxis("left").enableAutoSIPrefix(False)
         plot.enableAutoRange(axis="y")
         try:
@@ -684,13 +764,13 @@ class CompareView(QObject):
         points = [row for row in rows if row["Minimum difference current (nA)"] is not None]
         if not points:
             if rows:
-                self.form.differenceLabel.setText("No difference traces cover the measurement window.")
+                self.form.differenceLabel.setText(tr("No difference traces cover the measurement window."))
             return
         self.update_difference_iv_label()
         if len(points) < len(rows):
             label = self.form.differenceLabel
-            label.setText(label.text() + f" · {len(rows) - len(points)} groups lack full window coverage")
-        voltages = [row["Command voltage (mV)"] for row in points]
+            label.setText(label.text() + " · " + tr("Groups without full window coverage: {count}", count=len(rows) - len(points)))
+        voltages = [row[tr("Command voltage (mV)")] for row in points]
         currents = [row["Minimum difference current (nA)"] for row in points]
         holds = [row["Holding voltage (mV)"] for row in points]
         durations = [row["Step duration (ms)"] for row in points]
@@ -720,7 +800,7 @@ class CompareView(QObject):
             return
         if not self.groups:
             return
-        metric = self.form.metricCombo.currentText()
+        metric = self.form.metricCombo.currentData()
         if not metric:
             return
         plot.setLabel("left", self.metric_label(metric), units="")
@@ -741,8 +821,8 @@ class CompareView(QObject):
         ticks = [(value, f"{value:g}" if distinct else self.group_label(self.groups[i][0][0]))
                  for i, value in enumerate(positions)]
         plot.getAxis("bottom").setTicks([ticks])
-        axis_label = "Pulse interval (ms)" if preset == STP else self.input_label
-        plot.setLabel("bottom", axis_label if distinct else "Matched group")
+        axis_label = tr("Pulse interval (ms)") if preset == STP else tr(self.input_label)
+        plot.setLabel("bottom", axis_label if distinct else tr("Matched group"))
         span = np.diff(sorted(set(positions)))
         spacing = min(span) if len(span) else max(abs(positions[0]) * .1, 1)
         iv_means = ([], [])
@@ -779,13 +859,13 @@ class CompareView(QObject):
 
     def draw_train_metrics(self, plot, left, right, metric):
         plot.setLabel("left", self.metric_label(metric))
-        plot.setLabel("bottom", "Pulse number")
+        plot.setLabel("bottom", tr("Pulse number"))
         if metric == "Response probability (%)":
             plot.setYRange(-3, 103, padding=0)
         index = self.form.groupCombo.currentIndex()
         positions = left[0].pulses
         plot.getAxis("bottom").setTicks([[
-            (pulse.number, "Probe" if pulse.recovery else str(pulse.number)) for pulse in positions
+            (pulse.number, tr("Probe") if pulse.recovery else str(pulse.number)) for pulse in positions
         ]])
         for side, group in enumerate((left, right)):
             role = ROLES[side]
@@ -825,9 +905,9 @@ class CompareView(QObject):
         try:
             difference = self.difference_iv_rows() if self.difference_iv_active() else []
         except ValueError as error:
-            page.show_error(self.window.ui, "Cannot export comparison", error)
+            page.show_error(self.window.ui, tr("Cannot export comparison"), error)
             return
-        folder = page.choose_export_folder("Data", "Export comparison")
+        folder = page.choose_export_folder("Data", tr("Export comparison"))
         if folder is None:
             return
         trials, summaries = [], []
@@ -840,10 +920,10 @@ class CompareView(QObject):
                     lv, rv = [self.metric_values(group, name, position) for group in (left, right)]
                     a, b = (float(np.mean(v)) if v else None for v in (lv, rv))
                     summaries.append({
-                        "Group": group_id, "Matched input": self.group_label(left[0]), "Input source": self.input_label,
+                        "Group": group_id, "Matched input": self.group_label(left[0], translated=False), "Input source": self.input_label,
                         "Pulse": left[0].pulses[position].number if train else None,
                         "Recovery probe": left[0].pulses[position].recovery if train else None,
-                        "Metric": self.metric_label(name), "Reference": left[0].condition.label,
+                        "Metric": self.metric_label(name, translated=False), "Reference": left[0].condition.label,
                         "Comparison": right[0].condition.label, "Reference sweeps": len(left),
                         "Comparison sweeps": len(right), "Reference defined": len(lv), "Comparison defined": len(rv),
                         "Reference recordings": len({t.condition.recording.recording_id for t in left}),
@@ -875,7 +955,7 @@ class CompareView(QObject):
             if difference:
                 pd.DataFrame(difference).to_csv(Path(folder) / "Spikeling_difference_iv.csv", index=False)
         except (OSError, ValueError) as error:
-            page.show_error(self.window.ui, "Cannot export comparison", error)
+            page.show_error(self.window.ui, tr("Cannot export comparison"), error)
 
     def metric_values(self, group, name, position):
         values = [t.metrics[name] if position is None else t.pulses[position].metrics()[name] for t in group]
@@ -899,7 +979,7 @@ class CompareView(QObject):
             "Condition": condition.label, "Condition start (ms)": condition.start,
             "Condition end (ms)": condition.end,
             "Provenance": condition.provenance if self.settings.source == STIM else "Detected from selected input",
-            "Group": group, "Status": status, "Matched input": self.group_label(trial),
+            "Group": group, "Status": status, "Matched input": self.group_label(trial, translated=False),
             "Matching values": repr(trial.key), "Input source": self.input_label,
             "Neuron": NEURON_NAMES[self.settings.neuron],
             "Onset (ms)": trial.onset, "Second pulse (ms)": trial.second_onset,

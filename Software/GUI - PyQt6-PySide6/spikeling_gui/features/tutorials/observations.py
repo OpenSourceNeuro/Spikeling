@@ -43,15 +43,13 @@ class RecordingEvidence:
     started: bool = False
     saved: bool = False
 
-    def observe(self, *, active: bool, pending: bool, path, label: str) -> bool:
+    def observe(self, *, active: bool, pending: bool, path, successful: bool) -> bool:
         if active:
             self.started = True
-        elif self.started and not pending and path is not None:
-            # The existing recording controller sets a Saved label only after
-            # export_data_to_csv succeeds. Its no-sample and failed paths do not.
+        elif self.started and successful and not pending and path is not None:
             try:
                 valid_file = Path(path).is_file()
             except (TypeError, OSError, ValueError):
                 valid_file = False
-            self.saved = self.saved or (valid_file and "saved" in label.casefold())
+            self.saved = self.saved or valid_file
         return self.saved

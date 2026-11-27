@@ -5,9 +5,10 @@ This module provides functionality for plotting and recording data from the Spik
 It handles serial communication, data visualization, and data export.
 """
 
-from PySide6.QtCore import QEvent, QObject, QTimer, Qt, QSignalBlocker
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QTimer, Qt, QSignalBlocker
 from PySide6.QtWidgets import QMessageBox
 from spikeling_gui.widgets.recording import recording_path
+from spikeling_gui.widgets.sliders import SliderBinding
 
 import pyqtgraph as pg
 from pathlib import Path
@@ -76,6 +77,7 @@ class SpikelingGraph(QObject):
         self._current_save_path = None
         self._recording_error = ""
         self._recording_stop_reason = ""
+        self._recording_result = None
         self.stim_counter = 0
         # Secondary plotting areas.
         self.current_plots = None
@@ -106,6 +108,7 @@ class SpikelingGraph(QObject):
         serial_manager.connection_changed.connect(self.on_connection_changed)
         serial_manager.error_occurred.connect(self.on_error)
         self.setup_auto_connection()
+        self._refresh_connection_caption()
 
     # -------------------------------------------------------------------------
     # Connection Management
@@ -122,11 +125,12 @@ class SpikelingGraph(QObject):
             with QSignalBlocker(self.ui.Spikeling_ConnectButton):
                 self.ui.Spikeling_ConnectButton.setChecked(False)
             self.supervisor.manual_action_required.emit(
-                "Select an available Spikeling COM port before clicking Connect."
+                self.tr("Select an available Spikeling COM port before clicking Connect.")
             )
             return
         if self.supervisor.start(port):
             self.ui.Spikeling_SelectPortComboBox.setEnabled(False)
+            self._refresh_connection_caption()
 
     def disconnect_device(self):
         """Called when connect button is unchecked."""
@@ -155,7 +159,7 @@ class SpikelingGraph(QObject):
         if serial_port.is_open:
             serial_port.write('CON' + '\n')
 
-        self.ui.Spikeling_ConnectButton.setText("Connect Spikeling Screen")
+        self._refresh_connection_caption()
 
     def on_connection_changed(self, is_connected: bool):
         """
@@ -295,11 +299,60 @@ class SpikelingGraph(QObject):
             buffer.fill_with(0.0)
         self.x = np.linspace(-TIME_WINDOW, 0.0, self._bufsize)
 
-        # Set button appearance
-        if self.ui.Spikeling_ConnectButton.isChecked() and serial_manager.is_open:
-            self.ui.Spikeling_ConnectButton.setText("Connected")
+        self._refresh_connection_caption()
+
+    def _refresh_connection_caption(self):
+        state = self.supervisor.state
+        if state is ConnectionState.CONNECTED:
+            caption = self.tr("Connected")
+        elif state is ConnectionState.LOST:
+            caption = self.tr("Reconnecting...")
+        elif state is ConnectionState.SEARCHING:
+            caption = self.tr("Connecting...")
         else:
-            self.ui.Spikeling_ConnectButton.setText("Connect Spikeling Screen")
+            caption = self.tr("Connect Spikeling Screen")
+        self.ui.Spikeling_ConnectButton.setText(caption)
+
+    def refresh_indicator_captions(self):
+        led = self.ui.LED_pushButton
+        buzzer = self.ui.Sound_pushButton
+        led.setText(self.tr("LED Off   ") if led.isChecked() else self.tr("LED On   "))
+        buzzer.setText(self.tr("Buzzer Off   ") if buzzer.isChecked() else self.tr("Buzzer On   "))
+
+    def retranslate_stimulus_preview(self, voltage):
+        preview = self.ui.Spikeling_CustomStimulus_display
+        preview.setLabel("bottom", self.tr("Model time"), units="ms")
+        label = self.tr("Command voltage") if voltage else self.tr("Stimulus")
+        preview.setLabel("left", label, units="mV" if voltage else "%")
+
+    def retranslate_clamp_label(self):
+        voltage_clamp = self.ui.PatchClampMode_toggleButton.isChecked()
+        caption = self.tr("Holding Voltage (mV)") if voltage_clamp else self.tr("Injected Current (a.u.)")
+        self.ui.Spikeling_PatchClamp_Label.setText(caption)
+
+    def retranslate(self):
+        """Refresh text on the live controls without touching acquisition."""
+        self._refresh_connection_caption()
+        self.retranslate_clamp_label()
+        ports = self.ui.Spikeling_SelectPortComboBox
+        if ports.count() and ports.itemData(0) is None:
+            ports.setItemText(0, self.tr("Select a COM port..."))
+        self.ui.Spikeling_DataRecording_Folder_pushButton.setText(
+            QCoreApplication.translate("Recording", "Open folder"))
+        self._retranslate_plot_axes()
+        self.refresh_indicator_captions()
+        for binding in self.ui.page_Spikeling_NeuronInterface.findChildren(SliderBinding):
+            binding.retranslate_disabled_text()
+        controller = getattr(self.parent, "custom_stimulus_controller", None)
+        if controller is not None and controller.samples is not None:
+            self.retranslate_stimulus_preview(controller.voltage)
+        self.ui.Spikeling_DataRecording_File_lineEdit.setPlaceholderText(self.tr("Enter a file name"))
+        self._refresh_recording_button_caption()
+        if self.record_flag:
+            self._render_recording_details()
+        else:
+            self._render_recording_result()
+
     # -------------------------------------------------------------------------
     # Automatic connection management
     # -------------------------------------------------------------------------
@@ -307,6 +360,7 @@ class SpikelingGraph(QObject):
         """Install a dormant supervisor; start it only on a manual Connect."""
         self.supervisor = SpikelingConnectionSupervisor(serial_manager, parent=self)
         self.supervisor.register_state_restorer(self.restore_device_state)
+        self.supervisor.state_changed.connect(self._refresh_connection_caption)
         self.supervisor.connected.connect(self.on_device_connected)
         self.supervisor.reconnected.connect(self.on_device_reconnected)
         self.supervisor.disconnected.connect(self.on_device_disconnected)
@@ -389,6 +443,7 @@ class SpikelingGraph(QObject):
         self.parent.SerialFlag = True
         self.stim_counter = 0
         self.ui.Spikeling_Speed_slider.setEnabled(True)
+        self._refresh_connection_caption()
 
         combo = self.ui.Spikeling_SelectPortComboBox
         with QSignalBlocker(combo):
@@ -432,9 +487,7 @@ class SpikelingGraph(QObject):
         if self.timer.isActive():
             self.timer.stop()
         recovering = self.supervisor.state is ConnectionState.LOST
-        self.ui.Spikeling_ConnectButton.setText(
-            "Reconnecting..." if recovering else "Connect Spikeling Screen"
-        )
+        self._refresh_connection_caption()
         if not recovering:
             with QSignalBlocker(self.ui.Spikeling_ConnectButton):
                 self.ui.Spikeling_ConnectButton.setChecked(False)
@@ -444,14 +497,14 @@ class SpikelingGraph(QObject):
             dialog = QMessageBox(self.parent)
             dialog.setOption(QMessageBox.Option.DontUseNativeDialog)
             dialog.setIcon(QMessageBox.Warning)
-            dialog.setWindowTitle("Spikeling disconnected")
+            dialog.setWindowTitle(self.tr("Spikeling disconnected"))
             dialog.setText(
-                f"The Spikeling board was disconnected ({reason}).\n\n"
-                + ("Plug the USB cable back in: the connection and current "
-                   "settings will be restored automatically."
-                   if recovering else
-                   "The board does not expose a unique USB serial number. "
-                   "Select its COM port and click Connect again.")
+                self.tr("The Spikeling board was disconnected ({reason}).").format(reason=reason)
+                + "\n\n"
+                + (self.tr("Plug the USB cable back in: the connection and current settings will be restored automatically.")
+                   if recovering else self.tr(
+                       "The board does not expose a unique USB serial number. Select its COM port and click Connect again."
+                   ))
             )
             dialog.setStandardButtons(QMessageBox.Ok)
             self._style_recording_dialog(dialog)
@@ -470,7 +523,7 @@ class SpikelingGraph(QObject):
         ports = discover_spikeling_ports()
         old_ports = [combo.itemData(i) for i in range(1, combo.count())]
         if (old_ports == ports and combo.count() == len(ports) + 1
-                and combo.itemText(0) == "Select a COM port..."):
+                and combo.itemText(0) == self.tr("Select a COM port...")):
             combo.setEnabled(True)
             return
 
@@ -478,7 +531,7 @@ class SpikelingGraph(QObject):
         selected_name = current.port_name if current is not None else ""
         with QSignalBlocker(combo):
             combo.clear()
-            combo.addItem("Select a COM port...", userData=None)
+            combo.addItem(self.tr("Select a COM port..."), userData=None)
             for port in ports:
                 combo.addItem(port.label, userData=port)
             index = next((i for i, port in enumerate(ports, 1)
@@ -525,9 +578,7 @@ class SpikelingGraph(QObject):
         vb.setLimits(xMin=-TIME_WINDOW, xMax=0, minXRange=SAMPLE_INTERVAL)
         vb.setYRange(VM_MIN, VM_MAX, padding=0.0)
         pw.showGrid(x=True, y=True)
-        pw.setLabel('left', 'Membrane potential', 'mV')
-        pw.setLabel('bottom', 'time', 'ms')
-        pw.setLabel('right', 'Current Input', 'a.u.')
+        self._retranslate_plot_axes()
         pw.setAntialiasing(True)
 
         configure_scope(plot_item)
@@ -655,22 +706,11 @@ class SpikelingGraph(QObject):
         if self.voltage_clamp_display:
             minimum = VC_CURRENT_MIN
             maximum = VC_CURRENT_MAX
-            label = "Clamp Current"
-            unit = "nA"
         else:
             minimum = CURRENT_MIN
             maximum = CURRENT_MAX
-            label = "Current Input"
-            unit = "a.u."
 
-        scope = self.ui.Spikeling_Oscilloscope_widget
-
-        scope.setLabel(
-            "right",
-            label,
-            units=unit
-        )
-
+        self._retranslate_plot_axes()
         if self.current_plots is not None:
             self.current_plots.setYRange(
                 minimum,
@@ -678,19 +718,31 @@ class SpikelingGraph(QObject):
                 padding=0.0
             )
 
+    def _retranslate_plot_axes(self):
+        scope = self.ui.Spikeling_Oscilloscope_widget
+        scope.setLabel("left", self.tr("Membrane potential"), units="mV")
+        scope.setLabel("bottom", self.tr("time"), units="ms")
+        if self.voltage_clamp_display:
+            caption, units = self.tr("Clamp Current"), "nA"
+        else:
+            caption, units = self.tr("Total current"), self.tr("a.u.")
+        self.ui.Spikeling_InputCurrentCheckbox.setText(caption)
+        # The right axis is shared with both synaptic current traces.
+        scope.setLabel("right", self.tr("Current"), units=units)
+
     # -------------------------------------------------------------------------
     # Saving Data
     # -------------------------------------------------------------------------
     def configure_recording(self):
         """Configure the new recording widgets once."""
-        self.ui.Spikeling_DataRecording_File_lineEdit.setPlaceholderText("Enter a file name")
+        self.ui.Spikeling_DataRecording_File_lineEdit.setPlaceholderText(self.tr("Enter a file name"))
 
         self.recording_status_timer = QTimer(self)
         self.recording_status_timer.setInterval(250)
         self.recording_status_timer.timeout.connect(self.update_recording_details)
 
         self._refresh_recording_theme()
-        self.ui.Spikeling_DataRecording_Record_label.setText("Ready to record")
+        self._render_recording_result()
 
         theme_manager.themeChanged.connect(self._refresh_recording_theme)
 
@@ -758,10 +810,11 @@ class SpikelingGraph(QObject):
 
         if path.exists():
             answer = self._recording_message(
-                "File already exists",
-                f"{path.name} already exists.\n\n"
-                "Replace it when this recording is saved?\n"
-                "Choose No to enter another file name.",
+                self.tr("File already exists"),
+                self.tr(
+                    "{filename} already exists.\n\nReplace it when this recording is saved?\n"
+                    "Choose No to enter another file name."
+                ).format(filename=path.name),
                 question=True,
             )
 
@@ -775,7 +828,7 @@ class SpikelingGraph(QObject):
     def _recording_mode(self):
         vc = self.ui.PatchClampMode_toggleButton.isChecked()
 
-        model = (self.ui.Spikeling_PatchClamp_MembraneModel_comboBox.currentText() if vc else "")
+        model = (self.ui.Spikeling_PatchClamp_MembraneModel_comboBox.currentData() if vc else "")
 
         return vc, model
 
@@ -791,7 +844,7 @@ class SpikelingGraph(QObject):
             except (OSError, ValueError) as error:
                 self._set_recording_ui()
                 self._recording_message(
-                    "Cannot save recording",
+                    self.tr("Cannot save recording"),
                     str(error),
                 )
                 return
@@ -812,8 +865,8 @@ class SpikelingGraph(QObject):
         ):
             self._set_recording_ui()
             self._recording_message(
-                "Spikeling not connected",
-                "Connect a Spikeling board and wait until it is ready.",
+                self.tr("Spikeling not connected"),
+                self.tr("Connect a Spikeling board and wait until it is ready."),
             )
             return
 
@@ -822,7 +875,7 @@ class SpikelingGraph(QObject):
         except (OSError, ValueError) as error:
             self._set_recording_ui()
             self._recording_message(
-                "Cannot start recording",
+                self.tr("Cannot start recording"),
                 str(error),
             )
             return
@@ -838,8 +891,8 @@ class SpikelingGraph(QObject):
         ):
             self._set_recording_ui()
             self._recording_message(
-                "Spikeling not connected",
-                "The board disconnected before recording started.",
+                self.tr("Spikeling not connected"),
+                self.tr("The board disconnected before recording started."),
             )
             return
 
@@ -871,13 +924,7 @@ class SpikelingGraph(QObject):
         with QSignalBlocker(button):
             button.setChecked(self.record_flag)
 
-        button.setText(
-            "Stop recording"
-            if self.record_flag
-            else "Retry save"
-            if self._recording_save_pending
-            else "Record"
-        )
+        self._refresh_recording_button_caption()
 
         # Preserve the existing red idle / green recording convention.
         palette = theme_manager.palette()
@@ -895,6 +942,15 @@ class SpikelingGraph(QObject):
 
         for widget in (self.ui.Spikeling_DataRecording_Folder_pushButton, self.ui.Spikeling_DataRecording_File_lineEdit,):
             widget.setEnabled(not self.record_flag)
+
+    def _refresh_recording_button_caption(self):
+        if self.record_flag:
+            caption = self.tr("Stop recording")
+        elif self._recording_save_pending:
+            caption = self.tr("Retry save")
+        else:
+            caption = self.tr("Record")
+        self.ui.Spikeling_DataRecording_Record_pushButton.setText(caption)
 
     def _recording_settings(self):
         host = self.parent
@@ -917,7 +973,8 @@ class SpikelingGraph(QObject):
             source = {"kind": "built-in"}
         return {
             "clamp": {"mode": "VC" if vc else "CC", "membrane_model": model or None},
-            "neuron_preset": self.ui.Spikeling_NeuronModeComboBox.currentText(),
+            "neuron_preset": (self.ui.Spikeling_NeuronModeComboBox.currentData()
+                              or self.ui.Spikeling_NeuronModeComboBox.currentText()),
             "stimulus": source, "gui_controls": controls,
             "drugs": [drug_setting(c["label"], c["binding"], c["scale"])
                       for c in getattr(host, "drug_controls", [])],
@@ -936,35 +993,71 @@ class SpikelingGraph(QObject):
 
         count = len(self.spikeling_data[1])
         self._recording_metadata.observe(count, self._recording_settings())
+        self._render_recording_details()
+
+    def _render_recording_details(self):
+        count = len(self.spikeling_data[1])
         model_time_ms = max(0, count - 1) * SAMPLE_INTERVAL
 
         vc, model = self._recording_mode_at_start
-        mode = f"VC ({model})" if vc else "CC"
+        membrane_model = {"Active": self.tr("Active"), "Passive": self.tr("Passive")}
+        mode = f"VC ({membrane_model.get(model, model)})" if vc else "CC"
 
         neuron = self.ui.Spikeling_NeuronModeComboBox.currentText()
 
         stimulus = getattr(self.parent, "custom_stimulus_controller", None,)
 
         if stimulus is not None and stimulus.running:
-            source = (
-                f"Custom: {stimulus.filename} "
-                f"(GUI loop {stimulus.completed_loops + 1}/"
-                f"{stimulus.requested_loops})"
+            source = self.tr("Custom: {filename} (GUI loop {current}/{total})").format(
+                filename=stimulus.filename, current=stimulus.completed_loops + 1,
+                total=stimulus.requested_loops,
             )
         else:
-            source = "Built-in stimulus"
+            source = self.tr("Built-in stimulus")
 
         label = self.ui.Spikeling_DataRecording_Record_label
-        label.setText(f"Recording • {model_time_ms:,.1f} ms model time • {count:,} samples")
+        label.setText(self.tr("Recording • {time:,.1f} ms model time • {count:,} samples").format(
+            time=model_time_ms, count=count,
+        ))
         self.ui.Spikeling_DataRecording_Record_label_2.setText(
-            f"{mode} • Neuron type: {neuron} • {source}"
+            self.tr("{mode} • Neuron type: {neuron} • {source}").format(
+                mode=mode, neuron=neuron, source=source,
+            )
         )
-        label.setToolTip(
-            f"File: {self._current_save_path}\n"
-            "Time in CSV is reconstructed from sample count. "
+        label.setToolTip(self.tr(
+            "File: {path}\nTime in CSV is reconstructed from sample count. "
             "This stream cannot yet detect missing samples."
-        )
+        ).format(path=self._current_save_path))
 
+    def _render_recording_result(self):
+        label = self.ui.Spikeling_DataRecording_Record_label
+        label.setToolTip("")
+        if self._recording_result is None:
+            text = self.tr("Ready to record")
+        elif self._recording_result == 0:
+            text = self.tr("Stopped • No samples received")
+        elif self._recording_save_pending:
+            text = self.tr("Save failed • {count:,} samples retained • Retry save").format(
+                count=self._recording_result,
+            )
+        else:
+            text = self.tr("{reason} • Saved {count:,} samples").format(
+                reason={
+                    "Stopped": self.tr("Stopped"),
+                    "Disconnected": self.tr("Disconnected"),
+                    "Connection lost": self.tr("Connection lost"),
+                    "Window closed": self.tr("Window closed"),
+                    "Clamp mode/model changed": self.tr("Clamp mode/model changed"),
+                }.get(self._recording_stop_reason, self._recording_stop_reason),
+                count=self._recording_result,
+            )
+        label.setText(text)
+
+
+    @property
+    def recording_saved(self):
+        """Whether the current recording completed a successful non-empty save."""
+        return not self.record_flag and not self._recording_save_pending and bool(self._recording_result)
 
     def stop_recording(self, reason="Stopped"):
         """Stop capture, save, and retain samples if saving fails."""
@@ -979,6 +1072,7 @@ class SpikelingGraph(QObject):
 
         count = len(self.spikeling_data[1])
         self._recording_save_pending = count > 0
+        self._recording_result = count
 
         self._set_recording_ui()
 
@@ -986,13 +1080,10 @@ class SpikelingGraph(QObject):
         details_label.clear()
 
         if not count:
-            self.ui.Spikeling_DataRecording_Record_label.setText(
-                "Stopped • No samples received"
-            )
+            self._render_recording_result()
             self._recording_message(
-                "No samples recorded",
-                "No samples were received. "
-                "No recording file was created.",
+                self.tr("No samples recorded"),
+                self.tr("No samples were received. No recording file was created."),
             )
             return True
 
@@ -1000,17 +1091,14 @@ class SpikelingGraph(QObject):
             self._recording_save_pending = True
             self._set_recording_ui()
 
-            self.ui.Spikeling_DataRecording_Record_label.setText(
-                f"Save failed • {count:,} samples retained • Retry save"
-            )
+            self._render_recording_result()
 
             self._recording_message(
-                "Recording could not be saved",
-                f"{self._recording_error}\n\n"
-                "Samples are still held in memory. "
-                "Select another folder or file name if needed, "
-                "then click Retry save. "
-                "Keep the application open until saving succeeds.",
+                self.tr("Recording could not be saved"),
+                f"{self._recording_error}\n\n" + self.tr(
+                    "Samples are still held in memory. Select another folder or file name if needed, "
+                    "then click Retry save. Keep the application open until saving succeeds."
+                ),
             )
             return False
 
@@ -1023,10 +1111,7 @@ class SpikelingGraph(QObject):
 
         self._set_recording_ui()
 
-        self.ui.Spikeling_DataRecording_Record_label.setText(
-            f"{self._recording_stop_reason} • "
-            f"Saved {count:,} samples"
-        )
+        self._render_recording_result()
         details_label.setText(self._current_save_path.name)
 
         return True

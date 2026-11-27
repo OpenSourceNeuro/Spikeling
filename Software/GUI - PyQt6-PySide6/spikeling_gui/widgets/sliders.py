@@ -381,12 +381,19 @@ class SliderBinding(QObject):
         """Return whether GUI control is enabled."""
         return self._active
 
+    def retranslate_disabled_text(self):
+        """Refresh a translated inactive caption without editing an active value."""
+        if not self._active and callable(self._disabled_text):
+            self._refresh_editor()
+
     def _refresh_editor(self):
         """Display the accepted value or hardware-control text."""
         if self._active or self._disabled_text is None:
             text = self._format_value(
                 self._to_display(self._value)
             )
+        elif callable(self._disabled_text):
+            text = self._disabled_text()
         else:
             text = self._disabled_text
 

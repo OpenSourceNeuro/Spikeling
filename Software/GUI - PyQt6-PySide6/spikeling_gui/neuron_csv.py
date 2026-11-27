@@ -8,6 +8,15 @@ NEURON_COLUMNS = (
 )
 
 
+class NeuronCsvError(ValueError):
+    """An import error with a translatable template and literal CSV details."""
+
+    def __init__(self, source, **values):
+        self.source = source
+        self.values = values
+        super().__init__(source.format(**values))
+
+
 def read_neuron_csv(path):
     """Read the first parameter row, preserving historical multi-row behavior.
 
@@ -17,7 +26,7 @@ def read_neuron_csv(path):
     try:
         return _read_neuron_csv(path)
     except csv.Error as error:
-        raise ValueError(f"Cannot read neuron CSV: {error}") from error
+        raise NeuronCsvError("Cannot read neuron CSV: {error}", error=error) from error
 
 
 def _read_neuron_csv(path):
@@ -29,15 +38,15 @@ def _read_neuron_csv(path):
         for name in NEURON_COLUMNS:
             key = "".join(name.split())
             if normalized.count(key) != 1:
-                raise ValueError(f"Neuron CSV must contain exactly one {name} column.")
+                raise NeuronCsvError("Neuron CSV must contain exactly one {name} column.", name=name)
             indices.append(normalized.index(key))
         row = next((row for row in rows if any(cell.strip() for cell in row)), None)
         if row is None:
-            raise ValueError("The neuron CSV contains no parameter row.")
+            raise NeuronCsvError("The neuron CSV contains no parameter row.")
         try:
             parameters = tuple(float(row[index]) for index in indices)
         except (ValueError, IndexError, OverflowError) as error:
-            raise ValueError("Neuron parameters must be numeric and complete.") from error
+            raise NeuronCsvError("Neuron parameters must be numeric and complete.") from error
         if not all(isfinite(value) for value in parameters):
-            raise ValueError("Neuron parameters must be finite numbers.")
+            raise NeuronCsvError("Neuron parameters must be finite numbers.")
         return parameters

@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from math import copysign
 from time import perf_counter
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QCoreApplication, QTimer
 import pyqtgraph as pg
 
 import numpy as np
@@ -184,7 +184,7 @@ def EmulatorPlot(self):
     if imaging is not None:
         imaging.on_emulator_stopped()
 
-    self.ui.Emulator_Connect_pushButton.setText("Start Spikeling Emulator")
+    self.ui.Emulator_Connect_pushButton.setText(QCoreApplication.translate("Emulator", "Start Spikeling Emulator"))
     self.ui.Emulator_Connect_pushButton.setStyleSheet(
         "color: rgb" + str(tuple(DarkSolarized[14])) + ";\n"
         "background-color: rgb" + str(tuple(DarkSolarized[2])) + ";\n"
@@ -339,10 +339,7 @@ def UpdatePlot(self):
             forward_batch.append([self.Emulator_sim_time_ms] + vec8)
 
     if self.recordflag:
-        count = len(self.EmulatorData[1])
-        self.ui.Emulator_DataRecording_Record_label.setText(
-            f"Recording · {count:,} samples · {count * EMULATOR_SAMPLE_INTERVAL_MS / 1000:.2f} s"
-        )
+        RefreshRecordingText(self)
     if controls.playback_finished:
         controls.stop_playback()
     PlotCurve(self)
@@ -513,11 +510,53 @@ def UpdateViews(self):
             view.linkedViewChanged(main_vb, view.XAxis)
 
 
+def RefreshAxisText(self, voltage_clamp):
+    scope = self.ui.Emulator_Oscilloscope_widget
+    scope.setLabel("left", QCoreApplication.translate("Emulator", "Membrane potential"), units="mV")
+    scope.setLabel("bottom", QCoreApplication.translate("Emulator", "Model time"), units="ms")
+    label = (QCoreApplication.translate("Emulator", "Clamp Current") if voltage_clamp
+             else QCoreApplication.translate("Emulator", "Total current"))
+    units = "nA" if voltage_clamp else QCoreApplication.translate("Emulator", "a.u.")
+    scope.setLabel("right", QCoreApplication.translate("Emulator", "Current"), units=units)
+    self.ui.Emulator_InputCurrentCheckbox.setText(label)
+
+
+def RefreshText(self):
+    ui = self.ui
+    caption = (QCoreApplication.translate("Emulator", "Stop Spikeling Emulator")
+               if getattr(ui, "EmulatorConnectedFlag", False)
+               else QCoreApplication.translate("Emulator", "Start Spikeling Emulator"))
+    ui.Emulator_Connect_pushButton.setText(caption)
+    ui.Emulator_DataRecording_Folder_pushButton.setText(QCoreApplication.translate("Recording", "Open folder"))
+    ui.Emulator_DataRecording_File_lineEdit.setPlaceholderText(
+        QCoreApplication.translate("Emulator", "Enter a file name"))
+    RefreshAxisText(self, self.emulator_controls.voltage_clamp)
+    RefreshRecordingText(self)
+
+
+def RefreshRecordingText(self):
+    ui = self.ui
+    if getattr(self, "_emulator_save_pending", False):
+        caption = QCoreApplication.translate("Emulator", "Retry save")
+        state = QCoreApplication.translate("Emulator", "Save failed • Samples retained")
+    elif getattr(self, "recordflag", False):
+        caption = QCoreApplication.translate("Emulator", "Stop recording")
+        count = len(self.EmulatorData[1])
+        state = QCoreApplication.translate(
+            "Emulator", "Recording • {count:,} samples • {seconds:.2f} s"
+        ).format(count=count, seconds=count * EMULATOR_SAMPLE_INTERVAL_MS / 1000)
+    else:
+        caption = QCoreApplication.translate("Emulator", "Record")
+        count = getattr(self, "_emulator_saved_sample_count", None)
+        state = (QCoreApplication.translate("Emulator", "Ready to record") if count is None
+                 else QCoreApplication.translate("Emulator", "Saved {count:,} samples").format(count=count))
+    ui.Emulator_DataRecording_Record_pushButton.setText(caption)
+    ui.Emulator_DataRecording_Record_label.setText(state)
+
+
 def ConfigureCurrentAxis(self, voltage_clamp):
     scope = self.ui.Emulator_Oscilloscope_widget
-    scope.setLabel("right", "Clamp Current" if voltage_clamp else "Current Input",
-                   units="nA" if voltage_clamp else "a.u.")
-    self.ui.Emulator_InputCurrentCheckbox.setText("Clamp Current" if voltage_clamp else "Input Current")
+    RefreshAxisText(self, voltage_clamp)
     currents = getattr(self, "Emulator_CurrentPlots", None)
     if currents is not None:
         currents.setYRange(*((-20, 20) if voltage_clamp else (CURRENT_MIN, CURRENT_MAX)), padding=0)
@@ -535,7 +574,8 @@ def UpdateRecordingState(self):
             "emulator_integration_step", "settings applied at the recorded sample boundary",
         )
         self.recordflag = True
-        self.ui.Emulator_DataRecording_Record_label.setText("Recording")
+        self._emulator_saved_sample_count = None
+        RefreshRecordingText(self)
         self.ui.Emulator_DataRecording_Record_label_2.setText(
             f"{self.Emulator_RecordingPath.name} · {'VC' if self._emulator_recording_vc else 'CC'}"
         )
@@ -545,14 +585,16 @@ def FinishRecording(self):
     """Save accepted samples atomically, retaining the buffer if saving fails."""
     button = self.ui.Emulator_DataRecording_Record_pushButton
     self.recordflag = False
+    self._emulator_save_pending = False
     button.setChecked(False)
-    button.setText("Record")
+    button.setText(QCoreApplication.translate("Emulator", "Record"))
     style_recording_button(button, False)
     file_editor = self.ui.Emulator_DataRecording_File_lineEdit
     folder_button = self.ui.Emulator_DataRecording_Folder_pushButton
     if not getattr(self, "EmulatorData", None) or not self.EmulatorData[1]:
         file_editor.setEnabled(True)
         folder_button.setEnabled(True)
+        RefreshRecordingText(self)
         return True
 
     path = self.Emulator_RecordingPath
@@ -583,17 +625,22 @@ def FinishRecording(self):
                            "scheduled step at emulator integration sample")
         write_recording(path, frame, self._emulator_recording_metadata, channels)
     except (OSError, ValueError, TypeError) as error:
-        self.ui.Emulator_DataRecording_Record_label.setText("Save failed · Samples retained")
+        self._emulator_save_pending = True
+        RefreshRecordingText(self)
         self.ui.Emulator_DataRecording_Record_label_2.setText(str(path.name))
         file_editor.setEnabled(True)
         folder_button.setEnabled(True)
-        button.setText("Retry save")
-        show_popup(self, "Error saving file", f"Could not save emulator recording to {path}.\n{error}")
+        title = QCoreApplication.translate("Emulator", "Error saving file")
+        detail = QCoreApplication.translate(
+            "Emulator", "Could not save emulator recording to {path}.\n{error}"
+        ).format(path=path, error=error)
+        show_popup(self, title, detail)
         return False
 
     for row in (*self.EmulatorData, *self._emulator_recording_channels):
         row.clear()
-    self.ui.Emulator_DataRecording_Record_label.setText(f"Saved {count:,} samples")
+    self._emulator_saved_sample_count = count
+    RefreshRecordingText(self)
     self.ui.Emulator_DataRecording_Record_label_2.setText(path.name)
     file_editor.setEnabled(True)
     folder_button.setEnabled(True)
@@ -645,7 +692,7 @@ def SetInitParameters(self):
     self.Emulator_model_tick = 0
     self.Emulator_RecordingPath = None
     self.ui.Emulator_Oscilloscope_widget.clear()
-    self.ui.Emulator_Connect_pushButton.setText("Stop Spikeling Emulator")
+    self.ui.Emulator_Connect_pushButton.setText(QCoreApplication.translate("Emulator", "Stop Spikeling Emulator"))
     self.ui.Emulator_Connect_pushButton.setStyleSheet(
         f"color: rgb{tuple(DarkSolarized[3])}; "
         f"background-color: rgb{tuple(DarkSolarized[11])}; "
@@ -708,9 +755,7 @@ def SetPlot(self):
     pw.setRange(yRange=[VM_MIN_MV, VM_MAX_MV])
     plot_item.setMouseEnabled(x=True, y=False)
     plot_item.vb.setLimits(xMin=-EMULATOR_TIME_WINDOW_MS, xMax=0)
-    pw.setLabel('left', 'Membrane potential', 'mV')
-    pw.setLabel('bottom', 'time', 'ms')
-    pw.setLabel('right', 'Current Input', 'a.u.')
+    RefreshAxisText(self, self.emulator_controls.voltage_clamp)
 
     # Secondary ViewBox carrying the currents on the right axis
     self.Emulator_CurrentPlots = pg.ViewBox()

@@ -28,6 +28,7 @@ from spikeling_gui.features.emulator.controls import EmulatorControls
 from spikeling_gui.features.neuron_interface.scope import SpikelingGraph
 from spikeling_gui.features.neuron_interface.short_term_plasticity import SynapseSTPControl
 from spikeling_gui.features.about.page import ShowPage as show_about_page
+from spikeling_gui.features.imaging.i18n import tr as imaging_tr
 
 from spikeling_gui.hardware.serial_manager import serial_manager
 
@@ -44,6 +45,14 @@ def openTetrodeWindow(self):
 ########################################################################
 #                           Button Functions                           #
 ########################################################################
+
+def configure_imaging_source_help(self):
+    for index, tip in enumerate((
+        imaging_tr("Receive live samples from a Spikeling board connected in Neuron Interface."),
+        imaging_tr("Receive live samples from the running Neuron Emulator."),
+    )):
+        self.ui.Imaging_Source_comboBox.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+
 
 def Buttons(self):
 
@@ -214,8 +223,8 @@ def Buttons(self):
     # Load previously conceived neurons
     self.ui.Spikeling_NeuronBrowsePushButton.clicked.connect(lambda: Page_Spikeling_NeuronInterface.Spikeling.BrowseNeuron(self))
 
-    # Select Neuron Mode from the list and applied Izhikevich parameters:
-    self.ui.ImportNeuron = []
+    # Bind built-in preset IDs before connecting Apply.
+    Page_Spikeling_NeuronInterface.Spikeling.ConfigureNeuronPresets(self)
     self.ui.Spikeling_NeuronMode_pushButton.clicked.connect(lambda: Page_Spikeling_NeuronInterface.Spikeling.SelectNeuronMode(self))
 
     # Deactivate buzzer sound
@@ -316,11 +325,7 @@ def Buttons(self):
     self.imaging_page = Page_Imaging_ImagingSimulation.Imaging(self)
     for index, source in enumerate(("spikeling", "emulator")):
         self.ui.Imaging_Source_comboBox.setItemData(index, source)
-    for index, tip in enumerate((
-        self.tr("Receive live samples from a Spikeling board connected in Neuron Interface."),
-        self.tr("Receive live samples from the running Neuron Emulator."),
-    )):
-        self.ui.Imaging_Source_comboBox.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+    configure_imaging_source_help(self)
 
     # Connect the button to the instance method
     self.ui.Imaging_ConnectButton.clicked.connect(lambda: Page_Imaging_ImagingSimulation.Imaging.UpdateSource(self))
@@ -336,11 +341,9 @@ def Buttons(self):
     self.ui.Imaging_DataRecording_File_lineEdit.setEnabled(True)
     self.ui.Imaging_DataRecording_Record_pushButton.setCheckable(True)
     self.ui.Imaging_DataRecording_Record_pushButton.clicked.connect(self.imaging_graph.on_record_clicked)
-    self.ui.Imaging_DataRecording_File_lineEdit.setPlaceholderText("Enter a file name")
     self.ui.Emulator_DataRecording_File_lineEdit.setPlaceholderText("Enter a file name")
     self.ui.Emulator_DataRecording_Record_label.setText("Ready to record")
     self.ui.Emulator_DataRecording_Record_label_2.clear()
-    self.ui.Imaging_DataRecording_Record_label.setText("Ready to record")
     self.ui.Imaging_DataRecording_Record_label_2.clear()
     for prefix in ("Emulator", "Imaging"):
         button = getattr(self.ui, f"{prefix}_DataRecording_Record_pushButton")

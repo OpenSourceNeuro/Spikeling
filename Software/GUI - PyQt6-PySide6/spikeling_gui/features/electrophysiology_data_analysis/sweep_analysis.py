@@ -6,6 +6,7 @@ import numpy as np
 
 from spikeling_gui.stimulus_schedule import VOLTAGE_RANGE
 
+from .translation import AnalysisError
 from .recording import trigger_onsets
 
 
@@ -164,14 +165,14 @@ def manual_steps(recording, baseline, first_offset, on_ms, off_ms, count, anchor
         anchors = time[onsets]
     else:
         if not time[0] <= anchor < recording_end:
-            raise ValueError("First series anchor must lie within the recording.")
+            raise AnalysisError("First series anchor must lie within the recording.")
         period = first_offset + (on_ms + off_ms) * count + pause
         series_count = int(np.ceil((recording_end - anchor) / period))
         if series_count * count > len(time) * 2:
-            raise ValueError("The entered schedule is shorter than the sampling interval.")
+            raise AnalysisError("The entered schedule is shorter than the sampling interval.")
         anchors = anchor + np.arange(series_count) * period
     if on_ms < interval - tolerance:
-        raise ValueError("Step on-time must cover at least one sample.")
+        raise AnalysisError("Step on-time must cover at least one sample.")
     candidates = []
     for series, base in enumerate(anchors, 1):
         next_anchor = anchors[series] if series < len(anchors) else recording_end

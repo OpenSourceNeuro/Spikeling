@@ -100,11 +100,11 @@ def test_recording_evidence_requires_new_cycle_successful_save(tmp_path):
     sample = tmp_path / "trial.csv"
     sample.write_text("t,vm\n0,0\n", encoding="utf-8")
     evidence = module.RecordingEvidence()
-    assert not evidence.observe(active=False, pending=False, path=sample, label="Saved 12 samples")
-    evidence.observe(active=True, pending=False, path=sample, label="Recording")
-    assert not evidence.observe(active=False, pending=True, path=sample, label="Retry save")
-    assert not evidence.observe(active=False, pending=False, path=sample, label="No samples received")
-    assert evidence.observe(active=False, pending=False, path=sample, label="Stopped • Saved 12 samples")
+    assert not evidence.observe(active=False, pending=False, path=sample, successful=True)
+    evidence.observe(active=True, pending=False, path=sample, successful=False)
+    assert not evidence.observe(active=False, pending=True, path=sample, successful=False)
+    assert not evidence.observe(active=False, pending=False, path=sample, successful=False)
+    assert evidence.observe(active=False, pending=False, path=sample, successful=True)
 
 
 def test_progress_uses_versioned_local_keys(monkeypatch):

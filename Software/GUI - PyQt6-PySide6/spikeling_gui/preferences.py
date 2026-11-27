@@ -1,10 +1,25 @@
-"""Non-experimental preferences and startup translation loading."""
-from PySide6.QtCore import QLibraryInfo, QLocale, QSettings, QTranslator
+"""Non-experimental preferences and application translation loading."""
+import re
+
+from PySide6.QtCore import QCoreApplication, QLibraryInfo, QLocale, QSettings, QTranslator
 from spikeling_gui.paths import resource_path
 
 LANGUAGE_KEY = "general/language"
 LANGUAGES = (("en", "English"), ("fr", "Français"), ("el", "Ελληνικά"),
              ("it", "Italiano"), ("es", "Español"))
+
+
+PRODUCT_WORD = re.compile(r"(?<![\w/\\.-])Spikeling(?![\w/\\-]|\.\w)", re.IGNORECASE)
+
+
+def product_name():
+    return QCoreApplication.translate("ProductName", "Spikeling")
+
+
+def localise_product_text(text):
+    """Localise the product name in captions without changing links or identifiers."""
+    name = product_name()
+    return text if name == "Spikeling" else PRODUCT_WORD.sub(name, text)
 
 
 def preference_store():
@@ -18,29 +33,40 @@ def translation_path(code):
 
 
 def language_available(code):
-    """Only offer a language whose application catalogue can actually load."""
+    return code == "en" or QTranslator().load(str(translation_path(code)))
+
+
+def prepare_language(code):
+    """Return loaded translators, or None if the application catalogue is missing."""
     if code == "en":
-        return True
-    return QTranslator().load(str(translation_path(code)))
+        return ()
+    translator = QTranslator()
+    if not translator.load(str(translation_path(code))):
+        return None
+    qt_translator = QTranslator()
+    qt_path = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    if qt_translator.load(QLocale(code), "qtbase", "_", qt_path):
+        return qt_translator, translator
+    return (translator,)
+
+
+def install_language(app, code, translators):
+    """Apply a prepared language and retain its translators for Qt."""
+    previous = getattr(app, "_spikeling_translators", ())
+    app._spikeling_language = code
+    app._spikeling_translators = translators
+    for translator in previous:
+        app.removeTranslator(translator)
+    for translator in translators:
+        app.installTranslator(translator)
 
 
 def initialise_language(app, settings=None):
-    """Load translations before the splash/main UI; retain their ownership."""
+    """Load the saved translation before building the splash and main UI."""
     settings = settings if settings is not None else preference_store()
     code = str(settings.value(LANGUAGE_KEY, "en"))
-    translators = []
-    effective = "en"
-    if code != "en":
-        translator = QTranslator(app)
-        if translator.load(str(translation_path(code))):
-            qt_translator = QTranslator(app)
-            qt_path = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
-            if qt_translator.load(QLocale(code), "qtbase", "_", qt_path):
-                app.installTranslator(qt_translator)
-                translators.append(qt_translator)
-            app.installTranslator(translator)
-            translators.append(translator)
-            effective = code
-    app._spikeling_translators = translators
-    app._spikeling_language = effective
-    return effective
+    translators = prepare_language(code)
+    if translators is None:
+        code, translators = "en", ()
+    install_language(app, code, translators)
+    return code

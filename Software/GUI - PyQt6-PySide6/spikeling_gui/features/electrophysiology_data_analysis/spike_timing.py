@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .translation import AnalysisError
 from .sweep_analysis import sample_bounds
 
 
@@ -76,12 +77,12 @@ def psth(rows, edges):
 def timing_edges(groups, width):
     support = [pair for _, rows in groups for row in rows for pair in row.support]
     if not support:
-        raise ValueError("The selected sweeps have no observed voltage samples.")
+        raise AnalysisError("The selected sweeps have no observed voltage samples.")
     start = min(0, min(pair[0] for pair in support))
     end = max(pair[1] for pair in support)
     before, after = int(np.ceil(-start / width)), int(np.ceil(end / width))
     if before + after > 10000:
-        raise ValueError("Increase the bin width to display at most 10,000 bins.")
+        raise AnalysisError("Increase the bin width to display at most 10,000 bins.")
     return np.arange(-before, max(1, after) + 1) * width
 
 
@@ -89,5 +90,5 @@ def isi_edges(groups, width):
     end = max((duration for _, rows in groups for row in rows for _, duration in row.intervals), default=0)
     bins = max(1, int(np.ceil(end / width)))
     if bins > 10000:
-        raise ValueError("Increase the ISI bin width to display at most 10,000 bins.")
+        raise AnalysisError("Increase the ISI bin width to display at most 10,000 bins.")
     return np.arange(bins + 1) * width

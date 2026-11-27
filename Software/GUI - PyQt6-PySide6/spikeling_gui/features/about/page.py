@@ -7,14 +7,16 @@ import html
 import json
 import importlib.metadata
 import platform
+import re
 
 from urllib.parse import quote
 
 import PySide6
-from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt, QUrl, QTimer, qVersion
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QUrl, qVersion
 from PySide6.QtGui import QDesktopServices, QPalette, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QButtonGroup, QCommandLinkButton, QListWidgetItem, QPushButton, QWidget
 from spikeling_gui.hardware.serial_manager import serial_manager
+from spikeling_gui.preferences import localise_product_text
 
 
 # Revision reviewed for the Models & methods articles.
@@ -24,6 +26,20 @@ REPOSITORY = 'https://github.com/OpenSourceNeuro/Spikeling'
 DOCS = 'https://opensourceneuro.github.io/Spikeling/'
 WEBSITE = 'https://www.opensourceneuro.com/'
 SOURCE_ROOT = REPOSITORY + '/blob/' + REVIEW_COMMIT + '/'
+
+
+EQUATION_IMAGE = re.compile(r'<img\b[^>]*>')
+
+
+def translate_article(source):
+    """Keep equation images out of the message catalogues."""
+    images = EQUATION_IMAGE.findall(source)
+    index = iter(range(len(images)))
+    key = EQUATION_IMAGE.sub(lambda _: f"{{image{next(index)}}}", source)
+    text = localise_product_text(QCoreApplication.translate('AboutPage', key))
+    for number, image in enumerate(images):
+        text = text.replace(f"{{image{number}}}", image)
+    return text
 
 
 def app_version():
@@ -50,7 +66,6 @@ class AboutPage(QObject):
         self._section = 0
         self._topic = 'izhikevich'
         self._reference = 'spikeling'
-        self._language_refresh_pending = False
         self._manager = manager
         if manager is None:
             try:
@@ -100,22 +115,11 @@ class AboutPage(QObject):
         serial = getattr(serial_module, 'serial_manager', None)
         if serial is not None and hasattr(serial, 'connection_changed'):
             serial.connection_changed.connect(self.refresh_information)
-        self.page.installEventFilter(self)
         self.retranslate()
         self.apply_theme()
 
-    def eventFilter(self, watched, event):
-        if watched is self.page and event.type() == QEvent.Type.LanguageChange:
-            if not self._language_refresh_pending:
-                self._language_refresh_pending = True
-                QTimer.singleShot(0, self.retranslate)
-        return super().eventFilter(watched, event)
-
     def retranslate(self):
         """Refresh literal UI strings and scientific text without changing location."""
-        self._language_refresh_pending = False
-        # Integrated static labels belong to UI_Spikeling and are translated
-        # by the application. Do not overwrite edits made there in Designer.
         self._load_model_catalog()
         self._load_reference_catalog()
         self._populate_models()
@@ -146,6 +150,13 @@ class AboutPage(QObject):
             if not entry.objectName().startswith('About_modelEntry_'):
                 continue
             article = {field: str(entry.property(field) or '') for field in fields}
+            searchable = ('title', 'overview', 'equations', 'implementation')
+            english = [article[field] for field in searchable]
+            for field in fields:
+                if field != 'source':
+                    article[field] = translate_article(article[field])
+            search_text = ' '.join(english + [article[field] for field in searchable])
+            article['search'] = EQUATION_IMAGE.sub('', search_text).casefold()
             article['refs'] = json.loads(str(entry.property('refs') or '[]'))
             self._articles[entry.objectName().removeprefix('About_modelEntry_')] = article
 
@@ -156,8 +167,7 @@ class AboutPage(QObject):
         view.clear()
         target = None
         for key, article in self._articles.items():
-            haystack = ' '.join(str(article.get(k, '')) for k in ('title', 'overview', 'equations', 'implementation')).casefold()
-            if query and query not in haystack:
+            if query and query not in article['search']:
                 continue
             item = QListWidgetItem(article['title'])
             item.setData(Qt.ItemDataRole.UserRole, key)

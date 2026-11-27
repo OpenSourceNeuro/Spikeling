@@ -4,7 +4,7 @@
 
 from PySide6.QtWidgets import QFileDialog
 from PySide6.QtGui import QIntValidator
-from PySide6.QtCore import Qt, QSize, QObject, QFileInfo, QSignalBlocker, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QSize, QObject, QSignalBlocker, QTimer
 from spikeling_gui.widgets.toggle_buttons import PyToggle
 from spikeling_gui.widgets.sliders import SliderBinding, configure_styled_slider
 
@@ -29,6 +29,8 @@ from spikeling_gui.stimulus_schedule import NO_STEP, VOLTAGE_COLUMN, VOLTAGE_RAN
 
 # Use the global serial_manager instance
 serial_port = serial_manager
+
+NEURON_PRESET_ROLE = Qt.ItemDataRole.UserRole + 1
 
 class CustomStimulusController(QObject):
     """Own custom-stimulus loading, playback and control lockout."""
@@ -196,8 +198,7 @@ class CustomStimulusController(QObject):
         preview = self.ui.Spikeling_CustomStimulus_display
         preview.clear()
         preview.showGrid(x=False, y=False)
-        preview.setLabel("bottom", "Model time", units="ms")
-        preview.setLabel("left", "Command voltage" if voltage else "Stimulus", units="mV" if voltage else "%")
+        self.host.spikeling_graph.retranslate_stimulus_preview(voltage)
         preview.plot(
             x=x,
             y=samples,
@@ -440,6 +441,10 @@ class CustomStimulusController(QObject):
 
         self._refresh_controls()
 
+def _physical_control_caption():
+    return QCoreApplication.translate("NeuronInterface", "Knob control")
+
+
 class Spikeling():
 
     def ShowPage(self):
@@ -473,28 +478,26 @@ class Spikeling():
         global serial_port
         if self.ui.Sound_pushButton.isChecked():
             theme_manager.set_widget_artwork(self.ui.Sound_pushButton, "SoundOFF.png")
-            self.ui.Sound_pushButton.setText("Buzzer Off   ")
             if serial_port.is_open:
                 serial_port.write('BZ0' + '\n')
         else:
             theme_manager.set_widget_artwork(self.ui.Sound_pushButton, "SoundON.png")
-            self.ui.Sound_pushButton.setText("Buzzer On   ")
             if serial_port.is_open:
                 serial_port.write('BZ1' + '\n')
+        self.spikeling_graph.refresh_indicator_captions()
 
     # Control LED light
     def ControlLED(self):
         global serial_port
         if self.ui.LED_pushButton.isChecked():
             theme_manager.set_widget_artwork(self.ui.LED_pushButton, "LEDOFF.png")
-            self.ui.LED_pushButton.setText("LED Off   ")
             if serial_port.is_open:
                 serial_port.write('LED0' + '\n')
         else:
             theme_manager.set_widget_artwork(self.ui.LED_pushButton, "LEDON.png")
-            self.ui.LED_pushButton.setText("LED On   ")
             if serial_port.is_open:
                 serial_port.write('LED1' + '\n')
+        self.spikeling_graph.refresh_indicator_captions()
 
 
 
@@ -581,7 +584,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.StimFre_toggleButton.isChecked(),
             default_position=0,
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             active_editor_style=( "color: rgb" + str(tuple(DarkSolarized[5])) + "; font: 700 10pt;" ),
             disabled_editor_style=( "color: rgb(88, 110, 117);" "font-size: 9pt;" "font-weight: 400;" ),
             to_display=frequency_from_position,
@@ -636,7 +639,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.StimStr_toggleButton.isChecked(),
             default_position=0,
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             active_editor_style=("color: rgb" + str(tuple(DarkSolarized[5])) + "; font: 700 10pt;"),
             disabled_editor_style=("color: rgb(88, 110, 117);" "font-size: 9pt;" "font-weight: 400;"),
             to_display=float,
@@ -697,13 +700,15 @@ class Spikeling():
 
         membrane_combo = self.ui.Spikeling_PatchClamp_MembraneModel_comboBox
         membrane_label = self.ui.Spikeling_PatchClamp_MembraneModel_label
+        # Keep the canonical recording values and firmware mapping independent of the captions.
+        membrane_combo.setItemData(0, "Active")
+        membrane_combo.setItemData(1, "Passive")
 
         modes = {
             False: {
                 "minimum": -100,
                 "maximum": 100,
                 "default": 0,
-                "title": "Injected Current (a.u.)",
                 "colour": "rgb(133, 153, 0)",
                 "fill": "#859900",
             },
@@ -711,7 +716,6 @@ class Spikeling():
                 "minimum": -110,
                 "maximum": 30,
                 "default": -70,
-                "title": "Holding Voltage (mV)",
                 "colour": "rgb(220, 50, 47)",
                 "fill": "#DC322F",
             },
@@ -730,7 +734,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=override_toggle.isChecked(),
             default_position=initial["default"],
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             active_editor_style=(f"color: {initial['colour']}; font: 700 10pt;"),
             disabled_editor_style=("color: rgb(88, 110, 117);""font-size: 9pt;""font-weight: 400;"),
             to_display=float,
@@ -783,7 +787,7 @@ class Spikeling():
             membrane_label.setStyleSheet(f"color: {membrane_colour};")
 
             # Update contents of Spikeling_PatchClamp_Command_frame.
-            self.ui.Spikeling_PatchClamp_Label.setText(settings["title"])
+            self.spikeling_graph.retranslate_clamp_label()
 
             slider.set_fill_color(settings["fill"])
             override_toggle.set_active_color(settings["fill"])
@@ -867,16 +871,7 @@ class Spikeling():
         # Select the actual membrane backend when voltage clamp is active.
         if is_vc:
             combo = self.ui.Spikeling_PatchClamp_MembraneModel_comboBox
-            model_name = combo.currentText().strip().casefold()
-
-            if model_name == "active":
-                active_model = 1
-            elif model_name == "passive":
-                active_model = 0
-            else:
-                raise ValueError(
-                    f"Unknown membrane model: {combo.currentText()}"
-                )
+            active_model = {"Active": 1, "Passive": 0}[combo.currentData()]
 
             if not serial_port.write(f"VCA {active_model}\n"):
                 return
@@ -902,7 +897,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.Noise_toggleButton.isChecked(),
             default_position=0,
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             active_editor_style=("color: rgb" + str(tuple(DarkSolarized[4])) + "; font: 700 10pt;" ),
             disabled_editor_style=( "color: rgb(88, 110, 117);" "font-size: 9pt;" "font-weight: 400;"),
             to_display=float,
@@ -1048,7 +1043,7 @@ class Spikeling():
             default_position=0,
             scale=1,
             decimals=0,
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             apply_command="PG1",
             disable_command="PG0",
         )
@@ -1062,7 +1057,7 @@ class Spikeling():
             default_position=100,
             scale=100000,
             decimals=5,
-            disabled_text="Default: 0.001",
+            disabled_text=lambda: QCoreApplication.translate("NeuronInterface", "Default: 0.001"),
             apply_command="PD1",
             disable_command="PD0",
         )
@@ -1076,7 +1071,7 @@ class Spikeling():
             default_position=25,
             scale=1000,
             decimals=3,
-            disabled_text="Default: 0.025",
+            disabled_text=lambda: QCoreApplication.translate("NeuronInterface", "Default: 0.025"),
             apply_command="PR1",
             disable_command="PR0",
         )
@@ -1123,7 +1118,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.Synapse1_Gain_toggleButton.isChecked(),
             default_position=0,
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             active_editor_style=active_style,
             disabled_editor_style=disabled_style,
             to_display=float,
@@ -1139,7 +1134,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.Synapse1Decay_toggleButton.isChecked(),
             default_position=995,
-            disabled_text="Default: 0.995",
+            disabled_text=lambda: QCoreApplication.translate("NeuronInterface", "Default: 0.995"),
             active_editor_style=active_style,
             disabled_editor_style=disabled_style,
             to_display=lambda position: position / 1000,
@@ -1241,7 +1236,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.Synapse2_Gain_toggleButton.isChecked(),
             default_position=0,
-            disabled_text="Knob control",
+            disabled_text=_physical_control_caption,
             active_editor_style=active_style,
             disabled_editor_style=disabled_style,
             to_display=float,
@@ -1256,7 +1251,7 @@ class Spikeling():
             alignment=Qt.AlignmentFlag.AlignCenter,
             active=self.ui.Synapse2Decay_toggleButton.isChecked(),
             default_position=990,
-            disabled_text="Default: 0.990",
+            disabled_text=lambda: QCoreApplication.translate("NeuronInterface", "Default: 0.990"),
             active_editor_style=active_style,
             disabled_editor_style=disabled_style,
             to_display=lambda position: position / 1000,
@@ -1694,48 +1689,41 @@ class Spikeling():
         Spikeling.SyncDrugState(self)
 
 
-    def SelectNeuronMode(self):
-        global serial_port
-        neuron_mode_index = self.ui.Spikeling_NeuronModeComboBox.currentIndex()
+    def ConfigureNeuronPresets(self):
+        """Bind the Designer items to the IDs in the firmware preset order."""
+        combo = self.ui.Spikeling_NeuronModeComboBox
+        for index, (*_, firmware_id) in enumerate(IzhikevichNeurons):
+            combo.setItemData(index, firmware_id, NEURON_PRESET_ROLE)
 
-        if neuron_mode_index <= 0:
+    def SelectNeuronMode(self):
+        if not serial_port.is_open:
             return
 
-        mode_idx = neuron_mode_index - 1
-        if mode_idx < 20 and serial_port.is_open:
-            serial_port.write('NEU ' + str(mode_idx) + '\n')
+        combo = self.ui.Spikeling_NeuronModeComboBox
+        preset = combo.currentData(NEURON_PRESET_ROLE)
+        if preset is None:
+            return
+        if isinstance(preset, int):
+            serial_port.write(f"NEU {preset}\n")
+            return
 
-        if mode_idx >= 20 and serial_port.is_open:
-            import_idx = mode_idx - 20  # 0-based index into ImportNeuron list
-            self.a_Izhi = self.ui.ImportNeuron[import_idx][0]
-            self.b_Izhi = self.ui.ImportNeuron[import_idx][1]
-            self.c_Izhi = self.ui.ImportNeuron[import_idx][2]
-            self.d_Izhi = self.ui.ImportNeuron[import_idx][3]
-            serial_port.write('NE ' + str(self.a_Izhi) + ' ' + str(self.b_Izhi) + ' ' + str(self.c_Izhi) + ' ' + str(self.d_Izhi) + '\n')
-
-            self.PGain = self.ui.ImportNeuron[import_idx][4]
-            serial_port.write('PG1 ' + str(self.PGain) + '\n')
-            self.PDecay = self.ui.ImportNeuron[import_idx][5]
-            serial_port.write('PD1 ' + str(self.PDecay) + '\n')
-            self.PRecovery = self.ui.ImportNeuron[import_idx][6]
-            serial_port.write('PR1 ' + str(self.PRecovery) + '\n')
-
-            self.Syn1Gain = self.ui.ImportNeuron[import_idx][7]
-            serial_port.write('SG11 ' + str(self.Syn1Gain) + '\n')
-            self.Syn1Decay = self.ui.ImportNeuron[import_idx][8]
-            # CSV stores the retention coefficient; firmware expects thousandths.
-            serial_port.write('SD11 ' + str(self.Syn1Decay * 1000) + '\n')
-
-            self.Syn2Gain = self.ui.ImportNeuron[import_idx][9]
-            serial_port.write('SG21 ' + str(self.Syn2Gain) + '\n')
-            self.Syn2Decay = self.ui.ImportNeuron[import_idx][10]
-            serial_port.write('SD21 ' + str(self.Syn2Decay * 1000) + '\n')
-
-
-
+        (
+            self.a_Izhi, self.b_Izhi, self.c_Izhi, self.d_Izhi,
+            self.PGain, self.PDecay, self.PRecovery,
+            self.Syn1Gain, self.Syn1Decay, self.Syn2Gain, self.Syn2Decay,
+        ) = preset
+        serial_port.write(f"NE {self.a_Izhi} {self.b_Izhi} {self.c_Izhi} {self.d_Izhi}\n")
+        serial_port.write(f"PG1 {self.PGain}\n")
+        serial_port.write(f"PD1 {self.PDecay}\n")
+        serial_port.write(f"PR1 {self.PRecovery}\n")
+        serial_port.write(f"SG11 {self.Syn1Gain}\n")
+        # CSVs store retention coefficients as fractions; the board expects thousandths.
+        serial_port.write(f"SD11 {self.Syn1Decay * 1000}\n")
+        serial_port.write(f"SG21 {self.Syn2Gain}\n")
+        serial_port.write(f"SD21 {self.Syn2Decay * 1000}\n")
 
     def BrowseNeuron(self):
-        FileName, _= QFileDialog.getOpenFileName(caption='Select Neuron',
+        FileName, _= QFileDialog.getOpenFileName(caption=QCoreApplication.translate("NeuronInterface", "Select Neuron"),
                                                  dir=str(data_directory("Neurons")),
                                                  filter='csv files (*.csv)')
 
@@ -1744,14 +1732,12 @@ class Spikeling():
         try:
             parameters = read_neuron_csv(FileName)
         except (OSError, ValueError) as error:
-            show_popup(self, "Cannot load neuron", str(error))
+            show_popup(self, QCoreApplication.translate("NeuronInterface", "Cannot load neuron"), str(error))
             return
-        self.ParametersNeuron = list(parameters)
-        self.ui.ImportNeuron.append(self.ParametersNeuron)
 
-
-        self.ui.Spikeling_NeuronModeComboBox.addItem('')
-        self.neuron_count = self.ui.Spikeling_NeuronModeComboBox.count()
-        self.filename = os.path.splitext(os.path.basename(QFileInfo(FileName).fileName()))[0]
-        self.ui.Spikeling_NeuronModeComboBox.setItemText(self.neuron_count-1, self.filename)
-        self.ui.Spikeling_NeuronModeComboBox.setCurrentIndex(self.neuron_count-1)
+        combo = self.ui.Spikeling_NeuronModeComboBox
+        filename = os.path.splitext(os.path.basename(FileName))[0]
+        combo.addItem(filename)
+        index = combo.count() - 1
+        combo.setItemData(index, parameters, NEURON_PRESET_ROLE)
+        combo.setCurrentIndex(index)

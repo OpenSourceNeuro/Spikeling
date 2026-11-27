@@ -2,10 +2,11 @@
 
 from PySide6.QtCore import QDate, QLocale, Qt, QTimer
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QGraphicsDropShadowEffect, QMainWindow
+from PySide6.QtWidgets import QApplication, QGraphicsDropShadowEffect, QMainWindow
 
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.ui.generated.UI_SplashScreen import Ui_SplashScreen
+from spikeling_gui.preferences import product_name
 from spikeling_gui.version import RELEASE_DATE, __version__
 
 
@@ -22,13 +23,15 @@ class SplashScreen(QMainWindow):
 
         self.ui = Ui_SplashScreen()
         self.ui.setupUi(self)
+        self.setWindowTitle(f"{product_name()} {__version__}")
         theme_manager.set_widget_artwork(self.ui.label, "SpikyLogo.png")
         theme_manager.set_widget_artwork(self.ui.Sussex_Logo, "SN-Logo.png")
         theme_manager.set_widget_artwork(self.ui.TReND_Logo, "CaMinA.png")
 
         heading = self.ui.label_3
         release_date = QDate.fromString(RELEASE_DATE, Qt.DateFormat.ISODate)
-        date_text = QLocale().toString(release_date, "MMM yyyy")
+        language = getattr(QApplication.instance(), "_spikeling_language", "en")
+        date_text = QLocale(language).toString(release_date, "MMM yyyy")
 
         heading.setText(
             heading.text()
@@ -56,8 +59,8 @@ class SplashScreen(QMainWindow):
 
 
         # Change Texts
-        QTimer.singleShot(1000, lambda: self.ui.Status_Label.setText("<strong>Loading</strong> Database"))
-        QTimer.singleShot(2000, lambda: self.ui.Status_Label.setText("<strong>Loading</strong> User interface"))
+        QTimer.singleShot(1000, lambda: self.ui.Status_Label.setText(self.tr("<strong>Loading</strong> Database")))
+        QTimer.singleShot(2000, lambda: self.ui.Status_Label.setText(self.tr("<strong>Loading</strong> User interface")))
 
         ## Display
         ########################################################################

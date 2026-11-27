@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QTableWidgetItem
 from spikeling_gui.appearance.theme_manager import theme_manager
 
 from . import page
+from .translation import AnalysisError, signal_caption, tr
 from .recording import NEURON_NAMES, VOLTAGE_COLUMNS, custom_step_cycles, trigger_onsets
 from .sweep_analysis import (
     Step, command_windows, detect_steps, manual_steps, matching_sweeps, measure_sweep, review_windows, sample_bounds,
@@ -32,7 +33,7 @@ def number(editor, label, minimum=None, optional=False):
     except ValueError:
         value = math.nan
     if not math.isfinite(value) or (minimum is not None and value < minimum):
-        raise ValueError(f"Enter a valid value for {label}.")
+        raise AnalysisError("Enter a valid value for {field}.", field=label)
     return value
 
 
@@ -64,6 +65,7 @@ class SweepView(QObject):
         self.sweeps = []
         self.excluded = set()
         self.settings = {}
+        self.preview_error = None
         self.metrics = []
         self.highlight = None
         self.updating = False
@@ -128,8 +130,8 @@ class SweepView(QObject):
         self.input_unit = STEP_INPUT_UNITS[index]
         self.input_signal = self.recording.extra_channels.get(self.input_key, self.recording.stimulus)
         self.input_label = self.form.inputCombo.currentText()
-        self.form.stimulusBaselineFieldLabel.setText(f"Input baseline ({self.input_unit})")
-        self.form.toleranceFieldLabel.setText(f"Minimum change ({self.input_unit})")
+        self.form.stimulusBaselineFieldLabel.setText(tr("Input baseline ({unit})", unit=tr(self.input_unit)))
+        self.form.toleranceFieldLabel.setText(tr("Minimum change ({unit})", unit=tr(self.input_unit)))
         if self.input_key or previous_key != self.input_key:
             finite = np.flatnonzero(np.isfinite(self.input_signal))
             baseline = self.input_signal[finite[0]] if self.input_key and finite.size else 0
@@ -137,7 +139,29 @@ class SweepView(QObject):
         self.excluded.clear()
         self.invalidate_preview()
 
+    def retranslate(self):
+        if self.recording is None:
+            return
+        self.input_label = self.form.inputCombo.currentText()
+        self.form.stimulusBaselineFieldLabel.setText(tr("Input baseline ({unit})", unit=tr(self.input_unit)))
+        self.form.toleranceFieldLabel.setText(tr("Minimum change ({unit})", unit=tr(self.input_unit)))
+        if self.sweeps:
+            self.refresh()
+        else:
+            if self.preview_error is not None:
+                self.form.summaryLabel.setText(str(self.preview_error))
+            elif self.settings:
+                self.form.summaryLabel.setText(tr("Preview steps to apply these settings."))
+            else:
+                self.update_summary()
+            self.draw_overview()
+            self.draw_aligned()
+        summary = getattr(self, "summary_view", None)
+        if summary is not None:
+            summary.retranslate()
+
     def invalidate_preview(self):
+        self.preview_error = None
         self.sweeps = []
         self.metrics = []
         self.highlight = None
@@ -146,7 +170,7 @@ class SweepView(QObject):
         self.timing_button.setEnabled(False)
         self.summary_button.setEnabled(False)
         self.form.averageButton.setEnabled(False)
-        self.form.summaryLabel.setText("Preview steps to apply these settings.")
+        self.form.summaryLabel.setText(tr("Preview steps to apply these settings."))
         self.draw_overview()
         self.draw_aligned()
 
@@ -164,6 +188,7 @@ class SweepView(QObject):
         return reviewed
 
     def preview(self):
+        self.preview_error = None
         if self.recording is None:
             return
         ui = self.form
@@ -217,7 +242,7 @@ class SweepView(QObject):
                 off = number(ui.offEdit, "off-time", 0)
                 count = number(ui.countEdit, "steps per series", 1)
                 if not count.is_integer() or count > len(self.recording.time_ms):
-                    raise ValueError("Steps per series must be a whole number within the recording size.")
+                    raise AnalysisError("Steps per series must be a whole number within the recording size.")
                 anchor = None if not ui.anchorEdit.isEnabled() else number(ui.anchorEdit, "first anchor")
                 pause = 0 if anchor is None else number(ui.pauseEdit, "series pause", 0)
                 steps = manual_steps(input_recording, baseline, offset, on, off, int(count), anchor, pause)
@@ -228,6 +253,7 @@ class SweepView(QObject):
                 }
         except ValueError as error:
             self.invalidate_preview()
+            self.preview_error = error
             ui.summaryLabel.setText(str(error))
             return
         self.settings.update({
@@ -270,7 +296,7 @@ class SweepView(QObject):
             self.settings.get("Edge tolerance", .001), self.recording.nominal_step_ms + 1e-9,
         )
         if not group:
-            self.form.summaryLabel.setText("No included sweeps match this amplitude and duration.")
+            self.form.summaryLabel.setText(tr("No included sweeps match this amplitude and duration."))
             return
         neuron = self.form.neuronCombo.currentIndex()
         rows = [spike_row(
@@ -303,8 +329,8 @@ class SweepView(QObject):
             return
         ui = self.form
         spikes = self.window.analysis_spikes
-        ui.spikesButton.setText("Detect spikes" if spikes is None else f"Spikes detected ({spikes.threshold_mv:g} mV)")
-        ui.recordingLabel.setText(f"Sweeps · {self.recording.source.name} · {self.recording.clamp_mode}")
+        ui.spikesButton.setText(tr("Detect spikes") if spikes is None else tr("Spikes detected ({threshold:g} mV)", threshold=spikes.threshold_mv))
+        ui.recordingLabel.setText(tr("Sweeps · {file} · {mode}", file=self.recording.source.name, mode=self.recording.clamp_mode))
         neuron, signal, _, units, _ = self.response()
         table = ui.sweepTable
         selected = table.currentRow()
@@ -315,9 +341,9 @@ class SweepView(QObject):
         self.updating = True
         table.setRowCount(len(self.sweeps))
         headers = [
-            "Use", "Sweep", f"Δ Input ({self.input_unit})", "Spikes", "Rate (Hz)", "Latency (ms)",
-            f"Baseline ({units})", f"Peak Δ ({units})", f"Late ({units})", "Review",
-            "Series", "Position", "Onset (ms)", "Offset (ms)", "Off before (ms)",
+            tr("Use"), tr("Sweep"), tr("Δ Input ({unit})", unit=tr(self.input_unit)), tr("Spikes"), tr("Rate (Hz)"), tr("Latency (ms)"),
+            tr("Baseline ({unit})", unit=tr(units)), tr("Peak Δ ({unit})", unit=tr(units)), tr("Late ({unit})", unit=tr(units)), tr("Review"),
+            tr("Series"), tr("Position"), tr("Onset (ms)"), tr("Offset (ms)"), tr("Off before (ms)"),
         ]
         table.setColumnCount(len(headers))
         table.setHorizontalHeaderLabels(headers)
@@ -334,10 +360,10 @@ class SweepView(QObject):
             table.setItem(row, 0, included)
             values = [step.number, step.amplitude]
             values.extend(metrics.get(key) for key in ("count", "rate", "latency", "baseline", "peak", "late"))
-            clipped = ", ".join(
-                name for name, flag in (("baseline", sweep.baseline_clipped), ("recovery", sweep.recovery_clipped)) if flag
-            )
-            status = step.issue or (f"Clipped {clipped}" if clipped else "")
+            clipped = [tr(label) for label, flag in (
+                ("Baseline clipped", sweep.baseline_clipped), ("Recovery clipped", sweep.recovery_clipped),
+            ) if flag]
+            status = tr(step.issue) if step.issue else " · ".join(clipped)
             timing = (step.series, step.position, step.onset_ms, step.offset_ms, step.preceding_off_ms)
             for column, text in enumerate([*(display(v) for v in values), status, *(display(v) for v in timing)], 1):
                 item = QTableWidgetItem(text)
@@ -359,13 +385,15 @@ class SweepView(QObject):
         self.summary_button.setEnabled(bool(count))
         self.form.averageButton.setEnabled(bool(count))
         if self.sweeps:
-            self.form.summaryLabel.setText(
-                f"{len(self.sweeps)} candidates · {count} included. "
-                + (self.settings["Alignment"] + ". " if self.sweeps[0].step.nominal_duration_ms is not None else "")
-                + "Select a row to inspect its amplitude and duration group."
-            )
+            counts = tr("Candidates: {candidates} · Included: {included}",
+                        candidates=len(self.sweeps), included=count)
+            alignment = tr(self.settings["Alignment"]) if self.sweeps[0].step.nominal_duration_ms is not None else ""
+            self.form.summaryLabel.setText(" · ".join(
+                part for part in (counts, alignment, tr("Select a row to inspect its amplitude and duration group."))
+                if part
+            ))
         else:
-            self.form.summaryLabel.setText("No step candidates. Check the baseline and tolerance, or enter step timing.")
+            self.form.summaryLabel.setText(tr("No step candidates. Check the baseline and tolerance, or enter step timing."))
 
     def include_changed(self, item):
         if self.updating or item.column() != 0 or item.row() >= len(self.sweeps):
@@ -384,7 +412,7 @@ class SweepView(QObject):
         plot.clear()
         self.highlight = None
         plot.setLabel("left", self.input_label)
-        plot.setLabel("bottom", "Recording time (ms)")
+        plot.setLabel("bottom", tr("Recording time (ms)"))
         if self.recording is None:
             return
         page.plot_recorded(plot, self.recording, self.input_signal, "neuron_stimulus")
@@ -422,9 +450,9 @@ class SweepView(QObject):
             return
         _, signal, label, _, role = self.response()
         ui.stimulusPlot.setLabel("left", self.input_label)
-        ui.responsePlot.setLabel("left", label)
-        ui.stimulusPlot.setLabel("bottom", "Time from step onset (ms)")
-        ui.responsePlot.setLabel("bottom", "Time from step onset (ms)")
+        ui.responsePlot.setLabel("left", signal_caption(label))
+        ui.stimulusPlot.setLabel("bottom", tr("Time from step onset (ms)"))
+        ui.responsePlot.setLabel("bottom", tr("Time from step onset (ms)"))
         row = ui.sweepTable.currentRow()
         if not 0 <= row < len(self.sweeps):
             return
@@ -474,7 +502,7 @@ class SweepView(QObject):
     def export(self):
         if not self.sweeps:
             return
-        folder = page.choose_export_folder("Data", "Export sweep measurements")
+        folder = page.choose_export_folder("Data", tr("Export sweep measurements"))
         if folder is None:
             return
         neuron, _, signal_label, units, _ = self.response()
@@ -517,4 +545,4 @@ class SweepView(QObject):
         try:
             pd.DataFrame(rows).to_csv(filename, index=False)
         except (OSError, ValueError) as error:
-            page.show_error(self.window.ui, "Cannot export sweeps", error)
+            page.show_error(self.window.ui, tr("Cannot export sweeps"), error)

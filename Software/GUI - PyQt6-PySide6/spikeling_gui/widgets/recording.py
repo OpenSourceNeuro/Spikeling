@@ -11,6 +11,10 @@ from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.paths import recordings_directory
 
 
+def _tr(text):
+    return QCoreApplication.translate("Recording", text)
+
+
 def configure_recording_folder(parent, display, button):
     """Show the portable folder and connect the button to the file manager."""
     folder = recordings_directory()
@@ -21,7 +25,7 @@ def configure_recording_folder(parent, display, button):
     else:
         display.setText(folder.relative_to(folder.parents[1]).as_posix())
     display.setToolTip(str(folder))
-    button.setText(QCoreApplication.translate("Recording", "Open folder"))
+    button.setText(_tr("Open folder"))
     button.clicked.connect(lambda: open_recordings_folder(parent))
 
 
@@ -30,9 +34,9 @@ def open_recordings_folder(parent):
     try:
         folder.mkdir(parents=True, exist_ok=True)
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))):
-            raise OSError(f"Could not open {folder}")
+            raise OSError(_tr("Could not open {folder}").format(folder=folder))
     except OSError as error:
-        themed_message_box(parent, "Cannot open recording folder", str(error)).exec()
+        themed_message_box(parent, _tr("Cannot open recording folder"), str(error)).exec()
 
 
 def recording_path(filename):
@@ -50,10 +54,9 @@ def recording_path(filename):
         or any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)
         or name.split(".")[0].rstrip().upper() in reserved
     ):
-        raise ValueError(
-            "Enter a valid file name without a folder path. "
-            "The .csv extension is added automatically."
-        )
+        raise ValueError(_tr(
+            "Enter a valid file name without a folder path. The .csv extension is added automatically."
+        ))
 
     folder = recordings_directory()
     folder.mkdir(parents=True, exist_ok=True)
@@ -67,15 +70,15 @@ def prepare_recording(parent, filename, sidecar_suffixes=()):
     try:
         path = recording_path(filename)
     except (OSError, ValueError) as error:
-        themed_message_box(parent, "Cannot start recording", str(error)).exec()
+        themed_message_box(parent, _tr("Cannot start recording"), str(error)).exec()
         return None
 
     outputs = (path, *(path.with_name(path.stem + suffix) for suffix in sidecar_suffixes))
     existing = [output.name for output in outputs if output.exists()]
     if existing:
         box = themed_message_box(
-            parent, "Recording files already exist",
-            "Replace existing recording files when saving?\n\n" + "\n".join(existing),
+            parent, _tr("Recording files already exist"),
+            _tr("Replace existing recording files when saving?") + "\n\n" + "\n".join(existing),
             QMessageBox.Icon.Question,
         )
         box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)

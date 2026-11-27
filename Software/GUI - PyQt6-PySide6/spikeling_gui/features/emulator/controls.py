@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import QFileDialog
 
@@ -113,6 +113,9 @@ class EmulatorControls:
         ui.Emulator_Pharmacology_Clear_pushButton.setEnabled(True)
         ui.Emulator_Pharmacology_Clear_pushButton.clicked.connect(self.clear_drugs)
         ui.Emulator_PatchClampMode_toggleButton.toggled.connect(self.configure_clamp_mode)
+        membrane = ui.Emulator_PatchClamp_MembraneModel_comboBox
+        membrane.setItemData(0, True)
+        membrane.setItemData(1, False)
         ui.Emulator_PatchClamp_MembraneModel_comboBox.currentIndexChanged.connect(
             self.membrane_changed
         )
@@ -165,9 +168,7 @@ class EmulatorControls:
         ui.Emulator_VoltageClamp_label.setStyleSheet(
             "color: #DC322F; font: 700 10pt;" if voltage_clamp else "color: #586E75; font: 700 10pt;"
         )
-        ui.Emulator_PatchClamp_Label.setText(
-            "Holding Voltage (mV)" if voltage_clamp else "Injected Current (a.u.)"
-        )
+        self.refresh_clamp_caption()
         for key, value in zip(("min", "0", "max"), (minimum, (minimum + maximum) // 2, maximum)):
             getattr(ui, f"Emulator_PatchClamp_values_{key}").setText(str(value))
         ui.Emulator_PatchClamp_MembraneModel_comboBox.setEnabled(voltage_clamp)
@@ -178,9 +179,7 @@ class EmulatorControls:
 
     def membrane_changed(self, *_):
         self.membrane_revision += 1
-        self.ui.Emulator_InputCurrentCheckbox.setText(
-            "Clamp Current" if self.voltage_clamp else "Input Current"
-        )
+        scope.RefreshAxisText(self.host, self.voltage_clamp)
         if getattr(self.ui, "EmulatorConnectedFlag", False):
             scope.FinishRecording(self.host)
             scope.ConfigureCurrentAxis(self.host, self.voltage_clamp)
@@ -191,7 +190,26 @@ class EmulatorControls:
 
     @property
     def active_membrane(self):
-        return self.ui.Emulator_PatchClamp_MembraneModel_comboBox.currentText().casefold() == "active"
+        return self.ui.Emulator_PatchClamp_MembraneModel_comboBox.currentData() is True
+
+    def refresh_clamp_caption(self):
+        label = (QCoreApplication.translate("Emulator", "Holding Voltage (mV)") if self.voltage_clamp
+                 else QCoreApplication.translate("Emulator", "Injected Current (a.u.)"))
+        self.ui.Emulator_PatchClamp_Label.setText(label)
+
+    def retranslate(self):
+        main = self.neuron_selector(0)
+        for channel in (1, 2):
+            selector = self.neuron_selector(channel)
+            selector.setItemText(0, QCoreApplication.translate("Emulator", "Select Neuron Mode"))
+            for index in range(1, selector.count()):
+                preset = selector.itemData(index)
+                if isinstance(preset, int):
+                    selector.setItemText(index, main.itemText(preset))
+        self.refresh_clamp_caption()
+        self.refresh_stimulus_caption()
+        self.refresh_stimulus_axes()
+        scope.RefreshText(self.host)
 
     def configure_auxiliary(self, channel):
         ui = self.ui
@@ -241,14 +259,14 @@ class EmulatorControls:
 
     def browse_neuron(self, channel):
         path, _ = QFileDialog.getOpenFileName(
-            self.host, "Select neuron", str(data_directory("Neurons")), "CSV files (*.csv)"
+            self.host, QCoreApplication.translate("Emulator", "Select neuron"), str(data_directory("Neurons")), QCoreApplication.translate("Emulator", "CSV files (*.csv)")
         )
         if not path:
             return
         try:
             parameters = read_neuron_csv(path)
         except (OSError, ValueError) as error:
-            show_popup(self.host, "Cannot load neuron", str(error))
+            show_popup(self.host, QCoreApplication.translate("Emulator", "Cannot load neuron"), str(error))
             return
         selector = self.neuron_selector(channel)
         selector.addItem(Path(path).stem, tuple(map(float, parameters)))
@@ -356,33 +374,42 @@ class EmulatorControls:
 
     def load_stimulus(self):
         path, _ = QFileDialog.getOpenFileName(
-            self.host, "Select a custom stimulus", str(data_directory("Stimuli")), "CSV files (*.csv)"
+            self.host, QCoreApplication.translate("Emulator", "Select a custom stimulus"), str(data_directory("Stimuli")), QCoreApplication.translate("Emulator", "CSV files (*.csv)")
         )
         if not path:
             return
         try:
             frame = pd.read_csv(path)
             if "Stim" not in frame:
-                raise ValueError("The CSV must contain a column named 'Stim'.")
+                raise ValueError(QCoreApplication.translate("Emulator", "The CSV must contain a column named 'Stim'."))
             samples = pd.to_numeric(frame["Stim"], errors="raise").to_numpy(dtype=float)
             if not samples.size or not np.isfinite(samples).all():
-                raise ValueError("The stimulus must contain finite samples.")
+                raise ValueError(QCoreApplication.translate("Emulator", "The stimulus must contain finite samples."))
             if (np.abs(samples) > 100).any() or not np.allclose(samples, np.rint(samples), rtol=0, atol=1e-9):
-                raise ValueError("Enter integer stimulus values between -100 and 100.")
+                raise ValueError(QCoreApplication.translate("Emulator", "Enter integer stimulus values between -100 and 100."))
             samples = np.rint(samples).astype(np.int16)
             step_schedule = read_step_schedule(frame, samples)
         except (OSError, ValueError) as error:
-            show_popup(self.host, "Cannot load stimulus", str(error))
+            show_popup(self.host, QCoreApplication.translate("Emulator", "Cannot load stimulus"), str(error))
             return
         self.samples = samples
         self.step_schedule = step_schedule
         self.ui.Emulator_CustomStimulus_StimLabel.setText(Path(path).stem)
         preview = self.ui.Emulator_CustomStimulus_display
         preview.clear()
-        preview.setLabel("bottom", "Model time", units="ms")
-        preview.setLabel("left", "Stimulus", units="%")
+        self.refresh_stimulus_axes()
         preview.plot(np.arange(samples.size) * 0.1, samples, pen=DarkSolarized[5])
         self.refresh_playback()
+
+    def refresh_stimulus_axes(self):
+        preview = self.ui.Emulator_CustomStimulus_display
+        preview.setLabel("bottom", QCoreApplication.translate("Emulator", "Model time"), units="ms")
+        preview.setLabel("left", QCoreApplication.translate("Emulator", "Stimulus"), units="%")
+
+    def refresh_stimulus_caption(self):
+        caption = (QCoreApplication.translate("Emulator", "Stop stimulus") if self.playback_index is not None
+                   else QCoreApplication.translate("Emulator", "Apply stimulus"))
+        self.ui.Emulator_CustomStimulus_Label.setText(caption)
 
     def refresh_playback(self):
         ui = self.ui
@@ -392,7 +419,7 @@ class EmulatorControls:
         )
         ui.Emulator_CustomStimulus_Load_pushButton.setEnabled(not playing)
         ui.Emulator_CustomStimulus_Loop_lineEdit.setEnabled(not playing)
-        ui.Emulator_CustomStimulus_Label.setText("Stop stimulus" if playing else "Apply stimulus")
+        self.refresh_stimulus_caption()
         for toggle in (ui.EmulatorStimFre_toggleButton, ui.EmulatorStimStr_toggleButton):
             toggle.setEnabled(not playing)
 

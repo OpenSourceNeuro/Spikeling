@@ -21,6 +21,7 @@ from .structures import GECI_STRUCTURES
 
 from spikeling_gui.paths import application_resource_root
 from .geci_parameter_panel import GeciParameterPanel
+from .i18n import tr
 
 SPRITE_ROOT = application_resource_root() / "resources" / "geci"
 FRAME_INTERVAL_MS = 100
@@ -140,14 +141,8 @@ class RotatingProteinPreview(QWidget):
         Falls back to a text-only card when no frames have been rendered, so a
         missing asset degrades gracefully instead of breaking the hover.
         """
-        meta = GECI_STRUCTURES.get(geci_name)
-
         self.title_label.setText(geci_name)
         self.parameters_panel.set_indicator(geci_name)
-
-        # Structural provenance moves to a tooltip: it is context, not data
-        self.image_label.setToolTip(
-            f"{meta.scaffold} — {meta.caption}" if meta else "No structural data")
 
         self._frames = self._cache.frames(geci_name)
         self._frame_index = 0
@@ -157,12 +152,23 @@ class RotatingProteinPreview(QWidget):
             self._timer.start()
         else:
             self.image_label.clear()
-            self.image_label.setText("structure\nunavailable")
             self._timer.stop()
 
-        self.adjustSize()
+        self.retranslate()
         self.move(self._clamp_to_screen(anchor))
         self.show()
+
+    def retranslate(self):
+        self.parameters_panel.retranslate()
+        indicator = self.title_label.text()
+        if not indicator:
+            return
+        meta = GECI_STRUCTURES.get(indicator)
+        caption = f"{meta.scaffold} — {tr(meta.caption)}" if meta else tr("No structural data")
+        self.image_label.setToolTip(caption)
+        if not self._frames:
+            self.image_label.setText(tr("structure\nunavailable"))
+        self.adjustSize()
 
     def hide_preview(self) -> None:
         """Stop playback and hide the popup."""

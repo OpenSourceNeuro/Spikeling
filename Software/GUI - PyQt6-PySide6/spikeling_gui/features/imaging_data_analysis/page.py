@@ -164,6 +164,9 @@ class ImagingDataAnalysisPage(QObject):
             for index, tip in enumerate(tooltips):
                 combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
+        self.retranslate_tab_help()
+
+    def retranslate_tab_help(self):
         for tabs, tooltips in (
             (self.ui.ImagingAnalysis_processing_resultsTabs, (
                 self.tr("Inspect the processed and original fluorescence traces."),

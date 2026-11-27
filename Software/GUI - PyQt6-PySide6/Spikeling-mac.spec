@@ -33,6 +33,10 @@ icon_file = next(
 
 app_datas = []
 
+app_datas.append((
+    os.path.join(spec_dir, 'spikeling_gui', 'ui', 'forms', 'UI_Spikeling.ui'),
+    'spikeling_gui/ui/forms',
+))
 translation_dir = os.path.join(spec_dir, 'translations')
 if os.path.isdir(translation_dir):
     app_datas.append((translation_dir, 'translations'))

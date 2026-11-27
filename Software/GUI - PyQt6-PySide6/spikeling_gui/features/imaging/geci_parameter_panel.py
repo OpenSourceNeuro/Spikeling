@@ -22,6 +22,7 @@ from PySide6.QtGui import QColor, QPainter
 from PySide6.QtWidgets import QGridLayout, QLabel, QSizePolicy, QWidget
 
 from spikeling_gui.features.imaging.presets import GECI
+from .i18n import tr
 from spikeling_gui.appearance.palette import DarkSolarized
 
 BAR_HEIGHT_PX = 6
@@ -199,20 +200,18 @@ class GeciParameterPanel(QWidget):
         grid.setVerticalSpacing(4)
 
         self._bars: dict[str, ParameterBar] = {}
+        self._names: dict[str, QLabel] = {}
         self._values: dict[str, QLabel] = {}
 
         for row, axis in enumerate(GECI_PARAMETER_AXES):
-            name = QLabel(axis.label, self)
+            name = QLabel(self)
+            self._names[axis.preset_key] = name
             name.setFixedWidth(NAME_COLUMN_PX)
             name.setStyleSheet(
                 f"color: rgb{tuple(DarkSolarized[14])};"
                 f"font: 400 8pt; background: transparent;")
 
             bar = ParameterBar(axis.colour, self)
-            low, high = self._spans[axis.preset_key]
-            bar.setToolTip(self.tr(
-                "Indicator library range: {minimum:g}–{maximum:g}{unit}."
-            ).format(minimum=low, maximum=high, unit=f" {axis.unit}" if axis.unit else ""))
 
             value = QLabel("", self)
             value.setFixedWidth(VALUE_COLUMN_PX)
@@ -227,12 +226,24 @@ class GeciParameterPanel(QWidget):
             self._bars[axis.preset_key] = bar
             self._values[axis.preset_key] = value
 
-        self._legend = QLabel("position within GECI library (log: Kd, τ)", self)
+        self._legend = QLabel(self)
+        self.retranslate()
         self._legend.setAlignment(Qt.AlignCenter)
         self._legend.setStyleSheet(
             f"color: rgb{tuple(DarkSolarized[11])};"
             f"font: 400 7pt; background: transparent;")
         grid.addWidget(self._legend, len(GECI_PARAMETER_AXES), 0, 1, 3)
+
+    def retranslate(self):
+        self._legend.setText(tr("position within GECI library (log: Kd, τ)"))
+        for axis in GECI_PARAMETER_AXES:
+            key = axis.preset_key
+            low, high = self._spans[key]
+            self._names[key].setText(tr(axis.label))
+            self._bars[key].setToolTip(tr(
+                "Indicator library range: {minimum:g}–{maximum:g}{unit}.",
+                minimum=low, maximum=high, unit=f" {axis.unit}" if axis.unit else "",
+            ))
 
     def set_indicator(self, geci_name: str) -> None:
         """

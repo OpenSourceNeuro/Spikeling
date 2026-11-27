@@ -2,7 +2,7 @@
 
 Designer owns the controls and layouts; only the preview graph is inserted
 here. Edits affect local previews until Apply. Revert and Restore defaults
-never silently commit settings. Language changes take effect on restart.
+never silently commit settings. Apply also switches the language.
 """
 from functools import partial
 import math
@@ -17,7 +17,7 @@ import pyqtgraph as pg
 
 from spikeling_gui.preferences import (
     LANGUAGES, LANGUAGE_KEY,
-    language_available, preference_store,
+    install_language, language_available, preference_store, prepare_language,
 )
 from spikeling_gui.widgets.recording import configure_recording_folder
 from spikeling_gui.appearance.theme_manager import (
@@ -33,8 +33,6 @@ class TracePreview:
         self.manager = manager
         self.widget = pg.GraphicsLayoutWidget(host)
         self.widget.setObjectName("Settings_TracePreview_graph")
-        self.widget.setToolTip(QCoreApplication.translate(
-            "SettingsPage", "Preview pending styles on example voltage and current traces."))
         layout = host.layout()
         if layout is None:
             layout = QVBoxLayout(host)
@@ -45,8 +43,6 @@ class TracePreview:
         self.current_plot.setXLink(self.vm_plot)
         self.vm_plot.hideAxis("bottom")
         self.vm_plot.setLabel("left", "Vm", units="mV")
-        self.current_plot.setLabel("left", QCoreApplication.translate("SettingsPage", "Input current (a.u.)"))
-        self.current_plot.setLabel("bottom", QCoreApplication.translate("SettingsPage", "Time"), units="ms")
         self.widget.ci.layout.setRowStretchFactor(0, 3)
         self.widget.ci.layout.setRowStretchFactor(1, 1)
         for plot in (self.vm_plot, self.current_plot):
@@ -64,7 +60,14 @@ class TracePreview:
         self._sample_data = times, vm, current
         self.vm_curve = self.vm_plot.plot(times, vm, antialias=True)
         self.current_curve = self.current_plot.plot(times, current, antialias=True)
+        self.retranslate()
         self.refresh()
+
+    def retranslate(self):
+        self.widget.setToolTip(QCoreApplication.translate(
+            "SettingsPage", "Preview pending styles on example voltage and current traces."))
+        self.current_plot.setLabel("left", QCoreApplication.translate("SettingsPage", "Input current (a.u.)"))
+        self.current_plot.setLabel("bottom", QCoreApplication.translate("SettingsPage", "Time"), units="ms")
 
     def refresh(self):
         """Use pending colours, width and grid without a global repaint."""
@@ -101,9 +104,8 @@ class SettingsPage:
         self.preferences = preferences if preferences is not None else preference_store()
         self._colour_dialog = self._message = None
         self._swatches = {}
-        self._saved_language = str(self.preferences.value(LANGUAGE_KEY, "en"))
+        self._saved_language = getattr(QApplication.instance(), "_spikeling_language", "en")
         self._pending_language = self._saved_language
-        self._launch_language = getattr(QApplication.instance(), "_spikeling_language", "en")
         for button in self.page.findChildren(QPushButton):
             key = button.property("themeRole")
             if not key:
@@ -172,9 +174,17 @@ class SettingsPage:
             combo.setItemData(index, code)
             available = language_available(code)
             combo.model().item(index).setEnabled(available)
-            tip = (QCoreApplication.translate("SettingsPage", "Click Apply and restart to use this language.")
+            tip = (QCoreApplication.translate("SettingsPage", "Click Apply to use this language.")
                    if available else QCoreApplication.translate("SettingsPage", "Translation catalogue not installed."))
             combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+
+    def retranslate(self):
+        self.ui.Settings_RecordingFolderBrowse_pushButton.setText(
+            QCoreApplication.translate("Recording", "Open folder"))
+        self._configure_colour_tab_help()
+        self._configure_languages()
+        self._preview.retranslate()
+        self._sync_controls()
 
     def _language_changed(self, index):
         code = self.ui.Settings_Language_comboBox.itemData(index)
@@ -257,8 +267,6 @@ class SettingsPage:
         self.ui.Settings_Revert_pushButton.setEnabled(self.is_dirty)
         if self.is_dirty:
             text = QCoreApplication.translate("SettingsPage", "Unapplied changes")
-        elif self._saved_language != self._launch_language:
-            text = QCoreApplication.translate("SettingsPage", "Settings saved. Restart to change language.")
         else:
             text = QCoreApplication.translate("SettingsPage", "Settings applied and saved")
         self.ui.Settings_Status_label.setText(text)
@@ -296,7 +304,10 @@ class SettingsPage:
 
     def ApplyTheme(self, checked=False):
         """Save preferences without redirecting any active recording."""
-        if not language_available(self._pending_language):
+        app = QApplication.instance()
+        change_language = self._pending_language != getattr(app, "_spikeling_language", "en")
+        translators = prepare_language(self._pending_language) if change_language else ()
+        if translators is None:
             self._show_error(QCoreApplication.translate("SettingsPage", "The selected language translation is not installed."))
             return
         self.preferences.setValue(LANGUAGE_KEY, self._pending_language)
@@ -313,6 +324,8 @@ class SettingsPage:
             self._show_error(QCoreApplication.translate("SettingsPage", "Your appearance settings could not be written to disk."))
             return
         self._saved_language = self._pending_language
+        if change_language:
+            install_language(app, self._saved_language, translators)
         self._sync_controls()
 
     def RevertTheme(self, checked=False):

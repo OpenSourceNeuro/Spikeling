@@ -1,50 +1,51 @@
 """Neuron Interface tutorial content."""
+from PySide6.QtCore import QT_TRANSLATE_NOOP
+
 from .definitions import Tutorial, TutorialStep
 
 
 TUTORIALS = (
     Tutorial(
         id="NI-04",
-        title="Connect and use the board",
+        title=QT_TRANSLATE_NOOP("NeuronLesson", "Connect and use the board"),
         module="Neuron Interface",
         description=(
-            "Connect by USB, read the live plots and try the board's basic controls."
+            QT_TRANSLATE_NOOP("NeuronLesson", "Connect by USB, read the live plots and try the board's basic controls.")
         ),
         duration_minutes=5,
         requires_hardware=True,
         page="page_Spikeling_NeuronInterface",
         steps=(
             TutorialStep(
-                "NI-04-01", "Connect by USB",
-                "Use a USB data cable. Select the board's serial port and press Connect. Wait for "
-                "samples to appear in the live plots.",
+                "NI-04-01", QT_TRANSLATE_NOOP("NeuronLesson", "Connect by USB"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use a USB data cable. Select the board's serial port and press Connect Spikeling. Wait for "
+                "samples to appear in the live plots."),
                 target="Spikeling_ConnectButton",
                 completion="board_connected",
             ),
             TutorialStep(
-                "NI-04-02", "Choose live traces",
-                "Turn Vm off and back on. Vm is the model's membrane voltage. Show Stimulus and "
-                "Input Current to see the command and the total current entering the model. The two "
-                "synapse channels also have separate voltage and input traces.",
+                "NI-04-02", QT_TRANSLATE_NOOP("NeuronLesson", "Choose live traces"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Turn Vm off and back on. Vm is the model's membrane potential. In CC, show Stimulus and "
+                "Total current. Each synapse also has separate Vm and current traces."),
                 target="Spikeling_VmCheckbox",
             ),
             TutorialStep(
-                "NI-04-22", "Try the speed control",
-                "Note the starting speed. Move Speed briefly to slow down or speed up the board's "
+                "NI-04-22", QT_TRANSLATE_NOOP("NeuronLesson", "Try the speed control"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Note the starting speed. Move Speed briefly to slow down or speed up the board's "
                 "model in real time, then restore the starting setting. The multiplier shows the "
-                "selected speed.",
+                "selected speed."),
                 target="Spikeling_Speed_slider",
             ),
             TutorialStep(
-                "NI-04-23", "Try the board indicators",
-                "Use LED and Buzzer to switch the board's visible and audible feedback off and on. "
-                "Restore the settings you started with.",
+                "NI-04-23", QT_TRANSLATE_NOOP("NeuronLesson", "Try the board indicators"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use LED and Buzzer to switch the board's visible and audible feedback off and on. "
+                "Restore the settings you started with."),
                 target="LED_pushButton",
             ),
             TutorialStep(
-                "NI-04-24", "Disconnect the board",
-                "Use the connection button again to stop the stream and release the serial port. "
-                "You can reconnect when you start the next tutorial.",
+                "NI-04-24", QT_TRANSLATE_NOOP("NeuronLesson", "Disconnect the board"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use the connection button again to stop the stream and release the serial port. "
+                "You can reconnect when you start the next tutorial."),
                 target="Spikeling_ConnectButton",
                 completion="board_disconnected",
             ),
@@ -52,36 +53,36 @@ TUTORIALS = (
     ),
     Tutorial(
         id="NI-01",
-        title="Choose and load a neuronal mode",
+        title=QT_TRANSLATE_NOOP("NeuronLesson", "Choose and load a neuronal mode"),
         module="Neuron Interface",
         description=(
-            "Compare two built-in firing patterns and learn how to load a custom neuron. Start with "
-            "a connected board in CC."
+            QT_TRANSLATE_NOOP("NeuronLesson", "Compare two built-in firing patterns and learn how to load a custom neuron. Start with "
+            "a connected board in CC.")
         ),
         duration_minutes=5,
         requires_hardware=True,
         page="page_Spikeling_NeuronInterface",
         steps=(
             TutorialStep(
-                "NI-01-01", "Apply a mode",
-                "Select Tonic Spiking in Neuron Mode, then press Apply. The selection sets which "
-                "model parameters determine the firing pattern.",
+                "NI-01-01", QT_TRANSLATE_NOOP("NeuronLesson", "Apply a mode"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters "
+                "for that firing pattern."),
                 target="Spikeling_NeuronMode_pushButton",
             ),
             TutorialStep(
-                "NI-01-02", "Compare two modes",
-                "With the GUI Patch override off, turn the physical Patch knob gently clockwise to "
+                "NI-01-02", QT_TRANSLATE_NOOP("NeuronLesson", "Compare two modes"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "With the GUI Patch override off, turn the physical Patch knob gently clockwise to "
                 "get a sustained response. Apply Tonic Bursting with the knob at the same setting "
                 "and compare the spacing of spikes. A mode may need a different input to reveal its "
-                "firing pattern. Centre the knob afterwards.",
+                "firing pattern. Centre the knob afterwards."),
                 target="Spikeling_NeuronModeComboBox",
             ),
             TutorialStep(
-                "NI-01-03", "Browse for a custom neuron",
-                "Use Browse to add a compatible neuron CSV to the list. For example, select a "
+                "NI-01-03", QT_TRANSLATE_NOOP("NeuronLesson", "Browse for a custom neuron"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use Browse to add a compatible neuron CSV to the list. For example, select a "
                 "supplied preset in Data/Neurons. Press Apply to send the selected parameters to "
                 "the board. A custom file can also set photoreceptor and synapse parameters, so "
-                "apply a custom preset when you are ready to change those inputs.",
+                "apply a custom preset when you are ready to change those inputs."),
                 target="Spikeling_NeuronBrowsePushButton",
             ),
         ),

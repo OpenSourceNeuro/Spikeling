@@ -1,72 +1,73 @@
 """Neuron Emulator tutorial content."""
+from PySide6.QtCore import QT_TRANSLATE_NOOP
+
 from .definitions import Tutorial, TutorialStep
 
 
 TUTORIALS = (
     Tutorial(
         id="EM-01",
-        title="Start and use the emulator",
+        title=QT_TRANSLATE_NOOP("NeuronLesson", "Start and use the emulator"),
         module="Neuron Emulator",
         description=(
-            "Start the simulation and learn to display its signals. No board is needed."
+            QT_TRANSLATE_NOOP("NeuronLesson", "Start the simulation and learn to display its signals. No board is needed.")
         ),
         duration_minutes=4,
         requires_hardware=False,
         page="page_Spikeling_NeuronEmulator",
         steps=(
             TutorialStep(
-                "EM-01-01", "Start the live model",
-                "Press Start Spikeling Emulator. The software model advances and streams its "
-                "signals to the plots.",
+                "EM-01-01", QT_TRANSLATE_NOOP("NeuronLesson", "Start the live model"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Press Start Spikeling Emulator. The software model advances and streams its "
+                "signals to the plots."),
                 target="Emulator_Connect_pushButton",
                 completion="emulator_running",
             ),
             TutorialStep(
-                "EM-01-02", "Read the live traces",
-                "Toggle Vm, Stimulus and Input Current to see membrane voltage, the stimulus "
-                "waveform and model input. The two auxiliary and synaptic trace pairs become useful "
-                "once you connect auxiliary neurons.",
+                "EM-01-02", QT_TRANSLATE_NOOP("NeuronLesson", "Read the live traces"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "In CC, toggle Vm, Stimulus and Total current. The auxiliary voltage and synaptic current "
+                "traces become useful when you connect auxiliary neurons."),
                 target="Emulator_VmCheckbox",
             ),
             TutorialStep(
-                "EM-01-07", "Try the simulation speed",
-                "Move the speed control briefly and watch how fast the plots update in real time. "
+                "EM-01-07", QT_TRANSLATE_NOOP("NeuronLesson", "Try the simulation speed"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Move the speed control briefly and watch how fast the plots update in real time. "
                 "Restore your original setting. Use the start/stop button again when you want to "
-                "stop the live simulation.",
+                "stop the live simulation."),
                 target="Emulator_Speed_slider",
             ),
         ),
     ),
     Tutorial(
         id="EM-02",
-        title="Choose and load an emulator neuron mode",
+        title=QT_TRANSLATE_NOOP("NeuronLesson", "Choose and load an emulator neuron mode"),
         module="Neuron Emulator",
         description=(
-            "Compare two firing patterns with the same input in CC. Start the emulator first."
+            QT_TRANSLATE_NOOP("NeuronLesson", "Compare two firing patterns with the same input in CC. Start the emulator first.")
         ),
         duration_minutes=4,
         requires_hardware=False,
         page="page_Spikeling_NeuronEmulator",
         steps=(
             TutorialStep(
-                "EM-02-01", "Apply a built-in mode",
-                "Choose Tonic Spiking and press Apply. The mode sets model parameters that shape "
-                "the timing of spikes.",
+                "EM-02-01", QT_TRANSLATE_NOOP("NeuronLesson", "Apply a built-in mode"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Choose Tonic Spiking and press Apply. The mode sets model parameters that shape "
+                "the timing of spikes."),
                 target="Emulator_NeuronMode_pushButton",
             ),
             TutorialStep(
-                "EM-02-02", "Compare firing patterns",
-                "Enable the Patch toggle before increasing Injected Current. Apply Tonic Bursting "
+                "EM-02-02", QT_TRANSLATE_NOOP("NeuronLesson", "Compare firing patterns"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Enable the Patch toggle before increasing Injected Current. Apply Tonic Bursting "
                 "with the same input and compare Vm. You may need to vary the input to reveal a "
-                "firing pattern. Turn the Patch toggle off to restore zero current.",
+                "firing pattern. Turn the Patch toggle off to restore zero current."),
                 target="EmulatorPatchClamp_toggleButton",
                 panel="Emulator_NeuronParameter_pushButton",
             ),
             TutorialStep(
-                "EM-02-03", "Load a custom mode",
-                "Use Browse to add a compatible neuron CSV to the list. Select the new entry and "
+                "EM-02-03", QT_TRANSLATE_NOOP("NeuronLesson", "Load a custom mode"),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use Browse to add a compatible neuron CSV to the list. Select the new entry and "
                 "press Apply to use its parameters. A custom file can also change the configured "
-                "defaults for the photoreceptor and synapses.",
+                "defaults for the photoreceptor and synapses."),
                 target="Emulator_NeuronBrowsePushButton",
             ),
         ),

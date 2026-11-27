@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
+from .i18n import Message
 from .service import host_platform_key, install_root, is_frozen
 
 
@@ -91,7 +92,7 @@ def executable_name() -> str:
     return "Spikeling.exe" if host_platform_key() == "Windows" else "Spikeling"
 
 
-def can_install(target: Optional[Path] = None) -> tuple:
+def can_install(target: Optional[Path] = None) -> tuple[bool, Message | None]:
     """
     Report whether an in-place update is possible.
 
@@ -102,22 +103,23 @@ def can_install(target: Optional[Path] = None) -> tuple:
 
     Returns
     -------
-    (bool, str)
+    (bool, Message or None)
         Whether installation may proceed, and an explanatory reason when it
         may not.
     """
     if not is_frozen():
-        return False, ("Running from source: update the working copy with git "
-                       "instead of installing a release archive.")
+        return False, Message("Running from source: update the working copy with git "
+                              "instead of installing a release archive.")
 
     directory = Path(target or install_root())
     if not directory.is_dir():
-        return False, f"Install directory does not exist: {directory}"
+        return False, Message("Install directory does not exist: {directory}", directory=directory)
     if not os.access(directory, os.W_OK | os.X_OK):
-        return False, (f"No write permission for {directory}. Move the "
-                       f"application to a writable location, or download the "
-                       f"release manually.")
-    return True, ""
+        return False, Message(
+            "No write permission for {directory}. Move the application to a writable location, "
+            "or download the release manually.", directory=directory,
+        )
+    return True, None
 
 
 def _is_within(base: Path, candidate: Path) -> bool:
@@ -156,9 +158,9 @@ def _safe_extract(archive: Path, destination: Path) -> None:
         for member in bundle.infolist():
             target = destination / member.filename
             if not _is_within(destination, target):
-                raise InstallError(
-                    f"Archive contains an unsafe path and was rejected: "
-                    f"{member.filename}")
+                raise InstallError(Message(
+                    "Archive contains an unsafe path and was rejected: {filename}", filename=member.filename,
+                ))
 
             bundle.extract(member, destination)
 
@@ -268,9 +270,10 @@ def stage_update(archive: Path, install_dir: Optional[Path] = None) -> InstallPl
 
     binary = executable_name()
     if not (payload / binary).is_file():
-        raise InstallError(
-            f"The downloaded archive does not contain {binary}; it may have "
-            f"been built for a different platform.")
+        raise InstallError(Message(
+            "The downloaded archive does not contain {binary}; it may have "
+            "been built for a different platform.", binary=binary,
+        ))
 
     os.chmod(payload / binary, os.stat(payload / binary).st_mode | stat.S_IEXEC
              | stat.S_IXGRP | stat.S_IXOTH)
@@ -443,7 +446,7 @@ def launch_installer(plan: InstallPlan) -> None:
                 stderr=subprocess.DEVNULL,
             )
     except OSError as error:
-        raise InstallError(f"Could not start the update helper: {error}") from error
+        raise InstallError(Message("Could not start the update helper: {error}", error=error)) from error
 
 
 def cleanup_staging(install_dir: Optional[Path] = None) -> None:

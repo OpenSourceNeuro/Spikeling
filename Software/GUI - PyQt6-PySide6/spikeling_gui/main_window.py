@@ -1,12 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from PySide6 import QtWidgets
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMainWindow, QSizeGrip
 
 from spikeling_gui import navigation as NavigationButtons
 from spikeling_gui.ui.generated.UI_Spikeling import Ui_Spikeling
+from spikeling_gui.ui.live_translation import DesignerText
+from spikeling_gui.features.electrophysiology_data_analysis.page import Spikeling103
+from spikeling_gui.features.neuron_generator import page as neuron_generator
+from spikeling_gui.features.stimulus_generator import page as stimulus_generator
 
 from spikeling_gui.appearance.artwork import ARTWORK_PROPERTY, MAIN_ARTWORK
 from spikeling_gui.appearance.dialogs import themed_message_box
@@ -15,14 +19,12 @@ from spikeling_gui.features.emulator.scope import FinishRecording
 from spikeling_gui.features.extracellular.tetrode_window import TetrodeGeometryWindow
 from spikeling_gui.features.settings.page import SettingsPage
 from spikeling_gui.paths import resource_path
+from spikeling_gui.preferences import product_name
 from spikeling_gui.updates.page import GitHubPage
 from spikeling_gui.version import __version__
 from spikeling_gui.widgets import sliders as Sliders
 from spikeling_gui.widgets import toggle_buttons as ToggleButtons
 from spikeling_gui.features.tutorials.controller import TutorialController
-
-
-GlobalState = 0
 
 
 class MainWindow(QMainWindow):
@@ -35,9 +37,6 @@ class MainWindow(QMainWindow):
             if widget is not None:
                 widget.setProperty(ARTWORK_PROPERTY, filename)
 
-        for widget in (self.ui.appTitle_pushButton, self.ui.mainbody_header_text):
-            widget.setText(widget.text().replace("{version}", __version__))
-
         self.setWindowIcon(QIcon(str(resource_path("resources", "Spikeling.ico"))))
 
         self.tetrode_window = TetrodeGeometryWindow(self)
@@ -47,33 +46,7 @@ class MainWindow(QMainWindow):
         self.setAttribute(Qt.WA_TranslucentBackground)
 
 
-        # Define Maximise/Restore function
-        def maximise_restore(self):
-            global GlobalState
-            status = GlobalState
-
-            # If not maximised
-            if status == 0:
-                self.showMaximized()
-                theme_manager.set_widget_artwork(self.ui.expand_pushButton, "Reduce.png")
-
-                # Set global to 1
-                GlobalState = 1
-                self.ui.expand_pushButton.setToolTip("Restore")
-
-            else:
-                GlobalState = 0
-                self.showNormal()
-                theme_manager.set_widget_artwork(self.ui.expand_pushButton, "Expand.png")
-                self.resize(self.width() + 1, self.height() + 1)
-                self.ui.expand_pushButton.setToolTip("Maximize")
-
-        ## Return Status id window is maximised or restored
-        def returnStatus():
-            return GlobalState
-
-        # Maximise / Restore
-        self.ui.expand_pushButton.clicked.connect(lambda: maximise_restore(self))
+        self.ui.expand_pushButton.clicked.connect(self._toggle_maximised)
 
         # Minimise / Restore
         self.ui.reduce_pushButton.clicked.connect(lambda: self.showMinimized())
@@ -83,13 +56,13 @@ class MainWindow(QMainWindow):
 
         # Create size grip to resize window
         self.sizegrip = QSizeGrip(self.ui.sizegrip)
-        self.sizegrip.setToolTip("Resize Window")
+        self._translate_window_actions()
 
         # Move window
         def moveWindow(event):
             # Restore before moving
-            if returnStatus() == 1:
-                maximise_restore(self)
+            if self.isMaximized():
+                self._toggle_maximised()
 
             # If left-clicked, move window
             if event.buttons() == Qt.LeftButton:
@@ -122,6 +95,11 @@ class MainWindow(QMainWindow):
         # Theme: register every window so inline style sheets, plot canvases and
         # animated toggles are all re-themed, then expose the Settings controller.
         self.settings_page = SettingsPage(self, theme_manager)
+        self._designer_text = DesignerText(self.ui)
+        self._designer_text.refresh()
+        self.imaging_graph.retranslate()
+        self.spikeling_graph.retranslate()
+        self.emulator_controls.retranslate()
 
         theme_manager.bind(app=QApplication.instance(), main_window=self)
         theme_manager.bind(window=self.tetrode_window)
@@ -155,6 +133,55 @@ class MainWindow(QMainWindow):
 
     # Display
         self.show()
+
+    def _toggle_maximised(self):
+        if self.isMaximized():
+            self.showNormal()
+            self.resize(self.width() + 1, self.height() + 1)
+        else:
+            self.showMaximized()
+
+    def _translate_window_actions(self):
+        self.setWindowTitle(f"{product_name()} {__version__}")
+        maximise = self.tr("Restore window") if self.isMaximized() else self.tr("Maximise window")
+        for widget, caption in (
+            (self.ui.expand_pushButton, maximise),
+            (self.ui.reduce_pushButton, self.tr("Minimise window")),
+            (self.ui.exit_pushButton, self.tr("Close window")),
+            (self.sizegrip, self.tr("Resize window")),
+        ):
+            widget.setToolTip(caption)
+            widget.setAccessibleName(caption)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and hasattr(self, "sizegrip"):
+            artwork = "Reduce.png" if self.isMaximized() else "Expand.png"
+            theme_manager.set_widget_artwork(self.ui.expand_pushButton, artwork)
+            self._translate_window_actions()
+        if event.type() == QEvent.Type.LanguageChange and hasattr(self, "_designer_text"):
+            self._designer_text.refresh()
+            self._translate_window_actions()
+            self.imaging_analysis_page.retranslate_tab_help()
+            NavigationButtons.configure_imaging_source_help(self)
+            self.imaging_graph.retranslate()
+            hover = getattr(self, "geci_hover", None)
+            if hover is not None:
+                hover.preview.retranslate()
+            github_page = getattr(self, "github_page", None)
+            if github_page is not None:
+                github_page.retranslate()
+            Spikeling103.Retranslate(self)
+            neuron_generator.Retranslate(self)
+            stimulus_generator.Retranslate(self)
+            about = getattr(self, "_about_page_controller", None)
+            if about is not None:
+                about.retranslate()
+            self.settings_page.retranslate()
+            self.spikeling_graph.retranslate()
+            self.emulator_controls.retranslate()
+            self.tutorials.retranslate_lesson_text()
+
     ## GUI events
     def mousePressEvent(self, event):
         self.dragPos = event.globalPosition().toPoint()
@@ -181,7 +208,7 @@ class MainWindow(QMainWindow):
             ).exec()
             return
         imaging = getattr(self, "imaging_graph", None)
-        if imaging is not None and not imaging.stop_recording(imaging.tr("Window closed")):
+        if imaging is not None and not imaging.stop_recording("Window closed"):
             event.ignore()
             return
         if not FinishRecording(self):
