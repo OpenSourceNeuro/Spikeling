@@ -62,6 +62,9 @@ Advanced model functionality and its validation status depend on the firmware an
 
 The emulator provides an interactive model neuron without a physical board. Use it for demonstrations, remote learning, protocol design and development. It supports model parameter exploration, stimulus application and recording. It does not reproduce all electrical properties of a physical Spikeling, including converter behaviour, physical inter-unit coupling or USB acquisition timing.
 
+<p align="center"><img src="../Documentation/Images/README/neuron-emulator.png" alt="Spikeling Neuron Emulator" width="900"></p>
+<p align="center"><sub>Neuron Emulator — model-neuron experimentation without a physical board.</sub></p>
+
 ### Imaging Simulation
 
 The imaging environment maps model activity to simulated calcium dynamics and indicator-dependent fluorescence. Students can investigate indicator properties, temporal sampling, noise, saturation and bleaching, and compare indirect optical readouts with the model activity that produced them.
@@ -88,6 +91,19 @@ The three analysis environments connect experimental design to quantitative inte
 
 A common learning objective is to compare results under controlled conditions, document processing parameters, retain source data and consider limitations rather than accepting an automated measurement uncritically.
 
+#### Electrophysiology data analysis
+
+<p align="center"><img src="../Documentation/Images/README/electrophysiology-analysis.png" alt="Electrophysiology Data Analysis page" width="900"></p>
+<p align="center"><sub>Electrophysiology Data Analysis — inspect and quantify neuronal recordings.</sub></p>
+
+<p align="center"><img src="../Documentation/Images/README/electrophysiology-analysis-compare.png" alt="Electrophysiology Data Analysis comparison page" width="900"></p>
+<p align="center"><sub>Compare — evaluate differences between recorded experimental conditions.</sub></p>
+
+#### Imaging data analysis
+
+<p align="center"><img src="../Documentation/Images/README/imaging-analysis.png" alt="Imaging Data Analysis page" width="900"></p>
+<p align="center"><sub>Imaging Data Analysis — investigate simulated fluorescence recordings.</sub></p>
+
 ### Experimental design tools and tutorials
 
 | Tool | Purpose |
@@ -97,6 +113,19 @@ A common learning objective is to compare results under controlled conditions, d
 | Tutorials | Guided, thematic activities for neuron interaction, emulation, data analysis and imaging; use the catalogue associated with the relevant modality. |
 | Settings | Configure appearance and available language catalogues; use Apply to commit preferences. |
 | About / GitHub | Project information, source links and release information. |
+
+#### Neuron and Stimulus Generators
+
+<p align="center"><img src="../Documentation/Images/README/neuron-generator.png" alt="Neuron Generator" width="900"></p>
+<p align="center"><sub>Neuron Generator — explore model parameters and firing regimes.</sub></p>
+
+<p align="center"><img src="../Documentation/Images/README/stimulus-generator.png" alt="Stimulus Generator" width="900"></p>
+<p align="center"><sub>Stimulus Generator — define and preview an experimental protocol.</sub></p>
+
+#### Guided tutorials
+
+<p align="center"><img src="../Documentation/Images/README/tutorials.png" alt="Spikeling tutorial interface" width="900"></p>
+<p align="center"><sub>Guided tutorials — thematic activities within the application.</sub></p>
 
 ## Hardware and firmware compatibility
 
@@ -194,13 +223,13 @@ Keep event handling and scientific processing in the relevant feature or shared 
 
 ## Data and resources
 
-Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Release archives contain the executable alone. The GUI creates the recording directory when needed. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
+Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Future release archives are intended to contain the executable alone rather than bundled example recordings or stimuli. The GUI creates the recording directory when needed. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
 
 | Directory or format | Use |
 | --- | --- |
-| `Data/Neurons/` | Reusable neuron parameter sets |
+| `Data/Neurons/` | Optional location for user-created neuron parameter sets; not populated in the current source tree |
 | `Data/Recordings/` | Default recording location; choose a writable destination for experiments |
-| `Data/Tutorials/` | Teaching example datasets |
+| `Data/Tutorials/` | Tutorial resources in the source checkout; do not assume these are shipped in every release |
 | `resources/` and `resources.qrc` | Application assets and Qt resources |
 | CSV recordings | Portable time-series data for external analysis |
 | `.spikeling` sessions | Development extracellular recording format with acquisition and event context; retain the complete session |
@@ -209,7 +238,7 @@ Do not modify raw recordings during analysis. Save processing outputs separately
 
 ## Localisation
 
-English is the base language. French, Greek, Italian and Spanish Qt catalogues are present in [`translations/`](GUI%20-%20PyQt6-PySide6/translations/). The development tree also contains Tengwar catalogue and font tooling; Tengwar is a script representation, not an additional natural-language translation. The presence of a catalogue or flag icon does not establish complete translation coverage or availability in every release. The Settings page and application preference code determine which options can actually be selected.
+English is the base language. French, Greek, Italian, Spanish and German Qt catalogues are present in [`translations/`](GUI%20-%20PyQt6-PySide6/translations/). The development tree also contains Tengwar catalogue and font tooling; Tengwar is a script representation, not an additional natural-language translation. The presence of a catalogue or flag icon does not establish complete translation coverage or availability in every release. The Settings page and application preference code determine which options can actually be selected.
 
 Maintain editable `.ts` files and their compiled `.qm` counterparts. Preserve scientific notation, variables, placeholders, units, shortcuts and links. Use `pyside6-lrelease` to compile a changed Qt catalogue and test switching languages, layout sizing and persistence. For Tengwar-specific development, consult [`tools/tengwar_catalogue.py`](GUI%20-%20PyQt6-PySide6/tools/tengwar_catalogue.py) and the corresponding catalogue tests; do not overwrite transcribed text with ordinary automated translation.
 
@@ -239,9 +268,9 @@ python -m PyInstaller --clean Spikeling-mac.spec   # macOS
 python -m PyInstaller --clean Spikeling-linux.spec # Linux
 ```
 
-Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The workflow archives the executable for each platform. Test the application after extracting the archive into a writable directory.
+Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The intended distribution is an executable-only archive for each platform. **Release preparation remains incomplete:** the current workflow still invokes [`stage_release_data.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/stage_release_data.py), which expects teaching files no longer tracked in the source tree. Reconcile the workflow with the intended packaging policy and test the extracted archive in a writable directory before tagging a new release.
 
-The workflow builds Windows, macOS and Linux archives and publishes releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
+The workflow is configured to build Windows, macOS and Linux archives and publish releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
 
 ## Android application
 
