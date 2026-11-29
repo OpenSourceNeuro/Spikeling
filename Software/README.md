@@ -37,7 +37,7 @@ The **Spikeling Desktop GUI** is a cross-platform experimental environment for n
 
 Download the archive for your operating system from [GitHub Releases](https://github.com/OpenSourceNeuro/Spikeling/releases/latest). Windows, macOS and Linux builds are produced by the [release workflow](../.github/workflows/build.yml); check the selected release for the actual assets and platform requirements.
 
-1. Extract the complete archive into a writable directory. Keep the executable and accompanying `Data/` directory together.
+1. Extract the archive into a writable directory.
 2. Launch the Spikeling executable. On macOS or Linux, if the extracted executable lacks permission to run, use `chmod +x Spikeling` in its directory, then `./Spikeling`.
 3. For a hardware experiment, connect your board with a data-capable USB cable, open Neuron Interface, select the serial port and click **Connect**. For a software-only experiment, open Neuron Emulator and start its simulation instead.
 4. Select a neuron preset, apply a controlled input and observe the membrane-voltage and stimulus traces. Choose a recording folder and filename before recording; stop the recording before closing or moving the files.
@@ -194,7 +194,7 @@ Keep event handling and scientific processing in the relevant feature or shared 
 
 ## Data and resources
 
-The portable `Data/` directory sits beside `Main.py` when running from source or beside the executable when running a packaged application. It is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
+Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Release archives contain the executable alone. The GUI creates the recording directory when needed. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
 
 | Directory or format | Use |
 | --- | --- |
@@ -239,7 +239,7 @@ python -m PyInstaller --clean Spikeling-mac.spec   # macOS
 python -m PyInstaller --clean Spikeling-linux.spec # Linux
 ```
 
-Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. A binary build is not a complete release until the portable teaching data have been staged and the extracted archive tested. The workflow uses [`stage_release_data.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/stage_release_data.py) for this; confirm its required data files exist in the checkout before packaging.
+Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The workflow archives the executable for each platform. Test the application after extracting the archive into a writable directory.
 
 The workflow builds Windows, macOS and Linux archives and publishes releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
 
