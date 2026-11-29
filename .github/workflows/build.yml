@@ -65,7 +65,7 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ github.ref }}
@@ -88,7 +88,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -131,7 +131,7 @@ jobs:
       # exactly when the report is needed.
       - name: Upload PyInstaller warning report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
           path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
@@ -153,7 +153,7 @@ jobs:
 
       # Branch runs end here: the zip is downloadable from the run summary.
       - name: Upload macOS archive as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Spikeling-${{ env.RELEASE_VERSION }}-macOS
           path: ${{ env.GUI_DIR }}/macOS/Spikeling-${{ env.RELEASE_VERSION }}-macOS.zip
@@ -165,7 +165,7 @@ jobs:
       # project page offers by default.
       - name: Upload macOS artifact to release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
@@ -183,14 +183,14 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ github.ref }}
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -233,7 +233,7 @@ jobs:
       # exactly when the report is needed.
       - name: Upload PyInstaller warning report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
           path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
@@ -255,7 +255,7 @@ jobs:
 
       # Branch runs end here: the zip is downloadable from the run summary.
       - name: Upload Linux archive as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Spikeling-${{ env.RELEASE_VERSION }}-Linux
           path: ${{ env.GUI_DIR }}/Linux/Spikeling-${{ env.RELEASE_VERSION }}-Linux.zip
@@ -267,7 +267,7 @@ jobs:
       # project page offers by default.
       - name: Upload Linux artifact to release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
@@ -285,14 +285,14 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: ${{ github.ref }}
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -335,7 +335,7 @@ jobs:
       # exactly when the report is needed.
       - name: Upload PyInstaller warning report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
           path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
@@ -357,7 +357,7 @@ jobs:
 
       # Branch runs end here: the zip is downloadable from the run summary.
       - name: Upload Windows archive as workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Spikeling-${{ env.RELEASE_VERSION }}-Windows
           path: ${{ env.GUI_DIR }}/Windows/Spikeling-${{ env.RELEASE_VERSION }}-Windows.zip
@@ -369,7 +369,7 @@ jobs:
       # project page offers by default.
       - name: Upload Windows artifact to release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
