@@ -189,7 +189,7 @@ The [published documentation](https://opensourceneuro.github.io/Spikeling/) is t
 
 If you use Spikeling in academic work, please cite the original publication and identify the hardware, firmware and software versions used in your work.
 
-- Baden T, James B, Zimmermann MJY, Bartel P, Grijseels D, Euler T, et al. (2018). **Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach.** *PLOS Biology*, 16(10), e2006760. [DOI: 10.1371/journal.pbio.2006760](https://doi.org/10.1371/journal.pbio.2006760).
+- Baden T, James B, Zimmermann MJY, Bartel P, Grijseels D, Euler T, Lagnado L, Maravall M. (2018). **Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach.** *PLOS Biology*, 16(10), e2006760. [DOI: 10.1371/journal.pbio.2006760](https://doi.org/10.1371/journal.pbio.2006760).
 - Izhikevich EM (2003). **Simple model of spiking neurons.** *IEEE Transactions on Neural Networks*, 14(6), 1569–1572. [DOI: 10.1109/TNN.2003.820440](https://doi.org/10.1109/TNN.2003.820440).
 
 These papers establish the original platform and model foundations. Subsequent extensions should be cited and evaluated against their own implementation, scientific references and validation evidence.
