@@ -6,6 +6,8 @@ has no Qt dependency and never edits an acquisition or its metadata.
 """
 from __future__ import annotations
 
+from .i18n import Message
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -102,8 +104,7 @@ def infer_period_ms(anchors: np.ndarray, sample_step_ms: float) -> float:
     """Find the dominant repeated interval, rejecting ambiguous protocols."""
     anchors = np.asarray(anchors, dtype=float)
     if anchors.size < 3:
-        raise ValueError('At least three observed loop onsets are required to infer a period. '
-                         'Alternatively enter a known period manually.')
+        raise ValueError(Message('At least three observed loop onsets are required to infer a period. Alternatively enter a known period manually.'))
     intervals = np.diff(anchors)
     if np.any(~np.isfinite(intervals)) or np.any(intervals <= 0):
         raise ValueError('Loop onsets must be strictly increasing')
@@ -184,8 +185,7 @@ def align_imaging_cycles(rec, *, neuron: int = 0, signal: str = 'dff',
         raise ValueError('At least two camera frames are required for alignment')
     anchors = find_anchors(rec, source, stimulus_threshold)
     if anchors.size < 2:
-        raise ValueError('At least two observed loop onsets are required. '
-                         'Check the trigger source or choose stimulus rising edges.')
+        raise ValueError(Message('At least two observed loop onsets are required. Check the trigger source or choose stimulus rising edges.'))
     sample_step = _source_step_ms(rec)
     if period_ms is None:
         duration = infer_period_ms(anchors, sample_step)
@@ -194,8 +194,11 @@ def align_imaging_cycles(rec, *, neuron: int = 0, signal: str = 'dff',
         if not np.isfinite(duration) or duration <= 0:
             raise ValueError('Cycle period must be finite and positive')
     if duration < 3 * frame_step:
-        raise ValueError(f'Cycle duration ({duration:g} ms) is too short at '
-                         f'{rec.nominal_frame_rate_hz:g} Hz. At least three camera bins are required.')
+        raise ValueError(Message(
+            'Cycle duration ({0:g} ms) is too short at {1:g} Hz. At least three camera bins are '
+            'required.',
+            duration, rec.nominal_frame_rate_hz,
+        ))
     if pre_ms > duration * 3:
         raise ValueError('Pre-trigger window is too long relative to the cycle')
     relative = np.arange(-pre_ms, duration - 1e-9, frame_step, dtype=float)
@@ -249,10 +252,12 @@ def align_imaging_cycles(rec, *, neuron: int = 0, signal: str = 'dff',
         stimulus_rows.append(stimulus)
     if not kept_starts:
         raise ValueError(
-            f'No usable complete cycles. Observed {len(anchors)} onsets; '
-            f'{excluded_irregular} irregular, {excluded_incomplete} incomplete/timebase interruptions, '
-            f'{excluded_frame_gaps} insufficient optical-frame coverage. '
-            'Try shorter pre-trigger time or check acquisition gaps.'
+            Message(
+            'No usable complete cycles. Observed {0} onsets; {1} irregular, {2} '
+            'incomplete/timebase interruptions, {3} insufficient optical-frame coverage. Try '
+            'shorter pre-trigger time or check acquisition gaps.',
+            len(anchors), excluded_irregular, excluded_incomplete, excluded_frame_gaps,
+        )
         )
     return AlignedImagingCycles(
         relative, np.asarray(kept_starts), np.asarray(response_rows), np.asarray(stimulus_rows),

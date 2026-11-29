@@ -11,6 +11,7 @@ from spikeling_gui.widgets.recording import prepare_recording, recording_path, s
 from spikeling_gui.appearance.dialogs import show_popup
 from spikeling_gui.widgets.sliders import SliderBinding
 
+from .i18n import tr
 from .recording_schema import SUFFIX
 
 LEGACY_RECORDING_INDEX = 0
@@ -151,9 +152,9 @@ class Scope():
                     name = name[:-len(SUFFIX)]
                 path = recording_path(name).with_suffix(SUFFIX)
                 if path.exists() or path.is_symlink():
-                    raise FileExistsError(self.parent.tr("Session already exists. Choose a new filename."))
+                    raise FileExistsError(tr("Session already exists. Choose a new filename."))
             except (OSError, ValueError) as error:
-                show_popup(self.parent, Title=self.parent.tr("Cannot start recording"), Text=str(error))
+                show_popup(self.parent, Title=tr("Cannot start recording"), Text=str(error))
                 return
         else:
             path = prepare_recording(self.parent, filename, ("_meta.json",))
@@ -167,18 +168,17 @@ class Scope():
             if start(path):
                 self._recording_filename = filename
         except OSError as error:
-            show_popup(self.parent, Title=self.parent.tr("Cannot start recording"), Text=str(error))
+            show_popup(self.parent, Title=tr("Cannot start recording"), Text=str(error))
 
     def _show_source_required(self):
         show_popup(
-            self.parent, Title=self.parent.tr("Extracellular source unavailable"),
-            Text=self.parent.tr("Connect the Scope and start the selected hardware or emulator source."),
+            self.parent, Title=tr("Extracellular source unavailable"),
+            Text=tr("Connect the Scope and start the selected hardware or emulator source."),
         )
 
     def refresh_acquisition_status(self):
         graph = self.parent.extracellular_graph
         button = self.ui.ExtraCellular_ConnectButton
-        tr = self.parent.tr
         if graph.acquisition is None:
             message = summary = tr("Acquisition stopped")
         else:
@@ -214,7 +214,6 @@ class Scope():
         locked = graph.recording_active or state == "saving"
         scientific_locked = locked and graph.session_recording.writer is None
         self.ui.ExtraCellular_RecordingFormat_comboBox.setEnabled(not locked and state != "error")
-        tr = self.parent.tr
         button = self.ui.ExtraCellular_DataRecording_Record_pushButton
         button.setChecked(graph.recording_active)
         button.setEnabled(state != "saving")
@@ -330,8 +329,7 @@ class Scope():
     # ------------------------------------------------------------------
     # Electrode Parameters
     # ------------------------------------------------------------------
-    def bind_sliders(self):
-        tr = self.parent.tr
+    def _retranslate_help(self):
         for toggle, name, tip in (
             (self.ui.ExtraCellular_SignalMode_toggleButton, tr("Waveform mode"),
              tr("Choose a standard waveform or a gated dV/dt proxy to generate the four-contact signal.")),
@@ -375,21 +373,36 @@ class Scope():
             "shared_noise": tr("Shared noise"),
             "hum_noise": tr("50 Hz pickup"),
         }
+        for key, control in EXTRACELLULAR_CONTROLS.items():
+            toggle = getattr(self.ui, control.toggle)
+            default = f"{control.reset_value * control.display_scale:g}"
+            toggle.setAccessibleName(tr("{parameter} override", parameter=override_names[key]))
+            toggle.setToolTip(tr("Enable manual adjustment. Switch off to restore the default value of {value}.",
+                                 value=default))
+
+    def retranslate(self):
+        self._retranslate_help()
+        self.ui.ExtraCellular_DataRecording_RecordFolder_value.setPlaceholderText(tr("Enter a file name"))
+        self.ui.ExtraCellular_DataRecording_RecordFolderDir_pushButton.setText(tr("Open folder"))
+        for binding in self.slider_bindings.values():
+            binding.retranslate_disabled_text()
+        self.parent.extracellular_graph.retranslate()
+        self.refresh_acquisition_status()
+        self.refresh_recording()
+
+    def bind_sliders(self):
         self.slider_bindings = {}
         for key, control in EXTRACELLULAR_CONTROLS.items():
             toggle = getattr(self.ui, control.toggle)
             editor = getattr(self.ui, control.readout)
             scale = control.display_scale
             default = f"{control.reset_value * scale:g}"
-            toggle.setAccessibleName(tr("{parameter} override").format(parameter=override_names[key]))
-            toggle.setToolTip(tr("Enable manual adjustment. Switch off to restore the default value of {value}.")
-                              .format(value=default))
             binding = SliderBinding(
                 slider=getattr(self.ui, control.slider),
                 editor=editor,
                 active=toggle.isChecked(),
                 default_position=control.reset_value,
-                disabled_text=self.parent.tr("Default %1").replace("%1", default),
+                disabled_text=lambda default=default: tr("Default %1").replace("%1", default),
                 disabled_editor_style=editor.styleSheet(),
                 to_display=lambda value, scale=scale: value * scale,
                 to_slider=lambda value, scale=scale: value / scale,

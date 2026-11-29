@@ -8,7 +8,7 @@ from spikeling_gui.appearance.theme_manager import EXTRACELLULAR_CHANNEL_KEYS, t
 from spikeling_gui.ui.generated.UI_Tetrode import Ui_Tetrode
 from spikeling_gui.paths import load_pixmap
 
-from PySide6.QtCore import QObject, QPoint, QPointF, QRectF, Qt, Signal
+from PySide6.QtCore import QObject, QPoint, QPointF, QRectF, Qt, Signal, QCoreApplication
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QPainter, QPen, QPainterPath, QPixmap
 from PySide6.QtWidgets import QApplication, QWidget, QGraphicsDropShadowEffect, QFrame, QGraphicsItem, QGraphicsObject, QGraphicsScene, QGraphicsView, QLabel, QMainWindow, QVBoxLayout
 
@@ -27,6 +27,17 @@ GRID_MAJOR = QColor(190, 205, 205, 110)
 DISTANCE = QColor(38, 139, 210, 170)
 
 SCENE_UNITS_PER_UM = 10.0
+def geometry_text(source, **values):
+    text = QCoreApplication.translate("Tetrode", source)
+    return text.format(**values) if values else text
+
+
+def geometry_name(name):
+    if name in ("Aux Neuron 1", "Aux Neuron 2"):
+        return geometry_text("Auxiliary Neuron {n}", n=name[-1])
+    return geometry_text(name)
+
+
 def position_readout(*coords):
     return "  ".join(
         f"{axis}={value / SCENE_UNITS_PER_UM:.1f} µm"
@@ -218,7 +229,7 @@ class NeuronItem(QGraphicsObject):
 
                 text_y = target_rect.top() + 8
                 text_rect = QRectF(target_rect.left() - 20, text_y, max(160.0, target_rect.width() + 40.0), 24.0)
-                painter.drawText(text_rect, Qt.AlignCenter, self.name)
+                painter.drawText(text_rect, Qt.AlignCenter, geometry_name(self.name))
 
 
         else:
@@ -232,7 +243,7 @@ class NeuronItem(QGraphicsObject):
 
     def set_depth(self, z_value: float) -> None:
         self.depth_z = float(z_value)
-        self.setToolTip(f"{self.name}\n{position_readout(self.x(), self.y(), self.depth_z)}")
+        self.setToolTip(f"{geometry_name(self.name)}\n{position_readout(self.x(), self.y(), self.depth_z)}")
         self.update()
 
     def set_show_label(self, state: bool) -> None:
@@ -244,7 +255,7 @@ class NeuronItem(QGraphicsObject):
             return self.constrain_position(value)
 
         if change == QGraphicsItem.ItemPositionHasChanged:
-            self.setToolTip(f"{self.name}\n{position_readout(self.x(), self.y(), self.depth_z)}")
+            self.setToolTip(f"{geometry_name(self.name)}\n{position_readout(self.x(), self.y(), self.depth_z)}")
             self.positionChanged.emit(self.x(), self.y())
 
         return super().itemChange(change, value)
@@ -395,8 +406,9 @@ class TetrodeItem(QGraphicsObject):
 
     def _update_tooltip(self) -> None:
         self.setToolTip(
-            f"Tetrode\n{position_readout(self.x(), self.y(), self.depth_z)}\n"
-            f"Contact spacing={self.contact_spacing / SCENE_UNITS_PER_UM:.1f} µm"
+            f"{geometry_text('Tetrode')}\n{position_readout(self.x(), self.y(), self.depth_z)}\n"
+            + geometry_text("Contact spacing={spacing:.1f} µm",
+                          spacing=self.contact_spacing / SCENE_UNITS_PER_UM)
         )
 
     def set_show_label(self, state: bool) -> None:
@@ -450,7 +462,7 @@ class TetrodeItem(QGraphicsObject):
             font.setPointSize(12)
             font.setBold(True)
             painter.setFont(font)
-            painter.drawText(QRectF(-70, r + 10, 140, 20), Qt.AlignCenter, "Tetrode")
+            painter.drawText(QRectF(-70, r + 10, 140, 20), Qt.AlignCenter, geometry_text("Tetrode"))
 
         painter.restore()
 
@@ -581,6 +593,7 @@ class TetrodeGeometryWindow(QMainWindow):
         self.reset_geometry()
         theme_manager.themeChanged.connect(self._refresh_geometry_theme)
         self._refresh_geometry_theme()
+        self.retranslate()
 
         # Move window
         def moveWindow(event):
@@ -593,6 +606,20 @@ class TetrodeGeometryWindow(QMainWindow):
         # Custom Navigation bar movement
         self.ui.Tetrode_Header_widget.mouseMoveEvent = moveWindow
 
+
+    def retranslate(self):
+        self.ui.retranslateUi(self)
+        self.setWindowTitle(geometry_text("Extracellular Geometry view"))
+        self._update_selected_readout(getattr(self, "_selected_name", "None"))
+        self._update_zoom_readout(getattr(self, "_readout_zoom_value", 1.0))
+        self._update_grid_scale_overlay()
+        self._update_distance_readout()
+        for neuron in (self.neuron_main, self.neuron_aux1, self.neuron_aux2):
+            neuron.setToolTip(
+                f"{geometry_name(neuron.name)}\n{position_readout(neuron.x(), neuron.y(), neuron.depth_z)}")
+            neuron.update()
+        self.tetrode_item._update_tooltip()
+        self.tetrode_item.update()
 
     def mousePressEvent(self, event):
         self.dragPos = event.globalPosition().toPoint()
@@ -801,7 +828,7 @@ class TetrodeGeometryWindow(QMainWindow):
 
     def _update_grid_scale_overlay(self) -> None:
         grid_um = self.ui.Tetrode_Parameters_View_GridSize_doubleSpinBox.value()
-        label = self.tr("Snap grid: %1 µm").replace("%1", f"{grid_um:g}") if grid_um else self.tr("Grid off")
+        label = geometry_text("Grid spacing: %1 µm").replace("%1", f"{grid_um:g}") if grid_um else geometry_text("Grid off")
         self.grid_scale_label.setText(label)
         self.grid_scale_label.adjustSize()
 
@@ -1062,12 +1089,14 @@ class TetrodeGeometryWindow(QMainWindow):
         self.readout_cursor.setText(position_readout(x_value, y_value))
 
     def _update_zoom_readout(self, zoom_value: float) -> None:
-        self.readout_zoom.setText(f"Zoom: {zoom_value * 100:.0f}%")
+        self._readout_zoom_value = zoom_value
+        self.readout_zoom.setText(geometry_text("Zoom: {value:.0f}%", value=zoom_value * 100))
         self._update_scale_bar_overlay()
         self._position_scale_bar_overlay()
 
     def _update_selected_readout(self, name: str) -> None:
-        self.readout_selected.setText(f"Selected: {name}")
+        self._selected_name = name
+        self.readout_selected.setText(geometry_text("Selected: {name}", name=geometry_name(name)))
 
     def _refresh_geometry_theme(self, *_):
         self.tetrode_item.contact_colors = [
@@ -1101,9 +1130,9 @@ class TetrodeGeometryWindow(QMainWindow):
                 )
             return "<br>".join(lines)
 
-        self.readout_distance_n1.setText(fmt_block("Main Neuron ↔ Contacts", "main"))
-        self.readout_distance_n2.setText(fmt_block("Aux Neuron 1 ↔ Contacts", "aux1"))
-        self.readout_distance_n3.setText(fmt_block("Aux Neuron 2 ↔ Contacts", "aux2"))
+        self.readout_distance_n1.setText(fmt_block(geometry_text("Main Neuron ↔ Contacts"), "main"))
+        self.readout_distance_n2.setText(fmt_block(geometry_text("Aux Neuron {n} ↔ Contacts", n=1), "aux1"))
+        self.readout_distance_n3.setText(fmt_block(geometry_text("Aux Neuron {n} ↔ Contacts", n=2), "aux2"))
     # -------------------------------------------------------------
     # Geometry export for extracellular model
     # -------------------------------------------------------------

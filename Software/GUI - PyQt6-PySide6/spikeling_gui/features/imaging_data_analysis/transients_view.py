@@ -6,6 +6,8 @@ exports reproducible results. Calcium transients are NOT inferred spikes.
 """
 from __future__ import annotations
 
+from .i18n import Message, display, set_notices, set_text, tr
+
 from dataclasses import fields
 from datetime import datetime
 from hashlib import sha256
@@ -79,7 +81,7 @@ class ImagingTransientsView(QObject):
             plot.getAxis('left').setWidth(65)
             plot.setDownsampling(auto=True, mode='peak')
         self.plots[0].setXLink(self.plots[1])
-        self.plots[1].setLabel('bottom', 'Acquisition time (ms)')
+        self.plots[1].setLabel('bottom', tr('Acquisition time (ms)'))
         table = u.ImagingAnalysis_transients_eventTable
         table.setColumnCount(len(TABLE_COLUMNS))
         table.setHorizontalHeaderLabels(TABLE_COLUMNS)
@@ -116,12 +118,8 @@ class ImagingTransientsView(QObject):
             control.setEnabled(loaded)
         u.ImagingAnalysis_transients_exportButton.setEnabled(False)
         u.ImagingAnalysis_transients_imageButton.setEnabled(False)
-        u.ImagingAnalysis_transients_summaryLabel.setText(
-            'Load a recording, choose detection thresholds, then Detect transients.'
-        )
-        u.ImagingAnalysis_transients_qualityLabel.setText(
-            'Only camera-frame ΔF/F₀ is analysed. Detection of a calcium transient is not detection of a single spike.'
-        )
+        set_text(u.ImagingAnalysis_transients_summaryLabel, Message('Load a recording, choose detection thresholds, then Detect transients.'))
+        set_text(u.ImagingAnalysis_transients_qualityLabel, Message('Only camera-frame ΔF/F₀ is analysed. Detection of a calcium transient is not detection of a single spike.'))
         u.ImagingAnalysis_transients_eventTable.setRowCount(0)
         for plot in self.plots:
             plot.clear()
@@ -129,16 +127,14 @@ class ImagingTransientsView(QObject):
     def invalidate(self, *_):
         if self.result is not None:
             self.reset()
-            self.ui.ImagingAnalysis_transients_summaryLabel.setText(
-                'Detection settings or processed signal changed. Click Detect transients to recalculate.'
-            )
+            set_text(self.ui.ImagingAnalysis_transients_summaryLabel, Message('Detection settings or processed signal changed. Click Detect transients to recalculate.'))
         else:
             self._update_processed_option()
 
     def _settings(self):
         u = self.ui
         def number(key):
-            return float(getattr(u, 'ImagingAnalysis_transients_' + key).text().strip())
+            return float(getattr(u, 'ImagingAnalysis_transients_' + key).text().strip().replace(",", "."))
         return TransientSettings(
             source=('recorded', 'processed')[u.ImagingAnalysis_transients_signalCombo.currentIndex()],
             min_prominence_percent=number('prominenceEdit'),
@@ -160,18 +156,14 @@ class ImagingTransientsView(QObject):
                                        processed=getattr(self.page, 'processed_recording', None))
         except (ValueError, TypeError, IndexError, OverflowError) as error:
             self.reset()
-            self.ui.ImagingAnalysis_transients_summaryLabel.setText('Detection unavailable: ' + str(error))
+            set_text(self.ui.ImagingAnalysis_transients_summaryLabel, Message('Detection unavailable: {0}', error))
             return
         self.result = result
         self.ui.ImagingAnalysis_transients_exportButton.setEnabled(True)
         self.ui.ImagingAnalysis_transients_imageButton.setEnabled(True)
-        counts = ', '.join(f'neuron {n}: {result.metrics[n-1]["events"]}' for n in (1,2,3))
-        self.ui.ImagingAnalysis_transients_summaryLabel.setText(
-            f'{len(result.events)} detected calcium transients ({counts}) · '
-            f'{result.signal_source} ΔF/F₀ · camera-frame timing · '
-            f'{len(result.warnings)} notice(s)'
-        )
-        self.ui.ImagingAnalysis_transients_summaryLabel.setToolTip('\n'.join(result.warnings))
+        counts = ', '.join(f'N{n}: {result.metrics[n-1]["events"]}' for n in (1,2,3))
+        set_text(self.ui.ImagingAnalysis_transients_summaryLabel, Message('{0} detected calcium transients ({1}) · {2} ΔF/F₀ · camera-frame timing · {3} notice(s)', len(result.events), counts, Message("Recorded" if result.signal_source == "recorded" else "Processed"), len(result.warnings)))
+        set_notices(self.ui.ImagingAnalysis_transients_summaryLabel, result.warnings)
         self.draw(reset_range=True)
 
     def draw(self, *_, reset_range=False):
@@ -189,7 +181,7 @@ class ImagingTransientsView(QObject):
         sample_gaps = _sample_gaps(rec)
         x, y = _separate(rec.sample_time_ms, rec.stimulus, sample_gaps)
         theme_manager.themed_plot(stimulus_plot, x, y, 'imaging_stimulus', connect='finite')
-        stimulus_plot.setTitle('Recorded stimulus and optional onset markers',
+        stimulus_plot.setTitle(tr('Recorded stimulus and optional onset markers'),
                                color=theme_manager.active_colour('text_primary'), size='9pt')
         if u.ImagingAnalysis_transients_stimulusMarkersCheck.isChecked() and len(result.stimulus_onsets_ms):
             import pyqtgraph as pg
@@ -203,8 +195,8 @@ class ImagingTransientsView(QObject):
         tx, fy = _separate(result.time_ms, result.dff_percent[:, neuron], result.gaps_before)
         theme_manager.themed_plot(signal_plot, tx, fy, f'imaging_fluo{neuron+1}', connect='finite')
         events = result.for_neuron(neuron)
-        label = ('Recorded' if result.signal_source == 'recorded' else 'Processed')
-        signal_plot.setTitle(f'{label} ΔF/F₀ (%) — Neuron {neuron+1} · {len(events)} transients',
+        label = ((tr('Recorded') if result.signal_source == 'recorded' else tr('Processed')))
+        signal_plot.setTitle(tr('{0} ΔF/F₀ (%) — Neuron {1} · {2} transients', label, neuron+1, len(events)),
                              color=theme_manager.active_colour('text_primary'), size='9pt')
         if events and u.ImagingAnalysis_transients_markersCheck.isChecked():
             import pyqtgraph as pg
@@ -228,19 +220,12 @@ class ImagingTransientsView(QObject):
         stimulus_plot.enableAutoRange(axis='y')
         m = result.metrics[neuron]
         fraction = m['trial_response_fraction']
-        association = (f'{m["usable_stimulus_windows"]} complete stimulus windows, '
-                       f'{m["excluded_stimulus_windows"]} excluded, '
-                       f'{_fmt(100. * fraction) if fraction is not None else "not estimable"}% with a transient, '
-                       f'mean onset latency {_fmt(m["mean_response_latency_ms"])} ms' 
-                       if result.settings.response_source != 'none' else 'Stimulus association disabled')
-        u.ImagingAnalysis_transients_qualityLabel.setText(
-            f'Neuron {neuron+1} · {m["events"]} events over '
-            f'{_fmt(m["valid_observed_duration_s"])} observed s · '
-            f'rate {_fmt(m["transient_rate_hz"])} transients/s · '
-            f'mean amplitude {_fmt(m["mean_amplitude_percent"])}% · '
-            f'mean width {_fmt(m["mean_fwhm_ms"])} ms · '
-            + association
-        )
+        association = ((tr('{0} complete stimulus windows, {1} excluded, {2}% with a transient, mean onset latency {3} ms', m["usable_stimulus_windows"], m["excluded_stimulus_windows"], _fmt(100. * fraction) if fraction is not None else tr("not estimable"), _fmt(m["mean_response_latency_ms"])) if result.settings.response_source != 'none' else tr('Stimulus association disabled')))
+        u.ImagingAnalysis_transients_qualityLabel.setText(tr(
+            'Neuron {0} · {1} events over {2} observed s · rate {3} transients/s · mean amplitude {4}% · mean width {5} ms · {6}',
+            neuron + 1, m['events'], _fmt(m['valid_observed_duration_s']), _fmt(m['transient_rate_hz']),
+            _fmt(m['mean_amplitude_percent']), _fmt(m['mean_fwhm_ms']), association,
+        ))
         table = u.ImagingAnalysis_transients_eventTable
         table.setRowCount(len(events))
         for row, event in enumerate(events):
@@ -248,7 +233,7 @@ class ImagingTransientsView(QObject):
                 str(row + 1), _fmt(event.onset_ms), _fmt(event.peak_ms),
                 _fmt(event.amplitude_percent), _fmt(event.fwhm_ms),
                 _fmt(event.rise_10_90_ms), _fmt(event.decay_1e_ms),
-                _fmt(event.auc_percent_ms), _fmt(event.response_latency_ms), event.notes,
+                _fmt(event.auc_percent_ms), _fmt(event.response_latency_ms), '; '.join(tr(note) for note in event.notes.split('; ')),
             )
             for col, value in enumerate(fields):
                 item = QTableWidgetItem(value)
@@ -281,9 +266,9 @@ class ImagingTransientsView(QObject):
         if result is None:
             return
         path, _ = QFileDialog.getSaveFileName(
-            self.window, 'Export calcium transient measurements',
+            self.window, tr('Export calcium transient measurements'),
             str(recordings_directory() / (self._default_stem() + '.csv')),
-            'CSV files (*.csv)',
+            tr('CSV files (*.csv)'),
         )
         if not path:
             return
@@ -297,9 +282,8 @@ class ImagingTransientsView(QObject):
         if (destination.resolve() in protected or details_path.resolve() in protected
                 or destination.exists() or details_path.exists()):
             themed_message_box(
-                self.window, 'Choose another export filename',
-                'An input file or existing export would be overwritten. '
-                'Use a new export name to preserve previous results.'
+                self.window, tr('Choose another export filename'),
+                tr('An input file or existing export would be overwritten. Use a new export name to preserve previous results.')
             ).exec()
             return
         event_rows = [e.to_dict() for e in result.events]
@@ -340,13 +324,13 @@ class ImagingTransientsView(QObject):
                 event_temp.replace(destination)
                 details_temp.replace(details_path)
         except (OSError, ValueError, TypeError) as error:
-            themed_message_box(self.window, 'Cannot export transients', str(error)).exec()
+            themed_message_box(self.window, tr('Cannot export transients'), display(error)).exec()
 
     def export_images(self):
         if self.result is None:
             return
         folder = QFileDialog.getExistingDirectory(
-            self.window, 'Export calcium transient analysis graphs',
+            self.window, tr('Export calcium transient analysis graphs'),
             save_dialog_directory(recordings_directory()),
         )
         if not folder:
@@ -358,4 +342,4 @@ class ImagingTransientsView(QObject):
                     str(Path(folder) / f'{self._default_stem()}_neuron{neuron}_{suffix}.png')
                 )
         except (OSError, ValueError, RuntimeError) as error:
-            themed_message_box(self.window, 'Cannot export transient plots', str(error)).exec()
+            themed_message_box(self.window, tr('Cannot export transient plots'), display(error)).exec()

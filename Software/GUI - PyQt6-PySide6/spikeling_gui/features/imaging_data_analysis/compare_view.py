@@ -5,6 +5,8 @@ separate three-file sets, with model neural references excluded from analysis.
 """
 from __future__ import annotations
 
+from .i18n import Message, display, set_notices, set_text, tr
+
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -85,7 +87,7 @@ class ImagingCompareView(QObject):
         self.plots[2].setXLink(self.plots[1])
         table = u.ImagingAnalysis_compare_metricsTable
         table.setColumnCount(len(TABLE_HEADINGS))
-        table.setHorizontalHeaderLabels(TABLE_HEADINGS)
+        table.setHorizontalHeaderLabels(tuple(tr(label) for label in TABLE_HEADINGS))
         table.setSortingEnabled(False)
         table.verticalHeader().setVisible(False)
         table.horizontalHeader().setStretchLastSection(True)
@@ -123,12 +125,12 @@ class ImagingCompareView(QObject):
         """A new reference recording invalidates comparison identity and results."""
         self.other = None
         self._reference_source = None
-        self.ui.ImagingAnalysis_compare_comparisonLabel.setText('No comparison recording loaded')
+        set_text(self.ui.ImagingAnalysis_compare_comparisonLabel, Message('No comparison recording loaded'))
         self.invalidate(force=True)
 
     def clear_comparison(self):
         self.other = None
-        self.ui.ImagingAnalysis_compare_comparisonLabel.setText('No comparison recording loaded')
+        set_text(self.ui.ImagingAnalysis_compare_comparisonLabel, Message('No comparison recording loaded'))
         self.invalidate(force=True)
 
     def invalidate(self, *_, force=False):
@@ -142,15 +144,13 @@ class ImagingCompareView(QObject):
         u.ImagingAnalysis_compare_detailsText.setPlainText('')
         for plot in self.plots:
             plot.clear()
-        u.ImagingAnalysis_compare_summaryLabel.setText(
-            'Select a second independent imaging recording and calculate the comparison.')
+        set_text(u.ImagingAnalysis_compare_summaryLabel, Message('Select a second independent imaging recording and calculate the comparison.'))
         self._refresh_availability()
 
     def _refresh_availability(self):
         reference = self.page.recording
         u = self.ui
-        u.ImagingAnalysis_compare_referenceLabel.setText(
-            reference.source.name if reference is not None else 'No reference (load one in Recording)')
+        set_text(u.ImagingAnalysis_compare_referenceLabel, (reference.source.name if reference is not None else Message('No reference (load one in Recording)')))
         u.ImagingAnalysis_compare_loadButton.setEnabled(reference is not None)
         u.ImagingAnalysis_compare_calculateButton.setEnabled(reference is not None and self.other is not None)
         u.ImagingAnalysis_compare_clearButton.setEnabled(self.other is not None)
@@ -160,30 +160,30 @@ class ImagingCompareView(QObject):
         if reference is None:
             return
         filename, _ = QFileDialog.getOpenFileName(
-            self.window, 'Select an independently acquired imaging recording',
+            self.window, tr('Select an independently acquired imaging recording'),
             save_dialog_directory(recordings_directory()),
-            'Imaging recordings (*.csv);;All files (*)')
+            tr('Imaging recordings (*.csv);;All files (*)'))
         if not filename:
             return
         try:
             other = load_imaging_recording(filename)
             if other.source.resolve() == reference.source.resolve():
-                raise ValueError('Choose a different acquisition from the reference recording.')
+                raise ValueError(Message('Choose a different acquisition from the reference recording.'))
             # A renamed copy of the same frame CSV is not an independent experiment.
             if _file_sha(other.frames_source) == _file_sha(reference.frames_source):
-                raise ValueError('Both fluorescence frame files are identical. Record a separate experiment.')
+                raise ValueError(Message('Both fluorescence frame files are identical. Record a separate experiment.'))
         except (OSError, ValueError, ImagingRecordingError) as exc:
-            themed_message_box(self.window, 'Cannot load comparison recording', str(exc)).exec()
+            themed_message_box(self.window, tr('Cannot load comparison recording'), display(exc)).exec()
             return
         self.other = other
-        self.ui.ImagingAnalysis_compare_comparisonLabel.setText(other.source.name)
+        set_text(self.ui.ImagingAnalysis_compare_comparisonLabel, other.source.name)
         self.ui.ImagingAnalysis_compare_comparisonLabel.setToolTip(str(other.source))
         self.invalidate(force=True)
 
     def _settings(self):
         u = self.ui
         def number(name):
-            return float(getattr(u, 'ImagingAnalysis_compare_'+name).text().strip())
+            return float(getattr(u, 'ImagingAnalysis_compare_'+name).text().strip().replace(",", "."))
         manual = u.ImagingAnalysis_compare_periodEdit.text().strip()
         return ComparisonSettings(
             source=('recorded','empirical','processed','raw')[u.ImagingAnalysis_compare_sourceCombo.currentIndex()],
@@ -191,7 +191,7 @@ class ImagingCompareView(QObject):
             anchor_source=('trigger','stimulus')[u.ImagingAnalysis_compare_anchorCombo.currentIndex()],
             stimulus_threshold=number('thresholdEdit'),
             pre_ms=number('preEdit'),
-            period_ms=float(manual) if manual else None,
+            period_ms=float(manual.replace(",", ".")) if manual else None,
             baseline_percentile=number('percentileEdit'),
             difference_direction=('reference_minus_comparison','comparison_minus_reference')[
                 u.ImagingAnalysis_compare_differenceDirectionCombo.currentIndex()],
@@ -209,16 +209,29 @@ class ImagingCompareView(QObject):
             result = compare_recordings(rec, other, settings, processing)
         except (ValueError, TypeError, IndexError, OverflowError) as exc:
             self.invalidate(force=True)
-            self.ui.ImagingAnalysis_compare_summaryLabel.setText('Comparison unavailable: '+str(exc))
+            set_text(self.ui.ImagingAnalysis_compare_summaryLabel, Message('Comparison unavailable: {0}', exc))
             return
         self.result = result
         self._reference_source = rec.source.resolve()
         self.ui.ImagingAnalysis_compare_exportButton.setEnabled(True)
         self.ui.ImagingAnalysis_compare_imageButton.setEnabled(True)
-        self.ui.ImagingAnalysis_compare_summaryLabel.setText(
-            f'Independent acquisitions: {rec.source.name} vs {other.source.name} · '
-            f'{settings.source} · {settings.mode} · {len(result.warnings)} caution(s)')
-        self.ui.ImagingAnalysis_compare_summaryLabel.setToolTip('\n'.join(result.warnings))
+        signal_names = {
+            "recorded": "Recorded ΔF/F₀ (model baseline)",
+            "empirical": "Empirical ΔF/F₀ (same percentile recipe)",
+            "processed": "Processed ΔF/F₀ (same Processing tab recipe)",
+            "raw": "Raw fluorescence F (a.u.; overlay only)",
+        }
+        time_labels = {
+            "cycles": "Independent stimulus-cycle averages",
+            "elapsed": "Time from each recording start",
+            "first_anchor": "Time from first observed trigger/stimulus",
+        }
+        set_text(self.ui.ImagingAnalysis_compare_summaryLabel, Message(
+            'Independent acquisitions: {0} vs {1} · {2} · {3} · {4} caution(s)',
+            rec.source.name, other.source.name, Message(signal_names[settings.source]),
+            Message(time_labels[settings.mode]), len(result.warnings),
+        ))
+        set_notices(self.ui.ImagingAnalysis_compare_summaryLabel, result.warnings)
         self._draw_details()
         self.draw(reset_range=True)
 
@@ -228,19 +241,19 @@ class ImagingCompareView(QObject):
             return
         a, b = r.reference.recording, r.comparison.recording
         lines = [
-            'REFERENCE  |  COMPARISON',
-            f'File: {a.source.name}  |  {b.source.name}',
-            f'Indicator: {a.metadata.get("indicator_name", "Unknown")}  |  {b.metadata.get("indicator_name", "Unknown")}',
-            f'Observation model: {a.metadata.get("fluorescence_model", "Unknown")}  |  {b.metadata.get("fluorescence_model", "Unknown")}',
-            f'Camera frame rate: {a.nominal_frame_rate_hz:g} Hz  |  {b.nominal_frame_rate_hz:g} Hz',
-            f'Optical frames: {a.n_frames:,}  |  {b.n_frames:,}',
-            f'Source: {a.source_kind}  |  {b.source_kind}',
-            f'Frame gaps: {int(a.frame_gap_before.sum())}  |  {int(b.frame_gap_before.sum())}',
-            'CAUTIONS:',
+            tr('REFERENCE  /  COMPARISON'),
+            tr('File: {0}  /  {1}', a.source.name, b.source.name),
+            tr('Indicator: {0}  /  {1}', a.metadata.get("indicator_name", "Unknown"), b.metadata.get("indicator_name", "Unknown")),
+            tr('Observation model: {0}  /  {1}', a.metadata.get("fluorescence_model", "Unknown"), b.metadata.get("fluorescence_model", "Unknown")),
+            tr('Camera frame rate: {0:g} Hz  /  {1:g} Hz', a.nominal_frame_rate_hz, b.nominal_frame_rate_hz),
+            tr('Optical frames: {0:,}  /  {1:,}', a.n_frames, b.n_frames),
+            tr('Source: {0}  /  {1}', Message(a.source_kind), Message(b.source_kind)),
+            tr('Frame gaps: {0}  /  {1}', int(a.frame_gap_before.sum()), int(b.frame_gap_before.sum())),
+            tr('CAUTIONS:'),
         ]
-        lines.extend('• '+str(w) for w in r.warnings)
+        lines.extend('• '+display(w) for w in r.warnings)
         if not r.warnings:
-            lines.append('No additional warnings detected; verify comparability of stimulus protocols.')
+            lines.append(tr('No additional warnings detected; verify comparability of stimulus protocols.'))
         self.ui.ImagingAnalysis_compare_detailsText.setPlainText('\n'.join(lines))
 
     def _trace(self, plot, x, y, gaps, role, *, comparator=False):
@@ -290,15 +303,12 @@ class ImagingCompareView(QObject):
             nan_gaps = np.zeros(len(r.difference_x_ms), dtype=bool)
             self._trace(self.plots[2], r.difference_x_ms,
                         r.difference[:, neuron], nan_gaps, 'neuron_current')
-        time_name = ('Time from stimulus-cycle onset (ms)' if r.settings.mode == 'cycles' else
-                     'Time from first observed anchor (ms)' if r.settings.mode == 'first_anchor' else
-                     'Elapsed time from first camera frame (ms)')
-        self.plots[0].setTitle('Stimulus: reference (solid), comparison (dashed)',
+        time_name = ((tr('Time from stimulus-cycle onset (ms)') if r.settings.mode == 'cycles' else (tr('Time from first observed anchor (ms)') if r.settings.mode == 'first_anchor' else tr('Elapsed time from first camera frame (ms)'))))
+        self.plots[0].setTitle(tr('Stimulus: reference (solid), comparison (dashed)'),
                                color=theme_manager.active_colour('text_primary'), size='9pt')
-        self.plots[1].setTitle(f'Neuron {neuron+1}: reference (solid), comparison (dashed) — {unit}',
+        self.plots[1].setTitle(tr('Neuron {0}: reference (solid), comparison (dashed) — {1}', neuron+1, unit),
                                color=theme_manager.active_colour('text_primary'), size='9pt')
-        direction_label=('Reference − comparison' if r.settings.difference_direction == 'reference_minus_comparison'
-                         else 'Comparison − reference')
+        direction_label=((tr('Reference − comparison') if r.settings.difference_direction == 'reference_minus_comparison' else tr('Comparison − reference')))
         self.plots[2].setTitle(f'{direction_label} — {unit}',
                                color=theme_manager.active_colour('text_primary'), size='9pt')
         bottom = self.plots[2] if show_diff else self.plots[1]
@@ -313,13 +323,12 @@ class ImagingCompareView(QObject):
             delta = ((a - b if r.settings.difference_direction == 'reference_minus_comparison' else b - a)
                      if isinstance(a, (float,int)) and isinstance(b, (float,int))
                      and np.isfinite(a) and np.isfinite(b) else None)
-            for j, val in enumerate((name, _number(a), _number(b), _number(delta))):
+            for j, val in enumerate((tr(name), _number(a), _number(b), _number(delta))):
                 item = QTableWidgetItem(str(val))
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 table.setItem(i, j, item)
-        table.setHorizontalHeaderLabels((TABLE_HEADINGS[0], TABLE_HEADINGS[1], TABLE_HEADINGS[2],
-            'Reference − comparison' if r.settings.difference_direction == 'reference_minus_comparison'
-            else 'Comparison − reference'))
+        table.setHorizontalHeaderLabels((tr(TABLE_HEADINGS[0]), tr(TABLE_HEADINGS[1]), tr(TABLE_HEADINGS[2]),
+            (tr('Reference − comparison') if r.settings.difference_direction == 'reference_minus_comparison' else tr('Comparison − reference'))))
         table.resizeColumnsToContents()
         if reset_range:
             self.plots[1].enableAutoRange(axis='x')
@@ -327,6 +336,7 @@ class ImagingCompareView(QObject):
 
     def refresh_theme(self, *_):
         if self.result is not None:
+            self._draw_details()
             self.draw()
 
     def _export_stem(self):
@@ -337,8 +347,8 @@ class ImagingCompareView(QObject):
         if r is None:
             return
         filename, _ = QFileDialog.getSaveFileName(
-            self.window, 'Save independent imaging comparison',
-            str(recordings_directory() / (self._export_stem()+'.csv')), 'CSV files (*.csv)')
+            self.window, tr('Save independent imaging comparison'),
+            str(recordings_directory() / (self._export_stem()+'.csv')), tr('CSV files (*.csv)'))
         if not filename:
             return
         target = Path(filename)
@@ -352,8 +362,8 @@ class ImagingCompareView(QObject):
                        for path in (rec.source, rec.frames_source, rec.metadata_source))
         if len({p.resolve() for p in outputs}) != len(outputs) or any(
             p.exists() or p.resolve() in inputs for p in outputs):
-            themed_message_box(self.window, 'Cannot export comparison',
-                               'Choose unused output filenames outside the original recording trio.').exec()
+            themed_message_box(self.window, tr('Cannot export comparison'),
+                               tr('Choose unused output filenames outside the original recording trio.')).exec()
             return
         try:
             records = []
@@ -414,7 +424,7 @@ class ImagingCompareView(QObject):
                 try:
                     for src, dst in zip(staged, outputs):
                         if dst.exists():
-                            raise FileExistsError(f'Export file already exists: {dst.name}')
+                            raise FileExistsError(Message('Export file already exists: {0}', dst.name))
                         src.replace(dst)
                         published.append(dst)
                 except OSError:
@@ -422,13 +432,13 @@ class ImagingCompareView(QObject):
                         dst.unlink(missing_ok=True)
                     raise
         except (OSError, ValueError, TypeError) as exc:
-            themed_message_box(self.window, 'Cannot export comparison', str(exc)).exec()
+            themed_message_box(self.window, tr('Cannot export comparison'), display(exc)).exec()
 
     def export_images(self):
         if self.result is None:
             return
         folder = QFileDialog.getExistingDirectory(
-            self.window, 'Select folder for comparison plots',
+            self.window, tr('Select folder for comparison plots'),
             save_dialog_directory(recordings_directory()))
         if not folder:
             return
@@ -438,7 +448,7 @@ class ImagingCompareView(QObject):
                 if plot.isVisible():
                     filename = destination / f'{self._export_stem()}_{suffix}.png'
                     if filename.exists():
-                        raise FileExistsError(f'Graph already exists: {filename.name}')
+                        raise FileExistsError(Message('Graph already exists: {0}', filename.name))
                     ImageExporter(plot.getPlotItem()).export(str(filename))
         except (OSError, RuntimeError, ValueError) as exc:
-            themed_message_box(self.window, 'Cannot export comparison graphs', str(exc)).exec()
+            themed_message_box(self.window, tr('Cannot export comparison graphs'), display(exc)).exec()

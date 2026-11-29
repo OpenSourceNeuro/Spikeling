@@ -4,6 +4,8 @@ Widgets are authored entirely in UI_Spikeling.ui, not created here.
 """
 from __future__ import annotations
 
+from .i18n import Message, display, set_text, tr
+
 import csv
 import json
 from pathlib import Path
@@ -49,7 +51,7 @@ class ImagingAlignView(QObject):
             plot.showGrid(x=True, y=True, alpha=.22)
             plot.getAxis('left').setWidth(65)
             plot.setDownsampling(auto=True, mode='peak')
-            plot.setLabel('bottom', 'Time from loop onset (ms)')
+            plot.setLabel('bottom', tr('Time from loop onset (ms)'))
         self.plots[0].setXLink(self.plots[1])
         self.ui.ImagingAnalysis_align_repetitionsCheck.setChecked(True)
         self._source_changed()
@@ -80,10 +82,7 @@ class ImagingAlignView(QObject):
         self.ui.ImagingAnalysis_align_imageButton.setEnabled(False)
         self.ui.ImagingAnalysis_align_neuronCombo.setEnabled(self.page.recording is not None)
         self.ui.ImagingAnalysis_align_signalCombo.setEnabled(self.page.recording is not None)
-        self.ui.ImagingAnalysis_align_summaryLabel.setText(
-            'Load a recording, choose an onset source, then select Align & average. '
-            'Fluorescence is aligned using camera frames, not model time samples.'
-        )
+        set_text(self.ui.ImagingAnalysis_align_summaryLabel, Message('Load a recording, choose an onset source, then select Align & average. Fluorescence is aligned using camera frames, not model time samples.'))
         for plot in self.plots:
             plot.clear()
 
@@ -91,9 +90,7 @@ class ImagingAlignView(QObject):
         if self.result is None:
             return
         self.reset()
-        self.ui.ImagingAnalysis_align_summaryLabel.setText(
-            'Alignment parameters changed. Click Align & average to recalculate.'
-        )
+        set_text(self.ui.ImagingAnalysis_align_summaryLabel, Message('Alignment parameters changed. Click Align & average to recalculate.'))
 
     def calculate(self, *_):
         rec = self.page.recording
@@ -102,17 +99,17 @@ class ImagingAlignView(QObject):
         ui = self.ui
         try:
             source = ('trigger', 'stimulus')[ui.ImagingAnalysis_align_sourceCombo.currentIndex()]
-            threshold = (float(ui.ImagingAnalysis_align_thresholdEdit.text().strip())
+            threshold = (float(ui.ImagingAnalysis_align_thresholdEdit.text().strip().replace(",", "."))
                          if source == 'stimulus' else 0.0)
-            pre_ms = float(ui.ImagingAnalysis_align_preEdit.text().strip())
+            pre_ms = float(ui.ImagingAnalysis_align_preEdit.text().strip().replace(",", "."))
             raw_period = ui.ImagingAnalysis_align_periodEdit.text().strip()
-            period = float(raw_period) if raw_period else None
+            period = float(raw_period.replace(',', '.')) if raw_period else None
             choice = ui.ImagingAnalysis_align_signalCombo.currentIndex()
             if choice not in (0, 1, 2, 3):
-                raise ValueError('Unknown optical signal selection')
+                raise ValueError(Message('Unknown optical signal selection'))
             processed = getattr(self.page, 'processed_recording', None)
             if choice >= 2 and processed is None:
-                raise ValueError('Apply processing in the Processing tab first')
+                raise ValueError(Message('Apply processing in the Processing tab first'))
             signal = ('dff', 'fluorescence', 'dff', 'fluorescence')[choice]
             frame_values = (None if choice < 2 else
                             processed.dff_percent if choice == 2 else processed.fluorescence_au)
@@ -124,18 +121,13 @@ class ImagingAlignView(QObject):
         except (ValueError, IndexError, TypeError) as exc:
             self.result = None
             self.reset()
-            ui.ImagingAnalysis_align_summaryLabel.setText('Alignment unavailable: ' + str(exc))
+            set_text(ui.ImagingAnalysis_align_summaryLabel, Message('Alignment unavailable: {0}', exc))
             return
         result = self.result
         details = (
-            f'{result.n_cycles} included / {result.n_candidates} observed loop onsets · '
-            f'period {result.duration_ms:g} ms · '
-            f'camera-frame interval {result.frame_step_ms:g} ms · '
-            f'{result.excluded_irregular} irregular · '
-            f'{result.excluded_incomplete} incomplete / timebase interruptions · '
-            f'{result.excluded_frame_gaps} insufficient camera coverage'
+            Message('{0} included / {1} observed loop onsets · period {2:g} ms · camera-frame interval {3:g} ms · {4} irregular · {5} incomplete / timebase interruptions · {6} insufficient camera coverage', result.n_cycles, result.n_candidates, result.duration_ms, result.frame_step_ms, result.excluded_irregular, result.excluded_incomplete, result.excluded_frame_gaps)
         )
-        ui.ImagingAnalysis_align_summaryLabel.setText(details)
+        set_text(ui.ImagingAnalysis_align_summaryLabel, details)
         ui.ImagingAnalysis_align_exportButton.setEnabled(True)
         ui.ImagingAnalysis_align_imageButton.setEnabled(True)
         self.draw(reset_range=True)
@@ -160,11 +152,11 @@ class ImagingAlignView(QObject):
         neuron = self.ui.ImagingAnalysis_align_neuronCombo.currentIndex()
         signal = self.ui.ImagingAnalysis_align_signalCombo.currentIndex()
         self._plot(self.plots[0], result.stimulus,
-                   mean_role='imaging_stimulus', title='Stimulus — individual repetitions and mean')
+                   mean_role='imaging_stimulus', title=tr('Stimulus — individual repetitions and mean'))
         title = self.ui.ImagingAnalysis_align_signalCombo.currentText()
         self._plot(self.plots[1], result.response,
                    mean_role=f'imaging_fluo{neuron + 1}',
-                   title=title + ' — individual repetitions and mean')
+                   title=(title + tr(' — individual repetitions and mean')))
         if reset_range:
             self.plots[1].setXRange(result.time_ms[0], result.duration_ms, padding=.01)
         theme_manager.style_traces()
@@ -182,9 +174,9 @@ class ImagingAlignView(QObject):
         if self.result is None:
             return
         path, _ = QFileDialog.getSaveFileName(
-            self.window, 'Export aligned imaging cycles',
+            self.window, tr('Export aligned imaging cycles'),
             str(recordings_directory() / (self._default_stem() + '.csv')),
-            'CSV files (*.csv)',
+            tr('CSV files (*.csv)'),
         )
         if not path:
             return
@@ -238,13 +230,13 @@ class ImagingAlignView(QObject):
             }
             metadata_path.write_text(json.dumps(metadata, indent=2, allow_nan=False), encoding='utf-8')
         except (OSError, ValueError) as exc:
-            themed_message_box(self.window, 'Cannot export aligned data', str(exc)).exec()
+            themed_message_box(self.window, tr('Cannot export aligned data'), display(exc)).exec()
 
     def export_image(self):
         if self.result is None:
             return
         folder = QFileDialog.getExistingDirectory(
-            self.window, 'Export aligned imaging plots',
+            self.window, tr('Export aligned imaging plots'),
             save_dialog_directory(recordings_directory()),
         )
         if not folder:
@@ -255,4 +247,4 @@ class ImagingAlignView(QObject):
                     str(Path(folder) / f'{self._default_stem()}_{suffix}.png')
                 )
         except (OSError, RuntimeError, ValueError) as exc:
-            themed_message_box(self.window, 'Cannot export alignment graphs', str(exc)).exec()
+            themed_message_box(self.window, tr('Cannot export alignment graphs'), display(exc)).exec()

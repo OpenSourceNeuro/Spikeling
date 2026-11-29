@@ -95,7 +95,15 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
             <source>Spikeling {version} is up to date.</source>
             <translation>Η έκδοση {version} του Σπάικλινγκ είναι ενημερωμένη.</translation>
         </message>
-    </context>
+        <message>
+        <source>Scroll Left</source>
+        <translation>Κύλιση αριστερά</translation>
+    </message>
+    <message>
+        <source>Scroll Right</source>
+        <translation>Κύλιση δεξιά</translation>
+    </message>
+</context>
     <context>
         <name>NeuronInterface</name>
         <message>
@@ -2830,7 +2838,127 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
             <source>Run a Spikeling neuron on this computer without a board.</source>
             <translation>Εκτελέστε έναν νευρώνα Σπάικλινγκ στον υπολογιστή, χωρίς πλακέτα.</translation>
         </message>
-    </context>
+        <message>
+        <source>Choose colour for Extracellular contact E1</source>
+        <translation>Επιλογή χρώματος εξωκυττάριας επαφής E1</translation>
+    </message>
+    <message>
+        <source>Choose colour for Extracellular contact E2</source>
+        <translation>Επιλογή χρώματος εξωκυττάριας επαφής E2</translation>
+    </message>
+    <message>
+        <source>Choose colour for Extracellular contact E3</source>
+        <translation>Επιλογή χρώματος εξωκυττάριας επαφής E3</translation>
+    </message>
+    <message>
+        <source>Choose colour for Extracellular contact E4</source>
+        <translation>Επιλογή χρώματος εξωκυττάριας επαφής E4</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging calcium trace 1</source>
+        <translation>Επιλογή χρώματος ίχνους ασβεστίου 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging calcium trace 2</source>
+        <translation>Επιλογή χρώματος ίχνους ασβεστίου 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging calcium trace 3</source>
+        <translation>Επιλογή χρώματος ίχνους ασβεστίου 3</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging fluorescence trace 1</source>
+        <translation>Επιλογή χρώματος ίχνους φθορισμού 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging fluorescence trace 2</source>
+        <translation>Επιλογή χρώματος ίχνους φθορισμού 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging fluorescence trace 3</source>
+        <translation>Επιλογή χρώματος ίχνους φθορισμού 3</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging membrane voltage trace 1</source>
+        <translation>Επιλογή χρώματος ίχνους δυναμικού μεμβράνης 1 στην απεικόνιση</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging membrane voltage trace 2</source>
+        <translation>Επιλογή χρώματος ίχνους δυναμικού μεμβράνης 2 στην απεικόνιση</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging membrane voltage trace 3</source>
+        <translation>Επιλογή χρώματος ίχνους δυναμικού μεμβράνης 3 στην απεικόνιση</translation>
+    </message>
+    <message>
+        <source>Choose colour for buttons and raised surfaces</source>
+        <translation>Επιλογή χρώματος κουμπιών και υπερυψωμένων επιφανειών</translation>
+    </message>
+    <message>
+        <source>Choose colour for individual repetitions in analysis plots</source>
+        <translation>Επιλογή χρώματος μεμονωμένων επαναλήψεων στα γραφήματα ανάλυσης</translation>
+    </message>
+    <message>
+        <source>Choose colour for panel backgrounds, including supported plot panels</source>
+        <translation>Επιλογή χρώματος φόντου πλαισίων και συμβατών γραφημάτων</translation>
+    </message>
+    <message>
+        <source>Choose colour for primary interface text</source>
+        <translation>Επιλογή χρώματος κύριου κειμένου διεπαφής</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Extracellular detection threshold line</source>
+        <translation>Επιλογή χρώματος γραμμής κατωφλίου εξωκυττάριας ανίχνευσης</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Imaging stimulus trace</source>
+        <translation>Επιλογή χρώματος ίχνους ερεθίσματος στην απεικόνιση</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 1 input current trace</source>
+        <translation>Επιλογή χρώματος ίχνους ρεύματος εισόδου σύναψης 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 1 membrane voltage trace</source>
+        <translation>Επιλογή χρώματος ίχνους δυναμικού μεμβράνης σύναψης 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 2 input current trace</source>
+        <translation>Επιλογή χρώματος ίχνους ρεύματος εισόδου σύναψης 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 2 membrane voltage trace</source>
+        <translation>Επιλογή χρώματος ίχνους δυναμικού μεμβράνης σύναψης 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for the analysis spike-rate trace</source>
+        <translation>Επιλογή χρώματος ίχνους συχνότητας πυροδότησης</translation>
+    </message>
+    <message>
+        <source>Choose colour for the main window background</source>
+        <translation>Επιλογή χρώματος φόντου κύριου παραθύρου</translation>
+    </message>
+    <message>
+        <source>Choose colour for the neuron input current trace</source>
+        <translation>Επιλογή χρώματος ίχνους ρεύματος εισόδου νευρώνα</translation>
+    </message>
+    <message>
+        <source>Choose colour for the neuron membrane voltage trace</source>
+        <translation>Επιλογή χρώματος ίχνους δυναμικού μεμβράνης νευρώνα</translation>
+    </message>
+    <message>
+        <source>Choose colour for the neuron stimulus trace</source>
+        <translation>Επιλογή χρώματος ίχνους ερεθίσματος νευρώνα</translation>
+    </message>
+    <message>
+        <source>Select Neuron Mode</source>
+        <translation>Επιλογή νευρώνα…</translation>
+    </message>
+    <message>
+        <source>Spike Latency Adaptation</source>
+        <translation>Προσαρμογή καθυστέρησης πυροδότησης</translation>
+    </message>
+</context>
     <context>
         <name>SpikelingGraph</name>
         <message>
@@ -3375,6 +3503,38 @@ Choose No to enter another file name.</source>
         <message>
             <source>Some steps were skipped. Your tutorial remains unfinished; you can resume at the first skipped step later.</source>
             <translation>Παραλείψατε ορισμένα βήματα. Μπορείτε να συνεχίσετε από το πρώτο βήμα που παραλείψατε.</translation>
+        </message>
+        <message>
+            <source>Imaging Tutorials</source>
+            <translation>Οδηγοί απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Return to imaging</source>
+            <translation>Επιστροφή στην απεικόνιση</translation>
+        </message>
+        <message>
+            <source>Imaging tutorial - {title}</source>
+            <translation>Οδηγός απεικόνισης – {title}</translation>
+        </message>
+        <message>
+            <source>Open guided Imaging lessons for live simulation and saved-recording analysis.</source>
+            <translation>Ανοίξτε τους οδηγούς ζωντανής προσομοίωσης και ανάλυσης καταγραφών απεικόνισης.</translation>
+        </message>
+        <message>
+            <source>Show all Imaging lessons.</source>
+            <translation>Εμφάνιση όλων των οδηγών απεικόνισης.</translation>
+        </message>
+        <message>
+            <source>Show lessons for the live Imaging simulation.</source>
+            <translation>Εμφάνιση οδηγών ζωντανής προσομοίωσης απεικόνισης.</translation>
+        </message>
+        <message>
+            <source>Show lessons for analysing saved Imaging recordings.</source>
+            <translation>Εμφάνιση οδηγών ανάλυσης αποθηκευμένων καταγραφών απεικόνισης.</translation>
+        </message>
+        <message>
+            <source>Connect Imaging to a source that is already streaming.</source>
+            <translation>Συνδέστε την απεικόνιση σε πηγή που στέλνει ήδη δείγματα.</translation>
         </message>
     </context>
     <context>
@@ -5702,7 +5862,11 @@ Choose No to enter another file name.</source>
             <source>input tolerance</source>
             <translation>Ανοχή εισόδου</translation>
         </message>
-    </context>
+        <message>
+        <source>Subtraction direction</source>
+        <translation>Κατεύθυνση αφαίρεσης</translation>
+    </message>
+</context>
     <context>
         <name>TutorialCatalogue</name>
         <message>
@@ -8906,4 +9070,4963 @@ unavailable</source>
             <translation>τ ανόδ.</translation>
         </message>
     </context>
+    <context>
+        <name>ImagingAnalysis</name>
+        <message>
+            <source>  Data Analysis</source>
+            <translation>  Ανάλυση δεδομένων</translation>
+        </message>
+        <message>
+            <source> R² measures fluorescence fit, not spike accuracy.</source>
+            <translation> Το R² μετρά την προσαρμογή του φθορισμού.</translation>
+        </message>
+        <message>
+            <source> {0} processing notice(s).</source>
+            <translation> Ειδοποιήσεις επεξεργασίας: {0}.</translation>
+        </message>
+        <message>
+            <source> — individual repetitions and mean</source>
+            <translation> — μεμονωμένοι κύκλοι και μέσος όρος</translation>
+        </message>
+        <message>
+            <source>A marker may be a Vm-threshold estimate rather than independently measured truth.</source>
+            <translation>Ένας δείκτης μπορεί να προέρχεται από διέλευση κατωφλίου Vm χωρίς ανεξάρτητη μέτρηση του συμβάντος.</translation>
+        </message>
+        <message>
+            <source>AR(1) · exponential decay</source>
+            <translation>AR(1) · εκθετική απόσβεση</translation>
+        </message>
+        <message>
+            <source>AR(2)-like model needs rise time shorter than decay time</source>
+            <translation>Στο μοντέλο τύπου AR(2), ο χρόνος ανόδου πρέπει να είναι μικρότερος από τον χρόνο απόσβεσης</translation>
+        </message>
+        <message>
+            <source>AR(2)-like · rise and decay</source>
+            <translation>Τύπου AR(2) · άνοδος και απόσβεση</translation>
+        </message>
+        <message>
+            <source>AUC (%·ms)</source>
+            <translation>Εμβαδόν (%·ms)</translation>
+        </message>
+        <message>
+            <source>Acquisition details</source>
+            <translation>Στοιχεία λήψης</translation>
+        </message>
+        <message>
+            <source>Acquisition differences, provenance and interpretation notices</source>
+            <translation>Διαφορές λήψης, προέλευση και σημειώσεις ερμηνείας</translation>
+        </message>
+        <message>
+            <source>Acquisition reports timing interruptions</source>
+            <translation>Η λήψη αναφέρει διακοπές χρονισμού</translation>
+        </message>
+        <message>
+            <source>Acquisition time (ms)</source>
+            <translation>Χρόνος λήψης (ms)</translation>
+        </message>
+        <message>
+            <source>After inference, reveal and compare the recorded reference events. Hide them again to exclude validation from exports.</source>
+            <translation>Μετά την εκτίμηση, εμφανίστε την αναφορά και συγκρίνετε τα συμβάντα. Αποκρύψτε την για να εξαιρεθεί η επικύρωση από την εξαγωγή.</translation>
+        </message>
+        <message>
+            <source>Align &amp;&amp; Average</source>
+            <translation>Ευθυγράμμιση και μέσος όρος</translation>
+        </message>
+        <message>
+            <source>Align &amp;&amp; average</source>
+            <translation>Ευθυγράμμιση και μέσος όρος</translation>
+        </message>
+        <message>
+            <source>Align complete cycles to onset and average their fluorescence using recorded camera-frame times.</source>
+            <translation>Ευθυγραμμίζει πλήρεις κύκλους στην έναρξη και υπολογίζει μέσο φθορισμό με τους χρόνους των καρέ.</translation>
+        </message>
+        <message>
+            <source>Align repeated stimulus cycles to their onset and average their camera-frame responses.</source>
+            <translation>Ευθυγραμμίστε επαναλαμβανόμενους κύκλους ερεθίσματος στην έναρξή τους και υπολογίστε τη μέση απόκριση των καρέ.</translation>
+        </message>
+        <message>
+            <source>Align the two optical recordings and calculate their comparison using the selected settings.</source>
+            <translation>Ευθυγραμμίζει και συγκρίνει τις δύο οπτικές καταγραφές με τις επιλεγμένες ρυθμίσεις.</translation>
+        </message>
+        <message>
+            <source>Align to</source>
+            <translation>Ευθυγράμμιση ως προς</translation>
+        </message>
+        <message>
+            <source>Align to recorded trigger onsets.</source>
+            <translation>Ευθυγραμμίζει στους καταγεγραμμένους σκανδαλισμούς.</translation>
+        </message>
+        <message>
+            <source>Align to upward crossings of the chosen stimulus threshold.</source>
+            <translation>Ευθυγραμμίζει στις ανοδικές διελεύσεις του επιλεγμένου κατωφλίου.</translation>
+        </message>
+        <message>
+            <source>Alignment parameters changed. Click Align &amp; average to recalculate.</source>
+            <translation>Οι ρυθμίσεις άλλαξαν. Επαναλάβετε την ευθυγράμμιση και τον μέσο όρο.</translation>
+        </message>
+        <message>
+            <source>Alignment unavailable: </source>
+            <translation>Αδυναμία ευθυγράμμισης: </translation>
+        </message>
+        <message>
+            <source>Alignment unavailable: {0}</source>
+            <translation>Αδυναμία ευθυγράμμισης: {0}</translation>
+        </message>
+        <message>
+            <source>Amplitude (%)</source>
+            <translation>Πλάτος (%)</translation>
+        </message>
+        <message>
+            <source>An input file or existing export would be overwritten. Use a new export name to preserve previous results.</source>
+            <translation>Υπάρχει ήδη αρχείο εισόδου ή εξαγωγής. Χρησιμοποιήστε άλλο όνομα για να το διατηρήσετε.</translation>
+        </message>
+        <message>
+            <source>Apply processing</source>
+            <translation>Εφαρμογή επεξεργασίας</translation>
+        </message>
+        <message>
+            <source>Apply processing first or select recorded ΔF/F₀</source>
+            <translation>Εφαρμόστε πρώτα επεξεργασία ή επιλέξτε καταγεγραμμένο ΔF/F₀</translation>
+        </message>
+        <message>
+            <source>Apply processing in the Processing tab first</source>
+            <translation>Εφαρμόστε πρώτα επεξεργασία</translation>
+        </message>
+        <message>
+            <source>Apply signal processing in the Processing tab first</source>
+            <translation>Εφαρμόστε πρώτα επεξεργασία σήματος</translation>
+        </message>
+        <message>
+            <source>Apply the current Processing settings independently to both recordings.</source>
+            <translation>Εφαρμόζει χωριστά τις ίδιες ρυθμίσεις επεξεργασίας στις δύο καταγραφές.</translation>
+        </message>
+        <message>
+            <source>Associate optical peaks with recorded trigger onsets.</source>
+            <translation>Συσχετίζει κορυφές με καταγεγραμμένους σκανδαλισμούς.</translation>
+        </message>
+        <message>
+            <source>Associate optical peaks with upward crossings of the stimulus threshold.</source>
+            <translation>Συσχετίζει κορυφές με ανοδικές διελεύσεις κατωφλίου του ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>At least three acquired camera frames are required</source>
+            <translation>Απαιτούνται τουλάχιστον τρία καταγεγραμμένα καρέ</translation>
+        </message>
+        <message>
+            <source>At least three observed loop onsets are required to infer a period. Alternatively enter a known period manually.</source>
+            <translation>Χρειάζονται τουλάχιστον τρεις ενάρξεις για εκτίμηση περιόδου. Μπορείτε επίσης να εισαγάγετε γνωστή περίοδο.</translation>
+        </message>
+        <message>
+            <source>At least two camera frames are needed for processing</source>
+            <translation>Απαιτούνται τουλάχιστον δύο καρέ για επεξεργασία</translation>
+        </message>
+        <message>
+            <source>At least two observed loop onsets are required. Check the trigger source or choose stimulus rising edges.</source>
+            <translation>Χρειάζονται τουλάχιστον δύο ενάρξεις κύκλου. Ελέγξτε τον σκανδαλισμό ή επιλέξτε ανοδικές διελεύσεις του ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>Auto</source>
+            <translation>Αυτόματα</translation>
+        </message>
+        <message>
+            <source>Average stimulus cycles separately, then compare the averages relative to cycle onset.</source>
+            <translation>Υπολογίζει χωριστά τους μέσους κύκλους και τους συγκρίνει ως προς την έναρξη.</translation>
+        </message>
+        <message>
+            <source>Back to traces</source>
+            <translation>Επιστροφή στα ίχνη</translation>
+        </message>
+        <message>
+            <source>Background</source>
+            <translation>Υπόβαθρο</translation>
+        </message>
+        <message>
+            <source>Baseline percentile</source>
+            <translation>Εκατοστημόριο αναφοράς</translation>
+        </message>
+        <message>
+            <source>Baseline percentile must be between 0 and 100</source>
+            <translation>Το εκατοστημόριο αναφοράς πρέπει να είναι από 0 έως 100</translation>
+        </message>
+        <message>
+            <source>Bleaching envelope window must be positive</source>
+            <translation>Το παράθυρο φωτολεύκανσης πρέπει να έχει θετική διάρκεια</translation>
+        </message>
+        <message>
+            <source>Both fluorescence frame files are identical. Record a separate experiment.</source>
+            <translation>Τα αρχεία καρέ είναι πανομοιότυπα. Χρησιμοποιήστε καταγραφή άλλου πειράματος.</translation>
+        </message>
+        <message>
+            <source>CAUTIONS:</source>
+            <translation>ΣΗΜΕΙΑ ΠΡΟΣΟΧΗΣ:</translation>
+        </message>
+        <message>
+            <source>CSV files (*.csv)</source>
+            <translation>Αρχεία CSV (*.csv)</translation>
+        </message>
+        <message>
+            <source>Camera frame rate: {0:g} Hz  /  {1:g} Hz</source>
+            <translation>Ρυθμός καρέ: {0:g} Hz  /  {1:g} Hz</translation>
+        </message>
+        <message>
+            <source>Camera time (ms)</source>
+            <translation>Χρόνος καρέ (ms)</translation>
+        </message>
+        <message>
+            <source>Cannot export aligned data</source>
+            <translation>Αδυναμία εξαγωγής ευθυγραμμισμένων δεδομένων</translation>
+        </message>
+        <message>
+            <source>Cannot export alignment graphs</source>
+            <translation>Αδυναμία εξαγωγής γραφημάτων ευθυγράμμισης</translation>
+        </message>
+        <message>
+            <source>Cannot export comparison</source>
+            <translation>Αδυναμία εξαγωγής σύγκρισης</translation>
+        </message>
+        <message>
+            <source>Cannot export comparison graphs</source>
+            <translation>Αδυναμία εξαγωγής γραφημάτων σύγκρισης</translation>
+        </message>
+        <message>
+            <source>Cannot export imaging graphs</source>
+            <translation>Αδυναμία εξαγωγής γραφημάτων απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Cannot export inference</source>
+            <translation>Αδυναμία εξαγωγής εκτίμησης</translation>
+        </message>
+        <message>
+            <source>Cannot export inference plots</source>
+            <translation>Αδυναμία εξαγωγής γραφημάτων εκτίμησης</translation>
+        </message>
+        <message>
+            <source>Cannot export processing graphs</source>
+            <translation>Αδυναμία εξαγωγής γραφημάτων επεξεργασίας</translation>
+        </message>
+        <message>
+            <source>Cannot export processing results</source>
+            <translation>Αδυναμία εξαγωγής αποτελεσμάτων επεξεργασίας</translation>
+        </message>
+        <message>
+            <source>Cannot export transient plots</source>
+            <translation>Αδυναμία εξαγωγής γραφημάτων παροδικών αποκρίσεων</translation>
+        </message>
+        <message>
+            <source>Cannot export transients</source>
+            <translation>Αδυναμία εξαγωγής παροδικών αποκρίσεων</translation>
+        </message>
+        <message>
+            <source>Cannot load comparison recording</source>
+            <translation>Αδυναμία ανοίγματος καταγραφής σύγκρισης</translation>
+        </message>
+        <message>
+            <source>Cannot load imaging recording</source>
+            <translation>Αδυναμία ανοίγματος καταγραφής απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Cannot overwrite source recording</source>
+            <translation>Αδυναμία αντικατάστασης αρχικής καταγραφής</translation>
+        </message>
+        <message>
+            <source>Cannot read {0}: {1}</source>
+            <translation>Αδυναμία ανάγνωσης του {0}: {1}</translation>
+        </message>
+        <message>
+            <source>Cannot validate inferred events</source>
+            <translation>Αδυναμία επικύρωσης εκτιμώμενων συμβάντων</translation>
+        </message>
+        <message>
+            <source>Checksum mismatch: {0} has changed</source>
+            <translation>Ασυμφωνία αθροίσματος ελέγχου: το {0} άλλαξε</translation>
+        </message>
+        <message>
+            <source>Choose a different acquisition from the reference recording.</source>
+            <translation>Επιλέξτε διαφορετική λήψη από την καταγραφή αναφοράς.</translation>
+        </message>
+        <message>
+            <source>Choose a different directory to preserve existing exported graphs.</source>
+            <translation>Επιλέξτε άλλο φάκελο ώστε να διατηρηθούν τα υπάρχοντα γραφήματα.</translation>
+        </message>
+        <message>
+            <source>Choose a new export name. Original imaging recording files must remain unchanged.</source>
+            <translation>Επιλέξτε άλλο όνομα για να διατηρηθούν τα αρχικά αρχεία.</translation>
+        </message>
+        <message>
+            <source>Choose a smoothing filter to reduce fast fluctuations in the processed signal.</source>
+            <translation>Επιλέξτε φίλτρο εξομάλυνσης για μείωση των γρήγορων διακυμάνσεων.</translation>
+        </message>
+        <message>
+            <source>Choose another export filename</source>
+            <translation>Επιλέξτε άλλο όνομα εξαγωγής</translation>
+        </message>
+        <message>
+            <source>Choose how to estimate F₀, the fluorescence baseline used for calculating relative changes.</source>
+            <translation>Επιλέξτε μέθοδο εκτίμησης του F₀ για τον υπολογισμό σχετικών μεταβολών.</translation>
+        </message>
+        <message>
+            <source>Choose recorded triggers or stimulus crossings as the time origin for onset-based comparisons.</source>
+            <translation>Επιλέξτε σκανδαλισμούς ή διελεύσεις ερεθίσματος για τον χρόνο μηδέν.</translation>
+        </message>
+        <message>
+            <source>Choose the camera-frame ΔF/F₀ trace to analyse. Run Processing first to use a processed signal.</source>
+            <translation>Επιλέξτε ίχνος ΔF/F₀ ανά καρέ. Εφαρμόστε πρώτα επεξεργασία για επεξεργασμένο σήμα.</translation>
+        </message>
+        <message>
+            <source>Choose the optical signal and baseline. Raw fluorescence supports overlay only.</source>
+            <translation>Επιλέξτε σήμα και αναφορά. Ο ακατέργαστος φθορισμός υποστηρίζει μόνο επικάλυψη.</translation>
+        </message>
+        <message>
+            <source>Choose the optical signal to average. Run Processing first to use a processed signal.</source>
+            <translation>Επιλέξτε σήμα για μέσο όρο. Εφαρμόστε πρώτα επεξεργασία για να χρησιμοποιήσετε επεξεργασμένο σήμα.</translation>
+        </message>
+        <message>
+            <source>Choose the optical signal, timing alignment and subtraction order.</source>
+            <translation>Επιλέξτε σήμα, χρονική ευθυγράμμιση και σειρά αφαίρεσης.</translation>
+        </message>
+        <message>
+            <source>Choose the shape used to fit the fluorescence response to a candidate event.</source>
+            <translation>Επιλέξτε το σχήμα απόκρισης φθορισμού σε υποψήφιο συμβάν.</translation>
+        </message>
+        <message>
+            <source>Choose the ΔF/F₀ trace used for inference. Run Processing first to use a processed signal.</source>
+            <translation>Επιλέξτε ίχνος ΔF/F₀ για την εκτίμηση. Εφαρμόστε πρώτα επεξεργασία για επεξεργασμένο σήμα.</translation>
+        </message>
+        <message>
+            <source>Choose unused output filenames outside the original recording trio.</source>
+            <translation>Επιλέξτε ελεύθερα ονόματα εξαγωγής, διαφορετικά από τα τρία αρχικά αρχεία.</translation>
+        </message>
+        <message>
+            <source>Choose what marks time zero in each cycle: a recorded trigger or a rising stimulus crossing.</source>
+            <translation>Επιλέξτε το μηδέν κάθε κύκλου: σκανδαλισμός ή ανοδική διέλευση ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>Choose whether to align cycle averages, recording starts or first observed onsets.</source>
+            <translation>Ευθυγραμμίστε μέσους όρους κύκλων, αρχές καταγραφών ή πρώτες ανιχνευμένες ενάρξεις.</translation>
+        </message>
+        <message>
+            <source>Choose whether to associate detected peaks with recorded triggers or stimulus crossings.</source>
+            <translation>Συσχετίστε κορυφές με καταγεγραμμένους σκανδαλισμούς ή διελεύσεις ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>Choose whether to subtract an offset from raw fluorescence before processing.</source>
+            <translation>Επιλέξτε αν θα αφαιρεθεί μετατόπιση από τον ακατέργαστο φθορισμό πριν την επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s comparison traces and metrics to display.</source>
+            <translation>Επιλέξτε νευρώνα για σύγκριση ιχνών και δεικτών.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s detected fluorescence events to display.</source>
+            <translation>Επιλέξτε νευρώνα για προβολή παροδικών αποκρίσεων.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s fluorescence fit, candidate events and validation to display.</source>
+            <translation>Επιλέξτε νευρώνα για προβολή προσαρμογής, υποψήφιων συμβάντων και επικύρωσης.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s optical response to align and average.</source>
+            <translation>Επιλέξτε νευρώνα για ευθυγράμμιση και μέσο όρο της οπτικής απόκρισης.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s processed traces and quality measures to display.</source>
+            <translation>Επιλέξτε νευρώνα για τα επεξεργασμένα ίχνη και τους δείκτες ποιότητας.</translation>
+        </message>
+        <message>
+            <source>Choose which recorded neuron’s fluorescence and reference traces to display.</source>
+            <translation>Επιλέξτε νευρώνα για προβολή φθορισμού και αναφοράς.</translation>
+        </message>
+        <message>
+            <source>Choose which recording to subtract from the other. The order sets the sign of the difference.</source>
+            <translation>Επιλέξτε τη σειρά αφαίρεσης. Καθορίζει το πρόσημο της διαφοράς.</translation>
+        </message>
+        <message>
+            <source>Clear comparison</source>
+            <translation>Εκκαθάριση σύγκρισης</translation>
+        </message>
+        <message>
+            <source>Clear the second recording and its comparison results.</source>
+            <translation>Αφαιρεί τη δεύτερη καταγραφή και τα αποτελέσματα σύγκρισης.</translation>
+        </message>
+        <message>
+            <source>Compare</source>
+            <translation>Σύγκριση</translation>
+        </message>
+        <message>
+            <source>Compare candidate event times with recorded reference times after revealing validation.</source>
+            <translation>Συγκρίνετε τους χρόνους υποψήφιων συμβάντων με την αναφορά αφού εμφανίσετε την επικύρωση.</translation>
+        </message>
+        <message>
+            <source>Compare optical responses from two independently recorded imaging runs.</source>
+            <translation>Συγκρίνετε οπτικές αποκρίσεις από δύο ανεξάρτητες καταγραφές απεικόνισης.</translation>
+        </message>
+        <message>
+            <source>Compare using the baseline saved by the simulator for each acquisition.</source>
+            <translation>Συγκρίνει με την αναφορά που αποθήκευσε ο προσομοιωτής για κάθε λήψη.</translation>
+        </message>
+        <message>
+            <source>Comparison unavailable: </source>
+            <translation>Αδυναμία σύγκρισης: </translation>
+        </message>
+        <message>
+            <source>Comparison unavailable: {0}</source>
+            <translation>Αδυναμία σύγκρισης: {0}</translation>
+        </message>
+        <message>
+            <source>Comparison − Reference</source>
+            <translation>Σύγκριση − Αναφορά</translation>
+        </message>
+        <message>
+            <source>Comparison − reference</source>
+            <translation>Σύγκριση − αναφορά</translation>
+        </message>
+        <message>
+            <source>Comparison:</source>
+            <translation>Σύγκριση:</translation>
+        </message>
+        <message>
+            <source>Correct slow optical drift</source>
+            <translation>Διόρθωση αργής οπτικής ολίσθησης</translation>
+        </message>
+        <message>
+            <source>Cycle period (ms)</source>
+            <translation>Περίοδος κύκλου (ms)</translation>
+        </message>
+        <message>
+            <source>Cycle period (ms; blank = auto)</source>
+            <translation>Περίοδος κύκλου (ms, κενό = αυτόματα)</translation>
+        </message>
+        <message>
+            <source>Cycle/onset marker</source>
+            <translation>Δείκτης έναρξης κύκλου</translation>
+        </message>
+        <message>
+            <source>Decay 1/e (ms)</source>
+            <translation>Απόσβεση στο 1/e (ms)</translation>
+        </message>
+        <message>
+            <source>Decay τ (ms)</source>
+            <translation>Απόσβεση τ (ms)</translation>
+        </message>
+        <message>
+            <source>Detect events in the simulator’s saved ΔF/F₀ trace.</source>
+            <translation>Ανιχνεύει στο αποθηκευμένο ΔF/F₀ του προσομοιωτή.</translation>
+        </message>
+        <message>
+            <source>Detect events in the ΔF/F₀ calculated in Processing.</source>
+            <translation>Ανιχνεύει στο ΔF/F₀ από την επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Detect fluorescence peaks using the selected thresholds and timing settings.</source>
+            <translation>Ανιχνεύει κορυφές φθορισμού με τα επιλεγμένα κατώφλια και χρονικά όρια.</translation>
+        </message>
+        <message>
+            <source>Detect optical events without associating them with stimulation.</source>
+            <translation>Ανιχνεύει συμβάντα χωρίς συσχέτιση με τη διέγερση.</translation>
+        </message>
+        <message>
+            <source>Detect rises in camera-frame fluorescence and measure their timing and size.</source>
+            <translation>Ανιχνεύστε αυξήσεις φθορισμού στα καρέ και μετρήστε τους χρόνους και τα πλάτη τους.</translation>
+        </message>
+        <message>
+            <source>Detect transients</source>
+            <translation>Ανίχνευση παροδικών αποκρίσεων</translation>
+        </message>
+        <message>
+            <source>Detection settings or processed signal changed. Click Detect transients to recalculate.</source>
+            <translation>Άλλαξαν οι ρυθμίσεις ή το επεξεργασμένο σήμα. Επαναλάβετε την ανίχνευση.</translation>
+        </message>
+        <message>
+            <source>Detection unavailable: </source>
+            <translation>Αδυναμία ανίχνευσης: </translation>
+        </message>
+        <message>
+            <source>Detection unavailable: {0}</source>
+            <translation>Αδυναμία ανίχνευσης: {0}</translation>
+        </message>
+        <message>
+            <source>Difference direction</source>
+            <translation>Σειρά αφαίρεσης</translation>
+        </message>
+        <message>
+            <source>Each repetition is interpolated only within continuous recorded camera-frame segments. Missing frames are not reconstructed. Recorded ΔF/F₀ uses the simulator baseline. Export includes mean, SD, SEM and per-bin sample count.</source>
+            <translation>Κάθε κύκλος παρεμβάλλεται μόνο σε συνεχή τμήματα καρέ. Τα καρέ που λείπουν παραμένουν κενά. Το καταγεγραμμένο ΔF/F₀ χρησιμοποιεί την αναφορά του προσομοιωτή. Η εξαγωγή περιέχει μέσο όρο, τυπική απόκλιση, τυπικό σφάλμα και πλήθος ανά διάστημα.</translation>
+        </message>
+        <message>
+            <source>Elapsed time from first camera frame (ms)</source>
+            <translation>Χρόνος από το πρώτο καρέ (ms)</translation>
+        </message>
+        <message>
+            <source>Empirical baseline F₀</source>
+            <translation>Εκτιμώμενη στάθμη αναφοράς F₀</translation>
+        </message>
+        <message>
+            <source>Empirical baseline percentile</source>
+            <translation>Εκατοστημόριο εκτιμώμενης αναφοράς</translation>
+        </message>
+        <message>
+            <source>Empirical ΔF/F₀ (same percentile recipe)</source>
+            <translation>Εμπειρικό ΔF/F₀ (ίδιο εκατοστημόριο)</translation>
+        </message>
+        <message>
+            <source>Enter the constant background to subtract in arbitrary fluorescence units.</source>
+            <translation>Σταθερό υπόβαθρο προς αφαίρεση, σε αυθαίρετες μονάδες φθορισμού.</translation>
+        </message>
+        <message>
+            <source>Enter the end of the baseline measurement window in recording time, in milliseconds.</source>
+            <translation>Τέλος παραθύρου αναφοράς στον χρόνο καταγραφής, σε ms.</translation>
+        </message>
+        <message>
+            <source>Enter the start of the baseline measurement window in recording time, in milliseconds.</source>
+            <translation>Αρχή παραθύρου αναφοράς στον χρόνο καταγραφής, σε ms.</translation>
+        </message>
+        <message>
+            <source>Estimate a changing baseline using a moving percentile window.</source>
+            <translation>Εκτιμά μεταβαλλόμενη αναφορά με κινούμενο εκατοστημόριο.</translation>
+        </message>
+        <message>
+            <source>Estimate a fluorescence baseline, correct drift or smooth saved camera-frame fluorescence.</source>
+            <translation>Εκτιμήστε τη γραμμή βάσης φθορισμού, διορθώστε την ολίσθηση ή εξομαλύνετε το σήμα που καταγράφηκε ανά καρέ.</translation>
+        </message>
+        <message>
+            <source>Estimate and correct slow changes in fluorescence, such as photobleaching.</source>
+            <translation>Εκτιμά και διορθώνει αργές μεταβολές όπως η φωτολεύκανση.</translation>
+        </message>
+        <message>
+            <source>Estimate candidate activity events from the fluorescence trace with the selected response model.</source>
+            <translation>Εκτιμά υποψήφια συμβάντα από τον φθορισμό με το επιλεγμένο μοντέλο απόκρισης.</translation>
+        </message>
+        <message>
+            <source>Estimate candidate neural events from fluorescence and optionally compare them with a recorded reference.</source>
+            <translation>Εκτιμήστε υποψήφια νευρωνικά συμβάντα από τον φθορισμό και, προαιρετικά, συγκρίνετέ τα με καταγεγραμμένη αναφορά.</translation>
+        </message>
+        <message>
+            <source>Estimate each baseline independently using the same percentile.</source>
+            <translation>Εκτιμά χωριστά κάθε αναφορά με το ίδιο εκατοστημόριο.</translation>
+        </message>
+        <message>
+            <source>Event</source>
+            <translation>Συμβάν</translation>
+        </message>
+        <message>
+            <source>Event threshold (ΔF/F₀ %)</source>
+            <translation>Κατώφλι συμβάντος (ΔF/F₀ %)</translation>
+        </message>
+        <message>
+            <source>Events</source>
+            <translation>Συμβάντα</translation>
+        </message>
+        <message>
+            <source>Export CSV + metadata</source>
+            <translation>Εξαγωγή CSV και μεταδεδομένων</translation>
+        </message>
+        <message>
+            <source>Export aligned CSV</source>
+            <translation>Εξαγωγή ευθυγραμμισμένου CSV</translation>
+        </message>
+        <message>
+            <source>Export aligned imaging cycles</source>
+            <translation>Εξαγωγή ευθυγραμμισμένων κύκλων απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Export aligned imaging plots</source>
+            <translation>Εξαγωγή γραφημάτων ευθυγράμμισης</translation>
+        </message>
+        <message>
+            <source>Export calcium transient analysis graphs</source>
+            <translation>Εξαγωγή γραφημάτων παροδικών αποκρίσεων</translation>
+        </message>
+        <message>
+            <source>Export calcium transient measurements</source>
+            <translation>Εξαγωγή μετρήσεων παροδικών αποκρίσεων ασβεστίου</translation>
+        </message>
+        <message>
+            <source>Export data + provenance</source>
+            <translation>Εξαγωγή δεδομένων και προέλευσης</translation>
+        </message>
+        <message>
+            <source>Export event CSV</source>
+            <translation>Εξαγωγή CSV συμβάντων</translation>
+        </message>
+        <message>
+            <source>Export graphs</source>
+            <translation>Εξαγωγή γραφημάτων</translation>
+        </message>
+        <message>
+            <source>Export imaging processing plots</source>
+            <translation>Εξαγωγή γραφημάτων επεξεργασίας</translation>
+        </message>
+        <message>
+            <source>Export imaging recording graphs</source>
+            <translation>Εξαγωγή γραφημάτων καταγραφής</translation>
+        </message>
+        <message>
+            <source>Export inference graphs</source>
+            <translation>Εξαγωγή γραφημάτων εκτίμησης</translation>
+        </message>
+        <message>
+            <source>Export inferred neural activity</source>
+            <translation>Εξαγωγή εκτιμώμενης δραστηριότητας</translation>
+        </message>
+        <message>
+            <source>Export plots</source>
+            <translation>Εξαγωγή γραφημάτων</translation>
+        </message>
+        <message>
+            <source>Export processed CSV</source>
+            <translation>Εξαγωγή επεξεργασμένου CSV</translation>
+        </message>
+        <message>
+            <source>Export processed imaging signals</source>
+            <translation>Εξαγωγή επεξεργασμένων σημάτων απεικόνισης</translation>
+        </message>
+        <message>
+            <source>File: {0}  /  {1}</source>
+            <translation>Αρχείο: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Filter window (ms)</source>
+            <translation>Παράθυρο εξομάλυνσης (ms)</translation>
+        </message>
+        <message>
+            <source>Filtering window must be positive</source>
+            <translation>Το παράθυρο φίλτρου πρέπει να έχει θετική διάρκεια</translation>
+        </message>
+        <message>
+            <source>Fit an event response with an immediate rise followed by exponential decay.</source>
+            <translation>Προσαρμόζει στιγμιαία άνοδο με εκθετική απόσβεση.</translation>
+        </message>
+        <message>
+            <source>Fit an event response with separate rise and decay time constants.</source>
+            <translation>Προσαρμόζει χωριστές σταθερές ανόδου και απόσβεσης.</translation>
+        </message>
+        <message>
+            <source>Fit the simulator’s saved ΔF/F₀ trace.</source>
+            <translation>Προσαρμόζει το αποθηκευμένο ΔF/F₀ του προσομοιωτή.</translation>
+        </message>
+        <message>
+            <source>Fit the ΔF/F₀ calculated in Processing.</source>
+            <translation>Προσαρμόζει το ΔF/F₀ από την επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Fixed baseline end must be greater than start</source>
+            <translation>Το τέλος του παραθύρου αναφοράς πρέπει να έπεται της αρχής</translation>
+        </message>
+        <message>
+            <source>Fixed end (ms)</source>
+            <translation>Τέλος σταθερού παραθύρου (ms)</translation>
+        </message>
+        <message>
+            <source>Fixed start (ms)</source>
+            <translation>Αρχή σταθερού παραθύρου (ms)</translation>
+        </message>
+        <message>
+            <source>Fixed time window</source>
+            <translation>Σταθερό χρονικό παράθυρο</translation>
+        </message>
+        <message>
+            <source>Fluorescence forward model</source>
+            <translation>Μοντέλο παραγωγής φθορισμού</translation>
+        </message>
+        <message>
+            <source>Fluorescence reconstruction fit and candidate-event metrics appear here.</source>
+            <translation>Εδώ εμφανίζονται η προσαρμογή φθορισμού και οι δείκτες υποψήφιων συμβάντων.</translation>
+        </message>
+        <message>
+            <source>Fluorescence uses saved camera frames; stimulus uses model samples.</source>
+            <translation>Ο φθορισμός προέρχεται από τα αποθηκευμένα καρέ και το ερέθισμα από τα δείγματα του μοντέλου.</translation>
+        </message>
+        <message>
+            <source>Fluorescence — raw, processed, empirical F₀</source>
+            <translation>Φθορισμός — ακατέργαστος, επεξεργασμένος και εκτιμώμενο F₀</translation>
+        </message>
+        <message>
+            <source>Frame gaps: {0}  /  {1}</source>
+            <translation>Κενά καρέ: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Frame time (ms)</source>
+            <translation>Χρόνος καρέ (ms)</translation>
+        </message>
+        <message>
+            <source>Global percentile</source>
+            <translation>Εκατοστημόριο ανά τμήμα</translation>
+        </message>
+        <message>
+            <source>Graph export already exists</source>
+            <translation>Το εξαγόμενο γράφημα υπάρχει ήδη</translation>
+        </message>
+        <message>
+            <source>Hide reference events</source>
+            <translation>Απόκρυψη συμβάντων αναφοράς</translation>
+        </message>
+        <message>
+            <source>Imaging Data Analysis</source>
+            <translation>Ανάλυση δεδομένων απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Imaging recordings (*.csv);;All files (*)</source>
+            <translation>Καταγραφές απεικόνισης (*.csv);;Όλα τα αρχεία (*)</translation>
+        </message>
+        <message>
+            <source>Increase this penalty to favour fewer or smaller inferred contributions.</source>
+            <translation>Αυξήστε την ποινή για να ευνοήσετε λιγότερες ή μικρότερες συνεισφορές.</translation>
+        </message>
+        <message>
+            <source>Independent acquisition comparison settings</source>
+            <translation>Ρυθμίσεις σύγκρισης ανεξάρτητων λήψεων</translation>
+        </message>
+        <message>
+            <source>Independent acquisitions: {0} vs {1} · {2} · {3} · {4} caution(s)</source>
+            <translation>Ανεξάρτητες λήψεις: {0} και {1} · {2} · {3} · ειδοποιήσεις: {4}</translation>
+        </message>
+        <message>
+            <source>Independent stimulus-cycle averages</source>
+            <translation>Μέσοι όροι κύκλων ανά καταγραφή</translation>
+        </message>
+        <message>
+            <source>Indicator: {0}  /  {1}</source>
+            <translation>Δείκτης: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Inference</source>
+            <translation>Εκτίμηση συμβάντων</translation>
+        </message>
+        <message>
+            <source>Inference estimates sparse optical innovations, not a calibrated action-potential count.</source>
+            <translation>Η εκτίμηση εντοπίζει αραιές συνεισφορές στο οπτικό σήμα. Δεν δίνει βαθμονομημένη καταμέτρηση αιχμών.</translation>
+        </message>
+        <message>
+            <source>Inference interval (ms)</source>
+            <translation>Βήμα εκτίμησης (ms)</translation>
+        </message>
+        <message>
+            <source>Inference unavailable: </source>
+            <translation>Αδυναμία εκτίμησης: </translation>
+        </message>
+        <message>
+            <source>Inference unavailable: {0}</source>
+            <translation>Αδυναμία εκτίμησης: {0}</translation>
+        </message>
+        <message>
+            <source>Inferred time (ms)</source>
+            <translation>Εκτιμώμενος χρόνος (ms)</translation>
+        </message>
+        <message>
+            <source>Innovation (ΔF/F₀ %)</source>
+            <translation>Εκτιμώμενη συνεισφορά (ΔF/F₀ %)</translation>
+        </message>
+        <message>
+            <source>Inspect acquisition settings, timing and provenance saved with this recording.</source>
+            <translation>Δείτε ρυθμίσεις, χρονισμό και προέλευση της λήψης.</translation>
+        </message>
+        <message>
+            <source>Inspect averaged fluorescence relative to stimulus onset. Individual cycles are shown when enabled.</source>
+            <translation>Μέσος φθορισμός ως προς την έναρξη του ερεθίσματος, με προαιρετική προβολή μεμονωμένων κύκλων.</translation>
+        </message>
+        <message>
+            <source>Inspect estimated event amplitudes used to reconstruct the fluorescence trace.</source>
+            <translation>Εκτιμώμενα πλάτη συμβάντων για ανακατασκευή του φθορισμού.</translation>
+        </message>
+        <message>
+            <source>Inspect estimated event times and amplitudes for the displayed neuron.</source>
+            <translation>Εκτιμώμενοι χρόνοι και πλάτη για τον προβαλλόμενο νευρώνα.</translation>
+        </message>
+        <message>
+            <source>Inspect how the measured optical response differs between the two acquisitions.</source>
+            <translation>Δείτε τις διαφορές στη μετρημένη οπτική απόκριση των δύο λήψεων.</translation>
+        </message>
+        <message>
+            <source>Inspect optical signals and any difference on the selected aligned time axis.</source>
+            <translation>Δείτε τα σήματα και τις διαφορές τους στον ευθυγραμμισμένο άξονα.</translation>
+        </message>
+        <message>
+            <source>Inspect processed ΔF/F₀, the percentage change relative to the estimated baseline.</source>
+            <translation>Το επεξεργασμένο ΔF/F₀ είναι η ποσοστιαία μεταβολή ως προς την εκτιμώμενη αναφορά.</translation>
+        </message>
+        <message>
+            <source>Inspect raw fluorescence at the recorded camera-frame timestamps.</source>
+            <translation>Ακατέργαστος φθορισμός στους χρόνους των καρέ.</translation>
+        </message>
+        <message>
+            <source>Inspect raw fluorescence, corrected fluorescence and the estimated baseline.</source>
+            <translation>Συγκρίνετε ακατέργαστο και διορθωμένο φθορισμό και εκτιμώμενη αναφορά.</translation>
+        </message>
+        <message>
+            <source>Inspect recorded or processed fluorescence alongside the optional reconstructed fit.</source>
+            <translation>Καταγεγραμμένος ή επεξεργασμένος φθορισμός, με προαιρετική προσαρμογή.</translation>
+        </message>
+        <message>
+            <source>Inspect source membrane voltage and any recorded event markers at model-sample times.</source>
+            <translation>Δυναμικό μεμβράνης πηγής και καταγεγραμμένα συμβάντα στους χρόνους του μοντέλου.</translation>
+        </message>
+        <message>
+            <source>Inspect stimulus cycles aligned so each onset is at time zero.</source>
+            <translation>Κύκλοι ερεθίσματος ευθυγραμμισμένοι με την έναρξη στον χρόνο μηδέν.</translation>
+        </message>
+        <message>
+            <source>Inspect the chosen optical trace and detected peaks at their acquisition times.</source>
+            <translation>Οπτικό ίχνος και ανιχνευμένες κορυφές στους χρόνους λήψης.</translation>
+        </message>
+        <message>
+            <source>Inspect the modelled intracellular calcium reference at model-sample times.</source>
+            <translation>Προσομοιωμένο ενδοκυττάριο ασβέστιο στους χρόνους των δειγμάτων.</translation>
+        </message>
+        <message>
+            <source>Inspect the optical difference in the selected subtraction order where both traces overlap.</source>
+            <translation>Οπτική διαφορά με την επιλεγμένη σειρά αφαίρεσης όπου επικαλύπτονται τα ίχνη.</translation>
+        </message>
+        <message>
+            <source>Inspect the optical fit and estimated event activity.</source>
+            <translation>Δείτε την οπτική προσαρμογή και την εκτιμώμενη δραστηριότητα.</translation>
+        </message>
+        <message>
+            <source>Inspect the optical signal and detected fluorescence peaks.</source>
+            <translation>Δείτε το οπτικό σήμα και τις ανιχνευμένες κορυφές.</translation>
+        </message>
+        <message>
+            <source>Inspect the processed and original fluorescence traces.</source>
+            <translation>Συγκρίνετε τον αρχικό και τον επεξεργασμένο φθορισμό.</translation>
+        </message>
+        <message>
+            <source>Inspect the recorded percentage change in fluorescence from the model’s resting baseline.</source>
+            <translation>Καταγεγραμμένη ποσοστιαία μεταβολή φθορισμού ως προς την ηρεμία του μοντέλου.</translation>
+        </message>
+        <message>
+            <source>Inspect the recorded stimulus and use the linked time axis to compare it with fluorescence.</source>
+            <translation>Συγκρίνετε το καταγεγραμμένο ερέθισμα με τον φθορισμό στον κοινό άξονα χρόνου.</translation>
+        </message>
+        <message>
+            <source>Inspect the reference and comparison stimuli on the selected alignment time axis.</source>
+            <translation>Ερεθίσματα αναφοράς και σύγκρισης στον επιλεγμένο ευθυγραμμισμένο άξονα χρόνου.</translation>
+        </message>
+        <message>
+            <source>Inspect the stimulus and any onsets used to associate fluorescence events with stimulation.</source>
+            <translation>Ερέθισμα και ενάρξεις για συσχέτιση οπτικών συμβάντων με τη διέγερση.</translation>
+        </message>
+        <message>
+            <source>Inspect the two acquisition settings and comparison provenance.</source>
+            <translation>Δείτε ρυθμίσεις των δύο λήψεων και προέλευση σύγκρισης.</translation>
+        </message>
+        <message>
+            <source>Iterations must be an integer</source>
+            <translation>Οι επαναλήψεις πρέπει να είναι ακέραιος αριθμός</translation>
+        </message>
+        <message>
+            <source>Iterations must be an integer in 10–2000</source>
+            <translation>Οι επαναλήψεις πρέπει να είναι ακέραιος αριθμός από 10 έως 2000</translation>
+        </message>
+        <message>
+            <source>Keep the processed signal unsmoothed.</source>
+            <translation>Διατηρεί το σήμα χωρίς εξομάλυνση.</translation>
+        </message>
+        <message>
+            <source>Keep the recorded detector background in the input.</source>
+            <translation>Διατηρεί το υπόβαθρο του ανιχνευτή.</translation>
+        </message>
+        <message>
+            <source>Kernel</source>
+            <translation>Πυρήνας απόκρισης</translation>
+        </message>
+        <message>
+            <source>Legacy imaging recording: file hashes unavailable</source>
+            <translation>Παλαιότερη καταγραφή: μη διαθέσιμα αποτυπώματα αρχείων</translation>
+        </message>
+        <message>
+            <source>Limit the number of solver iterations used to fit estimated activity.</source>
+            <translation>Όριο επαναλήψεων για προσαρμογή της εκτιμώμενης δραστηριότητας.</translation>
+        </message>
+        <message>
+            <source>Load a recording and align repeated cycles.</source>
+            <translation>Ανοίξτε καταγραφή για ευθυγράμμιση επαναλαμβανόμενων κύκλων.</translation>
+        </message>
+        <message>
+            <source>Load a recording to inspect the camera-sampled fluorescence.</source>
+            <translation>Ανοίξτε μια καταγραφή για να δείτε τον φθορισμό ανά καρέ.</translation>
+        </message>
+        <message>
+            <source>Load a recording, choose an onset source, then select Align &amp; average. Fluorescence is aligned using camera frames, not model time samples.</source>
+            <translation>Ανοίξτε καταγραφή, επιλέξτε σήμα έναρξης και εκτελέστε ευθυγράμμιση και μέσο όρο. Ο φθορισμός ευθυγραμμίζεται με τους χρόνους καρέ.</translation>
+        </message>
+        <message>
+            <source>Load a recording, choose detection thresholds, then Detect transients.</source>
+            <translation>Ανοίξτε καταγραφή, ορίστε κατώφλια και εκκινήστε την ανίχνευση.</translation>
+        </message>
+        <message>
+            <source>Load a recording, select parameters, then apply processing.</source>
+            <translation>Ανοίξτε καταγραφή, επιλέξτε ρυθμίσεις και εφαρμόστε επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Load a recording, select settings, then detect fluorescence transients.</source>
+            <translation>Ανοίξτε καταγραφή και επιλέξτε ρυθμίσεις για ανίχνευση παροδικών αποκρίσεων φθορισμού.</translation>
+        </message>
+        <message>
+            <source>Load a second imaging recording to compare with the recording already open.</source>
+            <translation>Ανοίξτε δεύτερη καταγραφή για σύγκριση με την ήδη ανοικτή.</translation>
+        </message>
+        <message>
+            <source>Load a three-file imaging recording (.csv, _frames.csv, _meta.json).</source>
+            <translation>Ανοίξτε καταγραφή απεικόνισης με τα τρία αρχεία της (.csv, _frames.csv, _meta.json).</translation>
+        </message>
+        <message>
+            <source>Load an imaging recording, choose a decay model and run fluorescence-only inference.</source>
+            <translation>Ανοίξτε καταγραφή, επιλέξτε μοντέλο απόσβεσης και εκτιμήστε συμβάντα μόνο από τον φθορισμό.</translation>
+        </message>
+        <message>
+            <source>Load an imaging recording, select processing settings, then click Apply processing.</source>
+            <translation>Ανοίξτε καταγραφή, επιλέξτε ρυθμίσεις και εφαρμόστε επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Load comparison…</source>
+            <translation>Άνοιγμα καταγραφής σύγκρισης…</translation>
+        </message>
+        <message>
+            <source>Load fluorescence and run inference before revealing the reference.</source>
+            <translation>Φορτώστε φθορισμό και εκτιμήστε συμβάντα πριν εμφανίσετε την αναφορά.</translation>
+        </message>
+        <message>
+            <source>Load imaging recording</source>
+            <translation>Άνοιγμα καταγραφής απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Local baseline (ms)</source>
+            <translation>Τοπική αναφορά (ms)</translation>
+        </message>
+        <message>
+            <source>Local baseline window must be positive</source>
+            <translation>Το παράθυρο τοπικής αναφοράς πρέπει να είναι θετικό</translation>
+        </message>
+        <message>
+            <source>Manual (a.u.)</source>
+            <translation>Χειροκίνητη τιμή (α.μ.)</translation>
+        </message>
+        <message>
+            <source>Manual value</source>
+            <translation>Χειροκίνητη τιμή</translation>
+        </message>
+        <message>
+            <source>Match tolerance (ms)</source>
+            <translation>Ανοχή αντιστοίχισης (ms)</translation>
+        </message>
+        <message>
+            <source>Max. solver iterations</source>
+            <translation>Μέγ. επαναλήψεις επίλυσης</translation>
+        </message>
+        <message>
+            <source>Measured fluorescence (a.u.)</source>
+            <translation>Φθορισμός ανά καρέ (α.μ.)</translation>
+        </message>
+        <message>
+            <source>Measurement</source>
+            <translation>Μέτρηση</translation>
+        </message>
+        <message>
+            <source>Metadata</source>
+            <translation>Μεταδεδομένα</translation>
+        </message>
+        <message>
+            <source>Metadata offset is a simulated optical parameter, not a measured neuropil ROI.</source>
+            <translation>Η μετατόπιση στα μεταδεδομένα προέρχεται από το οπτικό μοντέλο. Η μέτρηση σε περιοχή του νευροπίλου είναι διαφορετική μέθοδος.</translation>
+        </message>
+        <message>
+            <source>Method</source>
+            <translation>Μέθοδος</translation>
+        </message>
+        <message>
+            <source>Metrics</source>
+            <translation>Μετρήσεις</translation>
+        </message>
+        <message>
+            <source>Metrics compare the measured optical response (not underlying spike counts).</source>
+            <translation>Οι δείκτες περιγράφουν τη μετρημένη οπτική απόκριση. Το πλήθος των υποκείμενων αιχμών δεν προκύπτει απευθείας.</translation>
+        </message>
+        <message>
+            <source>Min. amplitude (%)</source>
+            <translation>Ελάχ. πλάτος (%)</translation>
+        </message>
+        <message>
+            <source>Min. peak width (ms)</source>
+            <translation>Ελάχ. εύρος κορυφής (ms)</translation>
+        </message>
+        <message>
+            <source>Min. prominence (%)</source>
+            <translation>Ελάχ. προβολή (%)</translation>
+        </message>
+        <message>
+            <source>Min. separation (ms)</source>
+            <translation>Ελάχ. απόσταση (ms)</translation>
+        </message>
+        <message>
+            <source>Missing imaging acquisition file: {0}</source>
+            <translation>Λείπει αρχείο λήψης: {0}</translation>
+        </message>
+        <message>
+            <source>Model reference: intracellular calcium (µM)</source>
+            <translation>Αναφορά μοντέλου: ενδοκυττάριο ασβέστιο (µM)</translation>
+        </message>
+        <message>
+            <source>Model reference: membrane voltage (mV)</source>
+            <translation>Αναφορά μοντέλου: δυναμικό μεμβράνης (mV)</translation>
+        </message>
+        <message>
+            <source>Moving average</source>
+            <translation>Κινούμενος μέσος</translation>
+        </message>
+        <message>
+            <source>Neuron</source>
+            <translation>Νευρώνας</translation>
+        </message>
+        <message>
+            <source>Neuron 1</source>
+            <translation>Νευρώνας 1</translation>
+        </message>
+        <message>
+            <source>Neuron 2</source>
+            <translation>Νευρώνας 2</translation>
+        </message>
+        <message>
+            <source>Neuron 3</source>
+            <translation>Νευρώνας 3</translation>
+        </message>
+        <message>
+            <source>Neuron {0} · valid frames {1:,} · camera gap boundaries {2} · estimated missing frames {3} · effective frame rate {4} · empirical F₀ {5} · noise proxy {6} · SNR proxy {7}</source>
+            <translation>Νευρώνας {0} · έγκυρα καρέ {1:,} · διακοπές {2} · εκτιμώμενα καρέ που λείπουν {3} · πραγματικός ρυθμός λήψης {4} · εκτιμώμενο F₀ {5} · εκτίμηση θορύβου {6} · εκτίμηση λόγου σήματος προς θόρυβο {7}</translation>
+        </message>
+        <message>
+            <source>Neuron {0} · {1} candidate event(s) · {2} optical frames used for inference (from {3} acquired) · reconstruction RMSE {4}% · R² {5}.</source>
+            <translation>Νευρώνας {0} · υποψήφια συμβάντα: {1} · χρησιμοποιήθηκαν {2} από {3} καρέ · σφάλμα RMSE {4}% · R² {5}.</translation>
+        </message>
+        <message>
+            <source>Neuron {0} · {1} events over {2} observed s · rate {3} transients/s · mean amplitude {4}% · mean width {5} ms · {6}</source>
+            <translation>Νευρώνας {0} · {1} συμβάντα σε {2} s παρατήρησης · ρυθμός {3} παροδικές αποκρίσεις/s · μέσο πλάτος {4}% · μέσο εύρος {5} ms · {6}</translation>
+        </message>
+        <message>
+            <source>Neuron {0}: no camera frames inside fixed baseline window</source>
+            <translation>Νευρώνας {0}: δεν υπάρχουν καρέ στο σταθερό παράθυρο αναφοράς</translation>
+        </message>
+        <message>
+            <source>Neuron {0}: no transients passed the chosen detection criteria</source>
+            <translation>Νευρώνας {0}: καμία παροδική απόκριση δεν πληροί τα κριτήρια</translation>
+        </message>
+        <message>
+            <source>Neuron {0}: reference (solid), comparison (dashed) — {1}</source>
+            <translation>Νευρώνας {0}: αναφορά (συνεχής), σύγκριση (διακεκομμένη) — {1}</translation>
+        </message>
+        <message>
+            <source>Neuron:</source>
+            <translation>Νευρώνας:</translation>
+        </message>
+        <message>
+            <source>No additional warnings detected; verify comparability of stimulus protocols.</source>
+            <translation>Χωρίς επιπλέον ειδοποιήσεις. Ελέγξτε αν τα πρωτόκολλα διέγερσης είναι συγκρίσιμα.</translation>
+        </message>
+        <message>
+            <source>No association</source>
+            <translation>Χωρίς συσχέτιση</translation>
+        </message>
+        <message>
+            <source>No imaging recording loaded</source>
+            <translation>Δεν έχει ανοίξει καταγραφή απεικόνισης</translation>
+        </message>
+        <message>
+            <source>No observed stimulus/trigger onset markers; association unavailable</source>
+            <translation>Δεν βρέθηκαν ενάρξεις ερεθίσματος ή σκανδαλισμοί. Η συσχέτιση δεν είναι διαθέσιμη.</translation>
+        </message>
+        <message>
+            <source>No reference (load one in Recording)</source>
+            <translation>Χωρίς αναφορά (ανοίξτε την στην Καταγραφή)</translation>
+        </message>
+        <message>
+            <source>No subtraction</source>
+            <translation>Χωρίς αφαίρεση</translation>
+        </message>
+        <message>
+            <source>No.</source>
+            <translation>Α/Α</translation>
+        </message>
+        <message>
+            <source>Noise and SNR are approximate robust first-difference measures, not calibrated signal-detection metrics. Missing-frame count is an estimate from timestamps.</source>
+            <translation>Ο θόρυβος και ο λόγος σήματος προς θόρυβο εκτιμώνται με ανθεκτικές πρώτες διαφορές. Τα ελλείποντα καρέ εκτιμώνται από τους χρόνους λήψης.</translation>
+        </message>
+        <message>
+            <source>Noise filter</source>
+            <translation>Φίλτρο θορύβου</translation>
+        </message>
+        <message>
+            <source>Non-negative inferred innovations (ΔF/F₀ percentage points)</source>
+            <translation>Μη αρνητικές εκτιμώμενες συνεισφορές (μονάδες ΔF/F₀)</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Καμία</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>Σημειώσεις</translation>
+        </message>
+        <message>
+            <source>Observation model: {0}  /  {1}</source>
+            <translation>Οπτικό μοντέλο: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Only camera-frame ΔF/F₀ is analysed. Detection of a calcium transient is not detection of a single spike.</source>
+            <translation>Αναλύεται το ΔF/F₀ ανά καρέ. Μια παροδική απόκριση ασβεστίου μπορεί να αντανακλά πολλές αιχμές.</translation>
+        </message>
+        <message>
+            <source>Only complete, gap-free camera response windows count as trials. Temporal association does not establish causation.</source>
+            <translation>Ως δοκιμές μετρούν μόνο πλήρη παράθυρα απόκρισης χωρίς κενά καρέ. Η χρονική συσχέτιση δεν τεκμηριώνει αιτιότητα.</translation>
+        </message>
+        <message>
+            <source>Onset (ms)</source>
+            <translation>Έναρξη (ms)</translation>
+        </message>
+        <message>
+            <source>Onset source</source>
+            <translation>Σήμα έναρξης</translation>
+        </message>
+        <message>
+            <source>Open a saved imaging recording and inspect its optical traces and acquisition metadata.</source>
+            <translation>Ανοίξτε καταγραφή απεικόνισης και εξετάστε τα οπτικά ίχνη και τα μεταδεδομένα λήψης.</translation>
+        </message>
+        <message>
+            <source>Open an imaging recording. Keep its sample CSV, frame CSV and metadata JSON together.</source>
+            <translation>Ανοίξτε μια καταγραφή. Κρατήστε μαζί τα CSV δειγμάτων και καρέ και το JSON μεταδεδομένων.</translation>
+        </message>
+        <message>
+            <source>Open imaging recording</source>
+            <translation>Άνοιγμα καταγραφής απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Open saved imaging recordings to measure and compare optical responses.</source>
+            <translation>Ανοίξτε καταγραφές απεικόνισης για να μετρήσετε και να συγκρίνετε τις οπτικές αποκρίσεις.</translation>
+        </message>
+        <message>
+            <source>Optical background</source>
+            <translation>Οπτικό υπόβαθρο</translation>
+        </message>
+        <message>
+            <source>Optical frames: {0:,}  /  {1:,}</source>
+            <translation>Καρέ: {0:,}  /  {1:,}</translation>
+        </message>
+        <message>
+            <source>Optical signal</source>
+            <translation>Οπτικό σήμα</translation>
+        </message>
+        <message>
+            <source>Optional corrections</source>
+            <translation>Προαιρετικές διορθώσεις</translation>
+        </message>
+        <message>
+            <source>Overlay raw fluorescence in arbitrary units. Subtraction is unavailable.</source>
+            <translation>Επικαλύπτει μόνο τον ακατέργαστο φθορισμό σε αυθαίρετες μονάδες.</translation>
+        </message>
+        <message>
+            <source>Overlay the two optical responses on the selected alignment time axis.</source>
+            <translation>Επικαλύψτε τις δύο οπτικές αποκρίσεις στον ευθυγραμμισμένο άξονα χρόνου.</translation>
+        </message>
+        <message>
+            <source>Parameters changed. Click Apply processing to recalculate before exporting or aligning.</source>
+            <translation>Οι ρυθμίσεις άλλαξαν. Εφαρμόστε επεξεργασία πριν από εξαγωγή ή ευθυγράμμιση.</translation>
+        </message>
+        <message>
+            <source>Peak (ms)</source>
+            <translation>Κορυφή (ms)</translation>
+        </message>
+        <message>
+            <source>Peak amplitude, half-prominence width, rise/decay and stimulus association will appear here.</source>
+            <translation>Εδώ εμφανίζονται το πλάτος, το εύρος στη μισή προβολή, οι χρόνοι ανόδου και απόσβεσης και η συσχέτιση με το ερέθισμα.</translation>
+        </message>
+        <message>
+            <source>Peak width is measured at half prominence; rise is 10–90% of the local amplitude; decay is the observed time to 1/e of amplitude; AUC is baseline-subtracted. Unobserved recovery is shown as unavailable, never extrapolated.</source>
+            <translation>Το εύρος μετράται στη μισή προβολή της κορυφής. Η άνοδος καλύπτει το 10–90% του τοπικού πλάτους και η απόσβεση είναι ο παρατηρημένος χρόνος έως το 1/e. Το εμβαδόν υπολογίζεται μετά την αφαίρεση της αναφοράς. Η ανάκαμψη που δεν παρατηρήθηκε δηλώνεται μη διαθέσιμη.</translation>
+        </message>
+        <message>
+            <source>Percentile</source>
+            <translation>Εκατοστημόριο</translation>
+        </message>
+        <message>
+            <source>Period (ms)</source>
+            <translation>Περίοδος (ms)</translation>
+        </message>
+        <message>
+            <source>Post-stimulus response window must be positive</source>
+            <translation>Το παράθυρο μετά το ερέθισμα πρέπει να έχει θετική διάρκεια</translation>
+        </message>
+        <message>
+            <source>Pre-onset window (ms)</source>
+            <translation>Παράθυρο προ της έναρξης (ms)</translation>
+        </message>
+        <message>
+            <source>Pre-trigger (ms)</source>
+            <translation>Πριν από τον σκανδαλισμό (ms)</translation>
+        </message>
+        <message>
+            <source>Preview neuron</source>
+            <translation>Προβαλλόμενος νευρώνας</translation>
+        </message>
+        <message>
+            <source>Process the saved fluorescence. ΔF/F₀ is its percentage change from the estimated baseline.</source>
+            <translation>Επεξεργάζεται τον αποθηκευμένο φθορισμό. Το ΔF/F₀ εκφράζει ποσοστιαία μεταβολή ως προς την εκτιμώμενη αναφορά.</translation>
+        </message>
+        <message>
+            <source>Processed</source>
+            <translation>Επεξεργασμένο</translation>
+        </message>
+        <message>
+            <source>Processed all 3 one-pixel channels · {0:,} recorded camera frames · model reference channels excluded from processing.</source>
+            <translation>Επεξεργασία 3 οπτικών καναλιών · {0:,} καταγεγραμμένα καρέ · εξαιρέθηκαν οι αναφορές του μοντέλου.</translation>
+        </message>
+        <message>
+            <source>Processed fluorescence (a.u.)</source>
+            <translation>Επεξεργασμένος φθορισμός (α.μ.)</translation>
+        </message>
+        <message>
+            <source>Processed ΔF/F₀ (%)</source>
+            <translation>Επεξεργασμένο ΔF/F₀ (%)</translation>
+        </message>
+        <message>
+            <source>Processed ΔF/F₀ (same Processing tab recipe)</source>
+            <translation>Επεξεργασμένο ΔF/F₀ (ίδιες ρυθμίσεις)</translation>
+        </message>
+        <message>
+            <source>Processed: same Phase 3 settings applied independently to each recording</source>
+            <translation>Επεξεργασμένο σήμα: οι ίδιες ρυθμίσεις εφαρμόζονται χωριστά σε κάθε καταγραφή</translation>
+        </message>
+        <message>
+            <source>Processing</source>
+            <translation>Επεξεργασία</translation>
+        </message>
+        <message>
+            <source>Processing unavailable: </source>
+            <translation>Αδυναμία επεξεργασίας: </translation>
+        </message>
+        <message>
+            <source>Processing unavailable: {0}</source>
+            <translation>Αδυναμία επεξεργασίας: {0}</translation>
+        </message>
+        <message>
+            <source>Quality</source>
+            <translation>Ποιότητα</translation>
+        </message>
+        <message>
+            <source>Quality metrics will appear after processing.</source>
+            <translation>Οι δείκτες ποιότητας θα εμφανιστούν μετά την επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Quality metrics will appear after processing. Original camera frames remain unchanged.</source>
+            <translation>Οι δείκτες εμφανίζονται μετά την επεξεργασία. Τα αρχικά καρέ διατηρούνται.</translation>
+        </message>
+        <message>
+            <source>REFERENCE  /  COMPARISON</source>
+            <translation>ΑΝΑΦΟΡΑ  /  ΣΥΓΚΡΙΣΗ</translation>
+        </message>
+        <message>
+            <source>Rate bin (ms)</source>
+            <translation>Διάστημα ρυθμού (ms)</translation>
+        </message>
+        <message>
+            <source>Raw fluorescence (a.u.)</source>
+            <translation>Ακατέργαστος φθορισμός (α.μ.)</translation>
+        </message>
+        <message>
+            <source>Raw fluorescence F (a.u.; overlay only)</source>
+            <translation>Ακατέργαστος φθορισμός F (α.μ., μόνο επικάλυψη)</translation>
+        </message>
+        <message>
+            <source>Recorded</source>
+            <translation>Καταγεγραμμένο</translation>
+        </message>
+        <message>
+            <source>Recorded optical offset</source>
+            <translation>Καταγεγραμμένη οπτική μετατόπιση</translation>
+        </message>
+        <message>
+            <source>Recorded or processed ΔF/F₀ and fitted fluorescence</source>
+            <translation>Καταγεγραμμένο ή επεξεργασμένο ΔF/F₀ και προσαρμοσμένος φθορισμός</translation>
+        </message>
+        <message>
+            <source>Recorded stimulus and optional onset markers</source>
+            <translation>Καταγεγραμμένο ερέθισμα και δείκτες έναρξης</translation>
+        </message>
+        <message>
+            <source>Recorded trigger</source>
+            <translation>Καταγεγραμμένος σκανδαλισμός</translation>
+        </message>
+        <message>
+            <source>Recorded trigger markers</source>
+            <translation>Καταγεγραμμένοι δείκτες σκανδαλισμού</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀</source>
+            <translation>Καταγεγραμμένο ΔF/F₀</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀ (%)</source>
+            <translation>Καταγεγραμμένο ΔF/F₀ (%)</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀ (%) — simulator normalisation</source>
+            <translation>Καταγεγραμμένο ΔF/F₀ (%) — αναφορά προσομοιωτή</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀ (model baseline)</source>
+            <translation>Καταγεγραμμένο ΔF/F₀ (αναφορά μοντέλου)</translation>
+        </message>
+        <message>
+            <source>Recording</source>
+            <translation>Καταγραφή σε εξέλιξη</translation>
+        </message>
+        <message>
+            <source>Recording contains no camera frames</source>
+            <translation>Η καταγραφή δεν περιέχει καρέ</translation>
+        </message>
+        <message>
+            <source>Reference (top) versus inferred events (bottom)</source>
+            <translation>Αναφορά επάνω, εκτιμώμενα συμβάντα κάτω</translation>
+        </message>
+        <message>
+            <source>Reference events are withheld until you explicitly reveal and validate.</source>
+            <translation>Τα συμβάντα αναφοράς παραμένουν κρυφά μέχρι να ενεργοποιήσετε την επικύρωση.</translation>
+        </message>
+        <message>
+            <source>Reference hidden again. Any export made now excludes reference events and validation metrics.</source>
+            <translation>Η αναφορά αποκρύφθηκε. Οι επόμενες εξαγωγές εξαιρούν τα συμβάντα αναφοράς και τους δείκτες επικύρωσης.</translation>
+        </message>
+        <message>
+            <source>Reference revealed · {0} · one-to-one matches within {1} ms.</source>
+            <translation>Ορατή αναφορά · {0} · αντιστοιχίσεις ένα προς ένα εντός {1} ms.</translation>
+        </message>
+        <message>
+            <source>Reference status</source>
+            <translation>Αντιστοίχιση με αναφορά</translation>
+        </message>
+        <message>
+            <source>Reference time (ms)</source>
+            <translation>Χρόνος αναφοράς (ms)</translation>
+        </message>
+        <message>
+            <source>Reference withheld</source>
+            <translation>Αναφορά σε απόκρυψη</translation>
+        </message>
+        <message>
+            <source>Reference withheld until explicit validation. Vm-threshold crossings on hardware recordings are reference estimates, not independently measured spikes.</source>
+            <translation>Η αναφορά παραμένει κρυφή μέχρι την επικύρωση. Στις καταγραφές της πλακέτας, οι διελεύσεις κατωφλίου Vm δίνουν εκτίμηση αναφοράς χωρίς ανεξάρτητη μέτρηση αιχμών.</translation>
+        </message>
+        <message>
+            <source>Reference withheld. Click Reveal reference &amp; validate only after interpreting your inference.</source>
+            <translation>Η αναφορά είναι κρυφή. Ερμηνεύστε πρώτα την εκτίμηση και κατόπιν εμφανίστε την αναφορά για επικύρωση.</translation>
+        </message>
+        <message>
+            <source>Reference − Comparison</source>
+            <translation>Αναφορά − Σύγκριση</translation>
+        </message>
+        <message>
+            <source>Reference − comparison</source>
+            <translation>Αναφορά − σύγκριση</translation>
+        </message>
+        <message>
+            <source>Reference:</source>
+            <translation>Αναφορά:</translation>
+        </message>
+        <message>
+            <source>Reference: {0} · N{1}: {2} matched, {3} unmatched inferences, {4} missed references ({5} outside fully observed frame segments) · precision {6} · recall {7} · F1 {8} · median ⎮timing error⎮ {9} ms · rate correlation {10}.</source>
+            <translation>Αναφορά: {0} · Ν{1}: {2} αντιστοιχίσεις, {3} εκτιμήσεις χωρίς ζεύγος, {4} χαμένες αναφορές ({5} εκτός πλήρων τμημάτων) · ακρίβεια {6} · ανάκληση {7} · F1 {8} · διάμεσο απόλυτο χρονικό σφάλμα {9} ms · συσχέτιση ρυθμών {10}.</translation>
+        </message>
+        <message>
+            <source>Response window (ms)</source>
+            <translation>Παράθυρο απόκρισης (ms)</translation>
+        </message>
+        <message>
+            <source>Reveal recorded membrane voltage, modelled calcium and event markers for the selected neuron.</source>
+            <translation>Εμφανίζει δυναμικό μεμβράνης, προσομοιωμένο ασβέστιο και δείκτες συμβάντων του επιλεγμένου νευρώνα.</translation>
+        </message>
+        <message>
+            <source>Reveal reference &amp; validate</source>
+            <translation>Εμφάνιση αναφοράς και επικύρωση</translation>
+        </message>
+        <message>
+            <source>Review frame coverage, noise estimates and processing warnings.</source>
+            <translation>Δείτε κάλυψη καρέ, εκτιμήσεις θορύβου και ειδοποιήσεις.</translation>
+        </message>
+        <message>
+            <source>Review individual optical events and their measured timing and amplitude.</source>
+            <translation>Δείτε οπτικά συμβάντα, τους χρόνους και τα πλάτη τους.</translation>
+        </message>
+        <message>
+            <source>Review quantitative differences between the optical responses.</source>
+            <translation>Δείτε ποσοτικές διαφορές μεταξύ οπτικών αποκρίσεων.</translation>
+        </message>
+        <message>
+            <source>Review times and amplitudes of candidate events inferred from the optical signal.</source>
+            <translation>Δείτε χρόνους και πλάτη υποψήφιων συμβάντων.</translation>
+        </message>
+        <message>
+            <source>Rise 10–90 (ms)</source>
+            <translation>Άνοδος 10–90% (ms)</translation>
+        </message>
+        <message>
+            <source>Rise and decay must be positive</source>
+            <translation>Οι σταθερές ανόδου και απόσβεσης πρέπει να είναι θετικές</translation>
+        </message>
+        <message>
+            <source>Rise τ (ms)</source>
+            <translation>Άνοδος τ (ms)</translation>
+        </message>
+        <message>
+            <source>Rolling baseline window must be positive</source>
+            <translation>Το κινούμενο παράθυρο αναφοράς πρέπει να έχει θετική διάρκεια</translation>
+        </message>
+        <message>
+            <source>Rolling percentile</source>
+            <translation>Κινούμενο εκατοστημόριο</translation>
+        </message>
+        <message>
+            <source>Rolling window (ms)</source>
+            <translation>Κινούμενο παράθυρο (ms)</translation>
+        </message>
+        <message>
+            <source>Run inference</source>
+            <translation>Εκτίμηση συμβάντων</translation>
+        </message>
+        <message>
+            <source>Save aligned stimulus and fluorescence averages, cycle traces and alignment metadata.</source>
+            <translation>Αποθηκεύει ευθυγραμμισμένους μέσους όρους ερεθίσματος και φθορισμού, κύκλους και μεταδεδομένα.</translation>
+        </message>
+        <message>
+            <source>Save aligned traces, differences, metrics and the acquisition and comparison settings.</source>
+            <translation>Αποθηκεύει ευθυγραμμισμένα ίχνη, διαφορές, δείκτες και ρυθμίσεις λήψης και σύγκρισης.</translation>
+        </message>
+        <message>
+            <source>Save detected events, per-neuron metrics and detection settings.</source>
+            <translation>Αποθηκεύει ανιχνευμένα συμβάντα, δείκτες ανά νευρώνα και ρυθμίσεις ανίχνευσης.</translation>
+        </message>
+        <message>
+            <source>Save independent imaging comparison</source>
+            <translation>Αποθήκευση σύγκρισης λήψεων</translation>
+        </message>
+        <message>
+            <source>Save inferred events, reconstructed frame data and settings. Visible validation adds reference events and scores.</source>
+            <translation>Αποθηκεύει εκτιμώμενα συμβάντα, ανακατασκευή ανά καρέ και ρυθμίσεις. Η ορατή επικύρωση προσθέτει αναφορές και βαθμολογίες.</translation>
+        </message>
+        <message>
+            <source>Save processed frame data as CSV and the processing recipe as JSON.</source>
+            <translation>Αποθηκεύει επεξεργασμένα δεδομένα ανά καρέ σε CSV και ρυθμίσεις σε JSON.</translation>
+        </message>
+        <message>
+            <source>Save the aligned stimulus and response plots as images.</source>
+            <translation>Αποθηκεύει ως εικόνες τα ευθυγραμμισμένα γραφήματα ερεθίσματος και απόκρισης.</translation>
+        </message>
+        <message>
+            <source>Save the comparison plots as images.</source>
+            <translation>Αποθηκεύει τα γραφήματα σύγκρισης ως εικόνες.</translation>
+        </message>
+        <message>
+            <source>Save the current neuron’s transient-detection plots as images.</source>
+            <translation>Αποθηκεύει ως εικόνες τα γραφήματα ανίχνευσης του επιλεγμένου νευρώνα.</translation>
+        </message>
+        <message>
+            <source>Save the fluorescence and event plots. Revealing validation adds its comparison plot to the export.</source>
+            <translation>Αποθηκεύει γραφήματα φθορισμού και συμβάντων και, αν είναι ορατή, την επικύρωση.</translation>
+        </message>
+        <message>
+            <source>Save the processing plots as images.</source>
+            <translation>Αποθηκεύει τα γραφήματα επεξεργασίας ως εικόνες.</translation>
+        </message>
+        <message>
+            <source>Save the recording’s optical plots and any displayed reference plots as images.</source>
+            <translation>Αποθηκεύει ως εικόνες τα οπτικά γραφήματα και τις ορατές αναφορές.</translation>
+        </message>
+        <message>
+            <source>Savitzky–Golay</source>
+            <translation>Savitzky–Golay</translation>
+        </message>
+        <message>
+            <source>Select a fluorescence event to focus the plot around its peak.</source>
+            <translation>Επιλέξτε συμβάν για εστίαση του γραφήματος στην κορυφή του.</translation>
+        </message>
+        <message>
+            <source>Select a recording CSV, *_frames.csv or *_meta.json file.</source>
+            <translation>Επιλέξτε το CSV καταγραφής, το *_frames.csv ή το *_meta.json.</translation>
+        </message>
+        <message>
+            <source>Select a second independent imaging recording and calculate the comparison.</source>
+            <translation>Επιλέξτε δεύτερη ανεξάρτητη λήψη και εκτελέστε τη σύγκριση.</translation>
+        </message>
+        <message>
+            <source>Select an independently acquired imaging recording</source>
+            <translation>Επιλέξτε ανεξάρτητη λήψη απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Select folder for comparison plots</source>
+            <translation>Επιλογή φακέλου γραφημάτων σύγκρισης</translation>
+        </message>
+        <message>
+            <source>Select two recordings to compare independent optical acquisitions.</source>
+            <translation>Επιλέξτε δύο καταγραφές από ανεξάρτητες λήψεις.</translation>
+        </message>
+        <message>
+            <source>Set how far a peak must stand above its surroundings, in ΔF/F₀ percentage points.</source>
+            <translation>Ελάχιστη προβολή κορυφής πάνω από το περιβάλλον της, σε ποσοστιαίες μονάδες ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Set how fluorescence peaks are detected and associated with stimulation.</source>
+            <translation>Ρυθμίστε την ανίχνευση κορυφών και τη συσχέτιση με τη διέγερση.</translation>
+        </message>
+        <message>
+            <source>Set how long after stimulus onset a detected peak can be associated with that stimulus.</source>
+            <translation>Μέγιστος χρόνος από την έναρξη ερεθίσματος για συσχέτιση κορυφής.</translation>
+        </message>
+        <message>
+            <source>Set how many milliseconds before each cycle onset to include.</source>
+            <translation>Διάρκεια πριν από την έναρξη κάθε κύκλου, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set how quickly the fitted fluorescence response decays after an event, in milliseconds.</source>
+            <translation>Σταθερά απόσβεσης προσαρμοσμένου φθορισμού μετά από συμβάν, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set how quickly the fitted response rises in the rise-and-decay model, in milliseconds.</source>
+            <translation>Σταθερά ανόδου προσαρμοσμένης απόκρισης στο μοντέλο ανόδου–απόσβεσης, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the approximate spacing of camera frames used for fitting. Plots retain the full recorded frame times.</source>
+            <translation>Προσεγγιστικό βήμα καρέ για την προσαρμογή. Τα γραφήματα κρατούν όλους τους αρχικούς χρόνους καρέ.</translation>
+        </message>
+        <message>
+            <source>Set the baseline, background, drift correction and smoothing recipe.</source>
+            <translation>Ρυθμίστε στάθμη αναφοράς, υπόβαθρο, διόρθωση ολίσθησης και εξομάλυνση.</translation>
+        </message>
+        <message>
+            <source>Set the cycle duration in milliseconds or leave blank to estimate it from observed onset intervals.</source>
+            <translation>Διάρκεια κύκλου σε ms. Αφήστε κενό για εκτίμηση από τα διαστήματα ενάρξεων.</translation>
+        </message>
+        <message>
+            <source>Set the cycle duration in milliseconds, or leave blank to estimate it from the recordings.</source>
+            <translation>Διάρκεια κύκλου σε ms. Αφήστε κενό για εκτίμηση από τις καταγραφές.</translation>
+        </message>
+        <message>
+            <source>Set the fluorescence percentile used to estimate the inference baseline.</source>
+            <translation>Εκατοστημόριο φθορισμού για εκτίμηση της στάθμης αναφοράς.</translation>
+        </message>
+        <message>
+            <source>Set the fluorescence response model and the fitting controls.</source>
+            <translation>Ρυθμίστε το μοντέλο φθορισμού και την προσαρμογή.</translation>
+        </message>
+        <message>
+            <source>Set the maximum time difference for a one-to-one match between inferred and reference events.</source>
+            <translation>Μέγιστη χρονική απόσταση για αντιστοίχιση ενός εκτιμώμενου συμβάντος σε ένα συμβάν αναφοράς.</translation>
+        </message>
+        <message>
+            <source>Set the minimum inferred event amplitude in ΔF/F₀ percentage points.</source>
+            <translation>Ελάχιστο πλάτος εκτιμώμενου συμβάντος, σε ποσοστιαίες μονάδες ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Set the minimum peak height above the local baseline, in ΔF/F₀ percentage points.</source>
+            <translation>Ελάχιστο ύψος πάνω από την τοπική αναφορά, σε ποσοστιαίες μονάδες ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Set the minimum time in milliseconds between reported candidate events.</source>
+            <translation>Ελάχιστος χρόνος μεταξύ αναφερόμενων υποψήφιων συμβάντων, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the minimum time in milliseconds between retained event peaks.</source>
+            <translation>Ελάχιστος χρόνος μεταξύ επιλεγμένων κορυφών, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the minimum width in milliseconds measured at half the peak’s prominence.</source>
+            <translation>Ελάχιστο εύρος στη μισή προβολή, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the moving baseline window in milliseconds for the rolling percentile.</source>
+            <translation>Διάρκεια κινούμενου παραθύρου εκατοστημορίου, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the percentile of fluorescence values used as the baseline.</source>
+            <translation>Ορίστε το εκατοστημόριο φθορισμού που χρησιμοποιείται ως αναφορά.</translation>
+        </message>
+        <message>
+            <source>Set the pre-peak time window in milliseconds for estimating the local baseline.</source>
+            <translation>Παράθυρο πριν από την κορυφή για εκτίμηση τοπικής αναφοράς, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the same fluorescence percentile for estimating each recording’s empirical baseline independently.</source>
+            <translation>Χρησιμοποιήστε το ίδιο εκατοστημόριο για χωριστή εκτίμηση της αναφοράς κάθε καταγραφής.</translation>
+        </message>
+        <message>
+            <source>Set the smoothing window in milliseconds. Longer windows can blur brief responses.</source>
+            <translation>Παράθυρο εξομάλυνσης σε ms. Μεγαλύτερο παράθυρο μπορεί να αμβλύνει σύντομες αποκρίσεις.</translation>
+        </message>
+        <message>
+            <source>Set the time bins in milliseconds for correlating inferred and reference event rates.</source>
+            <translation>Χρονικά διαστήματα για συσχέτιση εκτιμώμενων ρυθμών και ρυθμών αναφοράς, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the time window in milliseconds used to estimate slow fluorescence drift.</source>
+            <translation>Παράθυρο εκτίμησης αργής ολίσθησης, σε ms.</translation>
+        </message>
+        <message>
+            <source>Set the upward crossing threshold for finding stimulus onsets.</source>
+            <translation>Κατώφλι ανοδικής διέλευσης για την έναρξη ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>Set the upward stimulus threshold used to find association onsets.</source>
+            <translation>Κατώφλι ανοδικής διέλευσης για ενάρξεις προς συσχέτιση.</translation>
+        </message>
+        <message>
+            <source>Set the upward stimulus threshold used when aligning by stimulus crossings.</source>
+            <translation>Κατώφλι ανοδικής διέλευσης για ευθυγράμμιση στο ερέθισμα.</translation>
+        </message>
+        <message>
+            <source>Set time zero to the first detected trigger or stimulus onset in each recording.</source>
+            <translation>Ορίζει μηδέν τον πρώτο σκανδαλισμό ή την πρώτη έναρξη ερεθίσματος κάθε καταγραφής.</translation>
+        </message>
+        <message>
+            <source>Set time zero to the start of each acquisition.</source>
+            <translation>Ορίζει μηδέν την αρχή κάθε λήψης.</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Ρυθμίσεις</translation>
+        </message>
+        <message>
+            <source>Settings or processed data changed. Run inference again before validation.</source>
+            <translation>Άλλαξαν οι ρυθμίσεις ή τα επεξεργασμένα δεδομένα. Επαναλάβετε την εκτίμηση πριν από επικύρωση.</translation>
+        </message>
+        <message>
+            <source>Show difference</source>
+            <translation>Εμφάνιση διαφοράς</translation>
+        </message>
+        <message>
+            <source>Show empirical F₀</source>
+            <translation>Εμφάνιση εκτιμώμενου F₀</translation>
+        </message>
+        <message>
+            <source>Show event markers</source>
+            <translation>Εμφάνιση δεικτών συμβάντων</translation>
+        </message>
+        <message>
+            <source>Show events</source>
+            <translation>Εμφάνιση συμβάντων</translation>
+        </message>
+        <message>
+            <source>Show fit</source>
+            <translation>Εμφάνιση προσαρμογής</translation>
+        </message>
+        <message>
+            <source>Show or hide individual cycles alongside their mean.</source>
+            <translation>Εμφανίζει ή αποκρύπτει τους μεμονωμένους κύκλους δίπλα στον μέσο όρο.</translation>
+        </message>
+        <message>
+            <source>Show or hide markers for candidate events inferred from fluorescence.</source>
+            <translation>Εμφανίζει δείκτες υποψήφιων συμβάντων που εκτιμήθηκαν από τον φθορισμό.</translation>
+        </message>
+        <message>
+            <source>Show or hide markers for detected fluorescence peaks.</source>
+            <translation>Εμφανίζει ή αποκρύπτει δείκτες ανιχνευμένων κορυφών.</translation>
+        </message>
+        <message>
+            <source>Show or hide the estimated fluorescence baseline, F₀.</source>
+            <translation>Εμφανίζει ή αποκρύπτει την εκτιμώμενη στάθμη φθορισμού F₀.</translation>
+        </message>
+        <message>
+            <source>Show or hide the optical trace reconstructed by the inference model.</source>
+            <translation>Εμφανίζει ή αποκρύπτει το ίχνος που ανακατασκευάζει το μοντέλο.</translation>
+        </message>
+        <message>
+            <source>Show or hide the original raw fluorescence trace.</source>
+            <translation>Εμφανίζει ή αποκρύπτει τον αρχικό ακατέργαστο φθορισμό.</translation>
+        </message>
+        <message>
+            <source>Show or hide the point-by-point optical difference where subtraction is available.</source>
+            <translation>Εμφανίζει ή αποκρύπτει την οπτική διαφορά ανά σημείο όπου είναι δυνατή η αφαίρεση.</translation>
+        </message>
+        <message>
+            <source>Show or hide the standard error of the mean around each stimulus-cycle average.</source>
+            <translation>Εμφανίζει ή αποκρύπτει το τυπικό σφάλμα γύρω από κάθε μέσο όρο κύκλων.</translation>
+        </message>
+        <message>
+            <source>Show or hide the stimulus onsets selected for association.</source>
+            <translation>Εμφανίζει ενάρξεις ερεθισμάτων που χρησιμοποιούνται για συσχέτιση.</translation>
+        </message>
+        <message>
+            <source>Show or hide the two recorded stimulus traces.</source>
+            <translation>Εμφανίζει ή αποκρύπτει τα δύο καταγεγραμμένα ίχνη ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>Show or hide the ΔF/F₀ calculated by the simulator during recording.</source>
+            <translation>Εμφανίζει ή αποκρύπτει το ΔF/F₀ που υπολόγισε ο προσομοιωτής κατά την καταγραφή.</translation>
+        </message>
+        <message>
+            <source>Show raw F</source>
+            <translation>Εμφάνιση ακατέργαστου F</translation>
+        </message>
+        <message>
+            <source>Show repetitions</source>
+            <translation>Εμφάνιση επαναλήψεων</translation>
+        </message>
+        <message>
+            <source>Show simulator reference (Vm, Ca and events)</source>
+            <translation>Προβολή αναφοράς προσομοιωτή (Vm, Ca και συμβάντα)</translation>
+        </message>
+        <message>
+            <source>Show stimulus</source>
+            <translation>Εμφάνιση ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Show stimulus onsets</source>
+            <translation>Εμφάνιση ενάρξεων ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Show ±SEM (cycles)</source>
+            <translation>Εμφάνιση ±τυπικού σφάλματος (κύκλοι)</translation>
+        </message>
+        <message>
+            <source>Signal</source>
+            <translation>Σήμα</translation>
+        </message>
+        <message>
+            <source>Smooth fluctuations by averaging nearby samples.</source>
+            <translation>Εξομαλύνει με μέσο όρο γειτονικών δειγμάτων.</translation>
+        </message>
+        <message>
+            <source>Smooth fluctuations by fitting a polynomial across nearby samples.</source>
+            <translation>Εξομαλύνει με τοπική πολυωνυμική προσαρμογή.</translation>
+        </message>
+        <message>
+            <source>Source recordings and existing exported results cannot be overwritten.</source>
+            <translation>Επιλέξτε όνομα που διατηρεί τις υπάρχουσες καταγραφές και εξαγωγές.</translation>
+        </message>
+        <message>
+            <source>Source: {0}  /  {1}</source>
+            <translation>Πηγή: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Sparse inference</source>
+            <translation>Αραιή εκτίμηση</translation>
+        </message>
+        <message>
+            <source>Sparsity penalty (ΔF/F₀ %)</source>
+            <translation>Ποινή αραιότητας (ΔF/F₀ %)</translation>
+        </message>
+        <message>
+            <source>Stim threshold</source>
+            <translation>Κατώφλι ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Stimulus (model samples)</source>
+            <translation>Ερέθισμα (δείγματα μοντέλου)</translation>
+        </message>
+        <message>
+            <source>Stimulus association disabled</source>
+            <translation>Η συσχέτιση με το ερέθισμα είναι απενεργοποιημένη</translation>
+        </message>
+        <message>
+            <source>Stimulus latency (ms)</source>
+            <translation>Υστέρηση από ερέθισμα (ms)</translation>
+        </message>
+        <message>
+            <source>Stimulus rising edge</source>
+            <translation>Ανοδική ακμή ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Stimulus rising edges</source>
+            <translation>Ανοδικές διελεύσεις του ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Stimulus threshold</source>
+            <translation>Κατώφλι ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Stimulus — individual repetitions and mean</source>
+            <translation>Ερέθισμα — μεμονωμένοι κύκλοι και μέσος όρος</translation>
+        </message>
+        <message>
+            <source>Stimulus-response association</source>
+            <translation>Συσχέτιση ερεθίσματος–απόκρισης</translation>
+        </message>
+        <message>
+            <source>Stimulus: reference (solid), comparison (dashed)</source>
+            <translation>Ερέθισμα: αναφορά (συνεχής), σύγκριση (διακεκομμένη)</translation>
+        </message>
+        <message>
+            <source>Subtract the comparison trace from the reference trace.</source>
+            <translation>Αφαιρεί το ίχνος σύγκρισης από το ίχνος αναφοράς.</translation>
+        </message>
+        <message>
+            <source>Subtract the constant background you enter.</source>
+            <translation>Αφαιρεί το σταθερό υπόβαθρο που εισάγετε.</translation>
+        </message>
+        <message>
+            <source>Subtract the detector offset stored in acquisition metadata.</source>
+            <translation>Αφαιρεί τη μετατόπιση ανιχνευτή από τα μεταδεδομένα.</translation>
+        </message>
+        <message>
+            <source>Subtract the reference trace from the comparison trace.</source>
+            <translation>Αφαιρεί το ίχνος αναφοράς από το ίχνος σύγκρισης.</translation>
+        </message>
+        <message>
+            <source>The recording loaded on the Recording page is the reference for comparison.</source>
+            <translation>Η ανοικτή καταγραφή στην καρτέλα Καταγραφή χρησιμοποιείται ως αναφορά.</translation>
+        </message>
+        <message>
+            <source>Time (ms)</source>
+            <translation>Χρόνος (ms)</translation>
+        </message>
+        <message>
+            <source>Time alignment</source>
+            <translation>Χρονική ευθυγράμμιση</translation>
+        </message>
+        <message>
+            <source>Time error (ms)</source>
+            <translation>Χρονικό σφάλμα (ms)</translation>
+        </message>
+        <message>
+            <source>Time from each recording start</source>
+            <translation>Χρόνος από την αρχή κάθε καταγραφής</translation>
+        </message>
+        <message>
+            <source>Time from first observed anchor (ms)</source>
+            <translation>Χρόνος από τον πρώτο παρατηρημένο δείκτη (ms)</translation>
+        </message>
+        <message>
+            <source>Time from first observed trigger/stimulus</source>
+            <translation>Χρόνος από τον πρώτο σκανδαλισμό ή ερέθισμα</translation>
+        </message>
+        <message>
+            <source>Time from loop onset (ms)</source>
+            <translation>Χρόνος από την έναρξη κύκλου (ms)</translation>
+        </message>
+        <message>
+            <source>Time from stimulus-cycle onset (ms)</source>
+            <translation>Χρόνος από την έναρξη κύκλου (ms)</translation>
+        </message>
+        <message>
+            <source>Traces</source>
+            <translation>Ίχνη</translation>
+        </message>
+        <message>
+            <source>Transient detection</source>
+            <translation>Ανίχνευση παροδικών αποκρίσεων</translation>
+        </message>
+        <message>
+            <source>Transients</source>
+            <translation>Παροδικά συμβάντα</translation>
+        </message>
+        <message>
+            <source>Trigger onsets</source>
+            <translation>Ενάρξεις σημάτων σκανδαλισμού</translation>
+        </message>
+        <message>
+            <source>Unknown indicator</source>
+            <translation>Άγνωστος δείκτης</translation>
+        </message>
+        <message>
+            <source>Unknown optical signal selection</source>
+            <translation>Άγνωστη επιλογή οπτικού σήματος</translation>
+        </message>
+        <message>
+            <source>Unknown source</source>
+            <translation>Άγνωστη πηγή</translation>
+        </message>
+        <message>
+            <source>Use fluorescence corrected by the Processing tab, in arbitrary units.</source>
+            <translation>Χρησιμοποιεί διορθωμένο φθορισμό από την Επεξεργασία, σε αυθαίρετες μονάδες.</translation>
+        </message>
+        <message>
+            <source>Use one percentile of fluorescence over each uninterrupted segment.</source>
+            <translation>Υπολογίζει εκατοστημόριο ανά συνεχές τμήμα.</translation>
+        </message>
+        <message>
+            <source>Use percent change calculated by the Processing tab.</source>
+            <translation>Χρησιμοποιεί την ποσοστιαία μεταβολή από την Επεξεργασία.</translation>
+        </message>
+        <message>
+            <source>Use recorded fluorescence in arbitrary units.</source>
+            <translation>Χρησιμοποιεί καταγεγραμμένο φθορισμό σε αυθαίρετες μονάδες.</translation>
+        </message>
+        <message>
+            <source>Use recorded trigger onsets to define time zero.</source>
+            <translation>Ορίζει μηδέν τους καταγεγραμμένους σκανδαλισμούς.</translation>
+        </message>
+        <message>
+            <source>Use the median fluorescence within a time window you choose.</source>
+            <translation>Χρησιμοποιεί τη διάμεσο φθορισμού στο επιλεγμένο παράθυρο.</translation>
+        </message>
+        <message>
+            <source>Use the simulator’s recorded percent change from its resting baseline.</source>
+            <translation>Χρησιμοποιεί την καταγεγραμμένη μεταβολή ως προς την ηρεμία του προσομοιωτή.</translation>
+        </message>
+        <message>
+            <source>Use upward stimulus crossings to define time zero.</source>
+            <translation>Ορίζει μηδέν τις ανοδικές διελεύσεις του ερεθίσματος.</translation>
+        </message>
+        <message>
+            <source>Validation settings changed. Reference hidden; reveal again to recalculate metrics.</source>
+            <translation>Άλλαξαν οι ρυθμίσεις επικύρωσης. Εμφανίστε ξανά την αναφορά για επανυπολογισμό.</translation>
+        </message>
+        <message>
+            <source>Width ½ prom. (ms)</source>
+            <translation>Εύρος στο ½ προβολής (ms)</translation>
+        </message>
+        <message>
+            <source>emulator</source>
+            <translation>Εξομοιωτής</translation>
+        </message>
+        <message>
+            <source>not estimable</source>
+            <translation>δεν εκτιμάται</translation>
+        </message>
+        <message>
+            <source>spikeling</source>
+            <translation>Πλακέτα Σπάικλινγκ</translation>
+        </message>
+        <message>
+            <source>{0:,} frames</source>
+            <translation>Καρέ: {0:,}</translation>
+        </message>
+        <message>
+            <source>{0:,} model samples</source>
+            <translation>Δείγματα μοντέλου: {0:,}</translation>
+        </message>
+        <message>
+            <source>{0:g} Hz (nominal)</source>
+            <translation>{0:g} Hz (ονομαστική συχνότητα)</translation>
+        </message>
+        <message>
+            <source>{0} acquisition notice(s)</source>
+            <translation>Ειδοποιήσεις λήψης: {0}</translation>
+        </message>
+        <message>
+            <source>{0} camera gap boundary/boundaries; fitted independently</source>
+            <translation>Κενά καρέ: {0}. Τα τμήματα προσαρμόστηκαν χωριστά.</translation>
+        </message>
+        <message>
+            <source>{0} candidate events ({1}) · {2} nonnegative deconvolution · {3} ΔF/F₀ · reference withheld.</source>
+            <translation>Υποψήφια συμβάντα: {0} ({1}) · μη αρνητική αποσυνέλιξη {2} · {3} ΔF/F₀ · αναφορά σε απόκρυψη.</translation>
+        </message>
+        <message>
+            <source>{0} complete stimulus windows, {1} excluded, {2}% with a transient, mean onset latency {3} ms</source>
+            <translation>Πλήρη παράθυρα: {0}, εξαιρέθηκαν: {1}, με παροδική απόκριση: {2}%, μέση καθυστέρηση έναρξης: {3} ms</translation>
+        </message>
+        <message>
+            <source>{0} detected calcium transients ({1}) · {2} ΔF/F₀ · camera-frame timing · {3} notice(s)</source>
+            <translation>Ανιχνευμένες παροδικές αποκρίσεις ασβεστίου: {0} ({1}) · {2} ΔF/F₀ · χρόνοι καρέ · ειδοποιήσεις: {3}</translation>
+        </message>
+        <message>
+            <source>{0} discontinuity/discontinuities in camera frames</source>
+            <translation>Ασυνέχειες στα καρέ: {0}</translation>
+        </message>
+        <message>
+            <source>{0} discontinuity/discontinuities in model samples</source>
+            <translation>Ασυνέχειες στα δείγματα μοντέλου: {0}</translation>
+        </message>
+        <message>
+            <source>{0} included / {1} observed loop onsets · period {2:g} ms · camera-frame interval {3:g} ms · {4} irregular · {5} incomplete / timebase interruptions · {6} insufficient camera coverage</source>
+            <translation>Κύκλοι που περιλαμβάνονται: {0}/{1} · περίοδος {2:g} ms · διάστημα καρέ {3:g} ms · {4} ακανόνιστοι · {5} ελλιπείς ή με διακοπές · {6} με ανεπαρκή κάλυψη</translation>
+        </message>
+        <message>
+            <source>{0} unavailable: {1}</source>
+            <translation>{0} μη διαθέσιμη: {1}</translation>
+        </message>
+        <message>
+            <source>{0} ΔF/F₀ (%) — Neuron {1} · {2} transients</source>
+            <translation>ΔF/F₀ {0} (%) — νευρώνας {1} · παροδικές αποκρίσεις: {2}</translation>
+        </message>
+        <message>
+            <source>ΔF/F₀ = 100 × (processed F − empirical F₀) / empirical F₀. All filtering and baseline estimates respect camera gaps; no model Vm/Ca is used. Rolling bleaching correction is an approximation and can bias slow neural responses.</source>
+            <translation>ΔF/F₀ = 100 × (επεξεργασμένο F − εκτιμώμενο F₀) / εκτιμώμενο F₀. Τα φίλτρα και η εκτίμηση αναφοράς σέβονται τα κενά καρέ και χρησιμοποιούν μόνο οπτικά δεδομένα. Η κινούμενη διόρθωση φωτολεύκανσης είναι προσεγγιστική και μπορεί να αλλοιώσει αργές νευρωνικές αποκρίσεις.</translation>
+        </message>
+        <message>
+            <source>ΔF/F₀ — empirical processing and simulator normalisation</source>
+            <translation>ΔF/F₀ — εκτιμώμενη αναφορά και αναφορά προσομοιωτή</translation>
+        </message>
+        <message>
+            <source>Baseline</source>
+            <translation>Στάθμη αναφοράς</translation>
+        </message>
+        <message>
+            <source>Peak above baseline</source>
+            <translation>Κορυφή πάνω από την αναφορά</translation>
+        </message>
+        <message>
+            <source>Peak time from anchor (ms)</source>
+            <translation>Χρόνος κορυφής από τον δείκτη (ms)</translation>
+        </message>
+        <message>
+            <source>Peak time from start (ms)</source>
+            <translation>Χρόνος κορυφής από την αρχή (ms)</translation>
+        </message>
+        <message>
+            <source>Positive AUC (unit·ms)</source>
+            <translation>Θετικό εμβαδόν (μονάδα·ms)</translation>
+        </message>
+        <message>
+            <source>Mean signal</source>
+            <translation>Μέσο σήμα</translation>
+        </message>
+        <message>
+            <source>Valid response bins</source>
+            <translation>Έγκυρα διαστήματα απόκρισης</translation>
+        </message>
+        <message>
+            <source>Accepted cycles</source>
+            <translation>Κύκλοι που περιλαμβάνονται</translation>
+        </message>
+        <message>
+            <source>Excluded cycles</source>
+            <translation>Εξαιρούμενοι κύκλοι</translation>
+        </message>
+        <message>
+            <source>Nominal camera rate (Hz)</source>
+            <translation>Ονομαστικός ρυθμός καρέ (Hz)</translation>
+        </message>
+        <message>
+            <source>matched</source>
+            <translation>Αντιστοιχίστηκε</translation>
+        </message>
+        <message>
+            <source>unmatched inference</source>
+            <translation>Εκτίμηση χωρίς αντιστοίχιση</translation>
+        </message>
+        <message>
+            <source>missed reference</source>
+            <translation>Χαμένη αναφορά</translation>
+        </message>
+        <message>
+            <source>unspecified</source>
+            <translation>Δεν προσδιορίζεται</translation>
+        </message>
+        <message>
+            <source>Vm threshold crossings</source>
+            <translation>Διελεύσεις κατωφλίου Vm</translation>
+        </message>
+        <message>
+            <source>source events</source>
+            <translation>Συμβάντα πηγής</translation>
+        </message>
+        <message>
+            <source>rise not fully resolved</source>
+            <translation>Μερικώς παρατηρημένη άνοδος</translation>
+        </message>
+        <message>
+            <source>recovery not observed before segment end</source>
+            <translation>Η ανάκαμψη δεν παρατηρήθηκε πριν από το τέλος του τμήματος</translation>
+        </message>
+        <message>
+            <source>1/e decay not observed</source>
+            <translation>Δεν παρατηρήθηκε απόσβεση στο 1/e</translation>
+        </message>
+        <message>
+            <source>Indicators differ: optical kinetics, brightness and saturation prevent direct spike-count equivalence.</source>
+            <translation>Οι δείκτες διαφέρουν. Η κινητική, η φωτεινότητα και ο κορεσμός εμποδίζουν την άμεση σύγκριση του πλήθους αιχμών.</translation>
+        </message>
+        <message>
+            <source>Fluorescence response models differ; even equal neural activity may give different optical signals.</source>
+            <translation>Τα μοντέλα φθορισμού διαφέρουν. Ίδια δραστηριότητα μπορεί να δώσει διαφορετικά οπτικά σήματα.</translation>
+        </message>
+        <message>
+            <source>Frame rates differ: comparison resolution is limited by the slower camera acquisition.</source>
+            <translation>Οι ρυθμοί καρέ διαφέρουν. Η πιο αργή λήψη περιορίζει την ανάλυση της σύγκρισης.</translation>
+        </message>
+        <message>
+            <source>Stored ΔF/F₀ uses each experiment’s model baseline/offset; definitions or values differ.</source>
+            <translation>Το καταγεγραμμένο ΔF/F₀ χρησιμοποιεί την αναφορά και τη μετατόπιση κάθε πειράματος. Οι τιμές ή οι ορισμοί διαφέρουν.</translation>
+        </message>
+        <message>
+            <source>Stored ΔF/F₀ uses simulator normalisation, not a common empirical baseline.</source>
+            <translation>Το καταγεγραμμένο ΔF/F₀ κανονικοποιείται με την αναφορά του προσομοιωτή για κάθε λήψη.</translation>
+        </message>
+        <message>
+            <source>Raw fluorescence units are uncalibrated; subtraction across recordings is disabled.</source>
+            <translation>Ο ακατέργαστος φθορισμός έχει αβαθμονόμητες μονάδες. Η αφαίρεση μεταξύ καταγραφών είναι απενεργοποιημένη.</translation>
+        </message>
+        <message>
+            <source>No mutually observed optical bins are available for a meaningful subtraction.</source>
+            <translation>Δεν υπάρχουν κοινά διαστήματα οπτικής παρατήρησης για αφαίρεση.</translation>
+        </message>
+        <message>
+            <source>Recorded stimulus level or duty cycle differs; compare experimental protocols before attributing optical changes.</source>
+            <translation>Η στάθμη ή το ποσοστό ενεργού χρόνου του ερεθίσματος διαφέρει. Συγκρίνετε τα πρωτόκολλα πριν ερμηνεύσετε τις οπτικές αλλαγές.</translation>
+        </message>
+        <message>
+            <source>Accepted stimulus-cycle counts differ; compare response uncertainty and exclusions.</source>
+            <translation>Ο αριθμός αποδεκτών κύκλων διαφέρει. Συγκρίνετε την αβεβαιότητα και τις εξαιρέσεις.</translation>
+        </message>
+        <message>
+            <source>Inference uses observed-frame subsampling for stability; event times are limited by the chosen inference interval</source>
+            <translation>Η εκτίμηση υποδειγματοληπτεί καρέ για σταθερότητα. Το επιλεγμένο βήμα περιορίζει τη χρονική ανάλυση.</translation>
+        </message>
+        <message>
+            <source>Some channels have insufficient finite camera frames for inference</source>
+            <translation>Ορισμένα κανάλια έχουν πολύ λίγα έγκυρα καρέ για εκτίμηση</translation>
+        </message>
+        <message>
+            <source>Hardware references can be Vm-threshold detections, not independently measured ground-truth spikes</source>
+            <translation>Στην πλακέτα, η αναφορά μπορεί να προέρχεται από κατώφλι Vm χωρίς ανεξάρτητη μέτρηση αιχμών</translation>
+        </message>
+        <message>
+            <source>Source reference-event provenance is not fully specified</source>
+            <translation>Η προέλευση των συμβάντων αναφοράς δεν προσδιορίζεται πλήρως</translation>
+        </message>
+        <message>
+            <source>Export file already exists: {0}</source>
+            <translation>Το αρχείο εξαγωγής υπάρχει ήδη: {0}</translation>
+        </message>
+        <message>
+            <source>Graph already exists: {0}</source>
+            <translation>Το γράφημα υπάρχει ήδη: {0}</translation>
+        </message>
+        <message>
+            <source>Exported: {0}</source>
+            <translation>Εξαγωγή: {0}</translation>
+        </message>
+        <message>
+            <source>No comparison recording loaded</source>
+            <translation>Δεν έχει ανοίξει καταγραφή σύγκρισης</translation>
+        </message>
+        <message>
+        <source>Amplitude, prominence, width and separation cannot be negative</source>
+        <translation>Το πλάτος, η προεξοχή, το εύρος και η απόσταση δεν μπορούν να είναι αρνητικά</translation>
+    </message>
+    <message>
+        <source>At least two camera frames are required for alignment</source>
+        <translation>Η ευθυγράμμιση απαιτεί τουλάχιστον δύο καρέ</translation>
+    </message>
+    <message>
+        <source>At least two model samples are required</source>
+        <translation>Απαιτούνται τουλάχιστον δύο δείγματα του μοντέλου</translation>
+    </message>
+    <message>
+        <source>Baseline percentile must be 0–100</source>
+        <translation>Το εκατοστημόριο αναφοράς πρέπει να είναι μεταξύ 0 και 100</translation>
+    </message>
+    <message>
+        <source>Calcium event columns must contain 0/1 flags</source>
+        <translation>Οι στήλες συμβάντων ασβεστίου πρέπει να περιέχουν σημάνσεις 0 ή 1</translation>
+    </message>
+    <message>
+        <source>Camera-frame time must be finite and strictly increasing</source>
+        <translation>Οι χρόνοι λήψης καρέ πρέπει να είναι πεπερασμένοι και γνησίως αύξοντες</translation>
+    </message>
+    <message>
+        <source>Cannot determine a common camera sampling interval</source>
+        <translation>Αδυναμία προσδιορισμού κοινού διαστήματος οπτικής δειγματοληψίας</translation>
+    </message>
+    <message>
+        <source>Choose AR(1) or AR(2)-like response</source>
+        <translation>Επίλεξε απόκριση τύπου AR(1) ή AR(2)</translation>
+    </message>
+    <message>
+        <source>Choose None, Trigger or Stimulus onsets for association</source>
+        <translation>Επίλεξε χωρίς συσχέτιση ή με ενάρξεις σκανδαλισμού ή ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Choose a valid noise filter</source>
+        <translation>Επίλεξε έγκυρο φίλτρο θορύβου</translation>
+    </message>
+    <message>
+        <source>Choose a valid optical background method</source>
+        <translation>Επίλεξε έγκυρη μέθοδο διόρθωσης οπτικού υποβάθρου</translation>
+    </message>
+    <message>
+        <source>Choose fixed, percentile, or rolling percentile baseline</source>
+        <translation>Επίλεξε σταθερή αναφορά, εκατοστημόριο ή κυλιόμενο εκατοστημόριο</translation>
+    </message>
+    <message>
+        <source>Choose fluorescence or recorded ΔF/F₀</source>
+        <translation>Επίλεξε φθορισμό ή καταγεγραμμένο ΔF/F₀</translation>
+    </message>
+    <message>
+        <source>Choose recorded or processed ΔF/F₀</source>
+        <translation>Επίλεξε καταγεγραμμένο ή επεξεργασμένο ΔF/F₀</translation>
+    </message>
+    <message>
+        <source>Choose trigger or stimulus rise as anchor</source>
+        <translation>Χρησιμοποίησε ως σημείο αναφοράς το ανερχόμενο μέτωπο σκανδαλισμού ή ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Comparison settings must be finite</source>
+        <translation>Οι παράμετροι σύγκρισης πρέπει να είναι πεπερασμένες</translation>
+    </message>
+    <message>
+        <source>Cycle duration ({0:g} ms) is too short at {1:g} Hz. At least three camera bins are required.</source>
+        <translation>Η διάρκεια κύκλου ({0:g} ms) είναι πολύ μικρή στα {1:g} Hz. Απαιτούνται τουλάχιστον τρία διαστήματα λήψης.</translation>
+    </message>
+    <message>
+        <source>Cycle period must be finite and positive</source>
+        <translation>Η περίοδος κύκλου πρέπει να είναι πεπερασμένη και θετική</translation>
+    </message>
+    <message>
+        <source>Expected a matrix of aligned cycles</source>
+        <translation>Απαιτείται πίνακας ευθυγραμμισμένων κύκλων</translation>
+    </message>
+    <message>
+        <source>Expected three finite-or-NaN camera-frame ΔF/F₀ channels</source>
+        <translation>Απαιτούνται τρία οπτικά κανάλια ΔF/F₀ με πεπερασμένες τιμές ή NaN</translation>
+    </message>
+    <message>
+        <source>Expected three one-pixel fluorescence channels</source>
+        <translation>Απαιτούνται τρία κανάλια φθορισμού ενός εικονοστοιχείου</translation>
+    </message>
+    <message>
+        <source>Expected three valid camera-frame ΔF/F₀ channels</source>
+        <translation>Απαιτούνται τρία έγκυρα οπτικά κανάλια ΔF/F₀</translation>
+    </message>
+    <message>
+        <source>Frame gap flags do not match recording</source>
+        <translation>Οι σημάνσεις κενών καρέ δεν αντιστοιχούν στην καταγραφή</translation>
+    </message>
+    <message>
+        <source>Frame indices must be sequential and start at zero</source>
+        <translation>Οι δείκτες καρέ πρέπει να είναι διαδοχικοί και να ξεκινούν από το μηδέν</translation>
+    </message>
+    <message>
+        <source>Frame rate and sample interval must be positive and finite</source>
+        <translation>Ο ρυθμός λήψης και το διάστημα δειγματοληψίας πρέπει να είναι πεπερασμένα και θετικά</translation>
+    </message>
+    <message>
+        <source>Frame rate must be finite and positive</source>
+        <translation>Ο ρυθμός λήψης καρέ πρέπει να είναι πεπερασμένος και θετικός</translation>
+    </message>
+    <message>
+        <source>Frame source sample timestamps do not match model samples</source>
+        <translation>Οι χρονοσημάνσεις προέλευσης των καρέ δεν συμφωνούν με τα δείγματα του μοντέλου</translation>
+    </message>
+    <message>
+        <source>Frame-to-sample cross-reference does not agree</source>
+        <translation>Η αντιστοίχιση καρέ και δειγμάτων είναι ασυνεπής</translation>
+    </message>
+    <message>
+        <source>Frame-to-sample indices must be strictly increasing</source>
+        <translation>Οι δείκτες αντιστοίχισης καρέ σε δείγματα πρέπει να είναι γνησίως αύξοντες</translation>
+    </message>
+    <message>
+        <source>Imaging metadata does not declare its CSV columns</source>
+        <translation>Τα μεταδεδομένα απεικόνισης δεν δηλώνουν τις στήλες CSV</translation>
+    </message>
+    <message>
+        <source>Imaging metadata has an unknown acquisition source</source>
+        <translation>Άγνωστη πηγή λήψης στα μεταδεδομένα απεικόνισης</translation>
+    </message>
+    <message>
+        <source>Imaging metadata has no imaging_params object</source>
+        <translation>Λείπει το αντικείμενο imaging_params από τα μεταδεδομένα</translation>
+    </message>
+    <message>
+        <source>Inference interval must be positive</source>
+        <translation>Το διάστημα εκτίμησης πρέπει να είναι θετικό</translation>
+    </message>
+    <message>
+        <source>Inference requires at least three acquired camera frames</source>
+        <translation>Η εκτίμηση απαιτεί τουλάχιστον τρία καρέ</translation>
+    </message>
+    <message>
+        <source>Inference result does not correspond to this acquisition</source>
+        <translation>Το αποτέλεσμα εκτίμησης δεν αντιστοιχεί σε αυτήν τη λήψη</translation>
+    </message>
+    <message>
+        <source>Invalid camera acquisition timing</source>
+        <translation>Μη έγκυρος χρονισμός οπτικής λήψης</translation>
+    </message>
+    <message>
+        <source>Invalid file_sha256 metadata</source>
+        <translation>Μη έγκυρο μεταδεδομένο file_sha256</translation>
+    </message>
+    <message>
+        <source>Invalid saved reference event timestamps</source>
+        <translation>Μη έγκυρες χρονοσημάνσεις αποθηκευμένων συμβάντων αναφοράς</translation>
+    </message>
+    <message>
+        <source>Loop onsets must be strictly increasing</source>
+        <translation>Οι χρόνοι έναρξης κύκλων πρέπει να είναι γνησίως αύξοντες</translation>
+    </message>
+    <message>
+        <source>Manual cycle period must be finite and positive</source>
+        <translation>Η περίοδος που ορίζεται χειροκίνητα πρέπει να είναι πεπερασμένη και θετική</translation>
+    </message>
+    <message>
+        <source>Matching tolerance and rate bin must be positive and finite</source>
+        <translation>Η ανοχή αντιστοίχισης και το διάστημα υπολογισμού ρυθμού πρέπει να είναι πεπερασμένα και θετικά</translation>
+    </message>
+    <message>
+        <source>Metadata sample/frame counts do not match the CSV files</source>
+        <translation>Τα πλήθη δειγμάτων και καρέ που δηλώνονται δεν συμφωνούν με τα CSV</translation>
+    </message>
+    <message>
+        <source>Metadata {0} declaration does not match schema</source>
+        <translation>Η δήλωση {0} στα μεταδεδομένα δεν συμφωνεί με το σχήμα</translation>
+    </message>
+    <message>
+        <source>Missing or invalid frame rate / sample interval</source>
+        <translation>Λείπει ή είναι μη έγκυρος ο ρυθμός λήψης ή το διάστημα δειγματοληψίας</translation>
+    </message>
+    <message>
+        <source>Missing or invalid hash for {0}</source>
+        <translation>Λείπει ή είναι μη έγκυρο το αποτύπωμα του {0}</translation>
+    </message>
+    <message>
+        <source>Missing three-channel saved reference event flags</source>
+        <translation>Λείπουν οι αποθηκευμένες σημάνσεις συμβάντων αναφοράς των τριών καναλιών</translation>
+    </message>
+    <message>
+        <source>Need increasing frame timestamps</source>
+        <translation>Οι χρονοσημάνσεις των καρέ πρέπει να είναι αύξουσες</translation>
+    </message>
+    <message>
+        <source>Neuron index must be 0, 1, or 2</source>
+        <translation>Ο δείκτης νευρώνα πρέπει να είναι 0, 1 ή 2</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: F0 is zero or negative; check background</source>
+        <translation>Νευρώνας {0}: το F0 είναι μηδενικό ή αρνητικό. Έλεγξε το υπόβαθρο.</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: empirical F0 is not positive</source>
+        <translation>Νευρώνας {0}: η εμπειρική τιμή F0 πρέπει να είναι θετική</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: fixed F0 is zero or negative; check background</source>
+        <translation>Νευρώνας {0}: η σταθερή τιμή F0 είναι μηδενική ή αρνητική. Έλεγξε το υπόβαθρο.</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: no valid optical frames</source>
+        <translation>Νευρώνας {0}: δεν υπάρχουν έγκυρα οπτικά καρέ</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: non-positive bleaching envelope; check background and optical signal</source>
+        <translation>Νευρώνας {0}: η περιβάλλουσα φωτολεύκανσης είναι μηδενική ή αρνητική. Έλεγξε το υπόβαθρο και το οπτικό σήμα.</translation>
+    </message>
+    <message>
+        <source>No repeated cycle duration was found; enter the period manually.</source>
+        <translation>Δεν βρέθηκε επαναλαμβανόμενη διάρκεια κύκλου. Εισαγάγετε την περίοδο χειροκίνητα.</translation>
+    </message>
+    <message>
+        <source>No usable complete cycles. Observed {0} onsets; {1} irregular, {2} incomplete/timebase interruptions, {3} insufficient optical-frame coverage. Try shorter pre-trigger time or check acquisition gaps.</source>
+        <translation>Δεν βρέθηκαν πλήρεις αξιοποιήσιμοι κύκλοι. Από {0} ενάρξεις, {1} είναι ακανόνιστες, {2} ελλιπείς ή με διακοπές και {3} με ανεπαρκή κάλυψη καρέ. Μείωσε τον χρόνο πριν από τον σκανδαλισμό ή έλεγξε για κενά στη λήψη.</translation>
+    </message>
+    <message>
+        <source>Not enough camera bins in the chosen alignment window</source>
+        <translation>Ανεπαρκή διαστήματα λήψης στο επιλεγμένο παράθυρο ευθυγράμμισης</translation>
+    </message>
+    <message>
+        <source>Pre-onset window cannot be negative</source>
+        <translation>Το παράθυρο πριν από την έναρξη δεν μπορεί να είναι αρνητικό</translation>
+    </message>
+    <message>
+        <source>Pre-trigger window is too long relative to the cycle</source>
+        <translation>Το παράθυρο πριν από τον σκανδαλισμό είναι πολύ μεγάλο για τον κύκλο</translation>
+    </message>
+    <message>
+        <source>Pre-trigger window must be a non-negative number of milliseconds</source>
+        <translation>Το παράθυρο πριν από τον σκανδαλισμό πρέπει να είναι μη αρνητικό, σε χιλιοστά του δευτερολέπτου</translation>
+    </message>
+    <message>
+        <source>Processed signal belongs to another acquisition</source>
+        <translation>Το επεξεργασμένο σήμα προέρχεται από άλλη λήψη</translation>
+    </message>
+    <message>
+        <source>Processed signal is not aligned with this acquisition</source>
+        <translation>Το επεξεργασμένο σήμα δεν είναι ευθυγραμμισμένο με αυτήν τη λήψη</translation>
+    </message>
+    <message>
+        <source>Processed signal must contain three camera-frame channels without infinity</source>
+        <translation>Το επεξεργασμένο σήμα πρέπει να περιέχει τρία οπτικά κανάλια χωρίς άπειρες τιμές</translation>
+    </message>
+    <message>
+        <source>Processing parameters must be finite numbers</source>
+        <translation>Οι παράμετροι επεξεργασίας πρέπει να είναι πεπερασμένοι αριθμοί</translation>
+    </message>
+    <message>
+        <source>Recorded optical offset must be finite (one or three values)</source>
+        <translation>Η καταγεγραμμένη οπτική μετατόπιση πρέπει να είναι πεπερασμένη (μία ή τρεις τιμές)</translation>
+    </message>
+    <message>
+        <source>Recording metadata does not declare optical offset_a.u.</source>
+        <translation>Στα μεταδεδομένα δεν δηλώνεται η οπτική μετατόπιση offset_a.u.</translation>
+    </message>
+    <message>
+        <source>Sample frame timestamps disagree with frames CSV</source>
+        <translation>Οι χρονοσημάνσεις καρέ στα δείγματα δεν συμφωνούν με το CSV καρέ</translation>
+    </message>
+    <message>
+        <source>Samples reference camera frames, but frames CSV is empty</source>
+        <translation>Τα δείγματα παραπέμπουν σε καρέ, αλλά το CSV καρέ είναι κενό</translation>
+    </message>
+    <message>
+        <source>Select Trigger or Stimulus rising edges</source>
+        <translation>Επίλεξε ανερχόμενα μέτωπα σκανδαλισμού ή ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Select a valid difference direction</source>
+        <translation>Επίλεξε έγκυρη κατεύθυνση αφαίρεσης</translation>
+    </message>
+    <message>
+        <source>Select processing parameters before comparing processed signals</source>
+        <translation>Ρύθμισε την επεξεργασία πριν συγκρίνεις επεξεργασμένα σήματα</translation>
+    </message>
+    <message>
+        <source>Sparsity penalty, event threshold and separation must be non-negative</source>
+        <translation>Η ποινή αραιότητας, το κατώφλι και η απόσταση συμβάντων πρέπει να είναι μη αρνητικά</translation>
+    </message>
+    <message>
+        <source>Stimulus threshold must be finite</source>
+        <translation>Το κατώφλι ερεθίσματος πρέπει να είναι πεπερασμένο</translation>
+    </message>
+    <message>
+        <source>Too many alignment bins: reduce the period or increase frame rate</source>
+        <translation>Υπερβολικά πολλά χρονικά διαστήματα ευθυγράμμισης. Μείωσε την περίοδο ή αύξησε τον ρυθμό λήψης.</translation>
+    </message>
+    <message>
+        <source>Transient parameters must be finite</source>
+        <translation>Οι παράμετροι παροδικών σημάτων πρέπει να είναι πεπερασμένες</translation>
+    </message>
+    <message>
+        <source>Trigger intervals have competing cycle durations. Enter the known cycle period manually.</source>
+        <translation>Τα διαστήματα σκανδαλισμού υποδεικνύουν πολλές πιθανές διάρκειες. Εισαγάγετε τη γνωστή περίοδο του κύκλου.</translation>
+    </message>
+    <message>
+        <source>Unknown alignment mode</source>
+        <translation>Άγνωστος τρόπος ευθυγράμμισης</translation>
+    </message>
+    <message>
+        <source>Unknown optical comparison signal</source>
+        <translation>Άγνωστο οπτικό σήμα σύγκρισης</translation>
+    </message>
+    <message>
+        <source>Unsupported imaging metadata: expected schema_version 2</source>
+        <translation>Μη υποστηριζόμενα μεταδεδομένα απεικόνισης. Απαιτείται schema_version 2.</translation>
+    </message>
+    <message>
+        <source>Valid sample FrameIdx has no finite frame timestamp</source>
+        <translation>Έγκυρος δείκτης FrameIdx χωρίς πεπερασμένη χρονοσήμανση καρέ</translation>
+    </message>
+    <message>
+        <source>{0} contains out-of-range indices</source>
+        <translation>Το {0} περιέχει δείκτες εκτός ορίων</translation>
+    </message>
+    <message>
+        <source>{0} is missing required columns: {1}</source>
+        <translation>Λείπουν απαιτούμενες στήλες από το {0}: {1}</translation>
+    </message>
+    <message>
+        <source>{0} must be finite</source>
+        <translation>Απαιτείται πεπερασμένη τιμή για {0}</translation>
+    </message>
+    <message>
+        <source>{0} must be strictly increasing</source>
+        <translation>Το {0} πρέπει να είναι γνησίως αύξον</translation>
+    </message>
+    <message>
+        <source>{0} must contain finite integer indices</source>
+        <translation>Το {0} πρέπει να περιέχει πεπερασμένους ακέραιους δείκτες</translation>
+    </message>
+    <message>
+        <source>{0} must contain finite values</source>
+        <translation>Το {0} πρέπει να περιέχει πεπερασμένες τιμές</translation>
+    </message>
+    <message>
+        <source>{0}, neuron {1}: {2}</source>
+        <translation>{0}, νευρώνας {1}: {2}</translation>
+    </message>
+    <message>
+        <source>{0}: at least three acquired optical frames are needed</source>
+        <translation>{0}: απαιτούνται τουλάχιστον τρία οπτικά καρέ</translation>
+    </message>
+    <message>
+        <source>{0}: channel alignment grids disagree</source>
+        <translation>{0}: τα πλέγματα ευθυγράμμισης διαφέρουν μεταξύ καναλιών</translation>
+    </message>
+    <message>
+        <source>{0}: expected three optical channels</source>
+        <translation>{0}: απαιτούνται τρία οπτικά κανάλια</translation>
+    </message>
+    <message>
+        <source>{0}: no {1} anchor found</source>
+        <translation>{0}: δεν βρέθηκε σημείο αναφοράς για {1}</translation>
+    </message>
+    <message>
+        <source>{0}: {1} contains infinity</source>
+        <translation>{0}: το {1} περιέχει άπειρες τιμές</translation>
+    </message>
+    <message>
+        <source>{0}: {1} must be numeric</source>
+        <translation>{0}: το {1} πρέπει να περιέχει αριθμητικές τιμές</translation>
+    </message>
+</context>
+    <context>
+        <name>ImagingLesson</name>
+        <message>
+            <source>Connect a live imaging source</source>
+            <translation>Σύνδεση ζωντανής πηγής απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Start imaging with the Neuron Emulator or a connected Spikeling board.</source>
+            <translation>Ξεκινήστε την απεικόνιση από τον εξομοιωτή νευρώνα ή από συνδεδεμένη πλακέτα Σπάικλινγκ.</translation>
+        </message>
+        <message>
+            <source>Choose a calcium indicator preset</source>
+            <translation>Επιλογή δείκτη ασβεστίου</translation>
+        </message>
+        <message>
+            <source>Switch between two indicator presets during live imaging and read their parameter values.</source>
+            <translation>Συγκρίνετε δύο προεπιλεγμένους δείκτες κατά τη ζωντανή απεικόνιση.</translation>
+        </message>
+        <message>
+            <source>Compare fluorescence models and display units</source>
+            <translation>Σύγκριση μοντέλων φθορισμού και μονάδων προβολής</translation>
+        </message>
+        <message>
+            <source>Explore how the same calcium activity is mapped to fluorescence.</source>
+            <translation>Δείτε πώς η ίδια μεταβολή ασβεστίου δίνει διαφορετικά οπτικά σήματα.</translation>
+        </message>
+        <message>
+            <source>Shape the calcium transient</source>
+            <translation>Διαμόρφωση της παροδικής απόκρισης ασβεστίου</translation>
+        </message>
+        <message>
+            <source>Use the calcium controls to change how a spike contributes to a calcium transient.</source>
+            <translation>Ρυθμίστε τη συνεισφορά κάθε αιχμής στην παροδική απόκριση ασβεστίου.</translation>
+        </message>
+        <message>
+            <source>Tune indicator response and kinetics</source>
+            <translation>Ρύθμιση της απόκρισης του δείκτη</translation>
+        </message>
+        <message>
+            <source>Adjust the selected indicator in the Hill model and restore its preset values.</source>
+            <translation>Προσαρμόστε τον επιλεγμένο δείκτη στο μοντέλο Hill και επαναφέρετε τις προκαθορισμένες τιμές του.</translation>
+        </message>
+        <message>
+            <source>Change the fluorescence frame rate</source>
+            <translation>Αλλαγή του ρυθμού λήψης</translation>
+        </message>
+        <message>
+            <source>Sample the optical signal at different rates while the neuron runs at the same settings.</source>
+            <translation>Δειγματοληπτήστε τον φθορισμό σε διαφορετικούς ρυθμούς με τις ίδιες ρυθμίσεις του νευρώνα.</translation>
+        </message>
+        <message>
+            <source>Set illumination and detector gain</source>
+            <translation>Ρύθμιση φωτισμού και κέρδους ανιχνευτή</translation>
+        </message>
+        <message>
+            <source>Explore brightness and baseline changes in the raw fluorescence trace.</source>
+            <translation>Παρατηρήστε πώς αλλάζουν το πλάτος και η στάθμη του ακατέργαστου φθορισμού.</translation>
+        </message>
+        <message>
+            <source>Distinguish calcium and detector noise</source>
+            <translation>Διάκριση θορύβου ασβεστίου και ανιχνευτή</translation>
+        </message>
+        <message>
+            <source>Compare fluctuations in the simulated calcium signal and in the optical readout.</source>
+            <translation>Συγκρίνετε τις διακυμάνσεις του προσομοιωμένου ασβεστίου και του οπτικού σήματος.</translation>
+        </message>
+        <message>
+            <source>Record a live imaging run</source>
+            <translation>Καταγραφή ζωντανής απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Save the sample and frame data from the live simulation for Imaging Data Analysis.</source>
+            <translation>Αποθηκεύστε τα δείγματα του μοντέλου και τα προσομοιωμένα καρέ για ανάλυση.</translation>
+        </message>
+        <message>
+            <source>Choose an active source</source>
+            <translation>Επιλογή ενεργής πηγής</translation>
+        </message>
+        <message>
+            <source>Start the Neuron Emulator from the Neuron menu, or connect the board from Neuron Interface. Come back with Return to tutorial module if you left Imaging. Choose the matching source in the imaging source list.</source>
+            <translation>Από το μενού νευρώνα, εκκινήστε τον εξομοιωτή ή συνδέστε την πλακέτα από το περιβάλλον νευρώνα. Αν έχετε φύγει από την απεικόνιση, επιλέξτε «Επιστροφή στην ενότητα του οδηγού» και κατόπιν τη σωστή πηγή.</translation>
+        </message>
+        <message>
+            <source>Start receiving data</source>
+            <translation>Λήψη των πρώτων δειγμάτων</translation>
+        </message>
+        <message>
+            <source>Press Connect imaging to source. Wait for Receiving. The voltage stream comes from the selected source. Imaging uses it to simulate calcium and fluorescence live as the neuron runs.</source>
+            <translation>Πατήστε «Σύνδεση με πηγή» και περιμένετε την ένδειξη «Λήψη δειγμάτων». Η απεικόνιση χρησιμοποιεί το δυναμικό μεμβράνης που λαμβάνει για να προσομοιώσει ασβέστιο και φθορισμό ενώ λειτουργεί ο νευρώνας.</translation>
+        </message>
+        <message>
+            <source>If Imaging stays on Waiting for source, check that the selected board or emulator is already streaming.</source>
+            <translation>Αν παραμένει η ένδειξη «Αναμονή δειγμάτων», βεβαιωθείτε ότι η επιλεγμένη πλακέτα ή ο εξομοιωτής στέλνει ήδη δεδομένα.</translation>
+        </message>
+        <message>
+            <source>Show and scale the traces</source>
+            <translation>Προβολή ιχνών και ρύθμιση κλίμακας</translation>
+        </message>
+        <message>
+            <source>Tick the main neuron's Vm, [Ca²⁺] and Fluorescence checkboxes to follow the electrical signal, simulated calcium and optical readout. Show Stimulus if your source has a waveform. Use Auto Range Y axis to fit the visible signals. Additional channels are useful when your source supplies their activity.</source>
+            <translation>Επιλέξτε Vm, [Ca²⁺] και φθορισμό του κύριου νευρώνα για να δείτε το ηλεκτρικό σήμα, το προσομοιωμένο ασβέστιο και το οπτικό σήμα. Εμφανίστε το ερέθισμα αν παρέχεται από την πηγή. Χρησιμοποιήστε την «Αυτόματη κλίμακα Υ» για τα ορατά ίχνη. Τα άλλα κανάλια είναι χρήσιμα όταν η πηγή παρέχει τη δραστηριότητά τους.</translation>
+        </message>
+        <message>
+            <source>Select an indicator</source>
+            <translation>Εφαρμογή προεπιλογής</translation>
+        </message>
+        <message>
+            <source>With Imaging receiving, open Imaging Parameters. Choose GCaMP6s in Calcium Indicator. Selection applies the preset immediately. The readouts summarise affinity (Kd), cooperativity, rise and decay times, and dynamic range.</source>
+            <translation>Μόλις αρχίσει η λήψη δειγμάτων, ανοίξτε τις «Παραμέτρους απεικόνισης» και επιλέξτε GCaMP6s στον «Δείκτη ασβεστίου». Η προεπιλογή εφαρμόζεται αμέσως. Διαβάστε το Kd, τη συνεργατικότητα, τους χρόνους ανόδου και απόσβεσης και το δυναμικό εύρος.</translation>
+        </message>
+        <message>
+            <source>Compare with another preset</source>
+            <translation>Σύγκριση με άλλον δείκτη</translation>
+        </message>
+        <message>
+            <source>Use the Hill equilibrium model for this comparison. With the source and stimulus steady, choose GCaMP6f and compare the new readouts and the live fluorescence. Use equivalent stimulus runs when comparing separate recordings. Reselect your starting indicator when finished.</source>
+            <translation>Επιλέξτε «Hill σε ισορροπία». Με την ίδια πηγή και το ίδιο ερέθισμα, επιλέξτε GCaMP6f και συγκρίνετε τις τιμές και τον ζωντανό φθορισμό. Για χωριστές καταγραφές, επαναλάβετε το ίδιο πρωτόκολλο διέγερσης. Στο τέλος επαναφέρετε τον αρχικό δείκτη.</translation>
+        </message>
+        <message>
+            <source>Compare the calcium-to-fluorescence models</source>
+            <translation>Σύγκριση αποκρίσεων στο ασβέστιο</translation>
+        </message>
+        <message>
+            <source>Show both calcium and fluorescence for an active source. In Imaging Parameters, try Linear, Hill equilibrium and Logistic with the same input. Linear scales with calcium. Hill and Logistic use saturating curves. Switching models changes fluorescence while the calcium source stays the same.</source>
+            <translation>Εμφανίστε ασβέστιο και φθορισμό από ενεργή πηγή. Στις παραμέτρους απεικόνισης, δοκιμάστε «Γραμμική», «Hill σε ισορροπία» και «Λογιστική» με την ίδια είσοδο. Η γραμμική απόκριση είναι ανάλογη του ασβεστίου και οι άλλες δύο παρουσιάζουν κορεσμό. Αλλάζει μόνο η αντιστοίχιση από ασβέστιο σε φθορισμό.</translation>
+        </message>
+        <message>
+            <source>Switch between raw and normalised fluorescence</source>
+            <translation>Εναλλαγή ακατέργαστου φθορισμού και ΔF/F₀</translation>
+        </message>
+        <message>
+            <source>Turn on ΔF/F₀ to display the change in fluorescence relative to the model baseline F₀, expressed as a percentage. Switch it off for raw fluorescence. Restore your original fluorescence model when you finish.</source>
+            <translation>Ενεργοποιήστε την «Εμφάνιση ΔF/F₀» για να δείτε την ποσοστιαία μεταβολή ως προς τον φθορισμό ηρεμίας του μοντέλου. Απενεργοποιήστε την για επιστροφή στις ακατέργαστες μονάδες. Στο τέλος επαναφέρετε το αρχικό μοντέλο φθορισμού.</translation>
+        </message>
+        <message>
+            <source>Set resting calcium and spike amplitude</source>
+            <translation>Ρύθμιση ασβεστίου ηρεμίας και αύξησης ανά αιχμή</translation>
+        </message>
+        <message>
+            <source>Show Vm and [Ca²⁺] on a source producing occasional spikes. In Calcium Parameters, enable Calcium Baseline and Calcium jump per spike individually before moving their sliders. Baseline sets the resting concentration. The per-spike parameter scales the calcium transient after a spike.</source>
+            <translation>Εμφανίστε Vm και [Ca²⁺] από πηγή με περιστασιακές αιχμές. Στις παραμέτρους ασβεστίου ενεργοποιήστε χωριστά το «Ασβέστιο ηρεμίας» και την «Αύξηση ανά αιχμή». Η πρώτη ρύθμιση ορίζει τη συγκέντρωση ηρεμίας, η δεύτερη κλιμακώνει την απόκριση σε κάθε αιχμή.</translation>
+        </message>
+        <message>
+            <source>Change the rise and decay times</source>
+            <translation>Αλλαγή χρόνων ανόδου και απόσβεσης</translation>
+        </message>
+        <message>
+            <source>Enable Calcium rise before changing how quickly the transient develops. Enable Calcium decay before changing how long it persists. Try one change at a time, then switch off the overrides you used to restore their defaults.</source>
+            <translation>Ενεργοποιήστε την άνοδο ασβεστίου για να αλλάξετε πόσο γρήγορα αναπτύσσεται η απόκριση και την απόσβεση για να αλλάξετε τη διάρκειά της. Αλλάζετε μία τιμή κάθε φορά. Απενεργοποιήστε τις χειροκίνητες ρυθμίσεις για επαναφορά.</translation>
+        </message>
+        <message>
+            <source>Adjust affinity and cooperativity</source>
+            <translation>Ρύθμιση συγγένειας και συνεργατικότητας</translation>
+        </message>
+        <message>
+            <source>Choose Hill equilibrium and show calcium and fluorescence for a spiking source. In Fluorescence Parameters, enable Kd and Cooperativity individually before adjusting them. A lower Kd shifts half-saturation to a lower calcium level. Hill n changes the steepness of the response around that level.</source>
+            <translation>Επιλέξτε «Hill σε ισορροπία» και εμφανίστε ασβέστιο και φθορισμό από πηγή που παράγει αιχμές. Στις παραμέτρους φθορισμού ενεργοποιήστε χωριστά το Kd και τη συνεργατικότητα. Μικρότερο Kd μειώνει τη συγκέντρωση ημικορεσμού. Ο συντελεστής Hill n αλλάζει την κλίση γύρω από αυτήν.</translation>
+        </message>
+        <message>
+            <source>Adjust kinetics and dynamic range</source>
+            <translation>Ρύθμιση κινητικής και δυναμικού εύρους</translation>
+        </message>
+        <message>
+            <source>Enable Indicator rise and Indicator decay individually before adjusting the speed of the fluorescence response. Enable Dynamic range before changing the maximum fractional response relative to the calcium-free indicator. Switch off each override to restore that parameter to the selected indicator's preset value.</source>
+            <translation>Ενεργοποιήστε χωριστά άνοδο και απόσβεση δείκτη για να ρυθμίσετε την ταχύτητα απόκρισης. Με το δυναμικό εύρος αλλάζετε τη μέγιστη σχετική αύξηση ως προς τον δείκτη χωρίς δεσμευμένο ασβέστιο. Απενεργοποιήστε κάθε χειροκίνητη ρύθμιση για να επαναφέρετε την προκαθορισμένη τιμή.</translation>
+        </message>
+        <message>
+            <source>Sample at a lower rate</source>
+            <translation>Δειγματοληψία σε χαμηλότερο ρυθμό</translation>
+        </message>
+        <message>
+            <source>Show Vm and fluorescence during repeated activity. In Imaging Parameters, enable Frame rate before adjusting the slider. Select a lower rate in kHz. It changes how often fluorescence is sampled in model time.</source>
+            <translation>Εμφανίστε Vm και φθορισμό κατά την επαναλαμβανόμενη δραστηριότητα. Στις παραμέτρους απεικόνισης ενεργοποιήστε τη χειροκίνητη ρύθμιση του ρυθμού λήψης και μειώστε την τιμή σε kHz. Ο ρυθμός αναφέρεται στον χρόνο του μοντέλου.</translation>
+        </message>
+        <message>
+            <source>Restore the default frame rate</source>
+            <translation>Επαναφορά του προεπιλεγμένου ρυθμού</translation>
+        </message>
+        <message>
+            <source>Compare how much detail you see in the optical trace at a higher rate under the same stimulus. Switch off Frame rate to restore the default, which follows model samples at 10 kHz, one frame per 0.1 ms model step.</source>
+            <translation>Με το ίδιο ερέθισμα, συγκρίνετε τη λεπτομέρεια στο οπτικό ίχνος σε υψηλότερο ρυθμό. Απενεργοποιήστε τη χειροκίνητη ρύθμιση για επιστροφή στα 10 kHz, ένα καρέ ανά βήμα μοντέλου 0,1 ms.</translation>
+        </message>
+        <message>
+            <source>Adjust simulated illumination and detection</source>
+            <translation>Ρύθμιση του προσομοιωμένου φωτισμού και της ανίχνευσης</translation>
+        </message>
+        <message>
+            <source>Use raw fluorescence and keep the source steady. In Imaging Parameters, enable Laser power or Photo-detection gain before moving its slider. Both scale the optical signal. Above 100%, simulated laser power can cause photobleaching and detector gain can add noise.</source>
+            <translation>Εμφανίστε ακατέργαστο φθορισμό με σταθερή πηγή. Στις παραμέτρους απεικόνισης ενεργοποιήστε την ισχύ λέιζερ ή το κέρδος ανιχνευτή πριν μετακινήσετε το ρυθμιστικό. Και τα δύο κλιμακώνουν το σήμα. Πάνω από 100%, το λέιζερ μπορεί να προκαλέσει φωτολεύκανση και το κέρδος να προσθέσει θόρυβο.</translation>
+        </message>
+        <message>
+            <source>Separate scaling from offset</source>
+            <translation>Διάκριση κέρδους και μετατόπισης</translation>
+        </message>
+        <message>
+            <source>In Fluorescence Parameters, enable Brightness / Gain and Detector baseline individually before adjusting them. Gain scales the signal. Offset shifts its baseline. Switch off each override you used to restore its default.</source>
+            <translation>Στις παραμέτρους φθορισμού ενεργοποιήστε χωριστά το κέρδος φθορισμού και τη μετατόπιση ανιχνευτή. Το κέρδος πολλαπλασιάζει το σήμα και η μετατόπιση προσθέτει σταθερά. Απενεργοποιήστε τις χειροκίνητες ρυθμίσεις για επαναφορά.</translation>
+        </message>
+        <message>
+            <source>Add noise to calcium</source>
+            <translation>Προσθήκη θορύβου στο ασβέστιο</translation>
+        </message>
+        <message>
+            <source>Show both calcium and fluorescence. In Calcium Parameters, enable Calcium noise before increasing it. This adds fluctuations to calcium itself, which can also pass through to fluorescence. Switch it off to restore its default.</source>
+            <translation>Εμφανίστε ασβέστιο και φθορισμό. Στις παραμέτρους ασβεστίου ενεργοποιήστε την κλίμακα θορύβου ασβεστίου πριν την αυξήσετε. Οι διακυμάνσεις εφαρμόζονται στο ασβέστιο και μπορούν να περάσουν στον φθορισμό. Απενεργοποιήστε τη ρύθμιση για επιστροφή στην προεπιλογή.</translation>
+        </message>
+        <message>
+            <source>Add noise to the optical readout</source>
+            <translation>Προσθήκη θορύβου στο οπτικό σήμα</translation>
+        </message>
+        <message>
+            <source>In Fluorescence Parameters, enable Detector noise or Photon shot noise before adjusting its slider. Detector noise adds a background fluctuation. The simulated shot-noise contribution depends on brightness. Compare the fluorescence trace with calcium, then switch the overrides off to reset them.</source>
+            <translation>Στις παραμέτρους φθορισμού ενεργοποιήστε τον θόρυβο ανιχνευτή ή τον θόρυβο καταμέτρησης φωτονίων πριν μετακινήσετε το ρυθμιστικό. Ο πρώτος είναι ανεξάρτητος από τη φωτεινότητα, ενώ ο δεύτερος εξαρτάται από την ένταση του σήματος. Συγκρίνετε φθορισμό και ασβέστιο και απενεργοποιήστε τις χειροκίνητες ρυθμίσεις.</translation>
+        </message>
+        <message>
+            <source>Set the recording file name</source>
+            <translation>Ονομασία της καταγραφής</translation>
+        </message>
+        <message>
+            <source>Start live imaging and wait for Receiving. Enter a new file name in Data Recording. Open folder shows where the files will be saved. Set the indicator and acquisition parameters before starting the recording.</source>
+            <translation>Ξεκινήστε την απεικόνιση και περιμένετε την ένδειξη «Λήψη δειγμάτων». Εισαγάγετε νέο όνομα στην «Καταγραφή δεδομένων». Το «Άνοιγμα φακέλου» εμφανίζει τον φάκελο αποθήκευσης. Επιλέξτε δείκτη και παραμέτρους λήψης πριν ξεκινήσετε.</translation>
+        </message>
+        <message>
+            <source>Capture and save</source>
+            <translation>Καταγραφή και αποθήκευση</translation>
+        </message>
+        <message>
+            <source>Press Record, capture several seconds, then press the same button to stop. Wait for the message showing how many samples were saved. Open the main CSV in Imaging Data Analysis. Keep its companion frame CSV and metadata JSON in the same folder.</source>
+            <translation>Πατήστε «Καταγραφή», αφήστε να περάσουν μερικά δευτερόλεπτα και πατήστε «Διακοπή καταγραφής». Περιμένετε την ένδειξη για το πλήθος αποθηκευμένων δειγμάτων. Ανοίξτε το κύριο CSV στην ανάλυση δεδομένων απεικόνισης και κρατήστε μαζί το CSV καρέ και το JSON μεταδεδομένων.</translation>
+        </message>
+        <message>
+            <source>If the GUI offers Retry save, correct the filename or check that the recording folder is writable, then retry before confirming this step.</source>
+            <translation>Αν εμφανιστεί «Επανάληψη αποθήκευσης», διορθώστε το όνομα αρχείου ή ελέγξτε αν επιτρέπεται εγγραφή στον φάκελο και δοκιμάστε ξανά.</translation>
+        </message>
+        <message>
+            <source>Open and inspect an imaging recording</source>
+            <translation>Άνοιγμα και εξέταση καταγραφής απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Review a saved live imaging run, its camera-frame traces and acquisition metadata.</source>
+            <translation>Εξετάστε τα ίχνη ανά καρέ και τα μεταδεδομένα αποθηκευμένης λήψης.</translation>
+        </message>
+        <message>
+            <source>Process fluorescence and estimate F₀</source>
+            <translation>Επεξεργασία φθορισμού και εκτίμηση F₀</translation>
+        </message>
+        <message>
+            <source>Use a loaded recording to compare a baseline estimated from fluorescence with the normalisation saved by the simulator.</source>
+            <translation>Συγκρίνετε μια αναφορά που εκτιμάται από τον φθορισμό με την κανονικοποίηση που αποθήκευσε ο προσομοιωτής.</translation>
+        </message>
+        <message>
+            <source>Align and average stimulus repeats</source>
+            <translation>Ευθυγράμμιση και μέσος όρος κύκλων ερεθίσματος</translation>
+        </message>
+        <message>
+            <source>Use an imaging recording with repeated stimulus events and compare responses on a common time axis.</source>
+            <translation>Συγκρίνετε τις αποκρίσεις σε επαναλαμβανόμενο ερέθισμα σε κοινό άξονα χρόνου.</translation>
+        </message>
+        <message>
+            <source>Detect fluorescence transients</source>
+            <translation>Ανίχνευση παροδικών αποκρίσεων φθορισμού</translation>
+        </message>
+        <message>
+            <source>Find optical events and review their timing and shape in a saved recording.</source>
+            <translation>Εντοπίστε οπτικά συμβάντα και εξετάστε τους χρόνους και το σχήμα τους.</translation>
+        </message>
+        <message>
+            <source>Infer activity from fluorescence</source>
+            <translation>Εκτίμηση δραστηριότητας από τον φθορισμό</translation>
+        </message>
+        <message>
+            <source>Estimate event timing from the optical trace, then check it against the simulator reference.</source>
+            <translation>Εκτιμήστε τους χρόνους συμβάντων από το οπτικό ίχνος και συγκρίνετέ τους με την καταγεγραμμένη αναφορά.</translation>
+        </message>
+        <message>
+            <source>Compare two imaging runs</source>
+            <translation>Σύγκριση δύο λήψεων απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Use two independently saved runs, ideally with the same stimulus and one changed setting.</source>
+            <translation>Χρησιμοποιήστε δύο ανεξάρτητες καταγραφές, ιδανικά με ίδιο ερέθισμα και μία διαφορετική ρύθμιση.</translation>
+        </message>
+        <message>
+            <source>Load the main CSV</source>
+            <translation>Άνοιγμα του κύριου CSV</translation>
+        </message>
+        <message>
+            <source>In Recording, select Load imaging recording and open the main CSV from a saved Imaging run. Keep the matching _frames.csv and _meta.json files next to it. The summary reports the source, indicator, sample count and frame count.</source>
+            <translation>Στην «Καταγραφή», ανοίξτε το κύριο CSV από αποθηκευμένη λήψη απεικόνισης. Κρατήστε τα _frames.csv και _meta.json στον ίδιο φάκελο. Η σύνοψη αναφέρει την πηγή, τον δείκτη και το πλήθος δειγμάτων και καρέ.</translation>
+        </message>
+        <message>
+            <source>Compare optical traces with the simulator reference</source>
+            <translation>Σύγκριση με την αναφορά του προσομοιωτή</translation>
+        </message>
+        <message>
+            <source>Choose a neuron and inspect raw fluorescence and recorded ΔF/F₀. Enable Show simulator reference to reveal Vm, calcium and event markers where available. Fluorescence is sampled at camera-frame times, while the simulator references use model-sample times.</source>
+            <translation>Επιλέξτε νευρώνα και εξετάστε τον ακατέργαστο φθορισμό και το καταγεγραμμένο ΔF/F₀. Εμφανίστε την αναφορά του προσομοιωτή για Vm, ασβέστιο και διαθέσιμους δείκτες συμβάντων. Ο φθορισμός ακολουθεί τους χρόνους καρέ και η αναφορά τους χρόνους των δειγμάτων του μοντέλου.</translation>
+        </message>
+        <message>
+            <source>Read the acquisition settings</source>
+            <translation>Ανάγνωση ρυθμίσεων λήψης</translation>
+        </message>
+        <message>
+            <source>Open Metadata to check the recorded source, indicator and acquisition settings. Use Back to traces to return to the plots. Export plots saves the visible traces.</source>
+            <translation>Ανοίξτε τα «Μεταδεδομένα» για να δείτε την πηγή, τον δείκτη και τις αποθηκευμένες ρυθμίσεις. Με την «Επιστροφή στα ίχνη» γυρίζετε στα γραφήματα. Η «Εξαγωγή γραφημάτων» αποθηκεύει τα ορατά ίχνη.</translation>
+        </message>
+        <message>
+            <source>Choose a baseline estimator</source>
+            <translation>Επιλογή μεθόδου εκτίμησης αναφοράς</translation>
+        </message>
+        <message>
+            <source>Load an imaging recording in Recording, then open Processing. Select the neuron. In Settings, choose Global percentile for one baseline per uninterrupted segment, Rolling percentile for a changing baseline, or Fixed time window to use the median of a quiet interval. Use Apply processing to calculate empirical ΔF/F₀.</source>
+            <translation>Ανοίξτε καταγραφή και επιλέξτε νευρώνα στην «Επεξεργασία». Στις ρυθμίσεις, χρησιμοποιήστε «Εκατοστημόριο ανά τμήμα» για χωριστή αναφορά σε κάθε συνεχές τμήμα, «Κινούμενο εκατοστημόριο» για μεταβαλλόμενη αναφορά ή «Σταθερό χρονικό παράθυρο» για τη διάμεσο ενός ήρεμου διαστήματος. Πατήστε «Εφαρμογή επεξεργασίας» για το εμπειρικό ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Inspect the effect of processing</source>
+            <translation>Εξέταση των επιδράσεων της επεξεργασίας</translation>
+        </message>
+        <message>
+            <source>Show empirical F₀ and Recorded ΔF/F₀. Try background subtraction, slow optical drift correction or a smoothing filter one at a time and apply processing again. Check how each setting affects baseline and peak shape. Export processed CSV saves the result.</source>
+            <translation>Εμφανίστε εκτιμώμενο F₀ και καταγεγραμμένο ΔF/F₀. Δοκιμάστε χωριστά αφαίρεση υποβάθρου, διόρθωση αργής ολίσθησης και εξομάλυνση, εφαρμόζοντας επεξεργασία μετά από κάθε αλλαγή. Εξετάστε τη στάθμη αναφοράς και το σχήμα των κορυφών. Εξαγάγετε το επεξεργασμένο CSV.</translation>
+        </message>
+        <message>
+            <source>Choose an alignment event</source>
+            <translation>Επιλογή δείκτη ευθυγράμμισης</translation>
+        </message>
+        <message>
+            <source>Load the recording, then open Align &amp; Average. Choose Trigger onsets if the recording has trigger markers, or Stimulus rising edges and set the threshold when the waveform itself marks each repeat.</source>
+            <translation>Ανοίξτε την καταγραφή και την καρτέλα ευθυγράμμισης και μέσου όρου. Αν υπάρχουν δείκτες σκανδαλισμού, ευθυγραμμίστε στις ενάρξεις τους. Αν η κυματομορφή σηματοδοτεί τους κύκλους, επιλέξτε ανοδικές διελεύσεις του ερεθίσματος και ορίστε κατάλληλο κατώφλι.</translation>
+        </message>
+        <message>
+            <source>Inspect repeats and their mean</source>
+            <translation>Σύγκριση κύκλων με τον μέσο όρο</translation>
+        </message>
+        <message>
+            <source>Choose the neuron and signal, then click Align &amp; Average. Time zero is the selected alignment event. Enable Show repetitions to compare individual responses with the mean. If you need a processed signal, run Processing first. Use Export aligned CSV to save the result.</source>
+            <translation>Επιλέξτε νευρώνα και σήμα και πατήστε «Ευθυγράμμιση και μέσος όρος». Ο επιλεγμένος δείκτης ορίζει τον χρόνο μηδέν. Εμφανίστε μεμονωμένες επαναλήψεις δίπλα στον μέσο όρο. Για επεξεργασμένο σήμα, εφαρμόστε πρώτα επεξεργασία. Εξαγάγετε το ευθυγραμμισμένο CSV.</translation>
+        </message>
+        <message>
+            <source>Run transient detection</source>
+            <translation>Εκτέλεση ανίχνευσης</translation>
+        </message>
+        <message>
+            <source>Load a recording with visible fluorescence responses. In Transients, choose the neuron and recorded or processed ΔF/F₀. Adjust the detection settings on Settings and click Detect transients. Use Show event markers and inspect detected peaks in the trace before relying on the event table.</source>
+            <translation>Ανοίξτε καταγραφή με ορατές αποκρίσεις. Στην καρτέλα παροδικών αποκρίσεων επιλέξτε νευρώνα και καταγεγραμμένο ή επεξεργασμένο ΔF/F₀. Ορίστε τα κατώφλια στις ρυθμίσεις και εκκινήστε την ανίχνευση. Ελέγξτε τους δείκτες κορυφών πάνω στο ίχνος πριν ερμηνεύσετε τον πίνακα.</translation>
+        </message>
+        <message>
+            <source>Relate the events to the stimulus</source>
+            <translation>Συσχέτιση συμβάντων με το ερέθισμα</translation>
+        </message>
+        <message>
+            <source>If the run has stimulus events, choose Recorded trigger or Stimulus rising edge as the response source in Settings. Set a response window and run detection again. Show stimulus onsets to check timing. Select an event row to inspect its waveform, then use Export event CSV to save the measurements.</source>
+            <translation>Αν το ερέθισμα έχει αναγνωρίσιμες ενάρξεις, χρησιμοποιήστε καταγεγραμμένο σκανδαλισμό ή ανοδική ακμή. Ορίστε παράθυρο απόκρισης και επαναλάβετε την ανίχνευση. Εμφανίστε τις ενάρξεις για να ελέγξετε τους χρόνους. Επιλέξτε γραμμή συμβάντος για να εξετάσετε την κορυφή και εξαγάγετε το CSV συμβάντων.</translation>
+        </message>
+        <message>
+            <source>Choose a fluorescence response model</source>
+            <translation>Επιλογή μοντέλου απόκρισης</translation>
+        </message>
+        <message>
+            <source>Load a recording with fluorescence transients. In Inference, select a neuron and a ΔF/F₀ signal. In Settings, choose AR(1) for exponential decay or AR(2)-like for a response with distinct rise and decay. Set the timing parameters, then click Run inference and show the fit and inferred events.</source>
+            <translation>Ανοίξτε καταγραφή με παροδικές αποκρίσεις. Στην καρτέλα εκτίμησης επιλέξτε νευρώνα και σήμα ΔF/F₀. Στις ρυθμίσεις, χρησιμοποιήστε AR(1) για εκθετική απόσβεση ή μοντέλο τύπου AR(2) για χωριστή άνοδο και απόσβεση. Ορίστε τους χρόνους, εκτελέστε την εκτίμηση και εμφανίστε προσαρμογή και υποψήφια συμβάντα.</translation>
+        </message>
+        <message>
+            <source>Check the inferred events</source>
+            <translation>Έλεγχος εκτιμώμενων συμβάντων</translation>
+        </message>
+        <message>
+            <source>Use Reveal reference &amp; validate to compare inferred events with the recorded event reference. Inspect timing disagreements and missed or extra events. Inference uses frame-sampled fluorescence. For a board recording, the reference may come from Vm threshold crossings. Export CSV + metadata to keep the result and its settings.</source>
+            <translation>Πατήστε «Εμφάνιση αναφοράς και επικύρωση». Ελέγξτε χρονικές αποκλίσεις και συμβάντα που λείπουν ή περισσεύουν. Η εκτίμηση χρησιμοποιεί φθορισμό ανά καρέ. Στην πλακέτα η αναφορά μπορεί να προέρχεται από διελεύσεις κατωφλίου Vm. Εξαγάγετε CSV και μεταδεδομένα για να κρατήσετε αποτελέσματα και ρυθμίσεις.</translation>
+        </message>
+        <message>
+            <source>Load reference and comparison recordings</source>
+            <translation>Άνοιγμα καταγραφών αναφοράς και σύγκρισης</translation>
+        </message>
+        <message>
+            <source>Load the reference run in Recording. In Compare, use Load comparison to open the main CSV from the second run. Choose the neuron and a signal recipe appropriate to both recordings. Raw fluorescence is available for overlay.</source>
+            <translation>Ανοίξτε την αναφορά στην «Καταγραφή». Από την καρτέλα σύγκρισης ανοίξτε το κύριο CSV της δεύτερης λήψης. Επιλέξτε νευρώνα και ρυθμίσεις σήματος κατάλληλες και για τις δύο λήψεις. Ο ακατέργαστος φθορισμός επιτρέπει επικάλυψη των ιχνών.</translation>
+        </message>
+        <message>
+            <source>Align and compare the signals</source>
+            <translation>Ευθυγράμμιση και σύγκριση αποκρίσεων</translation>
+        </message>
+        <message>
+            <source>Choose a time origin or independent stimulus-cycle averages. For cycles, select the anchor event and inspect both averages. Press Compare and check the stimulus alignment. When enabled, Show difference uses the selected subtraction direction. Export data + provenance preserves the comparison settings.</source>
+            <translation>Επιλέξτε αφετηρία χρόνου ή μέσους όρους ανά καταγραφή. Για κύκλους, ορίστε τον δείκτη έναρξης. Εκτελέστε τη σύγκριση και ελέγξτε την ευθυγράμμιση του ερεθίσματος. Το πρόσημο της διαφοράς εξαρτάται από τη σειρά αφαίρεσης. Εξαγάγετε δεδομένα και προέλευση για να διατηρήσετε τις ρυθμίσεις.</translation>
+        </message>
+        <message>
+            <source>Imaging</source>
+            <translation>Απεικόνιση</translation>
+        </message>
+        <message>
+            <source>Imaging Simulation</source>
+            <translation>Προσομοίωση απεικόνισης</translation>
+        </message>
+        <message>
+            <source>Imaging Data Analysis</source>
+            <translation>Ανάλυση δεδομένων απεικόνισης</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtracellularScope</name>
+        <message>
+            <source>  Scope</source>
+            <translation>  Ζωντανά ίχνη</translation>
+        </message>
+        <message>
+            <source>  from GUI emulator</source>
+            <translation>  Εξομοιωτής εφαρμογής</translation>
+        </message>
+        <message>
+            <source>  from Spikeling device</source>
+            <translation>  Πλακέτα Σπάικλινγκ</translation>
+        </message>
+        <message>
+            <source>%1 samples</source>
+            <translation>%1 δείγματα</translation>
+        </message>
+        <message>
+            <source>50 Hz pickup</source>
+            <translation>Παρεμβολή 50 Hz</translation>
+        </message>
+        <message>
+            <source>50 Hz pickup (µV peak)</source>
+            <translation>Παρεμβολή 50 Hz (µV κορυφής)</translation>
+        </message>
+        <message>
+            <source>50 Hz pickup in µV peak</source>
+            <translation>Παρεμβολή 50 Hz σε µV κορυφής</translation>
+        </message>
+        <message>
+            <source>Acquisition settings changed</source>
+            <translation>Οι ρυθμίσεις λήψης άλλαξαν</translation>
+        </message>
+        <message>
+            <source>Acquisition stopped</source>
+            <translation>Η λήψη σταμάτησε</translation>
+        </message>
+        <message>
+            <source>Applied filter off</source>
+            <translation>Φίλτρο απενεργοποιημένο</translation>
+        </message>
+        <message>
+            <source>Applied: %1–%2 Hz</source>
+            <translation>Εφαρμοσμένη ζώνη: %1–%2 Hz</translation>
+        </message>
+        <message>
+            <source>Applied: 300–3000 Hz</source>
+            <translation>Εφαρμοσμένη ζώνη: 300–3000 Hz</translation>
+        </message>
+        <message>
+            <source>Apply 100%, 75%, 50% and 25% of the chosen 50 Hz amplitude to E1–E4.</source>
+            <translation>Εφαρμόζει 100%, 75%, 50% και 25% του πλάτους 50 Hz στις επαφές E1–E4.</translation>
+        </message>
+        <message>
+            <source>Apply the same 50 Hz pickup amplitude to all four contacts.</source>
+            <translation>Εφαρμόζει το ίδιο πλάτος παρεμβολής 50 Hz και στις τέσσερις επαφές.</translation>
+        </message>
+        <message>
+            <source>Armed · waiting for samples</source>
+            <translation>Έτοιμο · αναμονή δειγμάτων</translation>
+        </message>
+        <message>
+            <source>Auto Range (all contacts)</source>
+            <translation>Αυτόματη κλίμακα (4 επαφές)</translation>
+        </message>
+        <message>
+            <source>Bandpass off</source>
+            <translation>Ζωνοπερατό φίλτρο ανενεργό</translation>
+        </message>
+        <message>
+            <source>Both · dashed broadband</source>
+            <translation>Και τα δύο · ευρεία ζώνη με διακεκομμένη γραμμή</translation>
+        </message>
+        <message>
+            <source>Broadband trace</source>
+            <translation>Ίχνος ευρείας ζώνης</translation>
+        </message>
+        <message>
+            <source>CAR (common average reference)</source>
+            <translation>CAR (κοινή μέση αναφορά)</translation>
+        </message>
+        <message>
+            <source>Cannot start recording</source>
+            <translation>Αδυναμία έναρξης καταγραφής</translation>
+        </message>
+        <message>
+            <source>Check the applied filter band. Detection skips filter warm-up; the slow preset shows residual spike energy and contamination.</source>
+            <translation>Ελέγξτε την εφαρμοσμένη ζώνη. Η ανίχνευση περιμένει τη σταθεροποίηση του φίλτρου. Η αργή ζώνη μπορεί να περιέχει κατάλοιπα αιχμών και παρεμβολές.</translation>
+        </message>
+        <message>
+            <source>Choose a broadband session to reprocess the contact signals after recording.</source>
+            <translation>Επιλέξτε συνεδρία ευρείας ζώνης για επανεπεξεργασία των σημάτων μετά την καταγραφή.</translation>
+        </message>
+        <message>
+            <source>Choose a standard waveform or a gated dV/dt proxy to generate the four-contact signal.</source>
+            <translation>Επιλέξτε πρότυπη κυματομορφή ή προσέγγιση dV/dt περιορισμένη στο διάστημα γύρω από μια αιχμή.</translation>
+        </message>
+        <message>
+            <source>Choose a versioned broadband session for offline analysis or a legacy CSV of the live processed traces.</source>
+            <translation>Επιλέξτε συνεδρία ευρείας ζώνης για ανάλυση εκτός σύνδεσης ή κλασικό CSV με τα ίχνη που επεξεργάστηκαν σε πραγματικό χρόνο.</translation>
+        </message>
+        <message>
+            <source>Choose processed traces, broadband traces or both. Detection uses the processed signal.</source>
+            <translation>Προβάλετε επεξεργασμένα ίχνη, ίχνη ευρείας ζώνης ή και τα δύο. Η ανίχνευση χρησιμοποιεί το επεξεργασμένο σήμα.</translation>
+        </message>
+        <message>
+            <source>Choose the frequency band used for the processed traces and live detection.</source>
+            <translation>Επιλέξτε ζώνη συχνοτήτων για τα επεξεργασμένα ίχνη και τη ζωντανή ανίχνευση.</translation>
+        </message>
+        <message>
+            <source>Choose the live board or emulator input. Changing source finalises the active recording.</source>
+            <translation>Επιλέξτε πλακέτα ή εξομοιωτή. Η αλλαγή πηγής ολοκληρώνει την ενεργή καταγραφή.</translation>
+        </message>
+        <message>
+            <source>Choose whether all four contacts receive the same 50 Hz pickup amplitude or progressively smaller amplitudes.</source>
+            <translation>Επιλέξτε κοινό πλάτος παρεμβολής και στις τέσσερις επαφές ή σταδιακή μείωση από επαφή σε επαφή.</translation>
+        </message>
+        <message>
+            <source>Committed rows: %1</source>
+            <translation>Αποθηκευμένες γραμμές: %1</translation>
+        </message>
+        <message>
+            <source>Common-average referencing</source>
+            <translation>Αναφορά στον κοινό μέσο όρο</translation>
+        </message>
+        <message>
+            <source>Conflicting emulator duplicate</source>
+            <translation>Αντικρουόμενα δείγματα στον ίδιο χρόνο προσομοίωσης</translation>
+        </message>
+        <message>
+            <source>Connect the Scope and start the selected hardware or emulator source.</source>
+            <translation>Ξεκινήστε τη λήψη και ελέγξτε ότι η επιλεγμένη πλακέτα ή ο εξομοιωτής στέλνει δεδομένα.</translation>
+        </message>
+        <message>
+            <source>Contact (µV RMS)</source>
+            <translation>Ανεξάρτητος (µV RMS)</translation>
+        </message>
+        <message>
+            <source>Contact crossings</source>
+            <translation>Διελεύσεις ανά επαφή</translation>
+        </message>
+        <message>
+            <source>Contact noise in µV RMS</source>
+            <translation>Ανεξάρτητος θόρυβος επαφής σε µV RMS</translation>
+        </message>
+        <message>
+            <source>Correct the destination or enter another filename, then retry saving.</source>
+            <translation>Ελέγξτε τον φάκελο ή εισαγάγετε άλλο όνομα αρχείου και δοκιμάστε ξανά.</translation>
+        </message>
+        <message>
+            <source>Custom bandpass</source>
+            <translation>Προσαρμοσμένο ζωνοπερατό</translation>
+        </message>
+        <message>
+            <source>Data recording</source>
+            <translation>Καταγραφή δεδομένων</translation>
+        </message>
+        <message>
+            <source>Default %1</source>
+            <translation>Προεπιλογή %1</translation>
+        </message>
+        <message>
+            <source>Destination changed since confirmation. Use a different filename.</source>
+            <translation>Ο προορισμός άλλαξε μετά την επιβεβαίωση. Χρησιμοποιήστε άλλο όνομα αρχείου.</translation>
+        </message>
+        <message>
+            <source>Detection threshold changed</source>
+            <translation>Το κατώφλι ανίχνευσης άλλαξε</translation>
+        </message>
+        <message>
+            <source>Displayed signal stage</source>
+            <translation>Προβαλλόμενη μορφή σήματος</translation>
+        </message>
+        <message>
+            <source>Drag to pan and scroll to zoom the linked time axes. Contact voltages are in µV.</source>
+            <translation>Σύρετε για μετατόπιση και χρησιμοποιήστε τη ροδέλα για μεγέθυνση στους συνδεδεμένους άξονες χρόνου. Τα δυναμικά επαφών είναι σε µV.</translation>
+        </message>
+        <message>
+            <source>Emulator clock reversed</source>
+            <translation>Το ρολόι του εξομοιωτή γύρισε πίσω</translation>
+        </message>
+        <message>
+            <source>Emulator model time</source>
+            <translation>Χρόνος μοντέλου εξομοιωτή</translation>
+        </message>
+        <message>
+            <source>Emulator model time, independent of playback speed.</source>
+            <translation>Χρόνος μοντέλου εξομοιωτή, ανεξάρτητος από την ταχύτητα αναπαραγωγής.</translation>
+        </message>
+        <message>
+            <source>Emulator stopped</source>
+            <translation>Ο εξομοιωτής σταμάτησε</translation>
+        </message>
+        <message>
+            <source>Enable manual adjustment. Switch off to restore the default value of {value}.</source>
+            <translation>Ενεργοποιήστε τη χειροκίνητη ρύθμιση. Απενεργοποιήστε την για επαναφορά της προεπιλογής ({value}).</translation>
+        </message>
+        <message>
+            <source>Enter 0 &lt; low &lt; high &lt; %1 Hz.</source>
+            <translation>Ορίστε 0 &lt; κάτω αποκοπή &lt; άνω αποκοπή &lt; %1 Hz.</translation>
+        </message>
+        <message>
+            <source>Enter a file name</source>
+            <translation>Εισαγάγετε όνομα αρχείου</translation>
+        </message>
+        <message>
+            <source>Enter a filename for the next recording.</source>
+            <translation>Εισαγάγετε όνομα για την επόμενη καταγραφή.</translation>
+        </message>
+        <message>
+            <source>Enter the lower cutoff in Hz for a custom bandpass.</source>
+            <translation>Εισαγάγετε την κάτω συχνότητα αποκοπής σε Hz.</translation>
+        </message>
+        <message>
+            <source>Enter the upper cutoff in Hz for a custom bandpass.</source>
+            <translation>Εισαγάγετε την άνω συχνότητα αποκοπής σε Hz.</translation>
+        </message>
+        <message>
+            <source>Equal pickup</source>
+            <translation>Ίση παρεμβολή</translation>
+        </message>
+        <message>
+            <source>Extracellular source unavailable</source>
+            <translation>Η εξωκυττάρια πηγή δεν είναι διαθέσιμη</translation>
+        </message>
+        <message>
+            <source>File Name</source>
+            <translation>Όνομα αρχείου</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>Φίλτρο</translation>
+        </message>
+        <message>
+            <source>Filter changed</source>
+            <translation>Το φίλτρο άλλαξε</translation>
+        </message>
+        <message>
+            <source>Finalising session…</source>
+            <translation>Ολοκλήρωση συνεδρίας…</translation>
+        </message>
+        <message>
+            <source>Fit all four contacts, including hidden ones, over the visible time window. Click again to reset the voltage range.</source>
+            <translation>Προσαρμόζει την κλίμακα και στις τέσσερις επαφές, ακόμη και αν είναι κρυφές, στο ορατό διάστημα. Πατήστε ξανά για επαναφορά.</translation>
+        </message>
+        <message>
+            <source>Generate a standard extracellular waveform for each inferred source spike.</source>
+            <translation>Παράγει πρότυπη εξωκυττάρια κυματομορφή για κάθε ανιχνευμένη αιχμή της πηγής.</translation>
+        </message>
+        <message>
+            <source>Hardware disconnected</source>
+            <translation>Η πλακέτα αποσυνδέθηκε</translation>
+        </message>
+        <message>
+            <source>Hardware input resumed after host stall</source>
+            <translation>Η ροή από την πλακέτα επανήλθε μετά από παύση του υπολογιστή</translation>
+        </message>
+        <message>
+            <source>Hardware queue loss</source>
+            <translation>Απώλεια δειγμάτων στην ουρά της πλακέτας</translation>
+        </message>
+        <message>
+            <source>High cut (Hz)</source>
+            <translation>Άνω αποκοπή (Hz)</translation>
+        </message>
+        <message>
+            <source>Incompatible or oversized acquisition block</source>
+            <translation>Ασύμβατο ή υπερβολικά μεγάλο μπλοκ λήψης</translation>
+        </message>
+        <message>
+            <source>Independent contact noise</source>
+            <translation>Ανεξάρτητος θόρυβος επαφής</translation>
+        </message>
+        <message>
+            <source>Input clock provenance changed</source>
+            <translation>Άλλαξε η προέλευση του ρολογιού εισόδου</translation>
+        </message>
+        <message>
+            <source>Invalid emulator row or timestamp</source>
+            <translation>Μη έγκυρο δείγμα ή χρονική σήμανση εξομοιωτή</translation>
+        </message>
+        <message>
+            <source>Keep a wider band from 100 to 4,750 Hz.</source>
+            <translation>Διατηρεί ευρύτερη ζώνη, από 100 έως 4750 Hz.</translation>
+        </message>
+        <message>
+            <source>Keep frequencies from 300 to 3,000 Hz for detecting spikes.</source>
+            <translation>Διατηρεί τη ζώνη 300 έως 3000 Hz για ανίχνευση αιχμών.</translation>
+        </message>
+        <message>
+            <source>Keep slower variations from 1 to 300 Hz.</source>
+            <translation>Διατηρεί πιο αργές μεταβολές, από 1 έως 300 Hz.</translation>
+        </message>
+        <message>
+            <source>Legacy CSV</source>
+            <translation>Κλασικό CSV</translation>
+        </message>
+        <message>
+            <source>Local rows lost: %1</source>
+            <translation>Δείγματα που χάθηκαν τοπικά: %1</translation>
+        </message>
+        <message>
+            <source>Low cut (Hz)</source>
+            <translation>Κάτω αποκοπή (Hz)</translation>
+        </message>
+        <message>
+            <source>Mains pickup across contacts</source>
+            <translation>Κατανομή παρεμβολής δικτύου</translation>
+        </message>
+        <message>
+            <source>Malformed hardware input</source>
+            <translation>Μη έγκυρα δεδομένα πλακέτας</translation>
+        </message>
+        <message>
+            <source>Merged detections</source>
+            <translation>Ομαδοποιημένες ανιχνεύσεις</translation>
+        </message>
+        <message>
+            <source>Misaligned emulator data</source>
+            <translation>Μη ευθυγραμμισμένα δεδομένα εξομοιωτή</translation>
+        </message>
+        <message>
+            <source>Missing emulator steps</source>
+            <translation>Λείπουν βήματα εξομοιωτή</translation>
+        </message>
+        <message>
+            <source>Model time</source>
+            <translation>Χρόνος μοντέλου</translation>
+        </message>
+        <message>
+            <source>Noise</source>
+            <translation>Θόρυβος</translation>
+        </message>
+        <message>
+            <source>Nominal model time</source>
+            <translation>Ονομαστικός χρόνος μοντέλου</translation>
+        </message>
+        <message>
+            <source>Nominal model time. Board packet continuity is unknown.</source>
+            <translation>Ονομαστικός χρόνος μοντέλου. Η συνέχεια των πακέτων της πλακέτας δεν μπορεί να επαληθευτεί.</translation>
+        </message>
+        <message>
+            <source>Open Tetrode View</source>
+            <translation>Προβολή τετροδίου</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Άνοιγμα φακέλου</translation>
+        </message>
+        <message>
+            <source>Open the folder where extracellular recordings are saved.</source>
+            <translation>Ανοίγει τον φάκελο των εξωκυττάριων καταγραφών.</translation>
+        </message>
+        <message>
+            <source>Open the geometry window to position the neurons and four tetrode contacts.</source>
+            <translation>Ανοίγει τη γεωμετρία για τοποθέτηση των νευρώνων και των τεσσάρων επαφών του τετροδίου.</translation>
+        </message>
+        <message>
+            <source>Overlay processed traces with dashed broadband traces.</source>
+            <translation>Επικαλύπτει τα επεξεργασμένα ίχνη με διακεκομμένα ίχνη ευρείας ζώνης.</translation>
+        </message>
+        <message>
+            <source>Processed trace</source>
+            <translation>Επεξεργασμένο ίχνος</translation>
+        </message>
+        <message>
+            <source>Ready to record</source>
+            <translation>Έτοιμο για καταγραφή</translation>
+        </message>
+        <message>
+            <source>Receiving</source>
+            <translation>Λήψη δειγμάτων</translation>
+        </message>
+        <message>
+            <source>Recording</source>
+            <translation>Καταγραφή σε εξέλιξη</translation>
+        </message>
+        <message>
+            <source>Recording format: </source>
+            <translation>Μορφή καταγραφής: </translation>
+        </message>
+        <message>
+            <source>Reset Y range</source>
+            <translation>Επαναφορά κλίμακας Υ</translation>
+        </message>
+        <message>
+            <source>Retry save</source>
+            <translation>Επανάληψη αποθήκευσης</translation>
+        </message>
+        <message>
+            <source>Save a versioned session with broadband, live processed traces and acquisition metadata for offline analysis.</source>
+            <translation>Αποθηκεύει ευρεία ζώνη, ίχνη επεξεργασμένα σε πραγματικό χρόνο και μεταδεδομένα σε συνεδρία για ανάλυση εκτός σύνδεσης.</translation>
+        </message>
+        <message>
+            <source>Save failed · samples retained</source>
+            <translation>Αποτυχία αποθήκευσης · τα δείγματα διατηρήθηκαν</translation>
+        </message>
+        <message>
+            <source>Save processed contact traces as CSV with accompanying metadata.</source>
+            <translation>Αποθηκεύει τα επεξεργασμένα ίχνη σε CSV με συνοδευτικά μεταδεδομένα.</translation>
+        </message>
+        <message>
+            <source>Save recording</source>
+            <translation>Καταγραφή</translation>
+        </message>
+        <message>
+            <source>Save to</source>
+            <translation>Φάκελος αποθήκευσης</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Αποθηκεύτηκε</translation>
+        </message>
+        <message>
+            <source>Saving recording…</source>
+            <translation>Αποθήκευση καταγραφής…</translation>
+        </message>
+        <message>
+            <source>Saving…</source>
+            <translation>Αποθήκευση…</translation>
+        </message>
+        <message>
+            <source>Scope disconnected</source>
+            <translation>Η εξωκυττάρια λήψη αποσυνδέθηκε</translation>
+        </message>
+        <message>
+            <source>Session already exists. Choose a new filename.</source>
+            <translation>Η συνεδρία υπάρχει ήδη. Επιλέξτε άλλο όνομα.</translation>
+        </message>
+        <message>
+            <source>Session failed · see details</source>
+            <translation>Αποτυχία συνεδρίας · δείτε λεπτομέρειες</translation>
+        </message>
+        <message>
+            <source>Set how quickly waveform amplitude falls with distance. A larger exponent makes distant contacts weaker.</source>
+            <translation>Ρυθμίστε την εξασθένηση με την απόσταση. Μεγαλύτερος εκθέτης μειώνει περισσότερο το σήμα στις μακρινές επαφές.</translation>
+        </message>
+        <message>
+            <source>Set how quickly waveform amplitude falls with distance. A larger exponent makes distant contacts weaker. Press Enter to apply.</source>
+            <translation>Ρυθμίστε την εξασθένηση με την απόσταση. Μεγαλύτερος εκθέτης μειώνει περισσότερο το σήμα στις μακρινές επαφές. Πατήστε Enter για εφαρμογή.</translation>
+        </message>
+        <message>
+            <source>Set the fixed negative voltage in µV used to detect downward crossings on the processed traces.</source>
+            <translation>Ορίστε το σταθερό αρνητικό κατώφλι σε µV. Η ανίχνευση εντοπίζει καθοδικές διελεύσεις στο επεξεργασμένο ίχνος.</translation>
+        </message>
+        <message>
+            <source>Set the peak amplitude of simulated 50 Hz interference, in µV.</source>
+            <translation>Ρυθμίστε το πλάτος κορυφής της προσομοιωμένης παρεμβολής 50 Hz, σε µV.</translation>
+        </message>
+        <message>
+            <source>Set the peak amplitude of simulated 50 Hz interference, in µV. Press Enter to apply.</source>
+            <translation>Ρυθμίστε το πλάτος κορυφής της προσομοιωμένης παρεμβολής 50 Hz, σε µV. Πατήστε Enter για εφαρμογή.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of independent noise on each contact, in µV.</source>
+            <translation>Ρυθμίστε την τυπική απόκλιση του ανεξάρτητου θορύβου κάθε επαφής, σε µV.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of independent noise on each contact, in µV. Press Enter to apply.</source>
+            <translation>Ρυθμίστε την τυπική απόκλιση του ανεξάρτητου θορύβου κάθε επαφής, σε µV. Πατήστε Enter για εφαρμογή.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of noise added equally to all contacts, in µV.</source>
+            <translation>Ρυθμίστε την τυπική απόκλιση του ίδιου θορύβου που προστίθεται σε όλες τις επαφές, σε µV.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of noise added equally to all contacts, in µV. Press Enter to apply.</source>
+            <translation>Ρυθμίστε την τυπική απόκλιση του ίδιου θορύβου που προστίθεται σε όλες τις επαφές, σε µV. Πατήστε Enter για εφαρμογή.</translation>
+        </message>
+        <message>
+            <source>Set your own lower and upper cutoff frequencies.</source>
+            <translation>Ορίστε τις κάτω και άνω συχνότητες αποκοπής.</translation>
+        </message>
+        <message>
+            <source>Settling: %1 model ms</source>
+            <translation>Σταθεροποίηση: %1 ms μοντέλου</translation>
+        </message>
+        <message>
+            <source>Shared (µV RMS)</source>
+            <translation>Κοινός (µV RMS)</translation>
+        </message>
+        <message>
+            <source>Shared noise</source>
+            <translation>Κοινός θόρυβος</translation>
+        </message>
+        <message>
+            <source>Shared noise in µV RMS</source>
+            <translation>Κοινός θόρυβος σε µV RMS</translation>
+        </message>
+        <message>
+            <source>Show accepted threshold crossings as ticks on their individual processed contacts.</source>
+            <translation>Σημειώνει τις αποδεκτές διελεύσεις κατωφλίου στο επεξεργασμένο ίχνος κάθε επαφής.</translation>
+        </message>
+        <message>
+            <source>Show contact voltages before referencing and filtering.</source>
+            <translation>Εμφανίζει τα δυναμικά επαφών πριν από την αναφορά και το φιλτράρισμα.</translation>
+        </message>
+        <message>
+            <source>Show grouped crossings across contacts. A single source spike can produce multiple detections.</source>
+            <translation>Εμφανίζει ομαδοποιημένες διελεύσεις μεταξύ επαφών. Μία αιχμή πηγής μπορεί να ανιχνευτεί σε πολλές επαφές.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E1 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Εμφανίζει ή αποκρύπτει την επαφή E1. Καταγράφονται και οι τέσσερις επαφές.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E2 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Εμφανίζει ή αποκρύπτει την επαφή E2. Καταγράφονται και οι τέσσερις επαφές.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E3 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Εμφανίζει ή αποκρύπτει την επαφή E3. Καταγράφονται και οι τέσσερις επαφές.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E4 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Εμφανίζει ή αποκρύπτει την επαφή E4. Καταγράφονται και οι τέσσερις επαφές.</translation>
+        </message>
+        <message>
+            <source>Show the fixed negative threshold in µV on the processed traces.</source>
+            <translation>Εμφανίζει το σταθερό αρνητικό κατώφλι σε µV στα επεξεργασμένα ίχνη.</translation>
+        </message>
+        <message>
+            <source>Show the source soma membrane voltage in mV. Contact voltages use µV.</source>
+            <translation>Εμφανίζει το δυναμικό μεμβράνης του σώματος σε mV. Τα δυναμικά επαφών είναι σε µV.</translation>
+        </message>
+        <message>
+            <source>Show the source stimulus percentage on its own axis.</source>
+            <translation>Εμφανίζει το ερέθισμα της πηγής σε ποσοστό στον δικό του άξονα.</translation>
+        </message>
+        <message>
+            <source>Show the voltages after the current Scope reference and filter settings.</source>
+            <translation>Εμφανίζει τα δυναμικά μετά την εφαρμογή της τρέχουσας αναφοράς και του φίλτρου.</translation>
+        </message>
+        <message>
+            <source>Signal Mode</source>
+            <translation>Μοντέλο σήματος</translation>
+        </message>
+        <message>
+            <source>Slow components</source>
+            <translation>Αργές συνιστώσες</translation>
+        </message>
+        <message>
+            <source>Soma Vm</source>
+            <translation>Vm σώματος</translation>
+        </message>
+        <message>
+            <source>Soma Vm (mV)</source>
+            <translation>Vm σώματος (mV)</translation>
+        </message>
+        <message>
+            <source>Spatial fall-off</source>
+            <translation>Χωρική εξασθένηση</translation>
+        </message>
+        <message>
+            <source>Spatial falloff (γ)</source>
+            <translation>Χωρική εξασθένηση (γ)</translation>
+        </message>
+        <message>
+            <source>Spatial falloff exponent</source>
+            <translation>Εκθέτης χωρικής εξασθένησης</translation>
+        </message>
+        <message>
+            <source>Spike detection</source>
+            <translation>Ανίχνευση αιχμών</translation>
+        </message>
+        <message>
+            <source>Spikeling broadband session</source>
+            <translation>Συνεδρία ευρείας ζώνης Σπάικλινγκ</translation>
+        </message>
+        <message>
+            <source>Staged CSV contains a malformed sample row.</source>
+            <translation>Το προσωρινό CSV περιέχει γραμμή δείγματος με μη έγκυρη μορφή.</translation>
+        </message>
+        <message>
+            <source>Staged recording failed validation.</source>
+            <translation>Απέτυχε η επικύρωση της προσωρινής καταγραφής.</translation>
+        </message>
+        <message>
+            <source>Stalled</source>
+            <translation>Διακοπή ροής</translation>
+        </message>
+        <message>
+            <source>Start a recording in the selected format. Connect the Scope and start its source first.</source>
+            <translation>Ξεκινά καταγραφή στην επιλεγμένη μορφή. Ενεργοποιήστε πρώτα την πηγή και τη λήψη.</translation>
+        </message>
+        <message>
+            <source>Start acquisition</source>
+            <translation>Έναρξη λήψης</translation>
+        </message>
+        <message>
+            <source>Start acquisition from the selected live source.</source>
+            <translation>Ξεκινά τη λήψη από την επιλεγμένη πηγή.</translation>
+        </message>
+        <message>
+            <source>Start or stop acquisition from the selected live source. Stopping finalises any active recording.</source>
+            <translation>Εκκινεί ή σταματά τη λήψη από την επιλεγμένη πηγή. Η διακοπή ολοκληρώνει την ενεργή καταγραφή.</translation>
+        </message>
+        <message>
+            <source>Stimulus</source>
+            <translation>Ερέθισμα</translation>
+        </message>
+        <message>
+            <source>Stimulus (%)</source>
+            <translation>Ερέθισμα (%)</translation>
+        </message>
+        <message>
+            <source>Stop acquisition</source>
+            <translation>Διακοπή λήψης</translation>
+        </message>
+        <message>
+            <source>Stop acquisition and finalise any active recording.</source>
+            <translation>Διακόπτει τη λήψη και ολοκληρώνει την καταγραφή σε εξέλιξη.</translation>
+        </message>
+        <message>
+            <source>Stop collecting samples and finalise the recording.</source>
+            <translation>Διακόπτει τη συλλογή δειγμάτων και ολοκληρώνει την καταγραφή.</translation>
+        </message>
+        <message>
+            <source>Stop recording</source>
+            <translation>Διακοπή καταγραφής</translation>
+        </message>
+        <message>
+            <source>Stopped · no samples recorded</source>
+            <translation>Η καταγραφή σταμάτησε · χωρίς δείγματα</translation>
+        </message>
+        <message>
+            <source>Storage could not keep up (writer queue full)</source>
+            <translation>Η αποθήκευση δεν πρόλαβε τον ρυθμό λήψης (γεμάτη ουρά εγγραφής)</translation>
+        </message>
+        <message>
+            <source>Subtract the four-contact mean from each trace. This can remove shared noise and shared neural signal.</source>
+            <translation>Αφαιρεί από κάθε ίχνος τον μέσο όρο των τεσσάρων επαφών. Μπορεί να μειώσει τον κοινό θόρυβο και μέρος του κοινού νευρωνικού σήματος.</translation>
+        </message>
+        <message>
+            <source>Template</source>
+            <translation>Πρότυπη κυματομορφή</translation>
+        </message>
+        <message>
+            <source>Tetrode Geometry</source>
+            <translation>Γεωμετρία τετροδίου</translation>
+        </message>
+        <message>
+            <source>The simulated amplitude at each contact depends on its distance from each source.</source>
+            <translation>Το προσομοιωμένο πλάτος σε κάθε επαφή εξαρτάται από την απόστασή της από κάθε πηγή.</translation>
+        </message>
+        <message>
+            <source>Threshold</source>
+            <translation>Κατώφλι</translation>
+        </message>
+        <message>
+            <source>Threshold (µV)</source>
+            <translation>Κατώφλι (µV)</translation>
+        </message>
+        <message>
+            <source>Turn off bandpass filtering. Referencing still applies when enabled.</source>
+            <translation>Απενεργοποιεί το ζωνοπερατό φίλτρο. Η αναφορά εξακολουθεί να εφαρμόζεται αν είναι ενεργή.</translation>
+        </message>
+        <message>
+            <source>Unequal pickup</source>
+            <translation>Φθίνουσα παρεμβολή</translation>
+        </message>
+        <message>
+            <source>Use live samples from a board connected through the Neuron Interface.</source>
+            <translation>Λαμβάνει δείγματα από την πλακέτα που είναι συνδεδεμένη στο περιβάλλον νευρώνα.</translation>
+        </message>
+        <message>
+            <source>Use live samples from the running Neuron Emulator.</source>
+            <translation>Λαμβάνει δείγματα από τον εξομοιωτή νευρώνα που εκτελείται.</translation>
+        </message>
+        <message>
+            <source>Use the negative rate of change of smoothed source voltage as a waveform proxy around a spike.</source>
+            <translation>Προσεγγίζει την κυματομορφή γύρω από την αιχμή με το αρνητικό της παραγώγου του εξομαλυμένου δυναμικού πηγής.</translation>
+        </message>
+        <message>
+            <source>View simulated extracellular signals at four tetrode contacts from a live source.</source>
+            <translation>Εμφανίζει προσομοιωμένα εξωκυττάρια σήματα σε τέσσερις επαφές από ζωντανή πηγή.</translation>
+        </message>
+        <message>
+            <source>Wait for the recording to finish saving.</source>
+            <translation>Περιμένετε να ολοκληρωθεί η αποθήκευση.</translation>
+        </message>
+        <message>
+            <source>Waiting</source>
+            <translation>Αναμονή</translation>
+        </message>
+        <message>
+            <source>Waveform mode</source>
+            <translation>Μοντέλο κυματομορφής</translation>
+        </message>
+        <message>
+            <source>Wider spike band</source>
+            <translation>Ευρύτερη ζώνη αιχμών</translation>
+        </message>
+        <message>
+            <source>{parameter} override</source>
+            <translation>Χειροκίνητη ρύθμιση · {parameter}</translation>
+        </message>
+    </context>
+    <context>
+        <name>Tetrode</name>
+        <message>
+            <source>Aux Neuron {n} ↔ Contacts</source>
+            <translation>Βοηθητικός νευρώνας {n} ↔ επαφές</translation>
+        </message>
+        <message>
+            <source>Auxiliary Neuron 1</source>
+            <translation>Βοηθητικός νευρώνας 1</translation>
+        </message>
+        <message>
+            <source>Auxiliary Neuron 2</source>
+            <translation>Βοηθητικός νευρώνας 2</translation>
+        </message>
+        <message>
+            <source>Auxiliary Neuron {n}</source>
+            <translation>Βοηθητικός νευρώνας {n}</translation>
+        </message>
+        <message>
+            <source>Center on Electrode</source>
+            <translation>Κεντράρισμα στο ηλεκτρόδιο</translation>
+        </message>
+        <message>
+            <source>Centre the view on the electrode.</source>
+            <translation>Κεντράρει την προβολή στο ηλεκτρόδιο.</translation>
+        </message>
+        <message>
+            <source>Close tetrode geometry</source>
+            <translation>Κλείσιμο γεωμετρίας τετροδίου</translation>
+        </message>
+        <message>
+            <source>Close the geometry window. Geometry edits are applied as you make them.</source>
+            <translation>Κλείνει τη γεωμετρία. Οι αλλαγές εφαρμόζονται αμέσως.</translation>
+        </message>
+        <message>
+            <source>Contact spacing</source>
+            <translation>Απόσταση επαφών</translation>
+        </message>
+        <message>
+            <source>Contact spacing={spacing:.1f} µm</source>
+            <translation>Απόσταση επαφών: {spacing:.1f} µm</translation>
+        </message>
+        <message>
+            <source>Drag a source or the electrode to move it. Middle-drag to pan and scroll to zoom.</source>
+            <translation>Σύρετε την πηγή ή το ηλεκτρόδιο για μετακίνηση. Σύρετε με το μεσαίο πλήκτρο για μετατόπιση της προβολής και χρησιμοποιήστε τη ροδέλα για μεγέθυνση.</translation>
+        </message>
+        <message>
+            <source>Electrode</source>
+            <translation>Ηλεκτρόδιο</translation>
+        </message>
+        <message>
+            <source>Extracellular Geometry view</source>
+            <translation>Γεωμετρία τετροδίου</translation>
+        </message>
+        <message>
+            <source>Grid Size</source>
+            <translation>Βήμα πλέγματος</translation>
+        </message>
+        <message>
+            <source>Grid off</source>
+            <translation>Πλέγμα απενεργοποιημένο</translation>
+        </message>
+        <message>
+            <source>Grid spacing: %1 µm</source>
+            <translation>Βήμα πλέγματος: %1 µm</translation>
+        </message>
+        <message>
+            <source>Main Neuron</source>
+            <translation>Κύριος νευρώνας</translation>
+        </message>
+        <message>
+            <source>Main Neuron ↔ Contacts</source>
+            <translation>Κύριος νευρώνας ↔ επαφές</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Καμία</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Επαναφορά</translation>
+        </message>
+        <message>
+            <source>Restore the default geometry and reset the zoom.</source>
+            <translation>Επαναφέρει την προεπιλεγμένη γεωμετρία και μεγέθυνση.</translation>
+        </message>
+        <message>
+            <source>Rotate the tetrode about its X axis in degrees. This changes the contact positions.</source>
+            <translation>Περιστρέφει το τετρόδιο γύρω από τον άξονα X, σε μοίρες. Οι θέσεις των επαφών αλλάζουν.</translation>
+        </message>
+        <message>
+            <source>Rotate the tetrode about its Y axis in degrees. This changes the contact positions.</source>
+            <translation>Περιστρέφει το τετρόδιο γύρω από τον άξονα Y, σε μοίρες. Οι θέσεις των επαφών αλλάζουν.</translation>
+        </message>
+        <message>
+            <source>Rotate the tetrode about its Z axis in degrees. This changes the contact positions.</source>
+            <translation>Περιστρέφει το τετρόδιο γύρω από τον άξονα Z, σε μοίρες. Οι θέσεις των επαφών αλλάζουν.</translation>
+        </message>
+        <message>
+            <source>Rotation</source>
+            <translation>Περιστροφή</translation>
+        </message>
+        <message>
+            <source>Selected: {name}</source>
+            <translation>Επιλογή: {name}</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 1’s X position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη X του βοηθητικού νευρώνα 1, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 1’s Y position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη Y του βοηθητικού νευρώνα 1, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 1’s depth in µm.</source>
+            <translation>Ρυθμίζει το βάθος του βοηθητικού νευρώνα 1, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 2’s X position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη X του βοηθητικού νευρώνα 2, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 2’s Y position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη Y του βοηθητικού νευρώνα 2, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 2’s depth in µm.</source>
+            <translation>Ρυθμίζει το βάθος του βοηθητικού νευρώνα 2, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set grid spacing in µm. Zero turns off the grid and snapping.</source>
+            <translation>Βήμα πλέγματος σε µm. Το μηδέν απενεργοποιεί πλέγμα και ευθυγράμμιση.</translation>
+        </message>
+        <message>
+            <source>Set the distance between neighbouring tetrode contacts in µm.</source>
+            <translation>Ρυθμίζει σε µm την απόσταση μεταξύ γειτονικών επαφών του τετροδίου.</translation>
+        </message>
+        <message>
+            <source>Set the electrode centre’s X position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη X του κέντρου του ηλεκτροδίου, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set the electrode centre’s Y position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη Y του κέντρου του ηλεκτροδίου, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set the electrode centre’s depth in µm.</source>
+            <translation>Ρυθμίζει το βάθος του κέντρου του ηλεκτροδίου, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set the main neuron’s X position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη X του κύριου νευρώνα, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set the main neuron’s Y position in µm.</source>
+            <translation>Ρυθμίζει τη συντεταγμένη Y του κύριου νευρώνα, σε µm.</translation>
+        </message>
+        <message>
+            <source>Set the main neuron’s depth in µm.</source>
+            <translation>Ρυθμίζει το βάθος του κύριου νευρώνα, σε µm.</translation>
+        </message>
+        <message>
+            <source>Show Distance Lines</source>
+            <translation>Εμφάνιση γραμμών απόστασης</translation>
+        </message>
+        <message>
+            <source>Show Labels</source>
+            <translation>Εμφάνιση ονομάτων</translation>
+        </message>
+        <message>
+            <source>Show or hide lines between each neuron source and each contact.</source>
+            <translation>Εμφανίζει ή αποκρύπτει τις γραμμές μεταξύ κάθε νευρωνικής πηγής και κάθε επαφής.</translation>
+        </message>
+        <message>
+            <source>Show or hide the names drawn beside the neuron sources and the tetrode.</source>
+            <translation>Εμφανίζει ή αποκρύπτει τα ονόματα των νευρωνικών πηγών και του τετροδίου.</translation>
+        </message>
+        <message>
+            <source>Snap each source and the electrode centre to the nearest grid point in the X–Y plane.</source>
+            <translation>Ευθυγραμμίζει κάθε πηγή και το κέντρο του ηλεκτροδίου στο πλησιέστερο σημείο πλέγματος στο επίπεδο X–Y.</translation>
+        </message>
+        <message>
+            <source>Snap to Grid</source>
+            <translation>Ευθυγράμμιση στο πλέγμα</translation>
+        </message>
+        <message>
+            <source>Tetrode</source>
+            <translation>Τετρόδιο</translation>
+        </message>
+        <message>
+            <source>View Options</source>
+            <translation>Επιλογές προβολής</translation>
+        </message>
+        <message>
+            <source>Zoom: {value:.0f}%</source>
+            <translation>Μεγέθυνση: {value:.0f}%</translation>
+        </message>
+    </context>
+<context>
+    <name>ExtracellularRecording</name>
+    <message>
+        <source>50 Hz</source>
+        <translation>50 Hz</translation>
+    </message>
+    <message>
+        <source>60 Hz</source>
+        <translation>60 Hz</translation>
+    </message>
+    <message>
+        <source>A RMS (µV)</source>
+        <translation>RMS Α (µV)</translation>
+    </message>
+    <message>
+        <source>A and B are analyses of the same recording. Run B and save it as baseline A, then change one setting and rerun B. Dashed traces show A; solid traces show B. Matching counts describe temporal agreement, not spike identity.</source>
+        <translation>Οι Α και Β αναλύουν την ίδια καταγραφή. Εκτέλεσε τη Β και αποθήκευσέ τη ως αναφορά Α. Άλλαξε μία ρύθμιση και εκτέλεσε ξανά τη Β. Η Α εμφανίζεται με διακεκομμένες γραμμές και η Β με συνεχείς. Οι αντιστοιχίσεις δείχνουν χρονική συμφωνία χωρίς να ταυτοποιούν δυναμικά ενέργειας.</translation>
+    </message>
+    <message>
+        <source>A mean p-p (µV)</source>
+        <translation>Κορυφή προς κορυφή μέσης Α (µV)</translation>
+    </message>
+    <message>
+        <source>A threshold crossing is not proof of a spike. Refractory and grouping windows affect whether two waveform lobes form one event or two.</source>
+        <translation>Μία διέλευση κατωφλίου δεν αρκεί για να τεκμηριώσει δυναμικό ενέργειας. Το ανερέθιστο διάστημα και το παράθυρο ομαδοποίησης επηρεάζουν αν δύο λοβοί μετρώνται ως ένα ή δύο συμβάντα.</translation>
+    </message>
+    <message>
+        <source>All remaining</source>
+        <translation>Όλες οι υπόλοιπες ομάδες</translation>
+    </message>
+    <message>
+        <source>B RMS (µV)</source>
+        <translation>RMS Β (µV)</translation>
+    </message>
+    <message>
+        <source>B mean p-p (µV)</source>
+        <translation>Κορυφή προς κορυφή μέσης Β (µV)</translation>
+    </message>
+    <message>
+        <source>Back to Recording</source>
+        <translation>Επιστροφή στην Καταγραφή</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>Και οι δύο</translation>
+    </message>
+    <message>
+        <source>Causal bandpass</source>
+        <translation>Αιτιατό ζωνοπερατό φίλτρο</translation>
+    </message>
+    <message>
+        <source>Choose a saved signal and sample interval to preview.</source>
+        <translation>Επίλεξε αποθηκευμένο σήμα και διάστημα δειγμάτων για προεπισκόπηση.</translation>
+    </message>
+    <message>
+        <source>Choose a saved signal for preview and CSV export. Offline recipes start from saved broadband.</source>
+        <translation>Επίλεξε σήμα για προεπισκόπηση και εξαγωγή CSV. Η ανάλυση εκτός σύνδεσης ξεκινά από το αποθηκευμένο σήμα ευρείας ζώνης.</translation>
+    </message>
+    <message>
+        <source>Choose downward, upward or both kinds of threshold crossing.</source>
+        <translation>Επίλεξε καθοδικές ή ανοδικές διελεύσεις κατωφλίου, ή και τις δύο.</translation>
+    </message>
+    <message>
+        <source>Choose how to transform the saved broadband, then run B. CAR subtracts the selected contacts’ mean from all four contacts. It removes shared neuronal signal as well as shared noise; identical contacts become zero.</source>
+        <translation>Ρύθμισε την επεξεργασία ευρείας ζώνης και εκτέλεσε τη Β. Η CAR αφαιρεί τον μέσο όρο των επιλεγμένων επαφών από τα τέσσερα σήματα. Αφαιρεί κοινό νευρωνικό σήμα και κοινό θόρυβο. Πανομοιότυπα σήματα μηδενίζονται.</translation>
+    </message>
+    <message>
+        <source>Choose one contact for the recipe B spectrum and the baseline A spectrum when available.</source>
+        <translation>Επίλεξε επαφή για το φάσμα της Β και της αναφοράς Α, αν είναι διαθέσιμη.</translation>
+    </message>
+    <message>
+        <source>Choose the first numbered detection group to include when extracting waveforms.</source>
+        <translation>Επίλεξε τον αριθμό της πρώτης ομάδας για εξαγωγή κυματομορφών.</translation>
+    </message>
+    <message>
+        <source>Choose whether to reveal inferred source launches or native emulator events when available.</source>
+        <translation>Εμφάνισε τις εκτιμώμενες εκκινήσεις κυματομορφής ή τα εγγενή συμβάντα του εξομοιωτή, αν υπάρχουν.</translation>
+    </message>
+    <message>
+        <source>Common average (CAR)</source>
+        <translation>Κοινός μέσος όρος (CAR)</translation>
+    </message>
+    <message>
+        <source>Compare completed recipe B with a pinned baseline A or available source-event markers.</source>
+        <translation>Σύγκρινε το αποτέλεσμα Β με την αποθηκευμένη αναφορά Α ή τους διαθέσιμους δείκτες της πηγής.</translation>
+    </message>
+    <message>
+        <source>Compare the same settled samples. Dashed A, solid B. Turn bandpass off to examine mains pickup.</source>
+        <translation>Σύγκρινε τα ίδια σταθεροποιημένα δείγματα. Α διακεκομμένη, Β συνεχής. Απενεργοποίησε το ζωνοπερατό φίλτρο για έλεγχο παρεμβολών δικτύου.</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Σύγκριση</translation>
+    </message>
+    <message>
+        <source>Contact</source>
+        <translation>Επαφή</translation>
+    </message>
+    <message>
+        <source>Contacts in average</source>
+        <translation>Επαφές για τον μέσο όρο</translation>
+    </message>
+    <message>
+        <source>Detection</source>
+        <translation>Ανίχνευση</translation>
+    </message>
+    <message>
+        <source>Detection contacts</source>
+        <translation>Επαφές ανίχνευσης</translation>
+    </message>
+    <message>
+        <source>E1</source>
+        <translation>E1</translation>
+    </message>
+    <message>
+        <source>E2</source>
+        <translation>E2</translation>
+    </message>
+    <message>
+        <source>E3</source>
+        <translation>E3</translation>
+    </message>
+    <message>
+        <source>E4</source>
+        <translation>E4</translation>
+    </message>
+    <message>
+        <source>Enter a voltage in µV: negative for downward crossings, positive for upward, and a positive magnitude for both.</source>
+        <translation>Εισαγάγετε τάση σε µV: αρνητική για καθοδικές, θετική για ανοδικές και απόλυτη τιμή για τις δύο κατευθύνσεις.</translation>
+    </message>
+    <message>
+        <source>Enter at least two samples from one settled, uninterrupted block to measure baseline noise.</source>
+        <translation>Επίλεξε τουλάχιστον δύο δείγματα από ενιαίο σταθεροποιημένο τμήμα για μέτρηση θορύβου υποβάθρου.</translation>
+    </message>
+    <message>
+        <source>Enter how many accepted samples to include from the starting index. Changing the interval clears A and B.</source>
+        <translation>Εισαγάγετε το πλήθος αποδεκτών δειγμάτων από τον δείκτη έναρξης. Η αλλαγή διαστήματος διαγράφει τα Α και Β.</translation>
+    </message>
+    <message>
+        <source>Enter the first accepted sample index of a quiet interval within the analysed region.</source>
+        <translation>Εισαγάγετε τον δείκτη του πρώτου αποδεκτού δείγματος σε ήρεμο τμήμα της αναλυόμενης περιοχής.</translation>
+    </message>
+    <message>
+        <source>Enter the first accepted sample index. Changing the interval clears the completed A and B results.</source>
+        <translation>Εισαγάγετε τον δείκτη του πρώτου αποδεκτού δείγματος. Η αλλαγή διαστήματος διαγράφει τα αποτελέσματα Α και Β.</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Εξαγωγή CSV…</translation>
+    </message>
+    <message>
+        <source>Export analysis…</source>
+        <translation>Εξαγωγή ανάλυσης…</translation>
+    </message>
+    <message>
+        <source>Export the chosen stage and sample interval from a versioned session as CSV.</source>
+        <translation>Εξαγωγή του επιλεγμένου σήματος και διαστήματος σε CSV από συνεδρία με έκδοση μορφότυπου.</translation>
+    </message>
+    <message>
+        <source>Export the completed recipes, events and analysis details. Refresh agreement after changing the matching tolerance.</source>
+        <translation>Εξαγωγή των εκτελεσμένων ρυθμίσεων, των συμβάντων και των λεπτομερειών. Ενημέρωσε τη συμφωνία μετά από αλλαγή της ανοχής.</translation>
+    </message>
+    <message>
+        <source>Extracellular Data Analysis</source>
+        <translation>Ανάλυση εξωκυττάριων δεδομένων</translation>
+    </message>
+    <message>
+        <source>Filter signals to the chosen band. Detection skips filter warm-up samples after a reset.</source>
+        <translation>Φιλτράρισμα στην επιλεγμένη ζώνη. Μετά από επαναφορά, η ανίχνευση παραλείπει τα δείγματα σταθεροποίησης του φίλτρου.</translation>
+    </message>
+    <message>
+        <source>First group</source>
+        <translation>Πρώτη ομάδα</translation>
+    </message>
+    <message>
+        <source>Group count</source>
+        <translation>Πλήθος ομάδων</translation>
+    </message>
+    <message>
+        <source>Grouping (ms)</source>
+        <translation>Ομαδοποίηση (ms)</translation>
+    </message>
+    <message>
+        <source>High (Hz)</source>
+        <translation>Άνω (Hz)</translation>
+    </message>
+    <message>
+        <source>Include contact E1 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Συμπερίληψη της E1 στον μέσο όρο που η CAR αφαιρεί από τις τέσσερις καταγραφές.</translation>
+    </message>
+    <message>
+        <source>Include contact E1 when finding crossings and grouping detection events.</source>
+        <translation>Συμπερίληψη της E1 στον εντοπισμό διελεύσεων και στην ομαδοποίηση συμβάντων.</translation>
+    </message>
+    <message>
+        <source>Include contact E2 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Συμπερίληψη της E2 στον μέσο όρο που η CAR αφαιρεί από τις τέσσερις καταγραφές.</translation>
+    </message>
+    <message>
+        <source>Include contact E2 when finding crossings and grouping detection events.</source>
+        <translation>Συμπερίληψη της E2 στον εντοπισμό διελεύσεων και στην ομαδοποίηση συμβάντων.</translation>
+    </message>
+    <message>
+        <source>Include contact E3 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Συμπερίληψη της E3 στον μέσο όρο που η CAR αφαιρεί από τις τέσσερις καταγραφές.</translation>
+    </message>
+    <message>
+        <source>Include contact E3 when finding crossings and grouping detection events.</source>
+        <translation>Συμπερίληψη της E3 στον εντοπισμό διελεύσεων και στην ομαδοποίηση συμβάντων.</translation>
+    </message>
+    <message>
+        <source>Include contact E4 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Συμπερίληψη της E4 στον μέσο όρο που η CAR αφαιρεί από τις τέσσερις καταγραφές.</translation>
+    </message>
+    <message>
+        <source>Include contact E4 when finding crossings and grouping detection events.</source>
+        <translation>Συμπερίληψη της E4 στον εντοπισμό διελεύσεων και στην ομαδοποίηση συμβάντων.</translation>
+    </message>
+    <message>
+        <source>Individual overlays</source>
+        <translation>Επικάλυψη μεμονωμένων ιχνών</translation>
+    </message>
+    <message>
+        <source>Inspect contact voltage in µV. Time zero is the grouped detection anchor.</source>
+        <translation>Εξέτασε την τάση επαφής σε µV. Ο χρόνος μηδέν αντιστοιχεί στην πρώτη διέλευση της ομάδας.</translation>
+    </message>
+    <message>
+        <source>Inspect how the completed recipe B distributes signal power across frequencies for one contact.</source>
+        <translation>Εξέτασε την κατανομή της ισχύος ανά συχνότητα για μια επαφή στο αποτέλεσμα Β.</translation>
+    </message>
+    <message>
+        <source>Inspect measurements for the completed analysis and selected quiet baseline interval.</source>
+        <translation>Δες τις μετρήσεις της ολοκληρωμένης ανάλυσης και του ήρεμου διαστήματος αναφοράς.</translation>
+    </message>
+    <message>
+        <source>Inspect power spectral density in µV²/Hz against frequency in Hz.</source>
+        <translation>Εξέτασε τη φασματική πυκνότητα ισχύος σε µV²/Hz ως συνάρτηση της συχνότητας σε Hz.</translation>
+    </message>
+    <message>
+        <source>Inspect recipe B traces and detections on the shared model-time axis.</source>
+        <translation>Εξέτασε τα ίχνη και τις ανιχνεύσεις της Β στον κοινό άξονα χρόνου του μοντέλου.</translation>
+    </message>
+    <message>
+        <source>Inspect short windows around grouped detections. Zero marks the first crossing in a group. The mean includes every valid selected window; overlays show a limited sample. These waveforms have not been sorted into neurons.</source>
+        <translation>Εξέτασε σύντομα παράθυρα γύρω από ομαδοποιημένες ανιχνεύσεις. Το μηδέν δείχνει την πρώτη διέλευση. Ο μέσος όρος περιλαμβάνει όλα τα έγκυρα επιλεγμένα παράθυρα και μόνο μερικά προβάλλονται σε επικάλυψη. Οι κυματομορφές δεν έχουν αποδοθεί σε επιμέρους νευρώνες.</translation>
+    </message>
+    <message>
+        <source>Inspect the loaded recording’s acquisition settings, schema and source details.</source>
+        <translation>Δες τις ρυθμίσεις λήψης, τον μορφότυπο και την πηγή της καταγραφής.</translation>
+    </message>
+    <message>
+        <source>Inspect the saved contact voltages in µV against model time in milliseconds.</source>
+        <translation>Εξέτασε τις αποθηκευμένες τάσεις σε µV ως προς τον χρόνο του μοντέλου σε χιλιοστά του δευτερολέπτου.</translation>
+    </message>
+    <message>
+        <source>Inspect voltage snippets aligned to detections and update their selection in recipe B.</source>
+        <translation>Εξέτασε αποσπάσματα τάσης ευθυγραμμισμένα στις ανιχνεύσεις και ενημέρωσε την επιλογή τους στη Β.</translation>
+    </message>
+    <message>
+        <source>Limit how many detection groups to include. Leave blank to include all remaining groups.</source>
+        <translation>Περιόρισε το πλήθος ομάδων. Άφησε κενό για όλες τις υπόλοιπες.</translation>
+    </message>
+    <message>
+        <source>Limit the number of individual waveforms shown. The mean uses all valid selected groups.</source>
+        <translation>Περιόρισε τις εμφανιζόμενες μεμονωμένες κυματομορφές. Ο μέσος όρος χρησιμοποιεί όλες τις έγκυρες επιλεγμένες ομάδες.</translation>
+    </message>
+    <message>
+        <source>Load a non-empty broadband session and choose a sample interval on the Recording page to run recipe B.</source>
+        <translation>Φόρτωσε συνεδρία ευρείας ζώνης με δεδομένα και επίλεξε διάστημα στην Καταγραφή για να εκτελέσεις τη Β.</translation>
+    </message>
+    <message>
+        <source>Load extracellular recording…</source>
+        <translation>Φόρτωση εξωκυττάριας καταγραφής…</translation>
+    </message>
+    <message>
+        <source>Low (Hz)</source>
+        <translation>Κάτω (Hz)</translation>
+    </message>
+    <message>
+        <source>Mains notch</source>
+        <translation>Απόρριψη συχνότητας δικτύου</translation>
+    </message>
+    <message>
+        <source>Match tolerance (ms)</source>
+        <translation>Ανοχή αντιστοίχισης (ms)</translation>
+    </message>
+    <message>
+        <source>Metadata…</source>
+        <translation>Μεταδεδομένα…</translation>
+    </message>
+    <message>
+        <source>Negative</source>
+        <translation>Αρνητική</translation>
+    </message>
+    <message>
+        <source>Negative threshold (µV)</source>
+        <translation>Αρνητικό κατώφλι (µV)</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Καμία</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Ανενεργό</translation>
+    </message>
+    <message>
+        <source>Open a recording and inspect its saved signals, acquisition settings and metadata.</source>
+        <translation>Άνοιξε καταγραφή για να δεις τα σήματα, τις ρυθμίσεις λήψης και τα μεταδεδομένα.</translation>
+    </message>
+    <message>
+        <source>Open a recording to see its acquisition summary.</source>
+        <translation>Άνοιξε καταγραφή για να δεις τη σύνοψη λήψης.</translation>
+    </message>
+    <message>
+        <source>Open a session manifest or an extracellular CSV.</source>
+        <translation>Άνοιξε δηλωτικό συνεδρίας ή CSV εξωκυττάριας καταγραφής.</translation>
+    </message>
+    <message>
+        <source>Open a session manifest or an extracellular CSV. Broadband recipe analysis requires a versioned session.</source>
+        <translation>Άνοιξε δηλωτικό συνεδρίας ή CSV εξωκυττάριας καταγραφής. Η ανάλυση ευρείας ζώνης απαιτεί συνεδρία με έκδοση μορφότυπου.</translation>
+    </message>
+    <message>
+        <source>Plot every available contact for the selected saved signal and sample interval.</source>
+        <translation>Σχεδίαση όλων των διαθέσιμων επαφών για το επιλεγμένο σήμα και διάστημα.</translation>
+    </message>
+    <message>
+        <source>Polarity</source>
+        <translation>Πολικότητα</translation>
+    </message>
+    <message>
+        <source>Positive</source>
+        <translation>Θετική</translation>
+    </message>
+    <message>
+        <source>Post-event (ms)</source>
+        <translation>Μετά (ms)</translation>
+    </message>
+    <message>
+        <source>Pre-event (ms)</source>
+        <translation>Πριν (ms)</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Προεπισκόπηση</translation>
+    </message>
+    <message>
+        <source>Process the selected broadband interval, detect events and extract waveforms using the current recipe B.</source>
+        <translation>Επεξεργασία του επιλεγμένου διαστήματος ευρείας ζώνης, ανίχνευση συμβάντων και εξαγωγή κυματομορφών με τις τρέχουσες ρυθμίσεις Β.</translation>
+    </message>
+    <message>
+        <source>Processing</source>
+        <translation>Επεξεργασία</translation>
+    </message>
+    <message>
+        <source>Quiet interval start index</source>
+        <translation>Δείκτης έναρξης ήρεμου διαστήματος</translation>
+    </message>
+    <message>
+        <source>Recalculate agreement for the completed recipes or selected source events using the current tolerance.</source>
+        <translation>Επανυπολόγισε τη συμφωνία μεταξύ ολοκληρωμένων αναλύσεων ή με τα επιλεγμένα συμβάντα πηγής με την τρέχουσα ανοχή.</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Καταγραφή σε εξέλιξη</translation>
+    </message>
+    <message>
+        <source>Reduce interference near 50 or 60 Hz using a narrow filter.</source>
+        <translation>Μείωσε τις παρεμβολές γύρω από τα 50 ή 60 Hz με φίλτρο απόρριψης στενής ζώνης.</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Αναφορά</translation>
+    </message>
+    <message>
+        <source>Refractory (ms)</source>
+        <translation>Ανερέθιστο διάστημα (ms)</translation>
+    </message>
+    <message>
+        <source>Refresh agreement</source>
+        <translation>Ενημέρωση συμφωνίας</translation>
+    </message>
+    <message>
+        <source>Run B on at least 0.5 s of contiguous settled samples to display power in µV²/Hz.</source>
+        <translation>Εκτέλεσε τη Β σε τουλάχιστον 0,5 s συνεχόμενων, σταθεροποιημένων δειγμάτων για προβολή της φασματικής πυκνότητας σε µV²/Hz.</translation>
+    </message>
+    <message>
+        <source>Run B · apply current settings</source>
+        <translation>Εκτέλεση Β · εφαρμογή ρυθμίσεων</translation>
+    </message>
+    <message>
+        <source>Run recipe B again using the current settings and selected waveform windows.</source>
+        <translation>Εκτέλεσε ξανά τη Β με τις τρέχουσες ρυθμίσεις και τα επιλεγμένα παράθυρα κυματομορφής.</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Δείγματα</translation>
+    </message>
+    <message>
+        <source>Samples requested</source>
+        <translation>Ζητούμενα δείγματα</translation>
+    </message>
+    <message>
+        <source>Save completed B as baseline A</source>
+        <translation>Αποθήκευση Β ως αναφοράς Α</translation>
+    </message>
+    <message>
+        <source>Save the completed B result as baseline A for comparison with a later run.</source>
+        <translation>Αποθήκευσε το ολοκληρωμένο αποτέλεσμα Β ως αναφορά Α για σύγκριση με επόμενη εκτέλεση.</translation>
+    </message>
+    <message>
+        <source>Set how recipe B finds and groups threshold crossings across contacts.</source>
+        <translation>Ρύθμισε πώς η Β εντοπίζει και ομαδοποιεί τις διελεύσεις κατωφλίου μεταξύ επαφών.</translation>
+    </message>
+    <message>
+        <source>Set the lower frequency cutoff in Hz for recipe B.</source>
+        <translation>Ρύθμισε την κάτω συχνότητα αποκοπής της Β σε Hz.</translation>
+    </message>
+    <message>
+        <source>Set the maximum timing difference in milliseconds for matching events one to one.</source>
+        <translation>Ρύθμισε τη μέγιστη χρονική απόκλιση σε χιλιοστά του δευτερολέπτου για αντιστοίχιση ένα προς ένα.</translation>
+    </message>
+    <message>
+        <source>Set the minimum time in milliseconds between accepted crossings on the same contact.</source>
+        <translation>Ρύθμισε τον ελάχιστο χρόνο σε χιλιοστά του δευτερολέπτου μεταξύ αποδεκτών διελεύσεων στην ίδια επαφή.</translation>
+    </message>
+    <message>
+        <source>Set the reference and filters to apply to the saved broadband in recipe B.</source>
+        <translation>Ρύθμισε την αναφορά και τα φίλτρα που εφαρμόζει η Β στην αποθηκευμένη ευρεία ζώνη.</translation>
+    </message>
+    <message>
+        <source>Set the time in milliseconds after each detection. Windows must fit inside one settled block.</source>
+        <translation>Ρύθμισε τη διάρκεια μετά από κάθε ανίχνευση σε χιλιοστά του δευτερολέπτου. Το παράθυρο πρέπει να χωρά σε ενιαίο σταθεροποιημένο τμήμα.</translation>
+    </message>
+    <message>
+        <source>Set the time in milliseconds before each detection. Windows crossing a recording or warm-up boundary are excluded.</source>
+        <translation>Ρύθμισε τη διάρκεια πριν από κάθε ανίχνευση σε χιλιοστά του δευτερολέπτου. Εξαιρούνται παράθυρα που τέμνουν όριο καταγραφής ή σταθεροποίησης φίλτρου.</translation>
+    </message>
+    <message>
+        <source>Set the time window in milliseconds for grouping crossings after the first accepted crossing.</source>
+        <translation>Ρύθμισε το παράθυρο ομαδοποίησης σε χιλιοστά του δευτερολέπτου μετά την πρώτη αποδεκτή διέλευση.</translation>
+    </message>
+    <message>
+        <source>Set the upper frequency cutoff in Hz for recipe B.</source>
+        <translation>Ρύθμισε την άνω συχνότητα αποκοπής της Β σε Hz.</translation>
+    </message>
+    <message>
+        <source>Single contact</source>
+        <translation>Μία επαφή</translation>
+    </message>
+    <message>
+        <source>Source evidence</source>
+        <translation>Στοιχεία συμβάντων πηγής</translation>
+    </message>
+    <message>
+        <source>Source evidence is optional. Inferred Vm launches are proxies; native emulator events are separate evidence when saved. An unmatched detection can reflect noise, filter lobes, timing or overlapping sources.</source>
+        <translation>Τα στοιχεία της πηγής είναι προαιρετικά. Οι εκκινήσεις που εκτιμώνται από Vm είναι έμμεσοι δείκτες. Τα αποθηκευμένα εγγενή συμβάντα του εξομοιωτή αποτελούν χωριστά στοιχεία. Μια ανίχνευση χωρίς αντιστοίχιση μπορεί να οφείλεται σε θόρυβο, λοβούς του φίλτρου, χρονική απόκλιση ή επικαλυπτόμενες πηγές.</translation>
+    </message>
+    <message>
+        <source>Spectrum</source>
+        <translation>Φάσμα</translation>
+    </message>
+    <message>
+        <source>Start sample index</source>
+        <translation>Δείκτης πρώτου δείγματος</translation>
+    </message>
+    <message>
+        <source>Subtract one contact or the mean of selected contacts from each broadband trace in recipe B.</source>
+        <translation>Αφαίρεσε από κάθε ίχνος ευρείας ζώνης το σήμα μιας επαφής ή τον μέσο όρο επιλεγμένων επαφών στη Β.</translation>
+    </message>
+    <message>
+        <source>Subtract this contact from all four signals. Its own referenced signal becomes zero.</source>
+        <translation>Αφαίρεση αυτής της επαφής από τα τέσσερα σήματα. Το δικό της σήμα μετά την αφαίρεση μηδενίζεται.</translation>
+    </message>
+    <message>
+        <source>Update B waveforms</source>
+        <translation>Ενημέρωση κυματομορφών Β</translation>
+    </message>
+    <message>
+        <source>View saved signal</source>
+        <translation>Προβολή αποθηκευμένου σήματος</translation>
+    </message>
+    <message>
+        <source>Waveforms</source>
+        <translation>Κυματομορφές</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingPage</name>
+    <message>
+        <source>%1 samples</source>
+        <translation>%1 δείγματα</translation>
+    </message>
+    <message>
+        <source>%1 samples · contacts %2</source>
+        <translation>%1 δείγματα · επαφές %2</translation>
+    </message>
+    <message>
+        <source>Acquisition summary. Select the saved signal and sample interval below.</source>
+        <translation>Σύνοψη λήψης. Επίλεξε το αποθηκευμένο σήμα και το διάστημα δειγμάτων παρακάτω.</translation>
+    </message>
+    <message>
+        <source>Broadband unavailable</source>
+        <translation>Μη διαθέσιμο σήμα ευρείας ζώνης</translation>
+    </message>
+    <message>
+        <source>Broadband: before reference and filtering. Live processed: original Scope output.</source>
+        <translation>Ευρεία ζώνη: πριν από την αφαίρεση αναφοράς και το φιλτράρισμα. Ζωντανή επεξεργασία: αρχική έξοδος του παλμογράφου.</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Αρχεία CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>CSV interval exported</source>
+        <translation>Το διάστημα εξήχθη σε CSV</translation>
+    </message>
+    <message>
+        <source>Export selected interval</source>
+        <translation>Εξαγωγή επιλεγμένου διαστήματος</translation>
+    </message>
+    <message>
+        <source>Extracellular CSV</source>
+        <translation>CSV εξωκυττάριας καταγραφής</translation>
+    </message>
+    <message>
+        <source>Extracellular recordings (manifest.json *.csv)</source>
+        <translation>Εξωκυττάριες καταγραφές (manifest.json *.csv)</translation>
+    </message>
+    <message>
+        <source>Legacy processed recording: broadband reanalysis is unavailable.</source>
+        <translation>Επεξεργασμένη καταγραφή παλαιού τύπου: δεν είναι διαθέσιμη ανάλυση ευρείας ζώνης.</translation>
+    </message>
+    <message>
+        <source>Live processed</source>
+        <translation>Επεξεργασία σε πραγματικό χρόνο</translation>
+    </message>
+    <message>
+        <source>Model rate: %1 Hz · sampled duration: %2 ms</source>
+        <translation>Ρυθμός μοντέλου: %1 Hz · διάρκεια δειγματοληψίας: %2 ms</translation>
+    </message>
+    <message>
+        <source>Model time</source>
+        <translation>Χρόνος μοντέλου</translation>
+    </message>
+    <message>
+        <source>Offline recipes create new results from broadband; the acquired recording is preserved.</source>
+        <translation>Η ανάλυση εκτός σύνδεσης παράγει νέα αποτελέσματα από την ευρεία ζώνη και διατηρεί την αρχική καταγραφή.</translation>
+    </message>
+    <message>
+        <source>Open extracellular recording</source>
+        <translation>Άνοιγμα εξωκυττάριας καταγραφής</translation>
+    </message>
+    <message>
+        <source>Preview or export processed voltages produced by the original Scope settings.</source>
+        <translation>Προεπισκόπηση ή εξαγωγή τάσεων όπως επεξεργάστηκαν με τις αρχικές ρυθμίσεις του παλμογράφου.</translation>
+    </message>
+    <message>
+        <source>Preview or export synthetic contact voltages before referencing and filtering.</source>
+        <translation>Προεπισκόπηση ή εξαγωγή συνθετικών τάσεων πριν από την αφαίρεση αναφοράς και το φιλτράρισμα.</translation>
+    </message>
+    <message>
+        <source>Recording error</source>
+        <translation>Σφάλμα καταγραφής</translation>
+    </message>
+    <message>
+        <source>Recovered · incomplete</source>
+        <translation>Ανακτημένη · ελλιπής</translation>
+    </message>
+    <message>
+        <source>Source evidence: inferred Vm launches only; native events were not saved.</source>
+        <translation>Στοιχεία πηγής: μόνο εκτιμώμενες εκκινήσεις από Vm. Δεν αποθηκεύτηκαν εγγενή συμβάντα.</translation>
+    </message>
+    <message>
+        <source>Source evidence: native emulator events saved</source>
+        <translation>Στοιχεία πηγής: αποθηκευμένα εγγενή συμβάντα εξομοιωτή</translation>
+    </message>
+    <message>
+        <source>Stop the capture before opening this session.</source>
+        <translation>Τερμάτισε τη λήψη πριν ανοίξεις αυτήν τη συνεδρία.</translation>
+    </message>
+    <message>
+        <source>Synthetic broadband</source>
+        <translation>Συνθετικό σήμα ευρείας ζώνης</translation>
+    </message>
+    <message>
+        <source>Use an accepted index in range and 1–40,000 rows.</source>
+        <translation>Χρησιμοποίησε αποδεκτό δείκτη εντός ορίων και 1–40.000 γραμμές.</translation>
+    </message>
+    <message>
+        <source>Validated CSV</source>
+        <translation>CSV επαληθευμένο</translation>
+    </message>
+    <message>
+        <source>Validated · complete</source>
+        <translation>Επαληθευμένη · πλήρης</translation>
+    </message>
+    <message>
+        <source>Validating recording…</source>
+        <translation>Επαλήθευση καταγραφής…</translation>
+    </message>
+</context>
+<context>
+    <name>AnalysisPage</name>
+    <message>
+        <source>%1 Hz notch</source>
+        <translation>απόρριψη στα %1 Hz</translation>
+    </message>
+    <message>
+        <source>%1 matched · %2 source only · %3 B only · %4 ambiguous detections · %5 eligible rows · %6 detections excluded</source>
+        <translation>%1 αντιστοιχίσεις · %2 μόνο στην πηγή · %3 μόνο στη Β · %4 αμφίσημες ανιχνεύσεις · %5 επιλέξιμες γραμμές · %6 ανιχνεύσεις που εξαιρέθηκαν</translation>
+    </message>
+    <message>
+        <source>%1 valid waveforms from %2 selected groups · %3 excluded · %4 overlays</source>
+        <translation>%1 έγκυρες κυματομορφές από %2 επιλεγμένες ομάδες · %3 εξαιρέθηκαν · %4 σε επικάλυψη</translation>
+    </message>
+    <message>
+        <source>A mean dashed, B mean and overlays solid</source>
+        <translation>Μέση Α διακεκομμένη, μέση Β και επικαλύψεις συνεχείς</translation>
+    </message>
+    <message>
+        <source>A/B agreement: %1 matched · %2 A only · %3 B only · %4 outside common exposure</source>
+        <translation>Συμφωνία Α/Β: %1 αντιστοιχίσεις · %2 μόνο στην Α · %3 μόνο στη Β · %4 εκτός κοινών έγκυρων τμημάτων</translation>
+    </message>
+    <message>
+        <source>Accept crossings above the positive threshold.</source>
+        <translation>Ανίχνευση ανοδικών διελεύσεων του θετικού κατωφλίου.</translation>
+    </message>
+    <message>
+        <source>Accept crossings below the negative threshold.</source>
+        <translation>Ανίχνευση καθοδικών διελεύσεων του αρνητικού κατωφλίου.</translation>
+    </message>
+    <message>
+        <source>Accept crossings in either direction using the same threshold magnitude.</source>
+        <translation>Ανίχνευση και στις δύο κατευθύνσεις με την ίδια απόλυτη τιμή κατωφλίου.</translation>
+    </message>
+    <message>
+        <source>Accepted rows %1–%2 · %3 model Hz · set the interval in Recording</source>
+        <translation>Αποδεκτές γραμμές %1–%2 · μοντέλο στα %3 Hz · ρύθμιση διαστήματος στην Καταγραφή</translation>
+    </message>
+    <message>
+        <source>Accepted rows from interval start · × unmatched</source>
+        <translation>Αποδεκτές γραμμές από την αρχή του διαστήματος · × χωρίς αντιστοίχιση</translation>
+    </message>
+    <message>
+        <source>Analyse each contact without subtracting a reference signal.</source>
+        <translation>Ανάλυση κάθε επαφής χωρίς αφαίρεση σήματος αναφοράς.</translation>
+    </message>
+    <message>
+        <source>Analysis error</source>
+        <translation>Σφάλμα ανάλυσης</translation>
+    </message>
+    <message>
+        <source>Analysis exported</source>
+        <translation>Η ανάλυση εξήχθη</translation>
+    </message>
+    <message>
+        <source>Analysis recipe (*.json)</source>
+        <translation>Ρυθμίσεις ανάλυσης (*.json)</translation>
+    </message>
+    <message>
+        <source>Apply no mains-frequency notch.</source>
+        <translation>Χωρίς φίλτρο απόρριψης της συχνότητας δικτύου.</translation>
+    </message>
+    <message>
+        <source>B contains %1 contact crossings, grouped into %2 candidate events.</source>
+        <translation>Η Β περιέχει %1 διελεύσεις στις επαφές, ομαδοποιημένες σε %2 υποψήφια συμβάντα.</translation>
+    </message>
+    <message>
+        <source>B: %1 grouped detections · %2 filter warm-up rows · A dashed, B solid</source>
+        <translation>Β: %1 ομαδοποιημένες ανιχνεύσεις · %2 γραμμές σταθεροποίησης φίλτρου · Α διακεκομμένη, Β συνεχής</translation>
+    </message>
+    <message>
+        <source>Both recipes must use the same recording, broadband bytes and accepted interval.</source>
+        <translation>Οι δύο αναλύσεις πρέπει να χρησιμοποιούν την ίδια καταγραφή, τα ίδια δεδομένα ευρείας ζώνης και το ίδιο αποδεκτό διάστημα.</translation>
+    </message>
+    <message>
+        <source>CAR requires at least two distinct reference contacts in E1–E4 order.</source>
+        <translation>Η CAR απαιτεί τουλάχιστον δύο διαφορετικές επαφές αναφοράς με σειρά E1–E4.</translation>
+    </message>
+    <message>
+        <source>Changed settings</source>
+        <translation>Τροποποιημένες ρυθμίσεις</translation>
+    </message>
+    <message>
+        <source>Choose 50 Hz or 60 Hz below the Nyquist frequency.</source>
+        <translation>Επίλεξε 50 Hz ή 60 Hz κάτω από τη συχνότητα Nyquist.</translation>
+    </message>
+    <message>
+        <source>Choose a detection polarity.</source>
+        <translation>Επίλεξε πολικότητα ανίχνευσης.</translation>
+    </message>
+    <message>
+        <source>Choose a quiet interval for RMS.</source>
+        <translation>Επίλεξε ήρεμο διάστημα για τον υπολογισμό RMS.</translation>
+    </message>
+    <message>
+        <source>Choose a quiet interval within one common settled block, clear of gaps and warm-up.</source>
+        <translation>Επίλεξε ήρεμο διάστημα σε κοινό σταθεροποιημένο τμήμα, μακριά από κενά και μεταβατικά δείγματα του φίλτρου.</translation>
+    </message>
+    <message>
+        <source>Choose a supported reference method.</source>
+        <translation>Επίλεξε υποστηριζόμενη μέθοδο αναφοράς.</translation>
+    </message>
+    <message>
+        <source>Choose a supported source-event stream.</source>
+        <translation>Επίλεξε υποστηριζόμενη ροή συμβάντων πηγής.</translation>
+    </message>
+    <message>
+        <source>Choose a waveform window of at least two samples of at most 40,000 samples.</source>
+        <translation>Επίλεξε παράθυρο 2 έως 40.000 δειγμάτων.</translation>
+    </message>
+    <message>
+        <source>Choose one reference contact.</source>
+        <translation>Επίλεξε μία επαφή αναφοράς.</translation>
+    </message>
+    <message>
+        <source>Common average of %1</source>
+        <translation>Κοινός μέσος όρος των %1</translation>
+    </message>
+    <message>
+        <source>Compare with event flags emitted by the emulator’s neuron model.</source>
+        <translation>Σύγκρινε με τις σημάνσεις συμβάντων που παράγει το νευρωνικό μοντέλο του εξομοιωτή.</translation>
+    </message>
+    <message>
+        <source>Compare with source spikes estimated from upward membrane-voltage crossings.</source>
+        <translation>Σύγκρινε με τις εκτιμώμενες εκκινήσεις κυματομορφής από ανοδικές διελεύσεις της Vm.</translation>
+    </message>
+    <message>
+        <source>Detection requires finite samples within a validated run.</source>
+        <translation>Η ανίχνευση απαιτεί πεπερασμένα δείγματα από επαληθευμένο τμήμα.</translation>
+    </message>
+    <message>
+        <source>Enter a finite threshold with the sign shown for the selected polarity.</source>
+        <translation>Εισαγάγετε πεπερασμένο κατώφλι με το πρόσημο που αντιστοιχεί στην επιλεγμένη πολικότητα.</translation>
+    </message>
+    <message>
+        <source>Enter a number in each enabled analysis field.</source>
+        <translation>Εισαγάγετε αριθμό σε κάθε ενεργό πεδίο ανάλυσης.</translation>
+    </message>
+    <message>
+        <source>Enter a start index and at least two samples within the analysed interval.</source>
+        <translation>Εισαγάγετε δείκτη έναρξης και τουλάχιστον δύο δείγματα στο αναλυόμενο διάστημα.</translation>
+    </message>
+    <message>
+        <source>Event markers show a display subset; counts include all groups</source>
+        <translation>Εμφανίζεται μέρος των δεικτών. Η καταμέτρηση περιλαμβάνει όλες τις ομάδες.</translation>
+    </message>
+    <message>
+        <source>Excluded waveforms: %1 — %2</source>
+        <translation>Κυματομορφές που εξαιρέθηκαν: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Expected finite samples in E1–E4 order.</source>
+        <translation>Απαιτούνται πεπερασμένα δείγματα με σειρά E1–E4.</translation>
+    </message>
+    <message>
+        <source>Export extracellular analysis</source>
+        <translation>Εξαγωγή εξωκυττάριας ανάλυσης</translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation>Συχνότητα</translation>
+    </message>
+    <message>
+        <source>Grouped detections: A %1 · B %2</source>
+        <translation>Ομαδοποιημένες ανιχνεύσεις: Α %1 · Β %2</translation>
+    </message>
+    <message>
+        <source>Hide source events</source>
+        <translation>Απόκρυψη συμβάντων πηγής</translation>
+    </message>
+    <message>
+        <source>Hide source-event markers and compare the recipe outputs alone.</source>
+        <translation>Απόκρυψη δεικτών πηγής για σύγκριση μόνο των αποτελεσμάτων ανάλυσης.</translation>
+    </message>
+    <message>
+        <source>Inferred Vm launches</source>
+        <translation>Εκτιμώμενες εκκινήσεις από Vm</translation>
+    </message>
+    <message>
+        <source>Inferred Vm launches (proxy)</source>
+        <translation>Εκτιμώμενες εκκινήσεις από Vm (έμμεσος δείκτης)</translation>
+    </message>
+    <message>
+        <source>Matching events…</source>
+        <translation>Αντιστοίχιση συμβάντων…</translation>
+    </message>
+    <message>
+        <source>Native emulator events</source>
+        <translation>Εγγενή συμβάντα εξομοιωτή</translation>
+    </message>
+    <message>
+        <source>Negative threshold (µV)</source>
+        <translation>Αρνητικό κατώφλι (µV)</translation>
+    </message>
+    <message>
+        <source>No detections at this threshold. Inspect signal amplitude and reference settings before interpreting neuronal activity.</source>
+        <translation>Καμία ανίχνευση σε αυτό το κατώφλι. Έλεγξε το πλάτος σήματος και τη ρύθμιση αναφοράς πριν ερμηνεύσεις τη νευρωνική δραστηριότητα.</translation>
+    </message>
+    <message>
+        <source>No reference subtraction</source>
+        <translation>Χωρίς αφαίρεση αναφοράς</translation>
+    </message>
+    <message>
+        <source>Nominal model time; upstream continuity unknown</source>
+        <translation>Ονομαστικός χρόνος μοντέλου, άγνωστη συνέχεια πριν από τη λήψη</translation>
+    </message>
+    <message>
+        <source>None — A and B use identical settings</source>
+        <translation>Καμία — οι Α και Β έχουν ίδιες ρυθμίσεις</translation>
+    </message>
+    <message>
+        <source>Offline processing needs a non-empty versioned broadband session. Inspect this file in Recording.</source>
+        <translation>Η επεξεργασία εκτός σύνδεσης χρειάζεται συνεδρία ευρείας ζώνης με δεδομένα και έκδοση μορφότυπου. Δες το αρχείο στην Καταγραφή.</translation>
+    </message>
+    <message>
+        <source>Offline processing requires a validated broadband session.</source>
+        <translation>Η επεξεργασία εκτός σύνδεσης απαιτεί επαληθευμένη συνεδρία ευρείας ζώνης.</translation>
+    </message>
+    <message>
+        <source>Open a recording in Recording to begin.</source>
+        <translation>Άνοιξε ένα αρχείο στην Καταγραφή για να ξεκινήσεις.</translation>
+    </message>
+    <message>
+        <source>Positive threshold (µV)</source>
+        <translation>Θετικό κατώφλι (µV)</translation>
+    </message>
+    <message>
+        <source>Power spectral density</source>
+        <translation>Φασματική πυκνότητα ισχύος</translation>
+    </message>
+    <message>
+        <source>Processing the selected broadband interval…</source>
+        <translation>Επεξεργασία του διαστήματος ευρείας ζώνης…</translation>
+    </message>
+    <message>
+        <source>Quiet interval uses %1 common settled samples.</source>
+        <translation>Το ήρεμο διάστημα χρησιμοποιεί %1 κοινά σταθεροποιημένα δείγματα.</translation>
+    </message>
+    <message>
+        <source>Recovered prefix</source>
+        <translation>Ανακτημένο αρχικό τμήμα</translation>
+    </message>
+    <message>
+        <source>Reduce interference close to 50 Hz.</source>
+        <translation>Μείωση παρεμβολών γύρω από τα 50 Hz.</translation>
+    </message>
+    <message>
+        <source>Reduce interference close to 60 Hz.</source>
+        <translation>Μείωση παρεμβολών γύρω από τα 60 Hz.</translation>
+    </message>
+    <message>
+        <source>Refractory and grouping windows must be finite and non-negative.</source>
+        <translation>Το ανερέθιστο διάστημα και το παράθυρο ομαδοποίησης πρέπει να είναι πεπερασμένα και μη αρνητικά.</translation>
+    </message>
+    <message>
+        <source>Reveal native emulator events</source>
+        <translation>Εμφάνιση εγγενών συμβάντων</translation>
+    </message>
+    <message>
+        <source>Rows %1–%2 · %3 Hz resolution</source>
+        <translation>Γραμμές %1–%2 · διακριτική ικανότητα %3 Hz</translation>
+    </message>
+    <message>
+        <source>Run B to measure the signal.</source>
+        <translation>Εκτέλεσε τη Β για μέτρηση του σήματος.</translation>
+    </message>
+    <message>
+        <source>Run B with at least 0.5 s of contiguous settled samples.</source>
+        <translation>Εκτέλεσε τη Β σε τουλάχιστον 0,5 s συνεχόμενων, σταθεροποιημένων δειγμάτων.</translation>
+    </message>
+    <message>
+        <source>Save the derivative outside the source session directory.</source>
+        <translation>Αποθήκευσε το παράγωγο αρχείο εκτός του φακέλου της αρχικής συνεδρίας.</translation>
+    </message>
+    <message>
+        <source>Select an accepted interval of 1–40,000 rows in Recording.</source>
+        <translation>Στην Καταγραφή, επίλεξε διάστημα 1–40.000 αποδεκτών γραμμών.</translation>
+    </message>
+    <message>
+        <source>Select one or more detection contacts.</source>
+        <translation>Επίλεξε τουλάχιστον μία επαφή ανίχνευσης.</translation>
+    </message>
+    <message>
+        <source>Settings edited. Run B to apply them; plots show the last completed run.</source>
+        <translation>Οι ρυθμίσεις άλλαξαν. Εκτέλεσε τη Β για εφαρμογή. Τα γραφήματα δείχνουν την τελευταία ολοκληρωμένη εκτέλεση.</translation>
+    </message>
+    <message>
+        <source>Show between 0 and 64 individual waveforms.</source>
+        <translation>Εμφάνισε από 0 έως 64 μεμονωμένες κυματομορφές.</translation>
+    </message>
+    <message>
+        <source>Single contact %1</source>
+        <translation>Μία επαφή %1</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Πηγή</translation>
+    </message>
+    <message>
+        <source>Source events must come from the analysed recording.</source>
+        <translation>Τα συμβάντα πηγής πρέπει να προέρχονται από την αναλυόμενη καταγραφή.</translation>
+    </message>
+    <message>
+        <source>Source evidence covers the eligible interval; no source events were recorded there.</source>
+        <translation>Τα στοιχεία της πηγής καλύπτουν το επιλέξιμο διάστημα. Δεν καταγράφηκαν συμβάντα της πηγής σε αυτό.</translation>
+    </message>
+    <message>
+        <source>Source evidence unavailable in the eligible interval.</source>
+        <translation>Δεν υπάρχουν διαθέσιμα στοιχεία πηγής στο επιλέξιμο διάστημα.</translation>
+    </message>
+    <message>
+        <source>Subtract one chosen contact from all four signals.</source>
+        <translation>Αφαίρεση του επιλεγμένου σήματος επαφής από τα τέσσερα σήματα.</translation>
+    </message>
+    <message>
+        <source>Subtract the mean of the selected reference contacts from all four signals.</source>
+        <translation>Αφαίρεση του μέσου όρου των επιλεγμένων επαφών αναφοράς από τα τέσσερα σήματα.</translation>
+    </message>
+    <message>
+        <source>The analysed CAR signal is exactly zero: identical contact voltages can cancel completely. Inspect saved broadband in Recording.</source>
+        <translation>Το σήμα μετά την CAR είναι ακριβώς μηδέν. Πανομοιότυπες τάσεις μπορεί να ακυρωθούν πλήρως. Δες την ευρεία ζώνη στην Καταγραφή.</translation>
+    </message>
+    <message>
+        <source>The recording's scientific boundaries changed between runs.</source>
+        <translation>Τα όρια εγκυρότητας της καταγραφής άλλαξαν μεταξύ εκτελέσεων.</translation>
+    </message>
+    <message>
+        <source>The selected filter cannot be represented as a stable causal filter.</source>
+        <translation>Το επιλεγμένο φίλτρο δεν μπορεί να αναπαρασταθεί ως ευσταθές αιτιατό φίλτρο.</translation>
+    </message>
+    <message>
+        <source>The validated source no longer covers the selected interval.</source>
+        <translation>Η επαληθευμένη πηγή δεν καλύπτει πλέον το επιλεγμένο διάστημα.</translation>
+    </message>
+    <message>
+        <source>Threshold %1 µV (%5) · refractory %2 ms · grouping %3 ms · contacts %4</source>
+        <translation>Κατώφλι %1 µV (%5) · ανερέθιστο διάστημα %2 ms · ομαδοποίηση %3 ms · επαφές %4</translation>
+    </message>
+    <message>
+        <source>Threshold magnitude (µV)</source>
+        <translation>Απόλυτη τιμή κατωφλίου (µV)</translation>
+    </message>
+    <message>
+        <source>Time from group anchor</source>
+        <translation>Χρόνος από την πρώτη διέλευση</translation>
+    </message>
+    <message>
+        <source>To compare: save completed B as baseline A, change one setting, then run B again.</source>
+        <translation>Για σύγκριση, αποθήκευσε τη Β ως αναφορά Α, άλλαξε μία ρύθμιση και εκτέλεσε ξανά τη Β.</translation>
+    </message>
+    <message>
+        <source>Use a matching tolerance between 0 and 5 model ms.</source>
+        <translation>Χρησιμοποίησε ανοχή 0 έως 5 ms χρόνου μοντέλου.</translation>
+    </message>
+    <message>
+        <source>Waveform groups use positive indices and counts.</source>
+        <translation>Οι δείκτες και τα πλήθη ομάδων πρέπει να είναι θετικά.</translation>
+    </message>
+    <message>
+        <source>Waveform window: %1 ms before / %2 ms after each group anchor.</source>
+        <translation>Παράθυρο: %1 ms πριν και %2 ms μετά την πρώτη διέλευση κάθε ομάδας.</translation>
+    </message>
+    <message>
+        <source>Waveform windows must be finite and non-negative.</source>
+        <translation>Οι διάρκειες των παραθύρων πρέπει να είναι πεπερασμένες και μη αρνητικές.</translation>
+    </message>
+    <message>
+        <source>Waveforms in each mean</source>
+        <translation>Κυματομορφές ανά μέσο όρο</translation>
+    </message>
+    <message>
+        <source>bandpass</source>
+        <translation>ζωνοπερατό φίλτρο</translation>
+    </message>
+    <message>
+        <source>bandpass %1–%2 Hz</source>
+        <translation>ζωνοπερατό %1–%2 Hz</translation>
+    </message>
+    <message>
+        <source>bandpass off</source>
+        <translation>χωρίς ζωνοπερατό φίλτρο</translation>
+    </message>
+    <message>
+        <source>both polarities</source>
+        <translation>και οι δύο πολικότητες</translation>
+    </message>
+    <message>
+        <source>detection contacts</source>
+        <translation>επαφές ανίχνευσης</translation>
+    </message>
+    <message>
+        <source>detection polarity</source>
+        <translation>πολικότητα ανίχνευσης</translation>
+    </message>
+    <message>
+        <source>first waveform group</source>
+        <translation>πρώτη ομάδα κυματομορφών</translation>
+    </message>
+    <message>
+        <source>grouping window</source>
+        <translation>παράθυρο ομαδοποίησης</translation>
+    </message>
+    <message>
+        <source>mains notch</source>
+        <translation>απόρριψη συχνότητας δικτύου</translation>
+    </message>
+    <message>
+        <source>negative</source>
+        <translation>αρνητική</translation>
+    </message>
+    <message>
+        <source>notch off</source>
+        <translation>χωρίς φίλτρο απόρριψης</translation>
+    </message>
+    <message>
+        <source>overlay count</source>
+        <translation>πλήθος επικαλύψεων</translation>
+    </message>
+    <message>
+        <source>positive</source>
+        <translation>θετική</translation>
+    </message>
+    <message>
+        <source>post-event window</source>
+        <translation>παράθυρο μετά το συμβάν</translation>
+    </message>
+    <message>
+        <source>pre-event window</source>
+        <translation>παράθυρο πριν από το συμβάν</translation>
+    </message>
+    <message>
+        <source>reference contacts</source>
+        <translation>επαφές αναφοράς</translation>
+    </message>
+    <message>
+        <source>reference method</source>
+        <translation>μέθοδος αναφοράς</translation>
+    </message>
+    <message>
+        <source>refractory time</source>
+        <translation>ανερέθιστο διάστημα</translation>
+    </message>
+    <message>
+        <source>threshold</source>
+        <translation>κατώφλι</translation>
+    </message>
+    <message>
+        <source>waveform group count</source>
+        <translation>πλήθος ομάδων κυματομορφών</translation>
+    </message>
+    <message>
+        <source>window crosses the selected interval, segment or settings boundary</source>
+        <translation>το παράθυρο τέμνει όριο διαστήματος, τμήματος ή ρυθμίσεων</translation>
+    </message>
+    <message>
+        <source>window overlaps filter warm-up</source>
+        <translation>το παράθυρο περιλαμβάνει δείγματα σταθεροποίησης φίλτρου</translation>
+    </message>
+    <message>
+        <source>Bandpass limits must satisfy 0 &lt; low &lt; high &lt; {0:g} Hz.</source>
+        <translation>Οι συχνότητες αποκοπής του ζωνοπερατού φίλτρου πρέπει να ικανοποιούν 0 &lt; κάτω &lt; άνω &lt; {0:g} Hz.</translation>
+    </message>
+    <message>
+        <source>Select 1–{0:,} accepted rows inside the session.</source>
+        <translation>Επίλεξε από 1 έως {0:,} αποδεκτές γραμμές της συνεδρίας.</translation>
+    </message>
+</context>
+<context>
+    <name>CustomStimulusController</name>
+    <message>
+        <source>A voltage protocol needs step markers. Save it from Stimulus Generator.</source>
+        <translation>Το πρωτόκολλο τάσης χρειάζεται δείκτες βημάτων. Αποθήκευσέ το από τη γεννήτρια ερεθισμάτων.</translation>
+    </message>
+    <message>
+        <source>Apply stimulus</source>
+        <translation>Εφαρμογή ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Αρχεία CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Cannot apply stimulus</source>
+        <translation>Αδυναμία εφαρμογής ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Cannot load stimulus</source>
+        <translation>Αδυναμία φόρτωσης ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Connect the board before applying a stimulus.</source>
+        <translation>Σύνδεσε την πλακέτα πριν εφαρμόσεις ερέθισμα.</translation>
+    </message>
+    <message>
+        <source>Custom stimulus</source>
+        <translation>Προσαρμοσμένο ερέθισμα</translation>
+    </message>
+    <message>
+        <source>Each marked step needs a valid duration within its cycle.</source>
+        <translation>Κάθε σημειωμένο βήμα πρέπει να έχει έγκυρη διάρκεια εντός του κύκλου του.</translation>
+    </message>
+    <message>
+        <source>Enter a loop count between 1 and 1000000.</source>
+        <translation>Εισαγάγετε αριθμό κύκλων από 1 έως 1.000.000.</translation>
+    </message>
+    <message>
+        <source>Load a stimulus first.</source>
+        <translation>Φόρτωσε πρώτα ένα ερέθισμα.</translation>
+    </message>
+    <message>
+        <source>Select a custom stimulus</source>
+        <translation>Επιλογή προσαρμοσμένου ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Step duration is ambiguous. Re-save this protocol in Stimulus Generator.</source>
+        <translation>Η διάρκεια του βήματος είναι ασαφής. Αποθήκευσε ξανά το πρωτόκολλο στη γεννήτρια ερεθισμάτων.</translation>
+    </message>
+    <message>
+        <source>Step onset must contain only 0 and 1.</source>
+        <translation>Η στήλη Step onset πρέπει να περιέχει μόνο 0 και 1.</translation>
+    </message>
+    <message>
+        <source>Stimulus values must be between {low} and {high}.</source>
+        <translation>Οι τιμές του ερεθίσματος πρέπει να είναι μεταξύ {low} και {high}.</translation>
+    </message>
+    <message>
+        <source>Stop stimulus</source>
+        <translation>Διακοπή ερεθίσματος</translation>
+    </message>
+    <message>
+        <source>Stopped: board did not confirm command voltage</source>
+        <translation>Διακοπή: η πλακέτα δεν επιβεβαίωσε την τάση εντολής</translation>
+    </message>
+    <message>
+        <source>Stopped: serial write failed</source>
+        <translation>Διακοπή: αποτυχία αποστολής μέσω σειριακής θύρας</translation>
+    </message>
+    <message>
+        <source>Switch to Voltage Clamp before applying a voltage protocol.</source>
+        <translation>Επίλεξε καθήλωση τάσης πριν εφαρμόσεις πρωτόκολλο τάσης.</translation>
+    </message>
+    <message>
+        <source>The stimulus must contain finite samples.</source>
+        <translation>Το ερέθισμα πρέπει να περιέχει δείγματα με πεπερασμένες τιμές.</translation>
+    </message>
+    <message>
+        <source>Use 0.01 mV increments for voltage commands or whole percentages for intensity.</source>
+        <translation>Χρησιμοποίησε βήματα 0,01 mV στην τάση εντολής και ακέραια ποσοστά στην ένταση.</translation>
+    </message>
+    <message>
+        <source>Use either the Stim column for percentages or Command voltage (mV).</source>
+        <translation>Χρησιμοποίησε τη στήλη Stim για ποσοστά ή τη στήλη Command voltage (mV) για τάση.</translation>
+    </message>
+    <message>
+        <source>{file} — completed</source>
+        <translation>{file} — ολοκληρώθηκε</translation>
+    </message>
+    <message>
+        <source>{file} — loop {current}/{total}</source>
+        <translation>{file} — κύκλος {current}/{total}</translation>
+    </message>
+</context>
+<context>
+    <name>SynapseSTPControl</name>
+    <message>
+        <source>Could not restore Synapse {0} STP mode</source>
+        <translation>Αδυναμία επαναφοράς του τρόπου βραχυπρόθεσμης πλαστικότητας της σύναψης {0}</translation>
+    </message>
+    <message>
+        <source>Short-Term Plasticity</source>
+        <translation>Βραχυπρόθεσμη πλαστικότητα</translation>
+    </message>
+    <message>
+        <source>The STP command could not be sent. Check the connection and try again.</source>
+        <translation>Δεν ήταν δυνατή η αποστολή της εντολής βραχυπρόθεσμης πλαστικότητας. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</translation>
+    </message>
+</context>
 </TS>

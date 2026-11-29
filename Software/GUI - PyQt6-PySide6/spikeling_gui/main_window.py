@@ -3,7 +3,7 @@
 from PySide6 import QtWidgets
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QApplication, QMainWindow, QSizeGrip
+from PySide6.QtWidgets import QApplication, QMainWindow, QSizeGrip, QToolButton
 
 from spikeling_gui import navigation as NavigationButtons
 from spikeling_gui.ui.generated.UI_Spikeling import Ui_Spikeling
@@ -97,6 +97,8 @@ class MainWindow(QMainWindow):
         self.settings_page = SettingsPage(self, theme_manager)
         self._designer_text = DesignerText(self.ui)
         self._designer_text.refresh()
+        self.extracellular_page.retranslate()
+        self.imaging_analysis_page.retranslate()
         self.imaging_graph.retranslate()
         self.spikeling_graph.retranslate()
         self.emulator_controls.retranslate()
@@ -152,6 +154,14 @@ class MainWindow(QMainWindow):
         ):
             widget.setToolTip(caption)
             widget.setAccessibleName(caption)
+        scroll_actions = {
+            "ScrollLeftButton": self.tr("Scroll Left"),
+            "ScrollRightButton": self.tr("Scroll Right"),
+        }
+        for button in self.findChildren(QToolButton):
+            caption = scroll_actions.get(button.objectName())
+            if caption:
+                button.setAccessibleName(caption)
 
     def changeEvent(self, event):
         super().changeEvent(event)
@@ -162,7 +172,9 @@ class MainWindow(QMainWindow):
         if event.type() == QEvent.Type.LanguageChange and hasattr(self, "_designer_text"):
             self._designer_text.refresh()
             self._translate_window_actions()
-            self.imaging_analysis_page.retranslate_tab_help()
+            self.imaging_analysis_page.retranslate()
+            self.extracellular_page.retranslate()
+            self.tetrode_window.retranslate()
             NavigationButtons.configure_imaging_source_help(self)
             self.imaging_graph.retranslate()
             hover = getattr(self, "geci_hover", None)

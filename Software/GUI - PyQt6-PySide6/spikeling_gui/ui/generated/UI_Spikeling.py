@@ -1592,17 +1592,25 @@ class Ui_Spikeling(object):
 
         self.Spikeling_NeuronBrowsePushButton = QPushButton(self.Spikeling_top_subframe2)
         self.Spikeling_NeuronBrowsePushButton.setObjectName(u"Spikeling_NeuronBrowsePushButton")
-        self.Spikeling_NeuronBrowsePushButton.setStyleSheet(u"background-color: rgb(7,54,66);\n"
-"padding: 2px 10px;\n"
-"border-radius:10px;")
+        self.Spikeling_NeuronBrowsePushButton.setStyleSheet(u"QPushButton {\n"
+"    background-color: rgb(7, 54, 66);\n"
+"    padding: 2px 10px;\n"
+"    border-radius: 10px;\n"
+"}\n"
+"QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }\n"
+"QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
 
         self.horizontalLayout_58.addWidget(self.Spikeling_NeuronBrowsePushButton)
 
         self.Spikeling_NeuronMode_pushButton = QPushButton(self.Spikeling_top_subframe2)
         self.Spikeling_NeuronMode_pushButton.setObjectName(u"Spikeling_NeuronMode_pushButton")
-        self.Spikeling_NeuronMode_pushButton.setStyleSheet(u"background-color: rgb(7,54,66);\n"
-"padding: 2px 10px;\n"
-"border-radius:10px;")
+        self.Spikeling_NeuronMode_pushButton.setStyleSheet(u"QPushButton {\n"
+"    background-color: rgb(7, 54, 66);\n"
+"    padding: 2px 10px;\n"
+"    border-radius: 10px;\n"
+"}\n"
+"QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }\n"
+"QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
 
         self.horizontalLayout_58.addWidget(self.Spikeling_NeuronMode_pushButton)
 
@@ -5783,17 +5791,25 @@ class Ui_Spikeling(object):
 
         self.Emulator_NeuronBrowsePushButton = QPushButton(self.Emulator_top_subframe2)
         self.Emulator_NeuronBrowsePushButton.setObjectName(u"Emulator_NeuronBrowsePushButton")
-        self.Emulator_NeuronBrowsePushButton.setStyleSheet(u"background-color: rgb(7,54,66);\n"
-"padding: 2px 10px;\n"
-"border-radius:10px;")
+        self.Emulator_NeuronBrowsePushButton.setStyleSheet(u"QPushButton {\n"
+"    background-color: rgb(7, 54, 66);\n"
+"    padding: 2px 10px;\n"
+"    border-radius: 10px;\n"
+"}\n"
+"QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }\n"
+"QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
 
         self.Emulator_horizontalLayout_58.addWidget(self.Emulator_NeuronBrowsePushButton)
 
         self.Emulator_NeuronMode_pushButton = QPushButton(self.Emulator_top_subframe2)
         self.Emulator_NeuronMode_pushButton.setObjectName(u"Emulator_NeuronMode_pushButton")
-        self.Emulator_NeuronMode_pushButton.setStyleSheet(u"background-color: rgb(7,54,66);\n"
-"padding: 2px 10px;\n"
-"border-radius:10px;")
+        self.Emulator_NeuronMode_pushButton.setStyleSheet(u"QPushButton {\n"
+"    background-color: rgb(7, 54, 66);\n"
+"    padding: 2px 10px;\n"
+"    border-radius: 10px;\n"
+"}\n"
+"QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }\n"
+"QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
 
         self.Emulator_horizontalLayout_58.addWidget(self.Emulator_NeuronMode_pushButton)
 
@@ -30499,12 +30515,12 @@ class Ui_Spikeling(object):
         self.ExtraCellular_DataRecording_Folder_label.setText(QCoreApplication.translate("Spikeling", u"Save to", None))
         self.ExtraCellular_DataRecording_Folder_lineEdit.setText("")
 #if QT_CONFIG(tooltip)
-        self.ExtraCellular_DataRecording_RecordFolderDir_pushButton.setToolTip(QCoreApplication.translate("Spikeling", u"Choose where to save the next extracellular recording.", None))
+        self.ExtraCellular_DataRecording_RecordFolderDir_pushButton.setToolTip(QCoreApplication.translate("Spikeling", u"Open the folder where extracellular recordings are saved.", None))
 #endif // QT_CONFIG(tooltip)
         self.ExtraCellular_DataRecording_RecordFolderDir_pushButton.setText(QCoreApplication.translate("Spikeling", u"Open folder", None))
         self.ExtraCellular_DataRecording_File_label.setText(QCoreApplication.translate("Spikeling", u"File Name", None))
 #if QT_CONFIG(tooltip)
-        self.ExtraCellular_DataRecording_RecordFolder_value.setToolTip(QCoreApplication.translate("Spikeling", u"Enter a name for the next recording in the selected folder.", None))
+        self.ExtraCellular_DataRecording_RecordFolder_value.setToolTip(QCoreApplication.translate("Spikeling", u"Enter a filename for the next recording.", None))
 #endif // QT_CONFIG(tooltip)
         self.ExtraCellular_DataRecording_Record_pushButton.setText(QCoreApplication.translate("Spikeling", u"Save recording", None))
         self.ExtraCellular_DataRecording_Record_label_2.setText("")
@@ -30533,7 +30549,7 @@ class Ui_Spikeling(object):
         self.ExtraCellular_Bandpass_comboBox.setItemText(0, QCoreApplication.translate("Spikeling", u"Spike detection", None))
         self.ExtraCellular_Bandpass_comboBox.setItemText(1, QCoreApplication.translate("Spikeling", u"Wider spike band", None))
         self.ExtraCellular_Bandpass_comboBox.setItemText(2, QCoreApplication.translate("Spikeling", u"Slow components", None))
-        self.ExtraCellular_Bandpass_comboBox.setItemText(3, QCoreApplication.translate("Spikeling", u"Broadband \u00b7 filter off", None))
+        self.ExtraCellular_Bandpass_comboBox.setItemText(3, QCoreApplication.translate("Spikeling", u"Bandpass off", None))
         self.ExtraCellular_Bandpass_comboBox.setItemText(4, QCoreApplication.translate("Spikeling", u"Custom bandpass", None))
 
 #if QT_CONFIG(tooltip)
@@ -31081,7 +31097,7 @@ class Ui_Spikeling(object):
         self.Settings_Language_comboBox.setItemText(2, QCoreApplication.translate("Spikeling", u"\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac", None))
         self.Settings_Language_comboBox.setItemText(3, QCoreApplication.translate("Spikeling", u"Italiano", None))
         self.Settings_Language_comboBox.setItemText(4, QCoreApplication.translate("Spikeling", u"Espa\u00f1ol", None))
-        self.Settings_Language_comboBox.setItemText(5, QCoreApplication.translate("Spikeling", u"German ", None))
+        self.Settings_Language_comboBox.setItemText(5, QCoreApplication.translate("Spikeling", u"Deutsch", None))
         self.Settings_Language_comboBox.setItemText(6, QCoreApplication.translate("Spikeling", u"Tengwar", None))
 
 #if QT_CONFIG(tooltip)

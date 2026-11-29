@@ -344,8 +344,10 @@ class SpikelingGraph(QObject):
         for binding in self.ui.page_Spikeling_NeuronInterface.findChildren(SliderBinding):
             binding.retranslate_disabled_text()
         controller = getattr(self.parent, "custom_stimulus_controller", None)
-        if controller is not None and controller.samples is not None:
-            self.retranslate_stimulus_preview(controller.voltage)
+        if controller is not None:
+            controller.retranslate()
+            if controller.samples is not None:
+                self.retranslate_stimulus_preview(controller.voltage)
         self.ui.Spikeling_DataRecording_File_lineEdit.setPlaceholderText(self.tr("Enter a file name"))
         self._refresh_recording_button_caption()
         if self.record_flag:

@@ -13,7 +13,7 @@ from spikeling_gui.version import __version__
 
 PILOT_PAGES = ("page_Settings", "page_Spikeling_NeuronInterface", "page_Spikeling_NeuronEmulator")
 NAVIGATION = ("SpikelingMenu_pushButton", "Neuron_pushButton", "NeuronEmulator_pushButton", "SettingsMenu_pushButton")
-PROPERTIES = ("text", "title", "toolTip", "statusTip", "whatsThis", "placeholderText")
+PROPERTIES = ("text", "title", "toolTip", "statusTip", "whatsThis", "placeholderText", "accessibleName", "accessibleDescription")
 SHELL_CONTEXT = "SpikelingShell"
 SHELL_VERSION_LABELS = {"appTitle_pushButton", "mainbody_header_text"}
 SHELL_CHROME_LABELS = SHELL_VERSION_LABELS | {"mainbody_footer_license_label"}
@@ -21,6 +21,8 @@ SHELL_OWNED_ELSEWHERE = {"NeuronTutorial_pushButton", "NeuronDataAnalysis_pushBu
 SHELL_TAB_PREFIXES = ("About_nav", "ImagingAnalysis_nav")
 STATIC_ITEM_TEXT = (
     "Emulator_NeuronModeComboBox",
+    "Emulator_AuxiliaryNeuron1_Mode_comboBox",
+    "Emulator_AuxiliaryNeuron2_Mode_comboBox",
     "Emulator_PatchClamp_MembraneModel_comboBox",
     "Emulator_Synapse1_STP_comboBox",
     "Emulator_Synapse2_STP_comboBox",
@@ -96,6 +98,20 @@ def analysis_messages(form):
                 yield entry
 
 
+def extracellular_scope_messages(form):
+    page = form.find(".//widget[@name='page_ExtraCellular_Scope']")
+    navigation = form.find(".//widget[@name='ExtraCellularScope_pushButton']")
+    for widget in (navigation, *page.iter("widget")):
+        yield from widget_messages(widget, include_items=True)
+
+
+def imaging_analysis_messages(form):
+    page = form.find(".//widget[@name='page_Imaging_DataAnalysis']")
+    navigation = form.find(".//widget[@name='ImagingDataAnalysis_pushButton']")
+    for widget in (navigation, *page.iter("widget")):
+        yield from widget_messages(widget, include_items=True)
+
+
 def imaging_simulation_messages(form):
     page = form.find(".//widget[@name='page_Imaging_ImagingSimulation']")
     navigation = form.find(".//widget[@name='ImagingStimulation_pushButton']")
@@ -111,7 +127,7 @@ def about_messages(form):
             continue
         for entry in widget_messages(widget):
             yield entry
-        for prop in ("description", "accessibleName", "html"):
+        for prop in ("description", "html"):
             yield name, prop, None, widget.find(f"./property[@name='{prop}']/string")
 
 
@@ -153,6 +169,14 @@ class DesignerText:
             for entry in widget_messages(widget, include_items=True)
             if entry[3] is not None and entry[3].text and entry[3].get("notr") != "true"
         ]
+        pages.extend(
+            (entry, "ExtracellularScope") for entry in extracellular_scope_messages(document)
+            if entry[3] is not None and entry[3].text and entry[3].get("notr") != "true"
+        )
+        pages.extend(
+            (entry, "ImagingAnalysis") for entry in imaging_analysis_messages(document)
+            if entry[3] is not None and entry[3].text and entry[3].get("notr") != "true"
+        )
         pages.extend(
             (entry, "ImagingSimulation") for entry in imaging_simulation_messages(document)
             if entry[3] is not None and entry[3].text and entry[3].get("notr") != "true"

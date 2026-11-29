@@ -184,7 +184,17 @@ class TutorialController(QObject):
 
     def show_imaging_catalogue(self):
         self._select_catalogue(IMAGING_TUTORIALS, self.tr("Imaging Tutorials"))
+        self._set_imaging_catalogue_captions()
         self.show_catalogue()
+
+    def _set_imaging_catalogue_captions(self):
+        ui = self.catalogue_ui
+        ui.titleLabel.setText(self.tr("Imaging Tutorials"))
+        ui.allTutorialsTab.setText(self.tr("All tutorials"))
+        ui.imagingTab.setText(self._lesson_text("Imaging Simulation", imaging=True))
+        ui.imagingAnalysisTab.setText(self._lesson_text("Imaging Data Analysis", imaging=True))
+        ui.searchEdit.setPlaceholderText(self.tr("Search tutorials"))
+        ui.closeButton.setText(self.tr("Return to imaging"))
 
     def _select_catalogue(self, tutorials, title):
         if self._catalogue_tutorials is tutorials:
@@ -252,17 +262,21 @@ class TutorialController(QObject):
                 self.host.ui.mainbody_stackedWidget.setCurrentWidget(previous)
 
     @staticmethod
-    def _lesson_text(source):
-        return localise_product_text(QCoreApplication.translate("NeuronLesson", source)) if source else ""
+    def _lesson_text(source, *, imaging=False):
+        context = "ImagingLesson" if imaging else "NeuronLesson"
+        return localise_product_text(QCoreApplication.translate(context, source)) if source else ""
 
     def retranslate_lesson_text(self):
         entry = self.host.ui.NeuronTutorial_pushButton
         entry.setText("  " + self.tr("Tutorial"))
         entry.setToolTip(self.tr("Open guided lessons for the board, emulator and recording analysis."))
+        entry = self.host.ui.ImagingTutorial_pushButton
+        entry.setText("  " + self.tr("Tutorial"))
+        entry.setToolTip(self.tr("Open guided Imaging lessons for live simulation and saved-recording analysis."))
         self.catalogue_ui.retranslateUi(self.catalogue_page)
         imaging = self._catalogue_tutorials is IMAGING_TUTORIALS
         if imaging:
-            self.catalogue_ui.titleLabel.setText(self.tr("Imaging Tutorials"))
+            self._set_imaging_catalogue_captions()
         else:
             self._set_neuron_catalogue_captions()
         self._configure_tutorial_help(self.catalogue_ui, imaging=imaging)
@@ -276,9 +290,11 @@ class TutorialController(QObject):
             self._refresh_state()
 
     def _set_lesson_title(self):
-        title = self._lesson_text(self._active.title)
+        imaging = self._active in IMAGING_TUTORIALS
+        title = self._lesson_text(self._active.title, imaging=imaging)
         self.panel_ui.tutorialTitle.setText(title)
-        self.panel.setWindowTitle(self.tr("Spikeling tutorial - {title}").format(title=title))
+        caption = self.tr("Imaging tutorial - {title}") if imaging else self.tr("Spikeling tutorial - {title}")
+        self.panel.setWindowTitle(caption.format(title=title))
 
     def _set_step_text(self, step):
         if step is None:
@@ -290,10 +306,11 @@ class TutorialController(QObject):
         ui.skipButton.setText(self.tr("Skip"))
         ui.hintButton.setText(self.tr("Show hint"))
         ui.showControlButton.setText(self.tr("Show relevant controls"))
-        ui.stepTitle.setText(self._lesson_text(step.title))
-        ui.instructionText.setText(self._lesson_text(step.instruction))
-        ui.confirmationDetails.setText(self._lesson_text(step.confirmation))
-        ui.hintLabel.setText(self._lesson_text(step.hint))
+        imaging = self._active in IMAGING_TUTORIALS
+        ui.stepTitle.setText(self._lesson_text(step.title, imaging=imaging))
+        ui.instructionText.setText(self._lesson_text(step.instruction, imaging=imaging))
+        ui.confirmationDetails.setText(self._lesson_text(step.confirmation, imaging=imaging))
+        ui.hintLabel.setText(self._lesson_text(step.hint, imaging=imaging))
         ui.manualObservationButton.setToolTip(self.tr(
             "Manual confirmation is labelled as self-reported, never as an electronically detected spike."
         ))
@@ -313,8 +330,9 @@ class TutorialController(QObject):
         for tutorial in self._catalogue_tutorials:
             if category and category != tutorial.module:
                 continue
-            title = self._lesson_text(tutorial.title)
-            description = self._lesson_text(tutorial.description)
+            imaging = self._catalogue_tutorials is IMAGING_TUTORIALS
+            title = self._lesson_text(tutorial.title, imaging=imaging)
+            description = self._lesson_text(tutorial.description, imaging=imaging)
             search_text = f"{title} {description} {tutorial.title} {tutorial.description} {tutorial.id}"
             if term not in search_text.casefold():
                 continue
@@ -345,13 +363,14 @@ class TutorialController(QObject):
             ui.startButton.setEnabled(False)
             return
         ui.startButton.setEnabled(True)
-        ui.nameLabel.setText(self._lesson_text(tutorial.title))
+        imaging = self._catalogue_tutorials is IMAGING_TUTORIALS
+        ui.nameLabel.setText(self._lesson_text(tutorial.title, imaging=imaging))
         requirement = self.tr("Physical board required") if tutorial.requires_hardware else self.tr("No board required")
         ui.metaLabel.setText(self.tr("{module} · About {minutes} min · {requirement}").format(
-            module=self._lesson_text(tutorial.module), minutes=tutorial.duration_minutes,
+            module=self._lesson_text(tutorial.module, imaging=imaging), minutes=tutorial.duration_minutes,
             requirement=requirement))
         ui.descriptionText.setPlainText(
-            self._lesson_text(tutorial.description) + "\n\n" +
+            self._lesson_text(tutorial.description, imaging=imaging) + "\n\n" +
             self.tr("Follow each step in the live interface and confirm actions as you complete them.")
         )
         saved = self.progress.get_resume()
@@ -598,7 +617,7 @@ class TutorialController(QObject):
         elif step.completion == "recording_saved" and not condition_ready:
             status = self.tr("Start a new recording, stop it and wait for the file to be saved.")
         elif step.completion == "imaging_receiving" and not condition_ready:
-            status = "Connect Imaging to a source that is already streaming."
+            status = self.tr("Connect Imaging to a source that is already streaming.")
         elif not condition_ready:
             status = self.tr("Required state not yet detected. Check the relevant control.")
         elif manual_step:
@@ -633,7 +652,7 @@ class TutorialController(QObject):
             )
         reveal = not visible and self.targets.can_reveal(step.panel)
         ui.showControlButton.setVisible(reveal)
-        ui.showControlButton.setText("Show relevant controls")
+        ui.showControlButton.setText(self.tr("Show relevant controls"))
 
     def _remove_highlight(self):
         if self._highlight is not None:

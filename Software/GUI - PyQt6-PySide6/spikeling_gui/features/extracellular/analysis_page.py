@@ -18,7 +18,7 @@ from .analysis_comparison import validate_tolerance
 from .analysis_measurements import measure, spectrum
 from .offline_analysis import Recipe, analyse, compare, compare_source, export_analysis
 from .offline_detection import Detector
-from .offline_processing import MAX_ANALYSIS_ROWS, Processing
+from .offline_processing import MAX_ANALYSIS_ROWS, Processing, ProcessingError
 from .session_reader import SessionReader
 from .waveform_analysis import WaveformSettings
 
@@ -36,6 +36,7 @@ class AnalysisPage(QObject):
         self.dirty = True
         self.generation = 0
         self.job = self.pending = None
+        self.notices = {}
         self.plots = None
         self.spectrum_plot = None
         self.ui.measurementTable.setRowCount(len(CONTACTS))
@@ -98,18 +99,25 @@ class AnalysisPage(QObject):
     def _contacts(self, prefix):
         return tuple(contact for contact, box in zip(CONTACTS, self._checks(prefix)) if box.isChecked())
 
+    @staticmethod
+    def _number(edit):
+        try:
+            return float(edit.text().replace(",", "."))
+        except ValueError:
+            raise ValueError("Enter a number in each enabled analysis field.") from None
+
     def _recipe(self):
         ui = self.ui
-        band = (float(ui.lowEdit.text()), float(ui.highEdit.text())) if ui.bandpassCheck.isChecked() else None
+        band = (self._number(ui.lowEdit), self._number(ui.highEdit)) if ui.bandpassCheck.isChecked() else None
         count = ui.groupCountEdit.text().strip()
         reference = ("none", "car", "single")[ui.referenceCombo.currentIndex()]
         contacts = ((CONTACTS[ui.singleReferenceCombo.currentIndex()],)
                     if reference == "single" else self._contacts("reference"))
         return Recipe(
             Processing(reference, contacts, band, (None, 50, 60)[ui.notchCombo.currentIndex()]),
-            Detector(float(ui.thresholdEdit.text()), float(ui.refractoryEdit.text()),
-                     float(ui.groupingEdit.text()), self._contacts("detector"), self._polarity()),
-            WaveformSettings(float(ui.preEdit.text()), float(ui.postEdit.text()),
+            Detector(self._number(ui.thresholdEdit), self._number(ui.refractoryEdit),
+                     self._number(ui.groupingEdit), self._contacts("detector"), self._polarity()),
+            WaveformSettings(self._number(ui.preEdit), self._number(ui.postEdit),
                              int(ui.snippetEdit.text()), int(ui.firstGroupEdit.text()),
                              int(count) if count else None),
         )
@@ -120,7 +128,7 @@ class AnalysisPage(QObject):
     def _polarity_changed(self, _index):
         edit = self.ui.thresholdEdit
         try:
-            value = float(edit.text())
+            value = self._number(edit)
         except ValueError:
             pass
         else:
@@ -156,9 +164,25 @@ class AnalysisPage(QObject):
         if self.plots is not None:
             self.plots.translate()
         self._enable()
-        if self.current is not None and not self.dirty:
+        if self.current is not None:
             self._describe()
+        else:
+            self._show_measurements()
+        for label, (source, detail) in self.notices.items():
+            self._show_notice(label, source, detail)
         self._draw()
+
+    def _show_notice(self, label, source, detail):
+        text = self.tr(source)
+        if isinstance(detail, ProcessingError):
+            text += " · " + self.tr(detail.template).format(*detail.values)
+        elif detail:
+            text += " · " + self.tr(str(detail))
+        label.setText(text)
+
+    def _set_notice(self, label, source, detail=None):
+        self.notices[label] = (source, detail)
+        self._show_notice(label, source, detail)
 
     def _eligible(self):
         return isinstance(self.reader, SessionReader) and self.reader.sample_count > 0
@@ -222,6 +246,7 @@ class AnalysisPage(QObject):
         self.current = self.reference = self.comparison = self.source = None
         self.tolerance = None
         self.dirty = True
+        self.notices.clear()
         self.ui.analysisStatus.clear()
         self.ui.comparisonStatus.clear()
         self.ui.comparisonDetails.clear()
@@ -234,7 +259,7 @@ class AnalysisPage(QObject):
         self.dirty = True
         self.tolerance = None
         if self.current is not None:
-            self.ui.analysisStatus.setText(self.tr("Settings edited. Run B to apply them; plots show the last completed run."))
+            self._set_notice(self.ui.analysisStatus, "Settings edited. Run B to apply them; plots show the last completed run.")
         self._enable()
 
     def _match_edited(self):
@@ -244,6 +269,8 @@ class AnalysisPage(QObject):
         self._draw()
         if self.current is not None:
             self._describe()
+            for label, (source, detail) in self.notices.items():
+                self._show_notice(label, source, detail)
 
     def _source_changed(self):
         self._match_edited()
@@ -289,16 +316,15 @@ class AnalysisPage(QObject):
             try:
                 deliver(future.result())
             except Exception as error:
-                message = self.tr("Analysis error") + " · " + str(error)
-                self.ui.analysisStatus.setText(message)
-                self.ui.comparisonStatus.setText(message)
+                self._set_notice(self.ui.analysisStatus, "Analysis error", error)
+                self._set_notice(self.ui.comparisonStatus, "Analysis error", error)
         if self.pending is not None:
             self._start()
         else:
             self._enable()
 
     def _comparison_settings(self):
-        tolerance = float(self.ui.toleranceEdit.text())
+        tolerance = self._number(self.ui.toleranceEdit)
         validate_tolerance(tolerance)
         return tolerance, self.ui.sourceCombo.currentData()
 
@@ -310,13 +336,13 @@ class AnalysisPage(QObject):
             recipe = self._recipe()
             tolerance, stream = self._comparison_settings()
         except ValueError as error:
-            self.ui.analysisStatus.setText(str(error))
-            self.ui.comparisonStatus.setText(str(error))
+            self._set_notice(self.ui.analysisStatus, str(error))
+            self._set_notice(self.ui.comparisonStatus, str(error))
             return
         reader, reference = self.reader, self.reference
         self.dirty = True
-        self.ui.analysisStatus.setText(self.tr("Processing the selected broadband interval…"))
-        self.ui.comparisonStatus.setText(self.ui.analysisStatus.text())
+        for label in (self.ui.analysisStatus, self.ui.comparisonStatus):
+            self._set_notice(label, "Processing the selected broadband interval…")
 
         def work(cancel):
             result = analyse(reader, *interval, recipe, cancel)
@@ -336,6 +362,7 @@ class AnalysisPage(QObject):
             return
         self.current, self.comparison, self.source, self.tolerance = result
         self.dirty = False
+        self.notices.clear()
         self._describe()
         self._draw()
 
@@ -351,10 +378,10 @@ class AnalysisPage(QObject):
         try:
             tolerance, stream = self._comparison_settings()
         except ValueError as error:
-            self.ui.comparisonStatus.setText(str(error))
+            self._set_notice(self.ui.comparisonStatus, str(error))
             return
         reader, reference, current = self.reader, self.reference, self.current
-        self.ui.comparisonStatus.setText(self.tr("Matching events…"))
+        self._set_notice(self.ui.comparisonStatus, "Matching events…")
         self._queue(lambda cancel: self._combine(reader, reference, current, tolerance, stream, cancel),
                     self._applied)
 
@@ -373,7 +400,7 @@ class AnalysisPage(QObject):
                          self.tolerance, self.comparison, self.source)
             measurements, _ = self._measurement_data()
             self._queue(lambda _: export_analysis(*arguments, measurements=measurements),
-                        lambda _: self.ui.comparisonStatus.setText(self.tr("Analysis exported")))
+                        lambda _: self._set_notice(self.ui.comparisonStatus, "Analysis exported"))
 
     def _describe(self):
         current = self.current

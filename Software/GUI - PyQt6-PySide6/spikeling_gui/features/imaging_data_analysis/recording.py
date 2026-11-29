@@ -11,6 +11,8 @@ It preserves raw data and makes acquisition problems explicit for later phases.
 
 from __future__ import annotations
 
+from .i18n import Message
+
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -116,7 +118,7 @@ def _paths(source: str | Path) -> tuple[Path, Path, Path]:
     elif path.name.endswith("_meta.json"):
         path = path.with_name(path.name[:-len("_meta.json")] + ".csv")
     if path.suffix.lower() != ".csv":
-        raise ImagingRecordingError("Select a recording CSV, *_frames.csv or *_meta.json file.")
+        raise ImagingRecordingError(Message('Select a recording CSV, *_frames.csv or *_meta.json file.'))
     frames = path.with_name(path.stem + "_frames.csv")
     metadata = path.with_name(path.stem + "_meta.json")
     return path, frames, metadata
@@ -126,11 +128,11 @@ def _read_frame(path: Path, required: tuple[str, ...]) -> pd.DataFrame:
     try:
         frame = pd.read_csv(path)
     except (OSError, pd.errors.ParserError, UnicodeError) as exc:
-        raise ImagingRecordingError(f"Cannot read {path.name}: {exc}") from exc
+        raise ImagingRecordingError(Message('Cannot read {0}: {1}', path.name, exc)) from exc
     missing = [name for name in required if name not in frame.columns]
     if missing:
         raise ImagingRecordingError(
-            f"{path.name} is missing required columns: {', '.join(missing)}"
+            Message('{0} is missing required columns: {1}', path.name, ', '.join(missing))
         )
     # Use numeric-only copies so no downstream processing receives strings.
     numeric = frame.copy()
@@ -138,9 +140,9 @@ def _read_frame(path: Path, required: tuple[str, ...]) -> pd.DataFrame:
         try:
             numeric[name] = pd.to_numeric(frame[name], errors="raise")
         except (TypeError, ValueError) as exc:
-            raise ImagingRecordingError(f"{path.name}: {name} must be numeric") from exc
+            raise ImagingRecordingError(Message('{0}: {1} must be numeric', path.name, name)) from exc
         if np.isinf(numeric[name].to_numpy(dtype=float)).any():
-            raise ImagingRecordingError(f"{path.name}: {name} contains infinity")
+            raise ImagingRecordingError(Message('{0}: {1} contains infinity', path.name, name))
     return numeric
 
 
@@ -148,17 +150,17 @@ def _finite_increasing(values: np.ndarray, label: str, *, allow_empty: bool = Fa
     if values.size == 0 and allow_empty:
         return
     if values.size == 0 or not np.isfinite(values).all():
-        raise ImagingRecordingError(f"{label} must contain finite values")
+        raise ImagingRecordingError(Message('{0} must contain finite values', label))
     if values.size > 1 and not np.all(np.diff(values) > 0):
-        raise ImagingRecordingError(f"{label} must be strictly increasing")
+        raise ImagingRecordingError(Message('{0} must be strictly increasing', label))
 
 
 def _indices(values: pd.Series, label: str, lower: int, upper_exclusive: int) -> np.ndarray:
     items = values.to_numpy(dtype=float)
     if not np.isfinite(items).all() or not np.all(items == np.floor(items)):
-        raise ImagingRecordingError(f"{label} must contain finite integer indices")
+        raise ImagingRecordingError(Message('{0} must contain finite integer indices', label))
     if np.any(items < lower) or np.any(items >= upper_exclusive):
-        raise ImagingRecordingError(f"{label} contains out-of-range indices")
+        raise ImagingRecordingError(Message('{0} contains out-of-range indices', label))
     return items.astype(np.int64)
 
 
@@ -187,11 +189,11 @@ def load_imaging_recording(source: str | Path) -> ImagingRecording:
     sample_path, frame_path, meta_path = _paths(source)
     for path in (sample_path, frame_path, meta_path):
         if not path.is_file():
-            raise ImagingRecordingError(f"Missing imaging acquisition file: {path.name}")
+            raise ImagingRecordingError(Message('Missing imaging acquisition file: {0}', path.name))
     try:
         metadata = json.loads(meta_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ImagingRecordingError(f"Cannot read {meta_path.name}: {exc}") from exc
+        raise ImagingRecordingError(Message('Cannot read {0}: {1}', meta_path.name, exc)) from exc
     if not isinstance(metadata, dict) or metadata.get("schema_version") != SUPPORTED_SCHEMA:
         raise ImagingRecordingError("Unsupported imaging metadata: expected schema_version 2")
     if metadata.get("source") not in ("spikeling", "emulator"):
@@ -222,7 +224,7 @@ def load_imaging_recording(source: str | Path) -> ImagingRecording:
         raise ImagingRecordingError("Imaging metadata does not declare its CSV columns")
     for key, actual in (("samples_csv", SAMPLE_COLUMNS), ("frames_csv", FRAME_COLUMNS)):
         if declarations.get(key) != list(actual):
-            raise ImagingRecordingError(f"Metadata {key} declaration does not match schema")
+            raise ImagingRecordingError(Message('Metadata {0} declaration does not match schema', key))
 
     sample_t = samples["Time (ms)"].to_numpy(dtype=float)
     frame_t = frames["FrameTime (ms)"].to_numpy(dtype=float)
@@ -266,30 +268,30 @@ def load_imaging_recording(source: str | Path) -> ImagingRecording:
     warnings: list[str] = []
     hashes = metadata.get("file_sha256")
     if hashes is None:
-        warnings.append("Legacy imaging recording: file hashes unavailable")
+        warnings.append(Message('Legacy imaging recording: file hashes unavailable'))
     elif not isinstance(hashes, dict):
         raise ImagingRecordingError("Invalid file_sha256 metadata")
     else:
         for key, path in (("samples_csv", sample_path), ("frames_csv", frame_path)):
             expected = hashes.get(key)
             if not isinstance(expected, str) or len(expected) != 64:
-                raise ImagingRecordingError(f"Missing or invalid hash for {key}")
+                raise ImagingRecordingError(Message('Missing or invalid hash for {0}', key))
             if _sha256(path) != expected.lower():
-                raise ImagingRecordingError(f"Checksum mismatch: {path.name} has changed")
+                raise ImagingRecordingError(Message('Checksum mismatch: {0} has changed', path.name))
 
     if not n_frames:
-        warnings.append("Recording contains no camera frames")
+        warnings.append(Message('Recording contains no camera frames'))
     if metadata.get("timing_interruptions"):
-        warnings.append("Acquisition reports timing interruptions")
+        warnings.append(Message('Acquisition reports timing interruptions'))
     if len(set(metadata.get("event_provenance", []))) > 1:
         warnings.append("Mixed neural-event provenance; validate interpretation")
 
     sample_gaps = _gaps(sample_t, fallback_step)
     frame_gaps = _gaps(frame_t, 1000.0 / frame_rate)
     if sample_gaps.any():
-        warnings.append(f"{sample_gaps.sum()} discontinuity/discontinuities in model samples")
+        warnings.append(Message('{0} discontinuity/discontinuities in model samples', sample_gaps.sum()))
     if frame_gaps.any():
-        warnings.append(f"{frame_gaps.sum()} discontinuity/discontinuities in camera frames")
+        warnings.append(Message('{0} discontinuity/discontinuities in camera frames', frame_gaps.sum()))
 
     return ImagingRecording(
         source=sample_path, frames_source=frame_path, metadata_source=meta_path,

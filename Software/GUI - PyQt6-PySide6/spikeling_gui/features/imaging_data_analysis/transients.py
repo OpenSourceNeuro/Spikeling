@@ -10,6 +10,8 @@ physiological recovery. Stimulus association uses recorded onset times only.
 """
 from __future__ import annotations
 
+from .i18n import Message
+
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
@@ -132,14 +134,14 @@ def _validate(recording, processed, settings: TransientSettings) -> np.ndarray:
     if any(x < 0 for x in values[:4]):
         raise ValueError('Amplitude, prominence, width and separation cannot be negative')
     if settings.baseline_window_ms <= 0:
-        raise ValueError('Local baseline window must be positive')
+        raise ValueError(Message('Local baseline window must be positive'))
     if settings.response_window_ms <= 0:
-        raise ValueError('Post-stimulus response window must be positive')
+        raise ValueError(Message('Post-stimulus response window must be positive'))
     if recording.n_frames < 3:
-        raise ValueError('At least three acquired camera frames are required')
+        raise ValueError(Message('At least three acquired camera frames are required'))
     if settings.source == 'processed':
         if processed is None:
-            raise ValueError('Apply signal processing in the Processing tab first')
+            raise ValueError(Message('Apply signal processing in the Processing tab first'))
         signal = np.asarray(processed.dff_percent, dtype=float)
         if not np.array_equal(processed.time_ms, recording.frame_time_ms):
             raise ValueError('Processed signal is not aligned with this acquisition')
@@ -338,9 +340,9 @@ def detect_transients(recording, settings: TransientSettings,
         })
         metrics.append(quality)
         if len(found) == 0:
-            warnings.append(f'Neuron {neuron}: no transients passed the chosen detection criteria')
+            warnings.append(Message('Neuron {0}: no transients passed the chosen detection criteria', neuron))
     if settings.response_source != 'none' and onsets.size == 0:
-        warnings.append('No observed stimulus/trigger onset markers; association unavailable')
+        warnings.append(Message('No observed stimulus/trigger onset markers; association unavailable'))
     return TransientResult(settings, settings.source, t.copy(), signal.copy(), gaps.copy(),
                            tuple(sorted(associated, key=lambda e: (e.neuron, e.peak_ms))),
                            tuple(metrics), np.asarray(onsets, dtype=float), trials,

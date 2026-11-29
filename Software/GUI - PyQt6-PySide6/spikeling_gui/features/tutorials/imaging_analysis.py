@@ -44,8 +44,8 @@ TUTORIALS = (
             TutorialStep(
                 "IA-02-01", "Choose a baseline estimator",
                 "Load an imaging recording in Recording, then open Processing. Select the neuron. In Settings, "
-                "try Global percentile for a recording-wide baseline, Rolling percentile for "
-                "a local baseline, or Fixed time window when you know a quiet interval. "
+                "choose Global percentile for one baseline per uninterrupted segment, Rolling percentile "
+                "for a changing baseline, or Fixed time window to use the median of a quiet interval. "
                 "Use Apply processing to calculate empirical ΔF/F₀.",
                 "ImagingAnalysis_processing_calculateButton", panel="ImagingAnalysis_navProcessing",
             ),
@@ -120,8 +120,9 @@ TUTORIALS = (
             TutorialStep(
                 "IA-05-02", "Check the inferred events",
                 "Use Reveal reference & validate to compare inferred events with the recorded "
-                "simulator event reference. Inspect timing disagreements and missed or extra "
-                "events. The inference estimates activity from frame-sampled fluorescence. "
+                "event reference. Inspect timing disagreements and missed or extra events. "
+                "Inference uses frame-sampled fluorescence. For a board recording, the "
+                "reference may come from Vm threshold crossings. "
                 "Export CSV + metadata to keep the result and its settings.",
                 "ImagingAnalysis_inference_validateButton", panel="ImagingAnalysis_navInference",
             ),

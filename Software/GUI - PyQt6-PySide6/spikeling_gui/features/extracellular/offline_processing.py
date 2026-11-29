@@ -15,6 +15,13 @@ WARMUP_MS = 10.0
 POLE_DECAY = 0.01
 
 
+class ProcessingError(ValueError):
+    def __init__(self, template, *values):
+        super().__init__(template.format(*values))
+        self.template = template
+        self.values = values
+
+
 def contacts_valid(contacts, minimum):
     return (isinstance(contacts, tuple) and len(contacts) >= minimum
             and contacts == tuple(contact for contact in CONTACTS if contact in contacts))
@@ -48,7 +55,7 @@ class Processing:
         if self.bandpass is not None:
             low, high = self.bandpass
             if not (isfinite(low) and isfinite(high) and 0 < low < high < rate / 2):
-                raise ValueError(f"Bandpass limits must satisfy 0 < low < high < {rate / 2:g} Hz.")
+                raise ProcessingError("Bandpass limits must satisfy 0 < low < high < {0:g} Hz.", rate / 2)
             sections.append(butter(3, self.bandpass, btype="bandpass", fs=rate, output="sos"))
         if not sections:
             return None
@@ -106,7 +113,7 @@ def process_interval(reader, start, stop, config, cancel=None, digest=None):
     if not isinstance(reader, SessionReader):
         raise ValueError("Offline processing requires a validated broadband session.")
     if not reader.first_index <= start < stop <= reader.end_index or stop - start > MAX_ANALYSIS_ROWS:
-        raise ValueError(f"Select 1–{MAX_ANALYSIS_ROWS:,} accepted rows inside the session.")
+        raise ProcessingError("Select 1–{0:,} accepted rows inside the session.", MAX_ANALYSIS_ROWS)
     rate = reader.manifest["nominal_model_rate_hz"]
     sos = config.design(rate)
     warmup = warmup_rows(sos, rate)

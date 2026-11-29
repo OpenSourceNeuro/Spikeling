@@ -66,6 +66,7 @@ from spikeling_gui.appearance.palette import DarkSolarized
 from spikeling_gui.appearance.theme_manager import (EXTRACELLULAR_CHANNEL_KEYS, theme_manager)
 from spikeling_gui.hardware.serial_manager import serial_manager
 from spikeling_gui.plotting.graph_core import RingBuffer, configure_scope
+from .i18n import tr
 from .page import EXTRACELLULAR_CONTROLS
 from .acquisition import (
     Acquisition, AcquisitionBlock, BroadbandBlock, Capture, CONTACTS, Discontinuity,
@@ -388,7 +389,7 @@ class ExtraCellularGraph(QObject):
         # Same general recording architecture as Graph_Imaging.py.
         self.session_recording = SessionRecordingController(self)
         self.recording_state = "idle"
-        self.recording_detail = ""
+        self._recording_detail = ""
         self.recording_stop_reason = ""
         self.recording_path = None
         self.source_generation = 0
@@ -604,7 +605,7 @@ class ExtraCellularGraph(QObject):
         self.dropped_packets = self._input_adapter.local_losses
         if (self.session_recording.writer is None or evidence.reason in
                 ("Input clock provenance changed", "Emulator clock reversed")):
-            self.stop_recording(self.tr(evidence.reason))
+            self.stop_recording(evidence.reason)
         self._segment += 1
         # Clear the display so no line or marker bridges the gap. Preserve the
         # noise RNG and hum phase while resetting the signal-dependent state.
@@ -756,7 +757,7 @@ class ExtraCellularGraph(QObject):
     def _update_shared_y_range(self, fit):
         """Fit the displayed time interval once across all contacts, or reset."""
         button = self.ui.ExtraCellular_AutoRange_pushButton
-        button.setText(self.tr("Reset Y range") if fit else self.tr("Auto Range (all contacts)"))
+        button.setText(tr("Reset Y range") if fit else tr("Auto Range (all contacts)"))
         if not self._plots_ready:
             return
 
@@ -1388,8 +1389,8 @@ class ExtraCellularGraph(QObject):
         ui.ExtraCellular_LowCut_edit.setReadOnly(not custom)
         ui.ExtraCellular_HighCut_edit.setReadOnly(not custom)
         try:
-            band = (float(ui.ExtraCellular_LowCut_edit.text()),
-                    float(ui.ExtraCellular_HighCut_edit.text())) if custom else BANDPASS_PRESETS[index]
+            band = (float(ui.ExtraCellular_LowCut_edit.text().replace(",", ".")),
+                    float(ui.ExtraCellular_HighCut_edit.text().replace(",", "."))) if custom else BANDPASS_PRESETS[index]
             sos = Processing(bandpass=band).design(FS_HZ)
         except ValueError:
             self._show_filter_status(invalid=True)
@@ -1412,14 +1413,14 @@ class ExtraCellularGraph(QObject):
 
     def _show_filter_status(self, invalid=False):
         self._filter_input_invalid = invalid
-        text = self.tr("Applied filter off") if self.bandpass_low_hz is None else (
-            self.tr("Applied: %1–%2 Hz").replace("%1", f"{self.bandpass_low_hz:g}")
+        text = tr("Applied filter off") if self.bandpass_low_hz is None else (
+            tr("Applied: %1–%2 Hz").replace("%1", f"{self.bandpass_low_hz:g}")
             .replace("%2", f"{self.bandpass_high_hz:g}")
         )
         if invalid:
-            text += "\n" + self.tr("Enter 0 < low < high < %1 Hz.").replace("%1", f"{NYQUIST_HZ:g}")
+            text += "\n" + tr("Enter 0 < low < high < %1 Hz.").replace("%1", f"{NYQUIST_HZ:g}")
         elif self._warmup_rows:
-            text += "\n" + self.tr("Settling: %1 model ms").replace(
+            text += "\n" + tr("Settling: %1 model ms").replace(
                 "%1", f"{self._warmup_rows * SAMPLE_INTERVAL:g}"
             )
         self.ui.ExtraCellular_FilterStatus_label.setText(text)
@@ -1427,7 +1428,7 @@ class ExtraCellularGraph(QObject):
     def _apply_threshold_control(self):
         edit = self.ui.ExtraCellular_Threshold_edit
         try:
-            value = float(edit.text())
+            value = float(edit.text().replace(",", "."))
             if not np.isfinite(value) or value >= 0:
                 raise ValueError
         except ValueError:
@@ -1724,9 +1725,9 @@ class ExtraCellularGraph(QObject):
         self.source_plots = []
         for checkbox, source, label, units, role in (
             (self.ui.Extracellular_Tetrode_Vm_checkBox, "Vm",
-             self.tr("Soma Vm"), "mV", "neuron_vm"),
+             tr("Soma Vm"), "mV", "neuron_vm"),
             (self.ui.Extracellular_Tetrode_Stimulus_checkBox, "Stim",
-             self.tr("Stimulus"), "%", "neuron_stimulus"),
+             tr("Stimulus"), "%", "neuron_stimulus"),
         ):
             plot = pg.PlotWidget(host)
             theme_manager.set_plot_background_role(plot, "window_background")
@@ -1755,7 +1756,7 @@ class ExtraCellularGraph(QObject):
         footer.getAxis("left").setOpacity(0)
         axis = footer.getAxis("bottom")
         axis.enableAutoSIPrefix(False)
-        axis.setLabel(self.tr("Model time"), units="ms")
+        axis.setLabel(tr("Model time"), units="ms")
         footer.setFixedHeight(2 * footer.fontMetrics().height() + 14)
         view = footer.getViewBox()
         view.setMouseEnabled(x=False, y=False)
@@ -1891,13 +1892,32 @@ class ExtraCellularGraph(QObject):
             line.setPen(pg.mkPen(colour, width=1, style=Qt.DashLine))
         self._update_plots()
 
+    def retranslate(self):
+        self._update_connect_button(self.acquisition is not None)
+        fit = self.ui.ExtraCellular_AutoRange_pushButton.isChecked()
+        self.ui.ExtraCellular_AutoRange_pushButton.setText(
+            tr("Reset Y range") if fit else tr("Auto Range (all contacts)"))
+        self._show_filter_status(self._filter_input_invalid)
+        if self._plots_ready:
+            for plot, _, _, source in self.source_plots:
+                if source == "Vm":
+                    plot.setLabel("left", tr("Soma Vm"), units="mV")
+                else:
+                    plot.setLabel("left", tr("Stimulus"), units="%")
+            self.time_axis_widget.setLabel("bottom", tr("Model time"), units="ms")
+
+    @property
+    def recording_detail(self):
+        detail = self._recording_detail
+        return detail() if callable(detail) else tr(detail)
+
     @property
     def recording_active(self):
         return self.recording_state in ("armed", "recording")
 
     def _set_recording_state(self, state, detail=""):
         self.recording_state = state
-        self.recording_detail = detail
+        self._recording_detail = detail
         self.parent.extracellular_page.refresh_recording()
 
     @staticmethod
@@ -1983,7 +2003,7 @@ class ExtraCellularGraph(QObject):
             return False
         for values in self._rec.values():
             values.clear()
-        self._set_recording_state("saved", self.tr("%1 samples").replace("%1", f"{count:,}"))
+        self._set_recording_state("saved", lambda: tr("%1 samples").replace("%1", f"{count:,}"))
         return True
 
     def _record_block(self, t_arr, stim_arr, trig_arr, vm_arr, gt_arr, filtered, events) -> None:
@@ -2150,7 +2170,7 @@ class ExtraCellularGraph(QObject):
     def _update_connect_button(self, connected: bool):
         """Update connect button appearance."""
         if connected:
-            self.ui.ExtraCellular_ConnectButton.setText(self.tr("Stop acquisition"))
+            self.ui.ExtraCellular_ConnectButton.setText(tr("Stop acquisition"))
             self.ui.ExtraCellular_ConnectButton.setStyleSheet(
                 f"color: rgb{tuple(DarkSolarized[3])};\n"
                 f"background-color: rgb{tuple(DarkSolarized[11])};\n"
@@ -2158,7 +2178,7 @@ class ExtraCellularGraph(QObject):
                 f"border-radius: 10px;"
             )
         else:
-            self.ui.ExtraCellular_ConnectButton.setText(self.tr("Start acquisition"))
+            self.ui.ExtraCellular_ConnectButton.setText(tr("Start acquisition"))
             self.ui.ExtraCellular_ConnectButton.setStyleSheet(
                 f"color: rgb{tuple(DarkSolarized[14])};\n"
                 f"background-color: rgb{tuple(DarkSolarized[2])};\n"

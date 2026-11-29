@@ -5,6 +5,7 @@ from uuid import uuid4
 from PySide6.QtCore import QObject, QTimer
 
 from .acquisition import Capture
+from .i18n import tr
 from .session_writer import SessionWriter
 
 
@@ -61,7 +62,7 @@ class SessionRecordingController(QObject):
         if self.writer is None:
             return False
         self.close_requested = True
-        self.graph.disconnect(self.graph.tr("Window closed"))
+        self.graph.disconnect("Window closed")
         return True
 
     def poll(self):
@@ -72,14 +73,19 @@ class SessionRecordingController(QObject):
         self.writer = None
         count = writer.committed_end - writer.capture.first_index
         if writer.status == "complete":
-            detail = self.graph.tr("%1 samples").replace("%1", f"{count:,}")
-            if writer.error:
-                detail += "\n" + writer.error
+            def detail():
+                caption = tr("%1 samples").replace("%1", f"{count:,}")
+                return caption + "\n" + tr(writer.error) if writer.error else caption
+
             self.graph._set_recording_state("saved", detail)
         else:
-            detail = self.graph.tr("Committed rows: %1").replace("%1", f"{count:,}")
             destination = f"\n{writer.partial}" if writer.partial.exists() else ""
-            self.graph._set_recording_state("session_failed", f"{writer.error}\n{detail}{destination}")
+
+            def detail():
+                caption = tr("Committed rows: %1").replace("%1", f"{count:,}")
+                return f"{tr(writer.error)}\n{caption}{destination}"
+
+            self.graph._set_recording_state("session_failed", detail)
         if self.close_requested:
             self.close_requested = False
             if writer.status == "complete":

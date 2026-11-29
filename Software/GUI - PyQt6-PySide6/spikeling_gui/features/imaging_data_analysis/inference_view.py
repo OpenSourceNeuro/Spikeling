@@ -5,6 +5,8 @@ only binds their behaviour, paints results and exports provenance.
 """
 from __future__ import annotations
 
+from .i18n import Message, display, set_notices, set_text, tr
+
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -83,7 +85,7 @@ class ImagingInferenceView(QObject):
             plot.setDownsampling(auto=True, mode='peak')
         self.plots[1].setXLink(self.plots[0])
         self.plots[2].setXLink(self.plots[0])
-        self.plots[1].setLabel('bottom', 'Camera time (ms)')
+        self.plots[1].setLabel('bottom', tr('Camera time (ms)'))
         table = u.ImagingAnalysis_inference_eventTable
         table.setColumnCount(len(TABLE_COLUMNS))
         table.setHorizontalHeaderLabels(TABLE_COLUMNS)
@@ -118,13 +120,10 @@ class ImagingInferenceView(QObject):
             getattr(u, 'ImagingAnalysis_inference_' + name).setEnabled(loaded)
         for name in ('validateButton', 'exportButton', 'imageButton'):
             getattr(u, 'ImagingAnalysis_inference_' + name).setEnabled(False)
-        u.ImagingAnalysis_inference_validateButton.setText('Reveal reference & validate')
-        u.ImagingAnalysis_inference_summaryLabel.setText(
-            'Load an imaging recording, choose a decay model and run fluorescence-only inference.')
-        u.ImagingAnalysis_inference_qualityLabel.setText(
-            'Inference estimates sparse optical innovations, not a calibrated action-potential count.')
-        u.ImagingAnalysis_inference_validationLabel.setText(
-            'Reference events are withheld until you explicitly reveal and validate.')
+        set_text(u.ImagingAnalysis_inference_validateButton, Message('Reveal reference & validate'))
+        set_text(u.ImagingAnalysis_inference_summaryLabel, Message('Load an imaging recording, choose a decay model and run fluorescence-only inference.'))
+        set_text(u.ImagingAnalysis_inference_qualityLabel, Message('Inference estimates sparse optical innovations, not a calibrated action-potential count.'))
+        set_text(u.ImagingAnalysis_inference_validationLabel, Message('Reference events are withheld until you explicitly reveal and validate.'))
         u.ImagingAnalysis_inference_eventTable.setRowCount(0)
         for plot in self.plots:
             plot.clear()
@@ -133,26 +132,24 @@ class ImagingInferenceView(QObject):
     def invalidate(self, *_):
         if self.result is not None:
             self.reset()
-            self.ui.ImagingAnalysis_inference_summaryLabel.setText(
-                'Settings or processed data changed. Run inference again before validation.')
+            set_text(self.ui.ImagingAnalysis_inference_summaryLabel, Message('Settings or processed data changed. Run inference again before validation.'))
         else:
             self._update_processed()
 
     def invalidate_validation(self, *_):
         if self.validation is not None:
             self.validation = None
-            self.ui.ImagingAnalysis_inference_validateButton.setText('Reveal reference & validate')
-            self.ui.ImagingAnalysis_inference_validationLabel.setText(
-                'Validation settings changed. Reference hidden; reveal again to recalculate metrics.')
+            set_text(self.ui.ImagingAnalysis_inference_validateButton, Message('Reveal reference & validate'))
+            set_text(self.ui.ImagingAnalysis_inference_validationLabel, Message('Validation settings changed. Reference hidden; reveal again to recalculate metrics.'))
             self.draw()
 
     def _settings(self):
         u = self.ui
         def number(name):
-            return float(getattr(u, 'ImagingAnalysis_inference_' + name).text().strip())
+            return float(getattr(u, 'ImagingAnalysis_inference_' + name).text().strip().replace(",", "."))
         iterations = number('iterationsEdit')
         if not iterations.is_integer():
-            raise ValueError('Iterations must be an integer')
+            raise ValueError(Message('Iterations must be an integer'))
         return InferenceSettings(
             source=('recorded', 'processed')[u.ImagingAnalysis_inference_signalCombo.currentIndex()],
             model=('ar1', 'ar2')[u.ImagingAnalysis_inference_modelCombo.currentIndex()],
@@ -179,22 +176,19 @@ class ImagingInferenceView(QObject):
                 QApplication.restoreOverrideCursor()
         except (ValueError, TypeError, IndexError, OverflowError) as error:
             self.reset()
-            self.ui.ImagingAnalysis_inference_summaryLabel.setText('Inference unavailable: ' + str(error))
+            set_text(self.ui.ImagingAnalysis_inference_summaryLabel, Message('Inference unavailable: {0}', error))
             return
         self.result = result
         self.validation = None
-        self.ui.ImagingAnalysis_inference_validateButton.setText('Reveal reference & validate')
+        set_text(self.ui.ImagingAnalysis_inference_validateButton, Message('Reveal reference & validate'))
         self.ui.ImagingAnalysis_inference_validateButton.setEnabled(True)
         self.ui.ImagingAnalysis_inference_exportButton.setEnabled(True)
         self.ui.ImagingAnalysis_inference_imageButton.setEnabled(True)
         counts = ', '.join(f'N{k}: {result.metrics[k-1]["inferred_event_count"]}' for k in (1, 2, 3))
         model_label = 'AR(1)' if settings.model == 'ar1' else 'AR(2)-like'
-        self.ui.ImagingAnalysis_inference_summaryLabel.setText(
-            f'{len(result.events)} candidate events ({counts}) · {model_label} nonnegative '
-            f'deconvolution · {settings.source} ΔF/F₀ · reference withheld.')
-        self.ui.ImagingAnalysis_inference_summaryLabel.setToolTip('\n'.join(result.warnings))
-        self.ui.ImagingAnalysis_inference_validationLabel.setText(
-            'Reference withheld. Click Reveal reference & validate only after interpreting your inference.')
+        set_text(self.ui.ImagingAnalysis_inference_summaryLabel, Message('{0} candidate events ({1}) · {2} nonnegative deconvolution · {3} ΔF/F₀ · reference withheld.', len(result.events), counts, model_label, Message("Recorded" if settings.source == "recorded" else "Processed")))
+        set_notices(self.ui.ImagingAnalysis_inference_summaryLabel, result.warnings)
+        set_text(self.ui.ImagingAnalysis_inference_validationLabel, Message('Reference withheld. Click Reveal reference & validate only after interpreting your inference.'))
         self.draw(reset_range=True)
 
     def toggle_validation(self):
@@ -202,25 +196,24 @@ class ImagingInferenceView(QObject):
             return
         if self.validation is not None:
             self.validation = None
-            self.ui.ImagingAnalysis_inference_validateButton.setText('Reveal reference & validate')
-            self.ui.ImagingAnalysis_inference_validationLabel.setText(
-                'Reference hidden again. Any export made now excludes reference events and validation metrics.')
+            set_text(self.ui.ImagingAnalysis_inference_validateButton, Message('Reveal reference & validate'))
+            set_text(self.ui.ImagingAnalysis_inference_validationLabel, Message('Reference hidden again. Any export made now excludes reference events and validation metrics.'))
             self.draw()
             return
         try:
-            tolerance = float(self.ui.ImagingAnalysis_inference_toleranceEdit.text().strip())
-            bin_ms = float(self.ui.ImagingAnalysis_inference_binEdit.text().strip())
+            tolerance = float(self.ui.ImagingAnalysis_inference_toleranceEdit.text().strip().replace(",", "."))
+            bin_ms = float(self.ui.ImagingAnalysis_inference_binEdit.text().strip().replace(",", "."))
             validation = validate_activity(self.page.recording, self.result, tolerance, bin_ms)
         except (ValueError, TypeError, OverflowError) as error:
-            themed_message_box(self.window, 'Cannot validate inferred events', str(error)).exec()
+            themed_message_box(self.window, tr('Cannot validate inferred events'), display(error)).exec()
             return
         self.validation = validation
-        self.ui.ImagingAnalysis_inference_validateButton.setText('Hide reference events')
-        self.ui.ImagingAnalysis_inference_validationLabel.setText(
-            'Reference revealed · ' + validation.provenance + ' · one-to-one matches within '
-            + _fmt(validation.tolerance_ms) + ' ms. '
-            + 'A marker may be a Vm-threshold estimate rather than independently measured truth.')
-        self.ui.ImagingAnalysis_inference_validationLabel.setToolTip('\n'.join(validation.warnings))
+        set_text(self.ui.ImagingAnalysis_inference_validateButton, Message('Hide reference events'))
+        set_text(self.ui.ImagingAnalysis_inference_validationLabel, Message(
+            "Reference revealed · {0} · one-to-one matches within {1} ms.",
+            Message(validation.provenance), _fmt(validation.tolerance_ms),
+        ))
+        set_notices(self.ui.ImagingAnalysis_inference_validationLabel, validation.warnings)
         self.draw()
 
     def draw(self, *_, reset_range=False):
@@ -240,11 +233,11 @@ class ImagingInferenceView(QObject):
         if u.ImagingAnalysis_inference_reconstructionCheck.isChecked():
             _plot_with_gaps(signal, res.time_ms, res.reconstruction_percent[:, neuron],
                             res.gaps_before, role)
-        signal.setTitle('Recorded or processed ΔF/F₀ and fitted fluorescence',
+        signal.setTitle(tr('Recorded or processed ΔF/F₀ and fitted fluorescence'),
                         color=theme_manager.active_colour('text_primary'), size='9pt')
         _plot_with_gaps(innovations, res.time_ms, res.innovations_percent[:, neuron],
                         res.gaps_before, role)
-        innovations.setTitle('Non-negative inferred innovations (ΔF/F₀ percentage points)',
+        innovations.setTitle(tr('Non-negative inferred innovations (ΔF/F₀ percentage points)'),
                              color=theme_manager.active_colour('text_primary'), size='9pt')
         events = res.for_neuron(neuron)
         if events and u.ImagingAnalysis_inference_markersCheck.isChecked():
@@ -255,19 +248,14 @@ class ImagingInferenceView(QObject):
                 brush=pg.mkBrush(theme_manager.active_colour('analysis_spike_rate')),
                 symbol='o', size=7))
         m = res.metrics[neuron]
-        u.ImagingAnalysis_inference_qualityLabel.setText(
-            f'Neuron {neuron+1} · {m["inferred_event_count"]} candidate event(s) · '
-            f'{m["analysis_frames"]} optical frames used for inference '
-            f'(from {res.time_ms.size} acquired) · reconstruction RMSE '
-            f'{_fmt(m["reconstruction_rmse_percent"])}% · R² {_fmt(m["reconstruction_r2"])}.'
-            + (' R² measures fluorescence fit, not spike accuracy.' if self.validation is None else ''))
+        set_text(u.ImagingAnalysis_inference_qualityLabel, Message("{0}{1}", Message('Neuron {0} · {1} candidate event(s) · {2} optical frames used for inference (from {3} acquired) · reconstruction RMSE {4}% · R² {5}.', neuron+1, m["inferred_event_count"], m["analysis_frames"], res.time_ms.size, _fmt(m["reconstruction_rmse_percent"]), _fmt(m["reconstruction_r2"])), (Message(' R² measures fluorescence fit, not spike accuracy.') if self.validation is None else '')))
         validation = self.validation
         comparison.setVisible(validation is not None)
-        self.plots[1].setLabel('bottom', 'Camera time (ms)' if validation is None else '')
+        self.plots[1].setLabel('bottom', (tr('Camera time (ms)') if validation is None else ''))
         if validation is not None:
             relevant = [r for r in validation.rows if r['neuron'] == neuron+1]
             ref = sorted({r['reference_ms'] for r in relevant if r['reference_ms'] is not None})
-            comparison.setTitle('Reference (top) versus inferred events (bottom)',
+            comparison.setTitle(tr('Reference (top) versus inferred events (bottom)'),
                                 color=theme_manager.active_colour('text_primary'), size='9pt')
             if ref:
                 comparison.addItem(pg.ScatterPlotItem(
@@ -283,28 +271,20 @@ class ImagingInferenceView(QObject):
                     brush=pg.mkBrush(theme_manager.active_colour(role)),
                     symbol='o', size=6))
             comparison.setYRange(-.5, 1.5, padding=0)
-            comparison.setLabel('bottom', 'Camera time (ms)')
+            comparison.setLabel('bottom', tr('Camera time (ms)'))
             vm = validation.metrics[neuron]
-            u.ImagingAnalysis_inference_validationLabel.setText(
-                f'Reference: {validation.provenance} · N{neuron+1}: '
-                f'{vm["matched"]} matched, {vm["false_positive"]} unmatched inferences, '
-                f'{vm["false_negative"]} missed references '
-                f'({vm["unobservable_reference_count"]} outside fully observed frame segments) · '
-                f'precision {_fmt(vm["precision"])} · recall {_fmt(vm["recall"])} · '
-                f'F1 {_fmt(vm["f1"])} · median |timing error| '
-                f'{_fmt(vm["median_absolute_timing_error_ms"])} ms · '
-                f'rate correlation {_fmt(vm["binned_rate_correlation"])}.')
+            set_text(u.ImagingAnalysis_inference_validationLabel, Message('Reference: {0} · N{1}: {2} matched, {3} unmatched inferences, {4} missed references ({5} outside fully observed frame segments) · precision {6} · recall {7} · F1 {8} · median ⎮timing error⎮ {9} ms · rate correlation {10}.', ', '.join(tr(part) for part in validation.provenance.split(', ')), neuron+1, vm["matched"], vm["false_positive"], vm["false_negative"], vm["unobservable_reference_count"], _fmt(vm["precision"]), _fmt(vm["recall"]), _fmt(vm["f1"]), _fmt(vm["median_absolute_timing_error_ms"]), _fmt(vm["binned_rate_correlation"])))
         rows = []
         if validation is None:
             rows = [('\u2014' if False else str(i+1), _fmt(e.time_ms), _fmt(e.innovation_percent),
-                     'Reference withheld', '\u2014', '\u2014') for i, e in enumerate(events)]
+                     tr('Reference withheld'), '\u2014', '\u2014') for i, e in enumerate(events)]
         else:
             match_rows = [r for r in validation.rows if r['neuron'] == neuron+1]
             value_lookup = {e.time_ms: e.innovation_percent for e in events}
             for index, entry in enumerate(match_rows):
                 rows.append((str(index+1), _fmt(entry['estimated_ms']),
                              _fmt(value_lookup.get(entry['estimated_ms'])) if entry['estimated_ms'] is not None else '\u2014',
-                             entry['classification'], _fmt(entry['reference_ms']), _fmt(entry['time_error_ms'])))
+                             tr(entry['classification']), _fmt(entry['reference_ms']), _fmt(entry['time_error_ms'])))
         table = u.ImagingAnalysis_inference_eventTable
         table.setRowCount(len(rows))
         for row_i, values in enumerate(rows):
@@ -340,9 +320,9 @@ class ImagingInferenceView(QObject):
             return
         rec = self.page.recording
         path, _ = QFileDialog.getSaveFileName(
-            self.window, 'Export inferred neural activity',
+            self.window, tr('Export inferred neural activity'),
             str(recordings_directory() / (rec.source.stem + '_imaging_inference.csv')),
-            'CSV files (*.csv)')
+            tr('CSV files (*.csv)'))
         if not path:
             return
         destination = Path(path)
@@ -354,8 +334,8 @@ class ImagingInferenceView(QObject):
         protected = {p.resolve() for p in sources}
         if (any(path.resolve() in protected for path in (destination, metadata_path, frames_path))
                 or any(path.exists() for path in (destination, metadata_path, frames_path))):
-            themed_message_box(self.window, 'Choose another export filename',
-                'Source recordings and existing exported results cannot be overwritten.').exec()
+            themed_message_box(self.window, tr('Choose another export filename'),
+                tr('Source recordings and existing exported results cannot be overwritten.')).exec()
             return
         values = [e.to_dict() for e in self.result.events]
         if self.validation is None:
@@ -427,15 +407,15 @@ class ImagingInferenceView(QObject):
                         path.unlink(missing_ok=True)
                     raise
         except (OSError, ValueError, TypeError) as error:
-            themed_message_box(self.window, 'Cannot export inference', str(error)).exec()
+            themed_message_box(self.window, tr('Cannot export inference'), display(error)).exec()
             return
-        self.ui.ImagingAnalysis_inference_summaryLabel.setToolTip(f'Exported: {destination}')
+        set_notices(self.ui.ImagingAnalysis_inference_summaryLabel, (Message('Exported: {0}', destination),))
 
     def export_images(self):
         if self.result is None:
             return
         folder = QFileDialog.getExistingDirectory(
-            self.window, 'Export inference graphs',
+            self.window, tr('Export inference graphs'),
             save_dialog_directory(recordings_directory()))
         if not folder:
             return
@@ -445,11 +425,11 @@ class ImagingInferenceView(QObject):
         if self.validation is not None:
             files.append(dest / f'{prefix}_reference_comparison.png')
         if any(p.exists() for p in files):
-            themed_message_box(self.window, 'Graph export already exists',
-                               'Choose a different directory to preserve existing exported graphs.').exec()
+            themed_message_box(self.window, tr('Graph export already exists'),
+                               tr('Choose a different directory to preserve existing exported graphs.')).exec()
             return
         try:
             for filename, plot in zip(files, self.plots):
                 ImageExporter(plot.plotItem).export(str(filename))
         except (OSError, RuntimeError, ValueError) as error:
-            themed_message_box(self.window, 'Cannot export inference plots', str(error)).exec()
+            themed_message_box(self.window, tr('Cannot export inference plots'), display(error)).exec()

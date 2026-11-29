@@ -11,6 +11,8 @@ physical photobleach fit; transients may bias it. Always retain raw fluorescence
 """
 from __future__ import annotations
 
+from .i18n import Message
+
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -82,17 +84,17 @@ def _validate(settings: ProcessingSettings, rec) -> None:
     if not all(np.isfinite(v) for v in values):
         raise ValueError('Processing parameters must be finite numbers')
     if not 0 <= settings.baseline_percentile <= 100:
-        raise ValueError('Baseline percentile must be between 0 and 100')
+        raise ValueError(Message('Baseline percentile must be between 0 and 100'))
     if settings.baseline_method == 'fixed' and settings.baseline_end_ms <= settings.baseline_start_ms:
-        raise ValueError('Fixed baseline end must be greater than start')
+        raise ValueError(Message('Fixed baseline end must be greater than start'))
     if settings.baseline_method == 'rolling' and settings.baseline_window_ms <= 0:
-        raise ValueError('Rolling baseline window must be positive')
+        raise ValueError(Message('Rolling baseline window must be positive'))
     if settings.bleach_correct and settings.bleach_window_ms <= 0:
-        raise ValueError('Bleaching envelope window must be positive')
+        raise ValueError(Message('Bleaching envelope window must be positive'))
     if settings.filter_method != 'none' and settings.filter_window_ms <= 0:
-        raise ValueError('Filtering window must be positive')
+        raise ValueError(Message('Filtering window must be positive'))
     if rec.n_frames < 2:
-        raise ValueError('At least two camera frames are needed for processing')
+        raise ValueError(Message('At least two camera frames are needed for processing'))
     if rec.frame_fluorescence_au.shape != (rec.n_frames, 3):
         raise ValueError('Expected three one-pixel fluorescence channels')
     if len(rec.frame_gap_before) != rec.n_frames:
@@ -191,7 +193,7 @@ def process_imaging_recording(rec, settings: ProcessingSettings) -> ProcessedIma
         if settings.baseline_method == 'fixed':
             selected = valid & (time >= settings.baseline_start_ms) & (time <= settings.baseline_end_ms)
             if not selected.any():
-                raise ValueError(f'Neuron {neuron+1}: no camera frames inside fixed baseline window')
+                raise ValueError(Message('Neuron {0}: no camera frames inside fixed baseline window', neuron+1))
         for idx in segments:
             y = original[idx].copy()
             trend = np.full(len(y), np.nan)
@@ -201,8 +203,11 @@ def process_imaging_recording(rec, settings: ProcessingSettings) -> ProcessedIma
                 trend = _rolling_percentile(y, win, 20.0)
                 initial = float(np.median(trend[:min(len(trend), max(3, win // 2))]))
                 if initial <= 1e-10 or np.any(trend <= 1e-10):
-                    raise ValueError(f'Neuron {neuron+1}: non-positive bleaching envelope; '
-                                     'check background and optical signal')
+                    raise ValueError(Message(
+                        'Neuron {0}: non-positive bleaching envelope; check background and '
+                        'optical signal',
+                        neuron + 1,
+                    ))
                 gain = initial / trend
                 if np.any((gain < 0.2) | (gain > 5.0)):
                     warnings.append(f'Neuron {neuron+1}: bleaching gain capped to 0.2–5; inspect drift model')
@@ -225,7 +230,10 @@ def process_imaging_recording(rec, settings: ProcessingSettings) -> ProcessedIma
         if settings.baseline_method == 'fixed':
             f0 = float(np.median(fluorescence[selected, neuron]))
             if f0 <= 1e-10:
-                raise ValueError(f'Neuron {neuron+1}: fixed F0 is zero or negative; check background')
+                raise ValueError(Message(
+                    'Neuron {0}: fixed F0 is zero or negative; check background',
+                    neuron + 1,
+                ))
             baseline[valid, neuron] = f0
         else:
             for idx in segments:
@@ -236,7 +244,7 @@ def process_imaging_recording(rec, settings: ProcessingSettings) -> ProcessedIma
                     win = _window_n(settings.baseline_window_ms, time[idx], odd=True)
                     f0 = _rolling_percentile(values, win, settings.baseline_percentile)
                 if not np.isfinite(f0).all() or np.any(f0 <= 1e-10):
-                    raise ValueError(f'Neuron {neuron+1}: F0 is zero or negative; check background')
+                    raise ValueError(Message('Neuron {0}: F0 is zero or negative; check background', neuron + 1))
                 baseline[idx, neuron] = f0
         dff[valid, neuron] = 100.0 * (
             fluorescence[valid, neuron] - baseline[valid, neuron]

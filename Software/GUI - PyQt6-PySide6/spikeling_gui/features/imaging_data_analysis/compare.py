@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .i18n import Message
 from .align import (_interp_camera, _sample_gaps, align_imaging_cycles,
                     find_anchors, mean_sem)
 from .processing import ProcessingSettings, process_imaging_recording
@@ -114,12 +115,12 @@ def _empirical_dff(rec, percentile: float) -> np.ndarray:
     for neuron in range(3):
         valid = np.flatnonzero(np.isfinite(raw[:, neuron]))
         if not valid.size:
-            raise ValueError(f'Neuron {neuron + 1}: no valid optical frames')
+            raise ValueError(Message('Neuron {0}: no valid optical frames', neuron + 1))
         splits = np.flatnonzero((np.diff(valid) != 1) | gaps[valid[1:]]) + 1
         for seg in np.split(valid, splits):
             f0 = float(np.percentile(raw[seg, neuron], percentile))
             if f0 <= 1e-10:
-                raise ValueError(f'Neuron {neuron + 1}: empirical F0 is not positive')
+                raise ValueError(Message('Neuron {0}: empirical F0 is not positive', neuron + 1))
             out[seg, neuron] = 100.0 * (raw[seg, neuron] - f0) / f0
     return out
 
@@ -174,10 +175,10 @@ def _metrics(x: np.ndarray, y: np.ndarray, gaps: np.ndarray,
 def _condition(rec, label: str, settings: ComparisonSettings,
                processing_settings: ProcessingSettings | None) -> ConditionResult:
     if rec.n_frames < 3:
-        raise ValueError(f'{label}: at least three acquired optical frames are needed')
+        raise ValueError(Message('{0}: at least three acquired optical frames are needed', Message(label)))
     signals, processing = _optical_data(rec, settings, processing_settings)
     if signals.shape != (rec.n_frames, 3):
-        raise ValueError(f'{label}: expected three optical channels')
+        raise ValueError(Message('{0}: expected three optical channels', Message(label)))
     if settings.mode == 'cycles':
         aligned = []
         for neuron in range(3):
@@ -191,13 +192,13 @@ def _condition(rec, label: str, settings: ComparisonSettings,
                     frame_values=signals,
                 )
             except ValueError as exc:
-                raise ValueError(f'{label}, neuron {neuron + 1}: {exc}') from exc
+                raise ValueError(Message('{0}, neuron {1}: {2}', Message(label), neuron + 1, exc)) from exc
             aligned.append(cycle)
         # All channels have a common frame clock and settings. Their accepted
         # repetitions can differ when a channel has nonfinite samples.
         grid = aligned[0].time_ms
         if any(not np.array_equal(row.time_ms, grid) for row in aligned[1:]):
-            raise ValueError(f'{label}: channel alignment grids disagree')
+            raise ValueError(Message('{0}: channel alignment grids disagree', Message(label)))
         means, sems, counts, stimuli = [], [], [], []
         for cycle in aligned:
             mean, _, sem, count = mean_sem(cycle.response)
@@ -225,7 +226,10 @@ def _condition(rec, label: str, settings: ComparisonSettings,
         else:
             anchors = find_anchors(rec, settings.anchor_source, settings.stimulus_threshold)
             if not anchors.size:
-                raise ValueError(f'{label}: no {settings.anchor_source} anchor found')
+                raise ValueError(Message(
+                    '{0}: no {1} anchor found',
+                    Message(label), Message(settings.anchor_source),
+                ))
             anchor = float(anchors[0])
         time -= anchor
         stim_time -= anchor

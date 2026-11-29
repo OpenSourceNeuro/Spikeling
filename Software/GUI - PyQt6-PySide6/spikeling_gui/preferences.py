@@ -3,10 +3,11 @@ import re
 
 from PySide6.QtCore import QCoreApplication, QLibraryInfo, QLocale, QSettings, QTranslator
 from spikeling_gui.paths import resource_path
+from spikeling_gui.ui.tengwar_font import TENGWAR_CODE, apply_tengwar_font, tengwar_font_available
 
 LANGUAGE_KEY = "general/language"
 LANGUAGES = (("en", "English"), ("fr", "Français"), ("el", "Ελληνικά"),
-             ("it", "Italiano"), ("es", "Español"))
+             ("it", "Italiano"), ("es", "Español"), ("de", "Deutsch"), (TENGWAR_CODE, "Tengwar"))
 
 
 PRODUCT_WORD = re.compile(r"(?<![\w/\\.-])Spikeling(?![\w/\\-]|\.\w)", re.IGNORECASE)
@@ -33,6 +34,8 @@ def translation_path(code):
 
 
 def language_available(code):
+    if code == TENGWAR_CODE:
+        return prepare_language(code) is not None
     return code == "en" or QTranslator().load(str(translation_path(code)))
 
 
@@ -43,6 +46,8 @@ def prepare_language(code):
     translator = QTranslator()
     if not translator.load(str(translation_path(code))):
         return None
+    if code == TENGWAR_CODE:
+        return (translator,) if not translator.isEmpty() and tengwar_font_available() else None
     qt_translator = QTranslator()
     qt_path = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
     if qt_translator.load(QLocale(code), "qtbase", "_", qt_path):
@@ -52,6 +57,7 @@ def prepare_language(code):
 
 def install_language(app, code, translators):
     """Apply a prepared language and retain its translators for Qt."""
+    apply_tengwar_font(app, code == TENGWAR_CODE)
     previous = getattr(app, "_spikeling_translators", ())
     app._spikeling_language = code
     app._spikeling_translators = translators

@@ -3,9 +3,11 @@ from threading import Event
 from time import monotonic, sleep
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent
+from PySide6.QtCore import QCoreApplication, QEvent, QSettings
 from PySide6.QtWidgets import QApplication
 
+from spikeling_gui import preferences
+from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.features.extracellular import analysis_page
 from spikeling_gui.features.extracellular.phase2_practical import create_session, verify
 from spikeling_gui.main_window import MainWindow
@@ -189,3 +191,61 @@ def test_analysis_controls_and_measurements(practical):
     ui.pageStack.setCurrentWidget(ui.spectrumTab)
     assert panel.spectrum_plot is not None
     assert "0.5 s" in ui.spectrumStatus.text()
+
+
+def test_language_switch_keeps_recording_and_completed_analyses(practical, tmp_path, monkeypatch):
+    app, window, reader = practical
+    settings = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    monkeypatch.setattr(window.settings_page, "preferences", settings)
+    monkeypatch.setattr(theme_manager, "apply_and_save", lambda: None)
+    preferences.install_language(app, "en", ())
+    page = window.extracellular_recording_page
+    ui, panel = page.ui, page.analysis
+    open_reader(app, page, reader.directory / "manifest.json")
+    ui.indexEdit.setText(str(reader.first_index + 1))
+    ui.countEdit.setText("9000")
+    ui.stageCombo.setCurrentIndex(ui.stageCombo.findData("processed"))
+    ui.bandpassCheck.setChecked(False)
+    ui.referenceCombo.setCurrentIndex(0)
+    ui.groupingEdit.setText("0,4")
+    panel.run()
+    wait_for_analysis(app, panel)
+    assert panel.current.recipe.detector.grouping_ms == 0.4
+    panel.pin()
+    wait_for_analysis(app, panel)
+    current, baseline = panel.current, panel.reference
+    stage, index, count = ui.stageCombo.currentData(), ui.indexEdit.text(), ui.countEdit.text()
+
+    labels = [
+        ("fr", "Analyse des données extracellulaires", "Traitement", "échantillons", "détections regroupées"),
+        ("es", "Análisis de datos extracelulares", "Procesamiento", "muestras", "detecciones agrupadas"),
+        ("it", "Analisi dei dati extracellulari", "Elaborazione", "campioni", "rilevamenti raggruppati"),
+        ("el", "Ανάλυση εξωκυττάριων δεδομένων", "Επεξεργασία", "δείγματα", "ομαδοποιημένες ανιχνεύσεις"),
+        ("en", "Extracellular Data Analysis", "Processing", "samples", "grouped detections"),
+    ]
+    for code, title, processing, samples, grouped in labels:
+        combo = window.ui.Settings_Language_comboBox
+        combo.setCurrentIndex(combo.findData(code))
+        window.ui.Settings_Apply_pushButton.click()
+        app.processEvents()
+        assert app._spikeling_language == code
+        assert ui.analysisHeading.text() == title
+        assert ui.navProcessing.text() == processing
+        assert samples in ui.metadata.toPlainText()
+        assert samples in ui.statusLabel.text()
+        assert grouped in ui.analysisStatus.text()
+        assert ui.stageCombo.currentData() == stage
+        assert (ui.indexEdit.text(), ui.countEdit.text()) == (index, count)
+        assert panel.current is current and panel.reference is baseline
+        assert panel.job is None
+
+    ui.thresholdEdit.setText("invalid")
+    panel.run()
+    assert ui.analysisStatus.text() == "Enter a number in each enabled analysis field."
+    combo = window.ui.Settings_Language_comboBox
+    combo.setCurrentIndex(combo.findData("fr"))
+    window.ui.Settings_Apply_pushButton.click()
+    app.processEvents()
+    assert ui.analysisStatus.text() == "Saisissez un nombre dans chaque champ d’analyse actif."
+    preferences.install_language(app, "en", ())
+    app.processEvents()

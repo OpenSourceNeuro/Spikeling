@@ -87,7 +87,15 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
 
 Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {folder}.</translation>
         </message>
-    </context>
+        <message>
+        <source>Scroll Left</source>
+        <translation>Scorri a sinistra</translation>
+    </message>
+    <message>
+        <source>Scroll Right</source>
+        <translation>Scorri a destra</translation>
+    </message>
+</context>
     <context>
         <name>NeuronInterface</name>
         <message>
@@ -2822,7 +2830,127 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
             <source>Run a Spikeling neuron on this computer without a board.</source>
             <translation>Esegui un neurone Spikeling sul computer, senza scheda.</translation>
         </message>
-    </context>
+        <message>
+        <source>Choose colour for Extracellular contact E1</source>
+        <translation>Scegli il colore del contatto extracellulare E1</translation>
+    </message>
+    <message>
+        <source>Choose colour for Extracellular contact E2</source>
+        <translation>Scegli il colore del contatto extracellulare E2</translation>
+    </message>
+    <message>
+        <source>Choose colour for Extracellular contact E3</source>
+        <translation>Scegli il colore del contatto extracellulare E3</translation>
+    </message>
+    <message>
+        <source>Choose colour for Extracellular contact E4</source>
+        <translation>Scegli il colore del contatto extracellulare E4</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging calcium trace 1</source>
+        <translation>Scegli il colore della traccia del calcio 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging calcium trace 2</source>
+        <translation>Scegli il colore della traccia del calcio 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging calcium trace 3</source>
+        <translation>Scegli il colore della traccia del calcio 3</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging fluorescence trace 1</source>
+        <translation>Scegli il colore della traccia di fluorescenza 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging fluorescence trace 2</source>
+        <translation>Scegli il colore della traccia di fluorescenza 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging fluorescence trace 3</source>
+        <translation>Scegli il colore della traccia di fluorescenza 3</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging membrane voltage trace 1</source>
+        <translation>Scegli il colore della traccia del potenziale di membrana 1 nell’imaging</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging membrane voltage trace 2</source>
+        <translation>Scegli il colore della traccia del potenziale di membrana 2 nell’imaging</translation>
+    </message>
+    <message>
+        <source>Choose colour for Imaging membrane voltage trace 3</source>
+        <translation>Scegli il colore della traccia del potenziale di membrana 3 nell’imaging</translation>
+    </message>
+    <message>
+        <source>Choose colour for buttons and raised surfaces</source>
+        <translation>Scegli il colore dei pulsanti e delle superfici in rilievo</translation>
+    </message>
+    <message>
+        <source>Choose colour for individual repetitions in analysis plots</source>
+        <translation>Scegli il colore delle singole ripetizioni nei grafici di analisi</translation>
+    </message>
+    <message>
+        <source>Choose colour for panel backgrounds, including supported plot panels</source>
+        <translation>Scegli il colore di sfondo dei pannelli e dei grafici compatibili</translation>
+    </message>
+    <message>
+        <source>Choose colour for primary interface text</source>
+        <translation>Scegli il colore del testo principale dell’interfaccia</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Extracellular detection threshold line</source>
+        <translation>Scegli il colore della linea di soglia per il rilevamento extracellulare</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Imaging stimulus trace</source>
+        <translation>Scegli il colore della traccia dello stimolo nell’imaging</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 1 input current trace</source>
+        <translation>Scegli il colore della traccia della corrente in ingresso della sinapsi 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 1 membrane voltage trace</source>
+        <translation>Scegli il colore della traccia del potenziale di membrana della sinapsi 1</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 2 input current trace</source>
+        <translation>Scegli il colore della traccia della corrente in ingresso della sinapsi 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for the Synapse 2 membrane voltage trace</source>
+        <translation>Scegli il colore della traccia del potenziale di membrana della sinapsi 2</translation>
+    </message>
+    <message>
+        <source>Choose colour for the analysis spike-rate trace</source>
+        <translation>Scegli il colore della traccia della frequenza di scarica</translation>
+    </message>
+    <message>
+        <source>Choose colour for the main window background</source>
+        <translation>Scegli il colore di sfondo della finestra principale</translation>
+    </message>
+    <message>
+        <source>Choose colour for the neuron input current trace</source>
+        <translation>Scegli il colore della traccia della corrente in ingresso del neurone</translation>
+    </message>
+    <message>
+        <source>Choose colour for the neuron membrane voltage trace</source>
+        <translation>Scegli il colore della traccia del potenziale di membrana del neurone</translation>
+    </message>
+    <message>
+        <source>Choose colour for the neuron stimulus trace</source>
+        <translation>Scegli il colore della traccia dello stimolo del neurone</translation>
+    </message>
+    <message>
+        <source>Select Neuron Mode</source>
+        <translation>Scegli il neurone…</translation>
+    </message>
+    <message>
+        <source>Spike Latency Adaptation</source>
+        <translation>Adattamento della latenza di scarica</translation>
+    </message>
+</context>
     <context>
         <name>SpikelingGraph</name>
         <message>
@@ -3367,6 +3495,38 @@ Scegli No per inserire un altro nome.</translation>
         <message>
             <source>Some steps were skipped. Your tutorial remains unfinished; you can resume at the first skipped step later.</source>
             <translation>Hai saltato alcuni passaggi. Potrai riprendere dal primo passaggio saltato.</translation>
+        </message>
+        <message>
+            <source>Imaging Tutorials</source>
+            <translation>Tutorial di imaging</translation>
+        </message>
+        <message>
+            <source>Return to imaging</source>
+            <translation>Torna all’imaging</translation>
+        </message>
+        <message>
+            <source>Imaging tutorial - {title}</source>
+            <translation>Tutorial di imaging – {title}</translation>
+        </message>
+        <message>
+            <source>Open guided Imaging lessons for live simulation and saved-recording analysis.</source>
+            <translation>Apri i tutorial della simulazione in tempo reale e dell’analisi delle registrazioni di imaging.</translation>
+        </message>
+        <message>
+            <source>Show all Imaging lessons.</source>
+            <translation>Mostra tutti i tutorial di imaging.</translation>
+        </message>
+        <message>
+            <source>Show lessons for the live Imaging simulation.</source>
+            <translation>Mostra i tutorial di simulazione di imaging in tempo reale.</translation>
+        </message>
+        <message>
+            <source>Show lessons for analysing saved Imaging recordings.</source>
+            <translation>Mostra i tutorial di analisi delle registrazioni di imaging.</translation>
+        </message>
+        <message>
+            <source>Connect Imaging to a source that is already streaming.</source>
+            <translation>Collega l’imaging a una sorgente che stia già inviando campioni.</translation>
         </message>
     </context>
     <context>
@@ -5652,7 +5812,11 @@ Scegli No per inserire un altro nome.</translation>
             <source>input tolerance</source>
             <translation>Tolleranza sull’ingresso</translation>
         </message>
-    </context>
+        <message>
+        <source>Subtraction direction</source>
+        <translation>Direzione della sottrazione</translation>
+    </message>
+</context>
     <context>
         <name>TutorialCatalogue</name>
         <message>
@@ -8849,4 +9013,4963 @@ non disponibile</translation>
             <translation>τ sal.</translation>
         </message>
     </context>
+    <context>
+        <name>ImagingAnalysis</name>
+        <message>
+            <source>  Data Analysis</source>
+            <translation>  Analisi dei dati</translation>
+        </message>
+        <message>
+            <source> R² measures fluorescence fit, not spike accuracy.</source>
+            <translation> R² misura l’adattamento della fluorescenza.</translation>
+        </message>
+        <message>
+            <source> {0} processing notice(s).</source>
+            <translation> Avvisi di elaborazione: {0}.</translation>
+        </message>
+        <message>
+            <source> — individual repetitions and mean</source>
+            <translation> — singoli cicli e media</translation>
+        </message>
+        <message>
+            <source>A marker may be a Vm-threshold estimate rather than independently measured truth.</source>
+            <translation>Un marcatore può derivare da una soglia di Vm senza una misura indipendente dell’evento.</translation>
+        </message>
+        <message>
+            <source>AR(1) · exponential decay</source>
+            <translation>AR(1) · decadimento esponenziale</translation>
+        </message>
+        <message>
+            <source>AR(2)-like model needs rise time shorter than decay time</source>
+            <translation>Nel modello di tipo AR(2), la salita deve essere più rapida del decadimento</translation>
+        </message>
+        <message>
+            <source>AR(2)-like · rise and decay</source>
+            <translation>Tipo AR(2) · salita e decadimento</translation>
+        </message>
+        <message>
+            <source>AUC (%·ms)</source>
+            <translation>Area (%·ms)</translation>
+        </message>
+        <message>
+            <source>Acquisition details</source>
+            <translation>Dettagli di acquisizione</translation>
+        </message>
+        <message>
+            <source>Acquisition differences, provenance and interpretation notices</source>
+            <translation>Differenze di acquisizione, provenienza e note interpretative</translation>
+        </message>
+        <message>
+            <source>Acquisition reports timing interruptions</source>
+            <translation>L’acquisizione segnala interruzioni temporali</translation>
+        </message>
+        <message>
+            <source>Acquisition time (ms)</source>
+            <translation>Tempo di acquisizione (ms)</translation>
+        </message>
+        <message>
+            <source>After inference, reveal and compare the recorded reference events. Hide them again to exclude validation from exports.</source>
+            <translation>Dopo la stima, mostra il riferimento e confronta gli eventi. Nascondilo per escludere la convalida dalle esportazioni.</translation>
+        </message>
+        <message>
+            <source>Align &amp;&amp; Average</source>
+            <translation>Allinea e media</translation>
+        </message>
+        <message>
+            <source>Align &amp;&amp; average</source>
+            <translation>Allinea e calcola la media</translation>
+        </message>
+        <message>
+            <source>Align complete cycles to onset and average their fluorescence using recorded camera-frame times.</source>
+            <translation>Allinea i cicli completi all’inizio e media la fluorescenza ai tempi dei fotogrammi.</translation>
+        </message>
+        <message>
+            <source>Align repeated stimulus cycles to their onset and average their camera-frame responses.</source>
+            <translation>Allinea i cicli dello stimolo al loro inizio e calcola la media delle risposte registrate nei fotogrammi.</translation>
+        </message>
+        <message>
+            <source>Align the two optical recordings and calculate their comparison using the selected settings.</source>
+            <translation>Allinea e confronta le due registrazioni ottiche con le impostazioni scelte.</translation>
+        </message>
+        <message>
+            <source>Align to</source>
+            <translation>Allinea a</translation>
+        </message>
+        <message>
+            <source>Align to recorded trigger onsets.</source>
+            <translation>Allinea ai trigger registrati.</translation>
+        </message>
+        <message>
+            <source>Align to upward crossings of the chosen stimulus threshold.</source>
+            <translation>Allinea agli attraversamenti ascendenti della soglia scelta.</translation>
+        </message>
+        <message>
+            <source>Alignment parameters changed. Click Align &amp; average to recalculate.</source>
+            <translation>Impostazioni cambiate. Ripeti l’allineamento e la media.</translation>
+        </message>
+        <message>
+            <source>Alignment unavailable: </source>
+            <translation>Allineamento non disponibile: </translation>
+        </message>
+        <message>
+            <source>Alignment unavailable: {0}</source>
+            <translation>Allineamento non disponibile: {0}</translation>
+        </message>
+        <message>
+            <source>Amplitude (%)</source>
+            <translation>Ampiezza (%)</translation>
+        </message>
+        <message>
+            <source>An input file or existing export would be overwritten. Use a new export name to preserve previous results.</source>
+            <translation>Un file sorgente o di esportazione esiste già. Usa un altro nome per conservarlo.</translation>
+        </message>
+        <message>
+            <source>Apply processing</source>
+            <translation>Applica elaborazione</translation>
+        </message>
+        <message>
+            <source>Apply processing first or select recorded ΔF/F₀</source>
+            <translation>Applica prima l’elaborazione o seleziona il ΔF/F₀ registrato</translation>
+        </message>
+        <message>
+            <source>Apply processing in the Processing tab first</source>
+            <translation>Applica prima l’elaborazione</translation>
+        </message>
+        <message>
+            <source>Apply signal processing in the Processing tab first</source>
+            <translation>Applica prima l’elaborazione del segnale</translation>
+        </message>
+        <message>
+            <source>Apply the current Processing settings independently to both recordings.</source>
+            <translation>Applica le stesse impostazioni separatamente alle due registrazioni.</translation>
+        </message>
+        <message>
+            <source>Associate optical peaks with recorded trigger onsets.</source>
+            <translation>Associa i picchi ai trigger registrati.</translation>
+        </message>
+        <message>
+            <source>Associate optical peaks with upward crossings of the stimulus threshold.</source>
+            <translation>Associa i picchi agli attraversamenti ascendenti della soglia dello stimolo.</translation>
+        </message>
+        <message>
+            <source>At least three acquired camera frames are required</source>
+            <translation>Servono almeno tre fotogrammi acquisiti</translation>
+        </message>
+        <message>
+            <source>At least three observed loop onsets are required to infer a period. Alternatively enter a known period manually.</source>
+            <translation>Servono almeno tre inizi di ciclo per stimare il periodo. Puoi anche inserire un periodo noto.</translation>
+        </message>
+        <message>
+            <source>At least two camera frames are needed for processing</source>
+            <translation>Servono almeno due fotogrammi per l’elaborazione</translation>
+        </message>
+        <message>
+            <source>At least two observed loop onsets are required. Check the trigger source or choose stimulus rising edges.</source>
+            <translation>Servono almeno due inizi di ciclo. Controlla il trigger o scegli gli attraversamenti ascendenti dello stimolo.</translation>
+        </message>
+        <message>
+            <source>Auto</source>
+            <translation>Auto</translation>
+        </message>
+        <message>
+            <source>Average stimulus cycles separately, then compare the averages relative to cycle onset.</source>
+            <translation>Calcola separatamente le medie e le confronta rispetto all’inizio del ciclo.</translation>
+        </message>
+        <message>
+            <source>Back to traces</source>
+            <translation>Torna alle tracce</translation>
+        </message>
+        <message>
+            <source>Background</source>
+            <translation>Fondo</translation>
+        </message>
+        <message>
+            <source>Baseline percentile</source>
+            <translation>Percentile basale</translation>
+        </message>
+        <message>
+            <source>Baseline percentile must be between 0 and 100</source>
+            <translation>Il percentile basale deve essere tra 0 e 100</translation>
+        </message>
+        <message>
+            <source>Bleaching envelope window must be positive</source>
+            <translation>La finestra per il fotosbiancamento deve essere positiva</translation>
+        </message>
+        <message>
+            <source>Both fluorescence frame files are identical. Record a separate experiment.</source>
+            <translation>I file dei fotogrammi sono identici. Usa una registrazione di un altro esperimento.</translation>
+        </message>
+        <message>
+            <source>CAUTIONS:</source>
+            <translation>AVVERTENZE:</translation>
+        </message>
+        <message>
+            <source>CSV files (*.csv)</source>
+            <translation>File CSV (*.csv)</translation>
+        </message>
+        <message>
+            <source>Camera frame rate: {0:g} Hz  /  {1:g} Hz</source>
+            <translation>Frequenza dei fotogrammi: {0:g} Hz  /  {1:g} Hz</translation>
+        </message>
+        <message>
+            <source>Camera time (ms)</source>
+            <translation>Tempo dei fotogrammi (ms)</translation>
+        </message>
+        <message>
+            <source>Cannot export aligned data</source>
+            <translation>Impossibile esportare i dati allineati</translation>
+        </message>
+        <message>
+            <source>Cannot export alignment graphs</source>
+            <translation>Impossibile esportare i grafici di allineamento</translation>
+        </message>
+        <message>
+            <source>Cannot export comparison</source>
+            <translation>Impossibile esportare il confronto</translation>
+        </message>
+        <message>
+            <source>Cannot export comparison graphs</source>
+            <translation>Impossibile esportare i grafici del confronto</translation>
+        </message>
+        <message>
+            <source>Cannot export imaging graphs</source>
+            <translation>Impossibile esportare i grafici di imaging</translation>
+        </message>
+        <message>
+            <source>Cannot export inference</source>
+            <translation>Impossibile esportare l’inferenza</translation>
+        </message>
+        <message>
+            <source>Cannot export inference plots</source>
+            <translation>Impossibile esportare i grafici di inferenza</translation>
+        </message>
+        <message>
+            <source>Cannot export processing graphs</source>
+            <translation>Impossibile esportare i grafici di elaborazione</translation>
+        </message>
+        <message>
+            <source>Cannot export processing results</source>
+            <translation>Impossibile esportare i risultati dell’elaborazione</translation>
+        </message>
+        <message>
+            <source>Cannot export transient plots</source>
+            <translation>Impossibile esportare i grafici dei transitori</translation>
+        </message>
+        <message>
+            <source>Cannot export transients</source>
+            <translation>Impossibile esportare i transitori</translation>
+        </message>
+        <message>
+            <source>Cannot load comparison recording</source>
+            <translation>Impossibile aprire la registrazione di confronto</translation>
+        </message>
+        <message>
+            <source>Cannot load imaging recording</source>
+            <translation>Impossibile aprire la registrazione di imaging</translation>
+        </message>
+        <message>
+            <source>Cannot overwrite source recording</source>
+            <translation>Impossibile sovrascrivere la registrazione originale</translation>
+        </message>
+        <message>
+            <source>Cannot read {0}: {1}</source>
+            <translation>Impossibile leggere {0}: {1}</translation>
+        </message>
+        <message>
+            <source>Cannot validate inferred events</source>
+            <translation>Impossibile convalidare gli eventi stimati</translation>
+        </message>
+        <message>
+            <source>Checksum mismatch: {0} has changed</source>
+            <translation>Checksum non corrispondente: {0} è cambiato</translation>
+        </message>
+        <message>
+            <source>Choose a different acquisition from the reference recording.</source>
+            <translation>Scegli un’acquisizione diversa da quella di riferimento.</translation>
+        </message>
+        <message>
+            <source>Choose a different directory to preserve existing exported graphs.</source>
+            <translation>Scegli un’altra cartella per conservare i grafici esistenti.</translation>
+        </message>
+        <message>
+            <source>Choose a new export name. Original imaging recording files must remain unchanged.</source>
+            <translation>Scegli un altro nome per preservare i file originali.</translation>
+        </message>
+        <message>
+            <source>Choose a smoothing filter to reduce fast fluctuations in the processed signal.</source>
+            <translation>Scegli un filtro per ridurre le fluttuazioni rapide.</translation>
+        </message>
+        <message>
+            <source>Choose another export filename</source>
+            <translation>Scegli un altro nome per l’esportazione</translation>
+        </message>
+        <message>
+            <source>Choose how to estimate F₀, the fluorescence baseline used for calculating relative changes.</source>
+            <translation>Scegli come stimare F₀ per calcolare le variazioni relative.</translation>
+        </message>
+        <message>
+            <source>Choose recorded triggers or stimulus crossings as the time origin for onset-based comparisons.</source>
+            <translation>Scegli trigger registrati o attraversamenti dello stimolo per definire il tempo zero.</translation>
+        </message>
+        <message>
+            <source>Choose the camera-frame ΔF/F₀ trace to analyse. Run Processing first to use a processed signal.</source>
+            <translation>Scegli la traccia ΔF/F₀ per fotogramma. Per usare il segnale elaborato applica prima l’elaborazione.</translation>
+        </message>
+        <message>
+            <source>Choose the optical signal and baseline. Raw fluorescence supports overlay only.</source>
+            <translation>Scegli segnale e riferimento. La fluorescenza grezza si può solo sovrapporre.</translation>
+        </message>
+        <message>
+            <source>Choose the optical signal to average. Run Processing first to use a processed signal.</source>
+            <translation>Scegli il segnale da mediare. Prima elabora i dati per usare un segnale elaborato.</translation>
+        </message>
+        <message>
+            <source>Choose the optical signal, timing alignment and subtraction order.</source>
+            <translation>Scegli segnale, allineamento temporale e ordine di sottrazione.</translation>
+        </message>
+        <message>
+            <source>Choose the shape used to fit the fluorescence response to a candidate event.</source>
+            <translation>Scegli la forma della risposta di fluorescenza a un evento candidato.</translation>
+        </message>
+        <message>
+            <source>Choose the ΔF/F₀ trace used for inference. Run Processing first to use a processed signal.</source>
+            <translation>Scegli la traccia ΔF/F₀ per la stima. Applica prima l’elaborazione per usare un segnale elaborato.</translation>
+        </message>
+        <message>
+            <source>Choose unused output filenames outside the original recording trio.</source>
+            <translation>Scegli nomi di output liberi e distinti dai tre file originali.</translation>
+        </message>
+        <message>
+            <source>Choose what marks time zero in each cycle: a recorded trigger or a rising stimulus crossing.</source>
+            <translation>Scegli lo zero di ogni ciclo: trigger registrato o attraversamento in salita dello stimolo.</translation>
+        </message>
+        <message>
+            <source>Choose whether to align cycle averages, recording starts or first observed onsets.</source>
+            <translation>Allinea medie dei cicli, inizi delle registrazioni o primi inizi rilevati.</translation>
+        </message>
+        <message>
+            <source>Choose whether to associate detected peaks with recorded triggers or stimulus crossings.</source>
+            <translation>Associa i picchi ai trigger registrati o agli attraversamenti dello stimolo.</translation>
+        </message>
+        <message>
+            <source>Choose whether to subtract an offset from raw fluorescence before processing.</source>
+            <translation>Scegli se sottrarre un offset dalla fluorescenza grezza prima di elaborarla.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s comparison traces and metrics to display.</source>
+            <translation>Scegli il neurone per le tracce e le metriche di confronto.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s detected fluorescence events to display.</source>
+            <translation>Scegli il neurone di cui mostrare i transitori.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s fluorescence fit, candidate events and validation to display.</source>
+            <translation>Scegli il neurone per adattamento, eventi candidati e convalida.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s optical response to align and average.</source>
+            <translation>Scegli il neurone di cui allineare e mediare la risposta ottica.</translation>
+        </message>
+        <message>
+            <source>Choose which neuron’s processed traces and quality measures to display.</source>
+            <translation>Scegli il neurone per le tracce elaborate e gli indicatori di qualità.</translation>
+        </message>
+        <message>
+            <source>Choose which recorded neuron’s fluorescence and reference traces to display.</source>
+            <translation>Scegli il neurone di cui mostrare le tracce.</translation>
+        </message>
+        <message>
+            <source>Choose which recording to subtract from the other. The order sets the sign of the difference.</source>
+            <translation>Scegli l’ordine di sottrazione, che determina il segno della differenza.</translation>
+        </message>
+        <message>
+            <source>Clear comparison</source>
+            <translation>Rimuovi confronto</translation>
+        </message>
+        <message>
+            <source>Clear the second recording and its comparison results.</source>
+            <translation>Rimuove la seconda registrazione e i risultati del confronto.</translation>
+        </message>
+        <message>
+            <source>Compare</source>
+            <translation>Confronta</translation>
+        </message>
+        <message>
+            <source>Compare candidate event times with recorded reference times after revealing validation.</source>
+            <translation>Confronta i tempi candidati con il riferimento dopo aver mostrato la convalida.</translation>
+        </message>
+        <message>
+            <source>Compare optical responses from two independently recorded imaging runs.</source>
+            <translation>Confronta le risposte ottiche di due acquisizioni di imaging indipendenti.</translation>
+        </message>
+        <message>
+            <source>Compare using the baseline saved by the simulator for each acquisition.</source>
+            <translation>Confronta usando il riferimento del simulatore per ogni acquisizione.</translation>
+        </message>
+        <message>
+            <source>Comparison unavailable: </source>
+            <translation>Confronto non disponibile: </translation>
+        </message>
+        <message>
+            <source>Comparison unavailable: {0}</source>
+            <translation>Confronto non disponibile: {0}</translation>
+        </message>
+        <message>
+            <source>Comparison − Reference</source>
+            <translation>Confronto − Riferimento</translation>
+        </message>
+        <message>
+            <source>Comparison − reference</source>
+            <translation>Confronto − riferimento</translation>
+        </message>
+        <message>
+            <source>Comparison:</source>
+            <translation>Confronto:</translation>
+        </message>
+        <message>
+            <source>Correct slow optical drift</source>
+            <translation>Correggi la deriva ottica lenta</translation>
+        </message>
+        <message>
+            <source>Cycle period (ms)</source>
+            <translation>Periodo del ciclo (ms)</translation>
+        </message>
+        <message>
+            <source>Cycle period (ms; blank = auto)</source>
+            <translation>Periodo del ciclo (ms, vuoto = automatico)</translation>
+        </message>
+        <message>
+            <source>Cycle/onset marker</source>
+            <translation>Marcatore di inizio ciclo</translation>
+        </message>
+        <message>
+            <source>Decay 1/e (ms)</source>
+            <translation>Decadimento a 1/e (ms)</translation>
+        </message>
+        <message>
+            <source>Decay τ (ms)</source>
+            <translation>Decadimento τ (ms)</translation>
+        </message>
+        <message>
+            <source>Detect events in the simulator’s saved ΔF/F₀ trace.</source>
+            <translation>Rileva nel ΔF/F₀ salvato dal simulatore.</translation>
+        </message>
+        <message>
+            <source>Detect events in the ΔF/F₀ calculated in Processing.</source>
+            <translation>Rileva nel ΔF/F₀ calcolato dopo l’elaborazione.</translation>
+        </message>
+        <message>
+            <source>Detect fluorescence peaks using the selected thresholds and timing settings.</source>
+            <translation>Rileva picchi di fluorescenza con le soglie e i tempi scelti.</translation>
+        </message>
+        <message>
+            <source>Detect optical events without associating them with stimulation.</source>
+            <translation>Rileva eventi senza associarli alla stimolazione.</translation>
+        </message>
+        <message>
+            <source>Detect rises in camera-frame fluorescence and measure their timing and size.</source>
+            <translation>Rileva aumenti della fluorescenza nei fotogrammi e misura tempi e ampiezze.</translation>
+        </message>
+        <message>
+            <source>Detect transients</source>
+            <translation>Rileva transitori</translation>
+        </message>
+        <message>
+            <source>Detection settings or processed signal changed. Click Detect transients to recalculate.</source>
+            <translation>Impostazioni o segnale elaborato cambiati. Ripeti il rilevamento.</translation>
+        </message>
+        <message>
+            <source>Detection unavailable: </source>
+            <translation>Rilevamento non disponibile: </translation>
+        </message>
+        <message>
+            <source>Detection unavailable: {0}</source>
+            <translation>Rilevamento non disponibile: {0}</translation>
+        </message>
+        <message>
+            <source>Difference direction</source>
+            <translation>Ordine di sottrazione</translation>
+        </message>
+        <message>
+            <source>Each repetition is interpolated only within continuous recorded camera-frame segments. Missing frames are not reconstructed. Recorded ΔF/F₀ uses the simulator baseline. Export includes mean, SD, SEM and per-bin sample count.</source>
+            <translation>Ogni ciclo è interpolato solo nei tratti continui di fotogrammi. Quelli mancanti restano assenti. Il ΔF/F₀ registrato usa il riferimento del simulatore. Si esportano media, deviazione standard, errore standard e numerosità per intervallo.</translation>
+        </message>
+        <message>
+            <source>Elapsed time from first camera frame (ms)</source>
+            <translation>Tempo dal primo fotogramma (ms)</translation>
+        </message>
+        <message>
+            <source>Empirical baseline F₀</source>
+            <translation>Fluorescenza basale F₀ stimata</translation>
+        </message>
+        <message>
+            <source>Empirical baseline percentile</source>
+            <translation>Percentile del riferimento stimato</translation>
+        </message>
+        <message>
+            <source>Empirical ΔF/F₀ (same percentile recipe)</source>
+            <translation>ΔF/F₀ empirico (stesso percentile)</translation>
+        </message>
+        <message>
+            <source>Enter the constant background to subtract in arbitrary fluorescence units.</source>
+            <translation>Fondo costante da sottrarre, in unità arbitrarie di fluorescenza.</translation>
+        </message>
+        <message>
+            <source>Enter the end of the baseline measurement window in recording time, in milliseconds.</source>
+            <translation>Fine della finestra di riferimento nel tempo di registrazione, in ms.</translation>
+        </message>
+        <message>
+            <source>Enter the start of the baseline measurement window in recording time, in milliseconds.</source>
+            <translation>Inizio della finestra di riferimento nel tempo di registrazione, in ms.</translation>
+        </message>
+        <message>
+            <source>Estimate a changing baseline using a moving percentile window.</source>
+            <translation>Stima un riferimento variabile con un percentile mobile.</translation>
+        </message>
+        <message>
+            <source>Estimate a fluorescence baseline, correct drift or smooth saved camera-frame fluorescence.</source>
+            <translation>Stima la linea di base della fluorescenza, correggi la deriva o leviga il segnale registrato fotogramma per fotogramma.</translation>
+        </message>
+        <message>
+            <source>Estimate and correct slow changes in fluorescence, such as photobleaching.</source>
+            <translation>Stima e corregge variazioni lente come il fotosbiancamento.</translation>
+        </message>
+        <message>
+            <source>Estimate candidate activity events from the fluorescence trace with the selected response model.</source>
+            <translation>Stima eventi candidati dalla fluorescenza con il modello di risposta scelto.</translation>
+        </message>
+        <message>
+            <source>Estimate candidate neural events from fluorescence and optionally compare them with a recorded reference.</source>
+            <translation>Stima possibili eventi neuronali dalla fluorescenza e, se necessario, confrontali con una registrazione di riferimento.</translation>
+        </message>
+        <message>
+            <source>Estimate each baseline independently using the same percentile.</source>
+            <translation>Stima separatamente ogni riferimento con lo stesso percentile.</translation>
+        </message>
+        <message>
+            <source>Event</source>
+            <translation>Evento</translation>
+        </message>
+        <message>
+            <source>Event threshold (ΔF/F₀ %)</source>
+            <translation>Soglia degli eventi (ΔF/F₀ %)</translation>
+        </message>
+        <message>
+            <source>Events</source>
+            <translation>Eventi</translation>
+        </message>
+        <message>
+            <source>Export CSV + metadata</source>
+            <translation>Esporta CSV e metadati</translation>
+        </message>
+        <message>
+            <source>Export aligned CSV</source>
+            <translation>Esporta CSV allineato</translation>
+        </message>
+        <message>
+            <source>Export aligned imaging cycles</source>
+            <translation>Esporta cicli di imaging allineati</translation>
+        </message>
+        <message>
+            <source>Export aligned imaging plots</source>
+            <translation>Esporta grafici di allineamento</translation>
+        </message>
+        <message>
+            <source>Export calcium transient analysis graphs</source>
+            <translation>Esporta grafici dei transitori</translation>
+        </message>
+        <message>
+            <source>Export calcium transient measurements</source>
+            <translation>Esporta misure dei transitori di calcio</translation>
+        </message>
+        <message>
+            <source>Export data + provenance</source>
+            <translation>Esporta dati e provenienza</translation>
+        </message>
+        <message>
+            <source>Export event CSV</source>
+            <translation>Esporta CSV degli eventi</translation>
+        </message>
+        <message>
+            <source>Export graphs</source>
+            <translation>Esporta grafici</translation>
+        </message>
+        <message>
+            <source>Export imaging processing plots</source>
+            <translation>Esporta grafici di elaborazione</translation>
+        </message>
+        <message>
+            <source>Export imaging recording graphs</source>
+            <translation>Esporta grafici della registrazione</translation>
+        </message>
+        <message>
+            <source>Export inference graphs</source>
+            <translation>Esporta grafici di inferenza</translation>
+        </message>
+        <message>
+            <source>Export inferred neural activity</source>
+            <translation>Esporta attività stimata</translation>
+        </message>
+        <message>
+            <source>Export plots</source>
+            <translation>Esporta grafici</translation>
+        </message>
+        <message>
+            <source>Export processed CSV</source>
+            <translation>Esporta CSV elaborato</translation>
+        </message>
+        <message>
+            <source>Export processed imaging signals</source>
+            <translation>Esporta segnali di imaging elaborati</translation>
+        </message>
+        <message>
+            <source>File: {0}  /  {1}</source>
+            <translation>File: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Filter window (ms)</source>
+            <translation>Finestra di filtraggio (ms)</translation>
+        </message>
+        <message>
+            <source>Filtering window must be positive</source>
+            <translation>La finestra di filtraggio deve essere positiva</translation>
+        </message>
+        <message>
+            <source>Fit an event response with an immediate rise followed by exponential decay.</source>
+            <translation>Adatta una salita istantanea seguita da decadimento esponenziale.</translation>
+        </message>
+        <message>
+            <source>Fit an event response with separate rise and decay time constants.</source>
+            <translation>Adatta costanti distinte di salita e decadimento.</translation>
+        </message>
+        <message>
+            <source>Fit the simulator’s saved ΔF/F₀ trace.</source>
+            <translation>Adatta il ΔF/F₀ salvato dal simulatore.</translation>
+        </message>
+        <message>
+            <source>Fit the ΔF/F₀ calculated in Processing.</source>
+            <translation>Adatta il ΔF/F₀ calcolato dopo l’elaborazione.</translation>
+        </message>
+        <message>
+            <source>Fixed baseline end must be greater than start</source>
+            <translation>La fine della finestra basale deve seguire l’inizio</translation>
+        </message>
+        <message>
+            <source>Fixed end (ms)</source>
+            <translation>Fine finestra fissa (ms)</translation>
+        </message>
+        <message>
+            <source>Fixed start (ms)</source>
+            <translation>Inizio finestra fissa (ms)</translation>
+        </message>
+        <message>
+            <source>Fixed time window</source>
+            <translation>Finestra temporale fissa</translation>
+        </message>
+        <message>
+            <source>Fluorescence forward model</source>
+            <translation>Modello diretto di fluorescenza</translation>
+        </message>
+        <message>
+            <source>Fluorescence reconstruction fit and candidate-event metrics appear here.</source>
+            <translation>Qui compaiono l’adattamento della fluorescenza e le metriche degli eventi candidati.</translation>
+        </message>
+        <message>
+            <source>Fluorescence uses saved camera frames; stimulus uses model samples.</source>
+            <translation>La fluorescenza segue i fotogrammi salvati e lo stimolo i campioni del modello.</translation>
+        </message>
+        <message>
+            <source>Fluorescence — raw, processed, empirical F₀</source>
+            <translation>Fluorescenza — grezza, elaborata e F₀ stimata</translation>
+        </message>
+        <message>
+            <source>Frame gaps: {0}  /  {1}</source>
+            <translation>Interruzioni fra fotogrammi: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Frame time (ms)</source>
+            <translation>Tempo dei fotogrammi (ms)</translation>
+        </message>
+        <message>
+            <source>Global percentile</source>
+            <translation>Percentile per segmento</translation>
+        </message>
+        <message>
+            <source>Graph export already exists</source>
+            <translation>Il grafico esportato esiste già</translation>
+        </message>
+        <message>
+            <source>Hide reference events</source>
+            <translation>Nascondi gli eventi di riferimento</translation>
+        </message>
+        <message>
+            <source>Imaging Data Analysis</source>
+            <translation>Analisi dei dati di imaging</translation>
+        </message>
+        <message>
+            <source>Imaging recordings (*.csv);;All files (*)</source>
+            <translation>Registrazioni di imaging (*.csv);;Tutti i file (*)</translation>
+        </message>
+        <message>
+            <source>Increase this penalty to favour fewer or smaller inferred contributions.</source>
+            <translation>Aumenta la penalità per favorire contributi meno numerosi o più piccoli.</translation>
+        </message>
+        <message>
+            <source>Independent acquisition comparison settings</source>
+            <translation>Impostazioni di confronto fra acquisizioni</translation>
+        </message>
+        <message>
+            <source>Independent acquisitions: {0} vs {1} · {2} · {3} · {4} caution(s)</source>
+            <translation>Acquisizioni indipendenti: {0} e {1} · {2} · {3} · avvisi: {4}</translation>
+        </message>
+        <message>
+            <source>Independent stimulus-cycle averages</source>
+            <translation>Medie dei cicli calcolate separatamente</translation>
+        </message>
+        <message>
+            <source>Indicator: {0}  /  {1}</source>
+            <translation>Indicatore: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Inference</source>
+            <translation>Inferenza</translation>
+        </message>
+        <message>
+            <source>Inference estimates sparse optical innovations, not a calibrated action-potential count.</source>
+            <translation>L’inferenza stima contributi sparsi al segnale ottico. Non fornisce un conteggio calibrato delle scariche.</translation>
+        </message>
+        <message>
+            <source>Inference interval (ms)</source>
+            <translation>Intervallo di inferenza (ms)</translation>
+        </message>
+        <message>
+            <source>Inference unavailable: </source>
+            <translation>Inferenza non disponibile: </translation>
+        </message>
+        <message>
+            <source>Inference unavailable: {0}</source>
+            <translation>Inferenza non disponibile: {0}</translation>
+        </message>
+        <message>
+            <source>Inferred time (ms)</source>
+            <translation>Tempo inferito (ms)</translation>
+        </message>
+        <message>
+            <source>Innovation (ΔF/F₀ %)</source>
+            <translation>Contributo stimato (ΔF/F₀ %)</translation>
+        </message>
+        <message>
+            <source>Inspect acquisition settings, timing and provenance saved with this recording.</source>
+            <translation>Consulta impostazioni, tempi e provenienza dell’acquisizione.</translation>
+        </message>
+        <message>
+            <source>Inspect averaged fluorescence relative to stimulus onset. Individual cycles are shown when enabled.</source>
+            <translation>Fluorescenza media rispetto all’inizio dello stimolo, con eventuali cicli singoli.</translation>
+        </message>
+        <message>
+            <source>Inspect estimated event amplitudes used to reconstruct the fluorescence trace.</source>
+            <translation>Ampiezze stimate degli eventi che ricostruiscono la fluorescenza.</translation>
+        </message>
+        <message>
+            <source>Inspect estimated event times and amplitudes for the displayed neuron.</source>
+            <translation>Tempi e ampiezze stimati per il neurone visualizzato.</translation>
+        </message>
+        <message>
+            <source>Inspect how the measured optical response differs between the two acquisitions.</source>
+            <translation>Consulta le differenze fra le risposte ottiche misurate nelle due acquisizioni.</translation>
+        </message>
+        <message>
+            <source>Inspect optical signals and any difference on the selected aligned time axis.</source>
+            <translation>Consulta segnali e differenze sull’asse temporale allineato.</translation>
+        </message>
+        <message>
+            <source>Inspect processed ΔF/F₀, the percentage change relative to the estimated baseline.</source>
+            <translation>Il ΔF/F₀ elaborato è la variazione percentuale rispetto al riferimento stimato.</translation>
+        </message>
+        <message>
+            <source>Inspect raw fluorescence at the recorded camera-frame timestamps.</source>
+            <translation>Fluorescenza grezza ai tempi dei fotogrammi.</translation>
+        </message>
+        <message>
+            <source>Inspect raw fluorescence, corrected fluorescence and the estimated baseline.</source>
+            <translation>Confronta fluorescenza grezza, corretta e riferimento stimato.</translation>
+        </message>
+        <message>
+            <source>Inspect recorded or processed fluorescence alongside the optional reconstructed fit.</source>
+            <translation>Fluorescenza registrata o elaborata, con adattamento facoltativo.</translation>
+        </message>
+        <message>
+            <source>Inspect source membrane voltage and any recorded event markers at model-sample times.</source>
+            <translation>Potenziale di membrana ed eventi registrati ai tempi del modello.</translation>
+        </message>
+        <message>
+            <source>Inspect stimulus cycles aligned so each onset is at time zero.</source>
+            <translation>Cicli dello stimolo allineati all’inizio, al tempo zero.</translation>
+        </message>
+        <message>
+            <source>Inspect the chosen optical trace and detected peaks at their acquisition times.</source>
+            <translation>Traccia ottica e picchi rilevati ai tempi di acquisizione.</translation>
+        </message>
+        <message>
+            <source>Inspect the modelled intracellular calcium reference at model-sample times.</source>
+            <translation>Calcio intracellulare simulato ai tempi di campionamento del modello.</translation>
+        </message>
+        <message>
+            <source>Inspect the optical difference in the selected subtraction order where both traces overlap.</source>
+            <translation>Differenza ottica nell’ordine scelto, nella parte comune alle due tracce.</translation>
+        </message>
+        <message>
+            <source>Inspect the optical fit and estimated event activity.</source>
+            <translation>Consulta l’adattamento ottico e l’attività stimata.</translation>
+        </message>
+        <message>
+            <source>Inspect the optical signal and detected fluorescence peaks.</source>
+            <translation>Consulta il segnale ottico e i picchi rilevati.</translation>
+        </message>
+        <message>
+            <source>Inspect the processed and original fluorescence traces.</source>
+            <translation>Confronta la fluorescenza originale e quella elaborata.</translation>
+        </message>
+        <message>
+            <source>Inspect the recorded percentage change in fluorescence from the model’s resting baseline.</source>
+            <translation>Variazione percentuale registrata della fluorescenza rispetto al riposo del modello.</translation>
+        </message>
+        <message>
+            <source>Inspect the recorded stimulus and use the linked time axis to compare it with fluorescence.</source>
+            <translation>Confronta stimolo registrato e fluorescenza sull’asse temporale condiviso.</translation>
+        </message>
+        <message>
+            <source>Inspect the reference and comparison stimuli on the selected alignment time axis.</source>
+            <translation>Stimoli di riferimento e confronto sull’asse temporale allineato scelto.</translation>
+        </message>
+        <message>
+            <source>Inspect the stimulus and any onsets used to associate fluorescence events with stimulation.</source>
+            <translation>Stimolo e inizi usati per associare gli eventi ottici alla stimolazione.</translation>
+        </message>
+        <message>
+            <source>Inspect the two acquisition settings and comparison provenance.</source>
+            <translation>Consulta impostazioni delle acquisizioni e provenienza del confronto.</translation>
+        </message>
+        <message>
+            <source>Iterations must be an integer</source>
+            <translation>Le iterazioni devono essere un numero intero</translation>
+        </message>
+        <message>
+            <source>Iterations must be an integer in 10–2000</source>
+            <translation>Le iterazioni devono essere un intero tra 10 e 2000</translation>
+        </message>
+        <message>
+            <source>Keep the processed signal unsmoothed.</source>
+            <translation>Mantiene il segnale senza filtraggio.</translation>
+        </message>
+        <message>
+            <source>Keep the recorded detector background in the input.</source>
+            <translation>Mantiene il fondo del rivelatore.</translation>
+        </message>
+        <message>
+            <source>Kernel</source>
+            <translation>Nucleo di risposta</translation>
+        </message>
+        <message>
+            <source>Legacy imaging recording: file hashes unavailable</source>
+            <translation>Registrazione precedente: impronte dei file non disponibili</translation>
+        </message>
+        <message>
+            <source>Limit the number of solver iterations used to fit estimated activity.</source>
+            <translation>Limite di iterazioni per adattare l’attività stimata.</translation>
+        </message>
+        <message>
+            <source>Load a recording and align repeated cycles.</source>
+            <translation>Apri una registrazione per allineare cicli ripetuti.</translation>
+        </message>
+        <message>
+            <source>Load a recording to inspect the camera-sampled fluorescence.</source>
+            <translation>Apri una registrazione per vedere la fluorescenza campionata per fotogramma.</translation>
+        </message>
+        <message>
+            <source>Load a recording, choose an onset source, then select Align &amp; average. Fluorescence is aligned using camera frames, not model time samples.</source>
+            <translation>Apri una registrazione, scegli il marcatore di inizio, poi allinea e calcola la media. La fluorescenza segue i tempi dei fotogrammi.</translation>
+        </message>
+        <message>
+            <source>Load a recording, choose detection thresholds, then Detect transients.</source>
+            <translation>Apri una registrazione, scegli le soglie e avvia il rilevamento.</translation>
+        </message>
+        <message>
+            <source>Load a recording, select parameters, then apply processing.</source>
+            <translation>Apri una registrazione, scegli le impostazioni e applica l’elaborazione.</translation>
+        </message>
+        <message>
+            <source>Load a recording, select settings, then detect fluorescence transients.</source>
+            <translation>Apri una registrazione e scegli le impostazioni di rilevamento dei transitori.</translation>
+        </message>
+        <message>
+            <source>Load a second imaging recording to compare with the recording already open.</source>
+            <translation>Apri una seconda registrazione da confrontare con quella già aperta.</translation>
+        </message>
+        <message>
+            <source>Load a three-file imaging recording (.csv, _frames.csv, _meta.json).</source>
+            <translation>Apri una registrazione di imaging con i tre file (.csv, _frames.csv, _meta.json).</translation>
+        </message>
+        <message>
+            <source>Load an imaging recording, choose a decay model and run fluorescence-only inference.</source>
+            <translation>Apri una registrazione, scegli un modello di decadimento e stima gli eventi usando solo la fluorescenza.</translation>
+        </message>
+        <message>
+            <source>Load an imaging recording, select processing settings, then click Apply processing.</source>
+            <translation>Apri una registrazione, scegli le impostazioni e applica l’elaborazione.</translation>
+        </message>
+        <message>
+            <source>Load comparison…</source>
+            <translation>Apri un confronto…</translation>
+        </message>
+        <message>
+            <source>Load fluorescence and run inference before revealing the reference.</source>
+            <translation>Apri la fluorescenza e stima gli eventi prima di mostrare il riferimento.</translation>
+        </message>
+        <message>
+            <source>Load imaging recording</source>
+            <translation>Apri una registrazione di imaging</translation>
+        </message>
+        <message>
+            <source>Local baseline (ms)</source>
+            <translation>Riferimento locale (ms)</translation>
+        </message>
+        <message>
+            <source>Local baseline window must be positive</source>
+            <translation>La finestra di riferimento locale deve essere positiva</translation>
+        </message>
+        <message>
+            <source>Manual (a.u.)</source>
+            <translation>Valore manuale (u.a.)</translation>
+        </message>
+        <message>
+            <source>Manual value</source>
+            <translation>Valore manuale</translation>
+        </message>
+        <message>
+            <source>Match tolerance (ms)</source>
+            <translation>Tolleranza di abbinamento (ms)</translation>
+        </message>
+        <message>
+            <source>Max. solver iterations</source>
+            <translation>Iterazioni max. del risolutore</translation>
+        </message>
+        <message>
+            <source>Measured fluorescence (a.u.)</source>
+            <translation>Fluorescenza campionata (u.a.)</translation>
+        </message>
+        <message>
+            <source>Measurement</source>
+            <translation>Misura</translation>
+        </message>
+        <message>
+            <source>Metadata</source>
+            <translation>Metadati</translation>
+        </message>
+        <message>
+            <source>Metadata offset is a simulated optical parameter, not a measured neuropil ROI.</source>
+            <translation>L’offset dei metadati proviene dal modello ottico. La misura in una regione del neuropilo è un metodo diverso.</translation>
+        </message>
+        <message>
+            <source>Method</source>
+            <translation>Metodo</translation>
+        </message>
+        <message>
+            <source>Metrics</source>
+            <translation>Misure</translation>
+        </message>
+        <message>
+            <source>Metrics compare the measured optical response (not underlying spike counts).</source>
+            <translation>Le metriche descrivono la risposta ottica misurata. Il numero di scariche sottostanti non si ricava direttamente.</translation>
+        </message>
+        <message>
+            <source>Min. amplitude (%)</source>
+            <translation>Ampiezza min. (%)</translation>
+        </message>
+        <message>
+            <source>Min. peak width (ms)</source>
+            <translation>Larghezza min. del picco (ms)</translation>
+        </message>
+        <message>
+            <source>Min. prominence (%)</source>
+            <translation>Prominenza min. (%)</translation>
+        </message>
+        <message>
+            <source>Min. separation (ms)</source>
+            <translation>Separazione min. (ms)</translation>
+        </message>
+        <message>
+            <source>Missing imaging acquisition file: {0}</source>
+            <translation>File di acquisizione mancante: {0}</translation>
+        </message>
+        <message>
+            <source>Model reference: intracellular calcium (µM)</source>
+            <translation>Riferimento del modello: calcio intracellulare (µM)</translation>
+        </message>
+        <message>
+            <source>Model reference: membrane voltage (mV)</source>
+            <translation>Riferimento del modello: potenziale di membrana (mV)</translation>
+        </message>
+        <message>
+            <source>Moving average</source>
+            <translation>Media mobile</translation>
+        </message>
+        <message>
+            <source>Neuron</source>
+            <translation>Neurone</translation>
+        </message>
+        <message>
+            <source>Neuron 1</source>
+            <translation>Neurone 1</translation>
+        </message>
+        <message>
+            <source>Neuron 2</source>
+            <translation>Neurone 2</translation>
+        </message>
+        <message>
+            <source>Neuron 3</source>
+            <translation>Neurone 3</translation>
+        </message>
+        <message>
+            <source>Neuron {0} · valid frames {1:,} · camera gap boundaries {2} · estimated missing frames {3} · effective frame rate {4} · empirical F₀ {5} · noise proxy {6} · SNR proxy {7}</source>
+            <translation>Neurone {0} · fotogrammi validi {1:,} · interruzioni {2} · fotogrammi mancanti stimati {3} · frequenza effettiva {4} · F₀ stimata {5} · rumore stimato {6} · rapporto segnale-rumore stimato {7}</translation>
+        </message>
+        <message>
+            <source>Neuron {0} · {1} candidate event(s) · {2} optical frames used for inference (from {3} acquired) · reconstruction RMSE {4}% · R² {5}.</source>
+            <translation>Neurone {0} · eventi candidati: {1} · {2} fotogrammi usati su {3} · errore quadratico (RMSE) {4}% · R² {5}.</translation>
+        </message>
+        <message>
+            <source>Neuron {0} · {1} events over {2} observed s · rate {3} transients/s · mean amplitude {4}% · mean width {5} ms · {6}</source>
+            <translation>Neurone {0} · {1} eventi in {2} s osservati · frequenza {3} transitori/s · ampiezza media {4}% · larghezza media {5} ms · {6}</translation>
+        </message>
+        <message>
+            <source>Neuron {0}: no camera frames inside fixed baseline window</source>
+            <translation>Neurone {0}: nessun fotogramma nella finestra basale fissa</translation>
+        </message>
+        <message>
+            <source>Neuron {0}: no transients passed the chosen detection criteria</source>
+            <translation>Neurone {0}: nessun transitorio soddisfa i criteri</translation>
+        </message>
+        <message>
+            <source>Neuron {0}: reference (solid), comparison (dashed) — {1}</source>
+            <translation>Neurone {0}: riferimento (linea continua), confronto (tratteggiata) — {1}</translation>
+        </message>
+        <message>
+            <source>Neuron:</source>
+            <translation>Neurone:</translation>
+        </message>
+        <message>
+            <source>No additional warnings detected; verify comparability of stimulus protocols.</source>
+            <translation>Nessun altro avviso. Verifica che i protocolli di stimolazione siano comparabili.</translation>
+        </message>
+        <message>
+            <source>No association</source>
+            <translation>Senza associazione</translation>
+        </message>
+        <message>
+            <source>No imaging recording loaded</source>
+            <translation>Nessuna registrazione di imaging aperta</translation>
+        </message>
+        <message>
+            <source>No observed stimulus/trigger onset markers; association unavailable</source>
+            <translation>Nessun inizio di stimolo o trigger osservato. Associazione non disponibile.</translation>
+        </message>
+        <message>
+            <source>No reference (load one in Recording)</source>
+            <translation>Nessun riferimento (aprilo in Registrazione)</translation>
+        </message>
+        <message>
+            <source>No subtraction</source>
+            <translation>Senza sottrazione</translation>
+        </message>
+        <message>
+            <source>No.</source>
+            <translation>N.</translation>
+        </message>
+        <message>
+            <source>Noise and SNR are approximate robust first-difference measures, not calibrated signal-detection metrics. Missing-frame count is an estimate from timestamps.</source>
+            <translation>Rumore e rapporto segnale-rumore sono stime robuste basate su differenze successive. I tempi permettono di stimare i fotogrammi mancanti.</translation>
+        </message>
+        <message>
+            <source>Noise filter</source>
+            <translation>Filtro del rumore</translation>
+        </message>
+        <message>
+            <source>Non-negative inferred innovations (ΔF/F₀ percentage points)</source>
+            <translation>Contributi stimati non negativi (punti di ΔF/F₀)</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Nessuna</translation>
+        </message>
+        <message>
+            <source>Notes</source>
+            <translation>Note</translation>
+        </message>
+        <message>
+            <source>Observation model: {0}  /  {1}</source>
+            <translation>Modello ottico: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Only camera-frame ΔF/F₀ is analysed. Detection of a calcium transient is not detection of a single spike.</source>
+            <translation>Si analizza il ΔF/F₀ per fotogramma. Un transitorio di calcio può riflettere più scariche.</translation>
+        </message>
+        <message>
+            <source>Only complete, gap-free camera response windows count as trials. Temporal association does not establish causation.</source>
+            <translation>Contano come prove solo le finestre complete senza vuoti nei fotogrammi. L’associazione temporale non dimostra causalità.</translation>
+        </message>
+        <message>
+            <source>Onset (ms)</source>
+            <translation>Inizio (ms)</translation>
+        </message>
+        <message>
+            <source>Onset source</source>
+            <translation>Segnale di inizio</translation>
+        </message>
+        <message>
+            <source>Open a saved imaging recording and inspect its optical traces and acquisition metadata.</source>
+            <translation>Apri una registrazione di imaging ed esamina le tracce ottiche e i metadati di acquisizione.</translation>
+        </message>
+        <message>
+            <source>Open an imaging recording. Keep its sample CSV, frame CSV and metadata JSON together.</source>
+            <translation>Apri una registrazione. Conserva insieme i CSV di campioni e fotogrammi e il JSON dei metadati.</translation>
+        </message>
+        <message>
+            <source>Open imaging recording</source>
+            <translation>Apri registrazione di imaging</translation>
+        </message>
+        <message>
+            <source>Open saved imaging recordings to measure and compare optical responses.</source>
+            <translation>Apri registrazioni di imaging per misurare e confrontare le risposte ottiche.</translation>
+        </message>
+        <message>
+            <source>Optical background</source>
+            <translation>Fondo ottico</translation>
+        </message>
+        <message>
+            <source>Optical frames: {0:,}  /  {1:,}</source>
+            <translation>Fotogrammi: {0:,}  /  {1:,}</translation>
+        </message>
+        <message>
+            <source>Optical signal</source>
+            <translation>Segnale ottico</translation>
+        </message>
+        <message>
+            <source>Optional corrections</source>
+            <translation>Correzioni facoltative</translation>
+        </message>
+        <message>
+            <source>Overlay raw fluorescence in arbitrary units. Subtraction is unavailable.</source>
+            <translation>Sovrappone solo la fluorescenza grezza in unità arbitrarie.</translation>
+        </message>
+        <message>
+            <source>Overlay the two optical responses on the selected alignment time axis.</source>
+            <translation>Sovrapponi le due risposte ottiche sull’asse temporale allineato.</translation>
+        </message>
+        <message>
+            <source>Parameters changed. Click Apply processing to recalculate before exporting or aligning.</source>
+            <translation>Impostazioni cambiate. Applica l’elaborazione prima di esportare o allineare.</translation>
+        </message>
+        <message>
+            <source>Peak (ms)</source>
+            <translation>Picco (ms)</translation>
+        </message>
+        <message>
+            <source>Peak amplitude, half-prominence width, rise/decay and stimulus association will appear here.</source>
+            <translation>Qui compaiono ampiezza, larghezza a metà prominenza, salita e decadimento e associazione allo stimolo.</translation>
+        </message>
+        <message>
+            <source>Peak width is measured at half prominence; rise is 10–90% of the local amplitude; decay is the observed time to 1/e of amplitude; AUC is baseline-subtracted. Unobserved recovery is shown as unavailable, never extrapolated.</source>
+            <translation>La larghezza si misura a metà prominenza. La salita copre il 10–90% dell’ampiezza locale e il decadimento il tempo osservato fino a 1/e. L’area è calcolata dopo sottrazione del riferimento. Il recupero non osservato risulta non disponibile.</translation>
+        </message>
+        <message>
+            <source>Percentile</source>
+            <translation>Percentile</translation>
+        </message>
+        <message>
+            <source>Period (ms)</source>
+            <translation>Periodo (ms)</translation>
+        </message>
+        <message>
+            <source>Post-stimulus response window must be positive</source>
+            <translation>La finestra di risposta dopo lo stimolo deve essere positiva</translation>
+        </message>
+        <message>
+            <source>Pre-onset window (ms)</source>
+            <translation>Finestra prima dell’inizio (ms)</translation>
+        </message>
+        <message>
+            <source>Pre-trigger (ms)</source>
+            <translation>Prima del trigger (ms)</translation>
+        </message>
+        <message>
+            <source>Preview neuron</source>
+            <translation>Neurone visualizzato</translation>
+        </message>
+        <message>
+            <source>Process the saved fluorescence. ΔF/F₀ is its percentage change from the estimated baseline.</source>
+            <translation>Elabora la fluorescenza salvata. ΔF/F₀ esprime la variazione percentuale rispetto al riferimento stimato.</translation>
+        </message>
+        <message>
+            <source>Processed</source>
+            <translation>Elaborato</translation>
+        </message>
+        <message>
+            <source>Processed all 3 one-pixel channels · {0:,} recorded camera frames · model reference channels excluded from processing.</source>
+            <translation>3 canali ottici elaborati · {0:,} fotogrammi registrati · riferimenti del modello esclusi.</translation>
+        </message>
+        <message>
+            <source>Processed fluorescence (a.u.)</source>
+            <translation>Fluorescenza elaborata (u.a.)</translation>
+        </message>
+        <message>
+            <source>Processed ΔF/F₀ (%)</source>
+            <translation>ΔF/F₀ elaborato (%)</translation>
+        </message>
+        <message>
+            <source>Processed ΔF/F₀ (same Processing tab recipe)</source>
+            <translation>ΔF/F₀ elaborato (stesse impostazioni)</translation>
+        </message>
+        <message>
+            <source>Processed: same Phase 3 settings applied independently to each recording</source>
+            <translation>Segnale elaborato: le stesse impostazioni si applicano separatamente a ogni registrazione</translation>
+        </message>
+        <message>
+            <source>Processing</source>
+            <translation>Elaborazione</translation>
+        </message>
+        <message>
+            <source>Processing unavailable: </source>
+            <translation>Elaborazione non disponibile: </translation>
+        </message>
+        <message>
+            <source>Processing unavailable: {0}</source>
+            <translation>Elaborazione non disponibile: {0}</translation>
+        </message>
+        <message>
+            <source>Quality</source>
+            <translation>Qualità</translation>
+        </message>
+        <message>
+            <source>Quality metrics will appear after processing.</source>
+            <translation>Gli indicatori di qualità compariranno dopo l’elaborazione.</translation>
+        </message>
+        <message>
+            <source>Quality metrics will appear after processing. Original camera frames remain unchanged.</source>
+            <translation>Gli indicatori compariranno dopo l’elaborazione. I fotogrammi originali sono conservati.</translation>
+        </message>
+        <message>
+            <source>REFERENCE  /  COMPARISON</source>
+            <translation>RIFERIMENTO  /  CONFRONTO</translation>
+        </message>
+        <message>
+            <source>Rate bin (ms)</source>
+            <translation>Finestra per la frequenza (ms)</translation>
+        </message>
+        <message>
+            <source>Raw fluorescence (a.u.)</source>
+            <translation>Fluorescenza grezza (u.a.)</translation>
+        </message>
+        <message>
+            <source>Raw fluorescence F (a.u.; overlay only)</source>
+            <translation>Fluorescenza grezza F (u.a., solo sovrapposizione)</translation>
+        </message>
+        <message>
+            <source>Recorded</source>
+            <translation>Registrato</translation>
+        </message>
+        <message>
+            <source>Recorded optical offset</source>
+            <translation>Offset ottico registrato</translation>
+        </message>
+        <message>
+            <source>Recorded or processed ΔF/F₀ and fitted fluorescence</source>
+            <translation>ΔF/F₀ registrato o elaborato e fluorescenza adattata</translation>
+        </message>
+        <message>
+            <source>Recorded stimulus and optional onset markers</source>
+            <translation>Stimolo registrato e marcatori di inizio</translation>
+        </message>
+        <message>
+            <source>Recorded trigger</source>
+            <translation>Trigger registrato</translation>
+        </message>
+        <message>
+            <source>Recorded trigger markers</source>
+            <translation>Marcatori di trigger registrati</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀</source>
+            <translation>ΔF/F₀ registrato</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀ (%)</source>
+            <translation>ΔF/F₀ registrato (%)</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀ (%) — simulator normalisation</source>
+            <translation>ΔF/F₀ registrato (%) — riferimento del simulatore</translation>
+        </message>
+        <message>
+            <source>Recorded ΔF/F₀ (model baseline)</source>
+            <translation>ΔF/F₀ registrato (riferimento del modello)</translation>
+        </message>
+        <message>
+            <source>Recording</source>
+            <translation>Registrazione in corso</translation>
+        </message>
+        <message>
+            <source>Recording contains no camera frames</source>
+            <translation>La registrazione non contiene fotogrammi</translation>
+        </message>
+        <message>
+            <source>Reference (top) versus inferred events (bottom)</source>
+            <translation>Riferimento in alto, eventi stimati in basso</translation>
+        </message>
+        <message>
+            <source>Reference events are withheld until you explicitly reveal and validate.</source>
+            <translation>Gli eventi di riferimento restano nascosti fino alla convalida esplicita.</translation>
+        </message>
+        <message>
+            <source>Reference hidden again. Any export made now excludes reference events and validation metrics.</source>
+            <translation>Riferimento nascosto. Le esportazioni successive escludono gli eventi di riferimento e le metriche di convalida.</translation>
+        </message>
+        <message>
+            <source>Reference revealed · {0} · one-to-one matches within {1} ms.</source>
+            <translation>Riferimento visibile · {0} · abbinamenti uno a uno entro {1} ms.</translation>
+        </message>
+        <message>
+            <source>Reference status</source>
+            <translation>Abbinamento al riferimento</translation>
+        </message>
+        <message>
+            <source>Reference time (ms)</source>
+            <translation>Tempo di riferimento (ms)</translation>
+        </message>
+        <message>
+            <source>Reference withheld</source>
+            <translation>Riferimento nascosto</translation>
+        </message>
+        <message>
+            <source>Reference withheld until explicit validation. Vm-threshold crossings on hardware recordings are reference estimates, not independently measured spikes.</source>
+            <translation>Il riferimento rimane nascosto fino alla convalida. Nelle registrazioni della scheda, gli attraversamenti di soglia di Vm sono una stima di riferimento senza una misura indipendente delle scariche.</translation>
+        </message>
+        <message>
+            <source>Reference withheld. Click Reveal reference &amp; validate only after interpreting your inference.</source>
+            <translation>Riferimento nascosto. Interpreta prima la stima, poi mostra il riferimento per convalidarla.</translation>
+        </message>
+        <message>
+            <source>Reference − Comparison</source>
+            <translation>Riferimento − Confronto</translation>
+        </message>
+        <message>
+            <source>Reference − comparison</source>
+            <translation>Riferimento − confronto</translation>
+        </message>
+        <message>
+            <source>Reference:</source>
+            <translation>Riferimento:</translation>
+        </message>
+        <message>
+            <source>Reference: {0} · N{1}: {2} matched, {3} unmatched inferences, {4} missed references ({5} outside fully observed frame segments) · precision {6} · recall {7} · F1 {8} · median ⎮timing error⎮ {9} ms · rate correlation {10}.</source>
+            <translation>Riferimento: {0} · N{1}: {2} abbinati, {3} stime senza abbinamento, {4} riferimenti mancati ({5} fuori dai tratti completi) · precisione {6} · richiamo {7} · F1 {8} · errore temporale assoluto mediano {9} ms · correlazione delle frequenze {10}.</translation>
+        </message>
+        <message>
+            <source>Response window (ms)</source>
+            <translation>Finestra di risposta (ms)</translation>
+        </message>
+        <message>
+            <source>Reveal recorded membrane voltage, modelled calcium and event markers for the selected neuron.</source>
+            <translation>Mostra potenziale di membrana registrato, calcio simulato ed eventi del neurone selezionato.</translation>
+        </message>
+        <message>
+            <source>Reveal reference &amp; validate</source>
+            <translation>Mostra il riferimento e valida</translation>
+        </message>
+        <message>
+            <source>Review frame coverage, noise estimates and processing warnings.</source>
+            <translation>Controlla copertura dei fotogrammi, rumore stimato e avvisi.</translation>
+        </message>
+        <message>
+            <source>Review individual optical events and their measured timing and amplitude.</source>
+            <translation>Consulta gli eventi ottici, i tempi e le ampiezze.</translation>
+        </message>
+        <message>
+            <source>Review quantitative differences between the optical responses.</source>
+            <translation>Consulta le differenze quantitative tra risposte ottiche.</translation>
+        </message>
+        <message>
+            <source>Review times and amplitudes of candidate events inferred from the optical signal.</source>
+            <translation>Consulta tempi e ampiezze degli eventi candidati.</translation>
+        </message>
+        <message>
+            <source>Rise 10–90 (ms)</source>
+            <translation>Salita 10–90% (ms)</translation>
+        </message>
+        <message>
+            <source>Rise and decay must be positive</source>
+            <translation>Le costanti di salita e decadimento devono essere positive</translation>
+        </message>
+        <message>
+            <source>Rise τ (ms)</source>
+            <translation>Salita τ (ms)</translation>
+        </message>
+        <message>
+            <source>Rolling baseline window must be positive</source>
+            <translation>La finestra basale mobile deve essere positiva</translation>
+        </message>
+        <message>
+            <source>Rolling percentile</source>
+            <translation>Percentile mobile</translation>
+        </message>
+        <message>
+            <source>Rolling window (ms)</source>
+            <translation>Finestra mobile (ms)</translation>
+        </message>
+        <message>
+            <source>Run inference</source>
+            <translation>Stima gli eventi</translation>
+        </message>
+        <message>
+            <source>Save aligned stimulus and fluorescence averages, cycle traces and alignment metadata.</source>
+            <translation>Salva medie allineate di stimolo e fluorescenza, cicli e metadati.</translation>
+        </message>
+        <message>
+            <source>Save aligned traces, differences, metrics and the acquisition and comparison settings.</source>
+            <translation>Salva tracce allineate, differenze, metriche e impostazioni di acquisizione e confronto.</translation>
+        </message>
+        <message>
+            <source>Save detected events, per-neuron metrics and detection settings.</source>
+            <translation>Salva eventi rilevati, metriche per neurone e impostazioni.</translation>
+        </message>
+        <message>
+            <source>Save independent imaging comparison</source>
+            <translation>Salva confronto tra acquisizioni</translation>
+        </message>
+        <message>
+            <source>Save inferred events, reconstructed frame data and settings. Visible validation adds reference events and scores.</source>
+            <translation>Salva eventi stimati, ricostruzione per fotogramma e impostazioni. La convalida visibile aggiunge riferimenti e punteggi.</translation>
+        </message>
+        <message>
+            <source>Save processed frame data as CSV and the processing recipe as JSON.</source>
+            <translation>Salva i dati elaborati per fotogramma in CSV e le impostazioni in JSON.</translation>
+        </message>
+        <message>
+            <source>Save the aligned stimulus and response plots as images.</source>
+            <translation>Salva come immagini i grafici allineati di stimolo e risposta.</translation>
+        </message>
+        <message>
+            <source>Save the comparison plots as images.</source>
+            <translation>Salva i grafici del confronto come immagini.</translation>
+        </message>
+        <message>
+            <source>Save the current neuron’s transient-detection plots as images.</source>
+            <translation>Salva come immagini i grafici di rilevamento del neurone visualizzato.</translation>
+        </message>
+        <message>
+            <source>Save the fluorescence and event plots. Revealing validation adds its comparison plot to the export.</source>
+            <translation>Salva i grafici di fluorescenza ed eventi e, se visibile, la convalida.</translation>
+        </message>
+        <message>
+            <source>Save the processing plots as images.</source>
+            <translation>Salva i grafici di elaborazione come immagini.</translation>
+        </message>
+        <message>
+            <source>Save the recording’s optical plots and any displayed reference plots as images.</source>
+            <translation>Salva come immagini i grafici ottici e i riferimenti visibili.</translation>
+        </message>
+        <message>
+            <source>Savitzky–Golay</source>
+            <translation>Savitzky–Golay</translation>
+        </message>
+        <message>
+            <source>Select a fluorescence event to focus the plot around its peak.</source>
+            <translation>Seleziona un evento per centrare il grafico sul picco.</translation>
+        </message>
+        <message>
+            <source>Select a recording CSV, *_frames.csv or *_meta.json file.</source>
+            <translation>Seleziona il CSV della registrazione, *_frames.csv o *_meta.json.</translation>
+        </message>
+        <message>
+            <source>Select a second independent imaging recording and calculate the comparison.</source>
+            <translation>Seleziona una seconda acquisizione indipendente e avvia il confronto.</translation>
+        </message>
+        <message>
+            <source>Select an independently acquired imaging recording</source>
+            <translation>Seleziona un’acquisizione di imaging indipendente</translation>
+        </message>
+        <message>
+            <source>Select folder for comparison plots</source>
+            <translation>Scegli la cartella dei grafici di confronto</translation>
+        </message>
+        <message>
+            <source>Select two recordings to compare independent optical acquisitions.</source>
+            <translation>Seleziona due registrazioni da acquisizioni indipendenti.</translation>
+        </message>
+        <message>
+            <source>Set how far a peak must stand above its surroundings, in ΔF/F₀ percentage points.</source>
+            <translation>Prominenza minima rispetto ai valori circostanti, in punti percentuali di ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Set how fluorescence peaks are detected and associated with stimulation.</source>
+            <translation>Imposta il rilevamento dei picchi e l’associazione allo stimolo.</translation>
+        </message>
+        <message>
+            <source>Set how long after stimulus onset a detected peak can be associated with that stimulus.</source>
+            <translation>Intervallo massimo dall’inizio dello stimolo per associargli un picco.</translation>
+        </message>
+        <message>
+            <source>Set how many milliseconds before each cycle onset to include.</source>
+            <translation>Durata inclusa prima dell’inizio di ogni ciclo, in ms.</translation>
+        </message>
+        <message>
+            <source>Set how quickly the fitted fluorescence response decays after an event, in milliseconds.</source>
+            <translation>Costante di decadimento della fluorescenza adattata dopo un evento, in ms.</translation>
+        </message>
+        <message>
+            <source>Set how quickly the fitted response rises in the rise-and-decay model, in milliseconds.</source>
+            <translation>Costante di salita della risposta adattata, in ms, per il modello con salita e decadimento.</translation>
+        </message>
+        <message>
+            <source>Set the approximate spacing of camera frames used for fitting. Plots retain the full recorded frame times.</source>
+            <translation>Intervallo approssimativo dei fotogrammi usati per l’adattamento. I grafici mantengono tutti i tempi originali.</translation>
+        </message>
+        <message>
+            <source>Set the baseline, background, drift correction and smoothing recipe.</source>
+            <translation>Imposta riferimento, fondo, correzione della deriva e filtraggio.</translation>
+        </message>
+        <message>
+            <source>Set the cycle duration in milliseconds or leave blank to estimate it from observed onset intervals.</source>
+            <translation>Durata del ciclo in ms. Lascia vuoto per stimarla dagli intervalli tra inizi.</translation>
+        </message>
+        <message>
+            <source>Set the cycle duration in milliseconds, or leave blank to estimate it from the recordings.</source>
+            <translation>Durata del ciclo in ms. Lascia vuoto per stimarla dalle registrazioni.</translation>
+        </message>
+        <message>
+            <source>Set the fluorescence percentile used to estimate the inference baseline.</source>
+            <translation>Percentile della fluorescenza per stimare il riferimento dell’inferenza.</translation>
+        </message>
+        <message>
+            <source>Set the fluorescence response model and the fitting controls.</source>
+            <translation>Imposta il modello di fluorescenza e l’adattamento.</translation>
+        </message>
+        <message>
+            <source>Set the maximum time difference for a one-to-one match between inferred and reference events.</source>
+            <translation>Differenza temporale massima per abbinare un evento stimato a un riferimento.</translation>
+        </message>
+        <message>
+            <source>Set the minimum inferred event amplitude in ΔF/F₀ percentage points.</source>
+            <translation>Ampiezza minima dell’evento stimato, in punti percentuali di ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Set the minimum peak height above the local baseline, in ΔF/F₀ percentage points.</source>
+            <translation>Altezza minima sopra il riferimento locale, in punti percentuali di ΔF/F₀.</translation>
+        </message>
+        <message>
+            <source>Set the minimum time in milliseconds between reported candidate events.</source>
+            <translation>Tempo minimo tra eventi candidati riportati, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the minimum time in milliseconds between retained event peaks.</source>
+            <translation>Tempo minimo tra i picchi mantenuti, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the minimum width in milliseconds measured at half the peak’s prominence.</source>
+            <translation>Larghezza minima a metà prominenza, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the moving baseline window in milliseconds for the rolling percentile.</source>
+            <translation>Durata della finestra del percentile mobile, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the percentile of fluorescence values used as the baseline.</source>
+            <translation>Imposta il percentile di fluorescenza usato come riferimento.</translation>
+        </message>
+        <message>
+            <source>Set the pre-peak time window in milliseconds for estimating the local baseline.</source>
+            <translation>Finestra prima del picco per stimare il riferimento locale, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the same fluorescence percentile for estimating each recording’s empirical baseline independently.</source>
+            <translation>Usa lo stesso percentile per stimare separatamente il riferimento di ogni registrazione.</translation>
+        </message>
+        <message>
+            <source>Set the smoothing window in milliseconds. Longer windows can blur brief responses.</source>
+            <translation>Finestra di filtraggio in ms. Finestre lunghe possono attenuare le risposte brevi.</translation>
+        </message>
+        <message>
+            <source>Set the time bins in milliseconds for correlating inferred and reference event rates.</source>
+            <translation>Intervalli per correlare frequenze stimate e di riferimento, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the time window in milliseconds used to estimate slow fluorescence drift.</source>
+            <translation>Finestra per stimare la deriva lenta, in ms.</translation>
+        </message>
+        <message>
+            <source>Set the upward crossing threshold for finding stimulus onsets.</source>
+            <translation>Soglia da superare in salita per individuare l’inizio dello stimolo.</translation>
+        </message>
+        <message>
+            <source>Set the upward stimulus threshold used to find association onsets.</source>
+            <translation>Soglia in salita dello stimolo per trovare gli inizi da associare.</translation>
+        </message>
+        <message>
+            <source>Set the upward stimulus threshold used when aligning by stimulus crossings.</source>
+            <translation>Soglia ascendente per allineare sugli attraversamenti dello stimolo.</translation>
+        </message>
+        <message>
+            <source>Set time zero to the first detected trigger or stimulus onset in each recording.</source>
+            <translation>Imposta lo zero al primo trigger o inizio dello stimolo in ogni registrazione.</translation>
+        </message>
+        <message>
+            <source>Set time zero to the start of each acquisition.</source>
+            <translation>Imposta lo zero all’inizio di ogni acquisizione.</translation>
+        </message>
+        <message>
+            <source>Settings</source>
+            <translation>Impostazioni</translation>
+        </message>
+        <message>
+            <source>Settings or processed data changed. Run inference again before validation.</source>
+            <translation>Impostazioni o dati elaborati cambiati. Ripeti la stima prima della convalida.</translation>
+        </message>
+        <message>
+            <source>Show difference</source>
+            <translation>Mostra differenza</translation>
+        </message>
+        <message>
+            <source>Show empirical F₀</source>
+            <translation>Mostra F₀ empirica</translation>
+        </message>
+        <message>
+            <source>Show event markers</source>
+            <translation>Mostra i marcatori degli eventi</translation>
+        </message>
+        <message>
+            <source>Show events</source>
+            <translation>Mostra gli eventi</translation>
+        </message>
+        <message>
+            <source>Show fit</source>
+            <translation>Mostra adattamento</translation>
+        </message>
+        <message>
+            <source>Show or hide individual cycles alongside their mean.</source>
+            <translation>Mostra o nasconde i singoli cicli accanto alla media.</translation>
+        </message>
+        <message>
+            <source>Show or hide markers for candidate events inferred from fluorescence.</source>
+            <translation>Mostra i marcatori degli eventi candidati stimati dalla fluorescenza.</translation>
+        </message>
+        <message>
+            <source>Show or hide markers for detected fluorescence peaks.</source>
+            <translation>Mostra o nasconde i marcatori dei picchi rilevati.</translation>
+        </message>
+        <message>
+            <source>Show or hide the estimated fluorescence baseline, F₀.</source>
+            <translation>Mostra o nasconde la fluorescenza basale stimata, F₀.</translation>
+        </message>
+        <message>
+            <source>Show or hide the optical trace reconstructed by the inference model.</source>
+            <translation>Mostra o nasconde la traccia ricostruita dal modello.</translation>
+        </message>
+        <message>
+            <source>Show or hide the original raw fluorescence trace.</source>
+            <translation>Mostra o nasconde la fluorescenza grezza originale.</translation>
+        </message>
+        <message>
+            <source>Show or hide the point-by-point optical difference where subtraction is available.</source>
+            <translation>Mostra o nasconde la differenza ottica punto per punto dove la sottrazione è possibile.</translation>
+        </message>
+        <message>
+            <source>Show or hide the standard error of the mean around each stimulus-cycle average.</source>
+            <translation>Mostra o nasconde l’errore standard intorno a ogni media dei cicli.</translation>
+        </message>
+        <message>
+            <source>Show or hide the stimulus onsets selected for association.</source>
+            <translation>Mostra gli inizi di stimolo usati per l’associazione.</translation>
+        </message>
+        <message>
+            <source>Show or hide the two recorded stimulus traces.</source>
+            <translation>Mostra o nasconde le due tracce di stimolo registrate.</translation>
+        </message>
+        <message>
+            <source>Show or hide the ΔF/F₀ calculated by the simulator during recording.</source>
+            <translation>Mostra o nasconde il ΔF/F₀ calcolato dal simulatore durante la registrazione.</translation>
+        </message>
+        <message>
+            <source>Show raw F</source>
+            <translation>Mostra F grezza</translation>
+        </message>
+        <message>
+            <source>Show repetitions</source>
+            <translation>Mostra ripetizioni</translation>
+        </message>
+        <message>
+            <source>Show simulator reference (Vm, Ca and events)</source>
+            <translation>Mostra il riferimento del simulatore (Vm, Ca ed eventi)</translation>
+        </message>
+        <message>
+            <source>Show stimulus</source>
+            <translation>Mostra lo stimolo</translation>
+        </message>
+        <message>
+            <source>Show stimulus onsets</source>
+            <translation>Mostra gli inizi dello stimolo</translation>
+        </message>
+        <message>
+            <source>Show ±SEM (cycles)</source>
+            <translation>Mostra ±errore standard (cicli)</translation>
+        </message>
+        <message>
+            <source>Signal</source>
+            <translation>Segnale</translation>
+        </message>
+        <message>
+            <source>Smooth fluctuations by averaging nearby samples.</source>
+            <translation>Filtra facendo la media di campioni vicini.</translation>
+        </message>
+        <message>
+            <source>Smooth fluctuations by fitting a polynomial across nearby samples.</source>
+            <translation>Filtra con un adattamento polinomiale locale.</translation>
+        </message>
+        <message>
+            <source>Source recordings and existing exported results cannot be overwritten.</source>
+            <translation>Scegli un nome che preservi registrazioni ed esportazioni esistenti.</translation>
+        </message>
+        <message>
+            <source>Source: {0}  /  {1}</source>
+            <translation>Sorgente: {0}  /  {1}</translation>
+        </message>
+        <message>
+            <source>Sparse inference</source>
+            <translation>Inferenza sparsa</translation>
+        </message>
+        <message>
+            <source>Sparsity penalty (ΔF/F₀ %)</source>
+            <translation>Penalità di sparsità (ΔF/F₀ %)</translation>
+        </message>
+        <message>
+            <source>Stim threshold</source>
+            <translation>Soglia dello stimolo</translation>
+        </message>
+        <message>
+            <source>Stimulus (model samples)</source>
+            <translation>Stimolo (campioni del modello)</translation>
+        </message>
+        <message>
+            <source>Stimulus association disabled</source>
+            <translation>Associazione allo stimolo disattivata</translation>
+        </message>
+        <message>
+            <source>Stimulus latency (ms)</source>
+            <translation>Latenza dallo stimolo (ms)</translation>
+        </message>
+        <message>
+            <source>Stimulus rising edge</source>
+            <translation>Fronte di salita dello stimolo</translation>
+        </message>
+        <message>
+            <source>Stimulus rising edges</source>
+            <translation>Attraversamenti in salita dello stimolo</translation>
+        </message>
+        <message>
+            <source>Stimulus threshold</source>
+            <translation>Soglia dello stimolo</translation>
+        </message>
+        <message>
+            <source>Stimulus — individual repetitions and mean</source>
+            <translation>Stimolo — singoli cicli e media</translation>
+        </message>
+        <message>
+            <source>Stimulus-response association</source>
+            <translation>Associazione stimolo-risposta</translation>
+        </message>
+        <message>
+            <source>Stimulus: reference (solid), comparison (dashed)</source>
+            <translation>Stimolo: riferimento (linea continua), confronto (tratteggiata)</translation>
+        </message>
+        <message>
+            <source>Subtract the comparison trace from the reference trace.</source>
+            <translation>Sottrae il confronto dal riferimento.</translation>
+        </message>
+        <message>
+            <source>Subtract the constant background you enter.</source>
+            <translation>Sottrae il fondo costante inserito.</translation>
+        </message>
+        <message>
+            <source>Subtract the detector offset stored in acquisition metadata.</source>
+            <translation>Sottrae l’offset del rivelatore salvato nei metadati.</translation>
+        </message>
+        <message>
+            <source>Subtract the reference trace from the comparison trace.</source>
+            <translation>Sottrae il riferimento dal confronto.</translation>
+        </message>
+        <message>
+            <source>The recording loaded on the Recording page is the reference for comparison.</source>
+            <translation>La registrazione aperta in Registrazione è il riferimento.</translation>
+        </message>
+        <message>
+            <source>Time (ms)</source>
+            <translation>Tempo (ms)</translation>
+        </message>
+        <message>
+            <source>Time alignment</source>
+            <translation>Allineamento temporale</translation>
+        </message>
+        <message>
+            <source>Time error (ms)</source>
+            <translation>Errore temporale (ms)</translation>
+        </message>
+        <message>
+            <source>Time from each recording start</source>
+            <translation>Tempo dall’inizio di ogni registrazione</translation>
+        </message>
+        <message>
+            <source>Time from first observed anchor (ms)</source>
+            <translation>Tempo dal primo marcatore osservato (ms)</translation>
+        </message>
+        <message>
+            <source>Time from first observed trigger/stimulus</source>
+            <translation>Tempo dal primo trigger o stimolo</translation>
+        </message>
+        <message>
+            <source>Time from loop onset (ms)</source>
+            <translation>Tempo dall’inizio del ciclo (ms)</translation>
+        </message>
+        <message>
+            <source>Time from stimulus-cycle onset (ms)</source>
+            <translation>Tempo dall’inizio del ciclo (ms)</translation>
+        </message>
+        <message>
+            <source>Traces</source>
+            <translation>Tracce</translation>
+        </message>
+        <message>
+            <source>Transient detection</source>
+            <translation>Rilevamento dei transitori</translation>
+        </message>
+        <message>
+            <source>Transients</source>
+            <translation>Transitori</translation>
+        </message>
+        <message>
+            <source>Trigger onsets</source>
+            <translation>Inizi dei trigger</translation>
+        </message>
+        <message>
+            <source>Unknown indicator</source>
+            <translation>Indicatore sconosciuto</translation>
+        </message>
+        <message>
+            <source>Unknown optical signal selection</source>
+            <translation>Segnale ottico non riconosciuto</translation>
+        </message>
+        <message>
+            <source>Unknown source</source>
+            <translation>Sorgente sconosciuta</translation>
+        </message>
+        <message>
+            <source>Use fluorescence corrected by the Processing tab, in arbitrary units.</source>
+            <translation>Usa la fluorescenza corretta in Elaborazione, in unità arbitrarie.</translation>
+        </message>
+        <message>
+            <source>Use one percentile of fluorescence over each uninterrupted segment.</source>
+            <translation>Calcola un percentile per tratto continuo.</translation>
+        </message>
+        <message>
+            <source>Use percent change calculated by the Processing tab.</source>
+            <translation>Usa la percentuale calcolata in Elaborazione.</translation>
+        </message>
+        <message>
+            <source>Use recorded fluorescence in arbitrary units.</source>
+            <translation>Usa la fluorescenza registrata in unità arbitrarie.</translation>
+        </message>
+        <message>
+            <source>Use recorded trigger onsets to define time zero.</source>
+            <translation>Imposta lo zero sui trigger registrati.</translation>
+        </message>
+        <message>
+            <source>Use the median fluorescence within a time window you choose.</source>
+            <translation>Usa la mediana di fluorescenza nella finestra scelta.</translation>
+        </message>
+        <message>
+            <source>Use the simulator’s recorded percent change from its resting baseline.</source>
+            <translation>Usa la variazione registrata rispetto al riposo del simulatore.</translation>
+        </message>
+        <message>
+            <source>Use upward stimulus crossings to define time zero.</source>
+            <translation>Imposta lo zero sugli attraversamenti ascendenti dello stimolo.</translation>
+        </message>
+        <message>
+            <source>Validation settings changed. Reference hidden; reveal again to recalculate metrics.</source>
+            <translation>Impostazioni di convalida cambiate. Mostra di nuovo il riferimento per ricalcolare le metriche.</translation>
+        </message>
+        <message>
+            <source>Width ½ prom. (ms)</source>
+            <translation>Larghezza a metà prom. (ms)</translation>
+        </message>
+        <message>
+            <source>emulator</source>
+            <translation>Emulatore</translation>
+        </message>
+        <message>
+            <source>not estimable</source>
+            <translation>non stimabile</translation>
+        </message>
+        <message>
+            <source>spikeling</source>
+            <translation>Scheda Spikeling</translation>
+        </message>
+        <message>
+            <source>{0:,} frames</source>
+            <translation>Fotogrammi: {0:,}</translation>
+        </message>
+        <message>
+            <source>{0:,} model samples</source>
+            <translation>Campioni del modello: {0:,}</translation>
+        </message>
+        <message>
+            <source>{0:g} Hz (nominal)</source>
+            <translation>{0:g} Hz (nominali)</translation>
+        </message>
+        <message>
+            <source>{0} acquisition notice(s)</source>
+            <translation>Avvisi di acquisizione: {0}</translation>
+        </message>
+        <message>
+            <source>{0} camera gap boundary/boundaries; fitted independently</source>
+            <translation>Interruzioni fra fotogrammi: {0}. I tratti sono adattati separatamente.</translation>
+        </message>
+        <message>
+            <source>{0} candidate events ({1}) · {2} nonnegative deconvolution · {3} ΔF/F₀ · reference withheld.</source>
+            <translation>Eventi candidati: {0} ({1}) · deconvoluzione non negativa {2} · {3} ΔF/F₀ · riferimento nascosto.</translation>
+        </message>
+        <message>
+            <source>{0} complete stimulus windows, {1} excluded, {2}% with a transient, mean onset latency {3} ms</source>
+            <translation>Finestre complete: {0}, escluse: {1}, con transitorio: {2}%, latenza media di inizio: {3} ms</translation>
+        </message>
+        <message>
+            <source>{0} detected calcium transients ({1}) · {2} ΔF/F₀ · camera-frame timing · {3} notice(s)</source>
+            <translation>Transitori di calcio rilevati: {0} ({1}) · {2} ΔF/F₀ · tempi dei fotogrammi · avvisi: {3}</translation>
+        </message>
+        <message>
+            <source>{0} discontinuity/discontinuities in camera frames</source>
+            <translation>Discontinuità fra fotogrammi: {0}</translation>
+        </message>
+        <message>
+            <source>{0} discontinuity/discontinuities in model samples</source>
+            <translation>Discontinuità nei campioni del modello: {0}</translation>
+        </message>
+        <message>
+            <source>{0} included / {1} observed loop onsets · period {2:g} ms · camera-frame interval {3:g} ms · {4} irregular · {5} incomplete / timebase interruptions · {6} insufficient camera coverage</source>
+            <translation>Cicli inclusi: {0}/{1} · periodo {2:g} ms · intervallo fra fotogrammi {3:g} ms · {4} irregolari · {5} incompleti o interrotti · {6} con copertura insufficiente</translation>
+        </message>
+        <message>
+            <source>{0} unavailable: {1}</source>
+            <translation>{0} non disponibile: {1}</translation>
+        </message>
+        <message>
+            <source>{0} ΔF/F₀ (%) — Neuron {1} · {2} transients</source>
+            <translation>ΔF/F₀ {0} (%) — neurone {1} · transitori: {2}</translation>
+        </message>
+        <message>
+            <source>ΔF/F₀ = 100 × (processed F − empirical F₀) / empirical F₀. All filtering and baseline estimates respect camera gaps; no model Vm/Ca is used. Rolling bleaching correction is an approximation and can bias slow neural responses.</source>
+            <translation>ΔF/F₀ = 100 × (F elaborata − F₀ stimata) / F₀ stimata. Filtraggio e stima rispettano i vuoti fra fotogrammi e usano solo dati ottici. La correzione mobile del fotosbiancamento è approssimata e può alterare risposte neuronali lente.</translation>
+        </message>
+        <message>
+            <source>ΔF/F₀ — empirical processing and simulator normalisation</source>
+            <translation>ΔF/F₀ — riferimento stimato e riferimento del simulatore</translation>
+        </message>
+        <message>
+            <source>Baseline</source>
+            <translation>Riferimento</translation>
+        </message>
+        <message>
+            <source>Peak above baseline</source>
+            <translation>Picco sopra il riferimento</translation>
+        </message>
+        <message>
+            <source>Peak time from anchor (ms)</source>
+            <translation>Tempo del picco dal marcatore (ms)</translation>
+        </message>
+        <message>
+            <source>Peak time from start (ms)</source>
+            <translation>Tempo del picco dall’inizio (ms)</translation>
+        </message>
+        <message>
+            <source>Positive AUC (unit·ms)</source>
+            <translation>Area positiva (unità·ms)</translation>
+        </message>
+        <message>
+            <source>Mean signal</source>
+            <translation>Segnale medio</translation>
+        </message>
+        <message>
+            <source>Valid response bins</source>
+            <translation>Intervalli di risposta validi</translation>
+        </message>
+        <message>
+            <source>Accepted cycles</source>
+            <translation>Cicli inclusi</translation>
+        </message>
+        <message>
+            <source>Excluded cycles</source>
+            <translation>Cicli esclusi</translation>
+        </message>
+        <message>
+            <source>Nominal camera rate (Hz)</source>
+            <translation>Frequenza nominale dei fotogrammi (Hz)</translation>
+        </message>
+        <message>
+            <source>matched</source>
+            <translation>Abbinato</translation>
+        </message>
+        <message>
+            <source>unmatched inference</source>
+            <translation>Stima senza abbinamento</translation>
+        </message>
+        <message>
+            <source>missed reference</source>
+            <translation>Riferimento mancato</translation>
+        </message>
+        <message>
+            <source>unspecified</source>
+            <translation>Non specificata</translation>
+        </message>
+        <message>
+            <source>Vm threshold crossings</source>
+            <translation>Attraversamenti della soglia di Vm</translation>
+        </message>
+        <message>
+            <source>source events</source>
+            <translation>Eventi della sorgente</translation>
+        </message>
+        <message>
+            <source>rise not fully resolved</source>
+            <translation>Salita osservata solo in parte</translation>
+        </message>
+        <message>
+            <source>recovery not observed before segment end</source>
+            <translation>Recupero non osservato prima della fine del tratto</translation>
+        </message>
+        <message>
+            <source>1/e decay not observed</source>
+            <translation>Decadimento a 1/e non osservato</translation>
+        </message>
+        <message>
+            <source>Indicators differ: optical kinetics, brightness and saturation prevent direct spike-count equivalence.</source>
+            <translation>Gli indicatori differiscono. Cinetica, luminosità e saturazione impediscono di equiparare il numero di scariche.</translation>
+        </message>
+        <message>
+            <source>Fluorescence response models differ; even equal neural activity may give different optical signals.</source>
+            <translation>I modelli di fluorescenza differiscono. La stessa attività può produrre segnali ottici diversi.</translation>
+        </message>
+        <message>
+            <source>Frame rates differ: comparison resolution is limited by the slower camera acquisition.</source>
+            <translation>Le frequenze differiscono. L’acquisizione più lenta limita la risoluzione del confronto.</translation>
+        </message>
+        <message>
+            <source>Stored ΔF/F₀ uses each experiment’s model baseline/offset; definitions or values differ.</source>
+            <translation>Il ΔF/F₀ registrato usa riferimento e offset di ogni esperimento. Valori o definizioni differiscono.</translation>
+        </message>
+        <message>
+            <source>Stored ΔF/F₀ uses simulator normalisation, not a common empirical baseline.</source>
+            <translation>Il ΔF/F₀ registrato è normalizzato dal simulatore con il riferimento di ogni acquisizione.</translation>
+        </message>
+        <message>
+            <source>Raw fluorescence units are uncalibrated; subtraction across recordings is disabled.</source>
+            <translation>La fluorescenza grezza usa unità non calibrate. La sottrazione tra registrazioni è disattivata.</translation>
+        </message>
+        <message>
+            <source>No mutually observed optical bins are available for a meaningful subtraction.</source>
+            <translation>Nessun intervallo ottico comune consente la sottrazione.</translation>
+        </message>
+        <message>
+            <source>Recorded stimulus level or duty cycle differs; compare experimental protocols before attributing optical changes.</source>
+            <translation>Intensità o ciclo di lavoro dello stimolo differiscono. Confronta i protocolli prima di attribuire le variazioni ottiche.</translation>
+        </message>
+        <message>
+            <source>Accepted stimulus-cycle counts differ; compare response uncertainty and exclusions.</source>
+            <translation>Il numero di cicli inclusi differisce. Confronta incertezza ed esclusioni.</translation>
+        </message>
+        <message>
+            <source>Inference uses observed-frame subsampling for stability; event times are limited by the chosen inference interval</source>
+            <translation>L’inferenza sottocampiona i fotogrammi osservati per stabilizzare l’adattamento. L’intervallo scelto limita la risoluzione temporale.</translation>
+        </message>
+        <message>
+            <source>Some channels have insufficient finite camera frames for inference</source>
+            <translation>Alcuni canali hanno troppo pochi fotogrammi validi per la stima</translation>
+        </message>
+        <message>
+            <source>Hardware references can be Vm-threshold detections, not independently measured ground-truth spikes</source>
+            <translation>Sulla scheda, il riferimento può provenire da una soglia Vm senza misura indipendente delle scariche</translation>
+        </message>
+        <message>
+            <source>Source reference-event provenance is not fully specified</source>
+            <translation>La provenienza degli eventi di riferimento è incompleta</translation>
+        </message>
+        <message>
+            <source>Export file already exists: {0}</source>
+            <translation>Il file esportato esiste già: {0}</translation>
+        </message>
+        <message>
+            <source>Graph already exists: {0}</source>
+            <translation>Il grafico esiste già: {0}</translation>
+        </message>
+        <message>
+            <source>Exported: {0}</source>
+            <translation>Esportato: {0}</translation>
+        </message>
+        <message>
+            <source>No comparison recording loaded</source>
+            <translation>Nessuna registrazione di confronto aperta</translation>
+        </message>
+        <message>
+        <source>Amplitude, prominence, width and separation cannot be negative</source>
+        <translation>Ampiezza, prominenza, larghezza e separazione non possono essere negative</translation>
+    </message>
+    <message>
+        <source>At least two camera frames are required for alignment</source>
+        <translation>L’allineamento richiede almeno due fotogrammi acquisiti</translation>
+    </message>
+    <message>
+        <source>At least two model samples are required</source>
+        <translation>Servono almeno due campioni del modello</translation>
+    </message>
+    <message>
+        <source>Baseline percentile must be 0–100</source>
+        <translation>Il percentile di riferimento deve essere compreso tra 0 e 100</translation>
+    </message>
+    <message>
+        <source>Calcium event columns must contain 0/1 flags</source>
+        <translation>Le colonne degli eventi di calcio devono contenere indicatori 0 o 1</translation>
+    </message>
+    <message>
+        <source>Camera-frame time must be finite and strictly increasing</source>
+        <translation>I tempi di acquisizione dei fotogrammi devono essere finiti e strettamente crescenti</translation>
+    </message>
+    <message>
+        <source>Cannot determine a common camera sampling interval</source>
+        <translation>Impossibile determinare un intervallo di campionamento ottico comune</translation>
+    </message>
+    <message>
+        <source>Choose AR(1) or AR(2)-like response</source>
+        <translation>Scegli una risposta di tipo AR(1) o AR(2)</translation>
+    </message>
+    <message>
+        <source>Choose None, Trigger or Stimulus onsets for association</source>
+        <translation>Scegli nessuna associazione o usa gli inizi del trigger o dello stimolo</translation>
+    </message>
+    <message>
+        <source>Choose a valid noise filter</source>
+        <translation>Scegli un filtro antirumore valido</translation>
+    </message>
+    <message>
+        <source>Choose a valid optical background method</source>
+        <translation>Scegli un metodo valido di correzione del fondo ottico</translation>
+    </message>
+    <message>
+        <source>Choose fixed, percentile, or rolling percentile baseline</source>
+        <translation>Scegli un riferimento fisso, percentile o percentile mobile</translation>
+    </message>
+    <message>
+        <source>Choose fluorescence or recorded ΔF/F₀</source>
+        <translation>Scegli la fluorescenza o il ΔF/F₀ registrato</translation>
+    </message>
+    <message>
+        <source>Choose recorded or processed ΔF/F₀</source>
+        <translation>Scegli il ΔF/F₀ registrato o elaborato</translation>
+    </message>
+    <message>
+        <source>Choose trigger or stimulus rise as anchor</source>
+        <translation>Usa il fronte di salita del trigger o dello stimolo come riferimento</translation>
+    </message>
+    <message>
+        <source>Comparison settings must be finite</source>
+        <translation>I parametri di confronto devono essere finiti</translation>
+    </message>
+    <message>
+        <source>Cycle duration ({0:g} ms) is too short at {1:g} Hz. At least three camera bins are required.</source>
+        <translation>Il ciclo ({0:g} ms) è troppo breve a {1:g} Hz. Servono almeno tre intervalli di acquisizione.</translation>
+    </message>
+    <message>
+        <source>Cycle period must be finite and positive</source>
+        <translation>Il periodo del ciclo deve essere finito e positivo</translation>
+    </message>
+    <message>
+        <source>Expected a matrix of aligned cycles</source>
+        <translation>Serve una matrice di cicli allineati</translation>
+    </message>
+    <message>
+        <source>Expected three finite-or-NaN camera-frame ΔF/F₀ channels</source>
+        <translation>Servono tre canali ottici ΔF/F₀ con valori finiti o NaN</translation>
+    </message>
+    <message>
+        <source>Expected three one-pixel fluorescence channels</source>
+        <translation>Servono tre canali di fluorescenza a singolo pixel</translation>
+    </message>
+    <message>
+        <source>Expected three valid camera-frame ΔF/F₀ channels</source>
+        <translation>Servono tre canali ottici ΔF/F₀ validi</translation>
+    </message>
+    <message>
+        <source>Frame gap flags do not match recording</source>
+        <translation>Gli indicatori delle lacune tra fotogrammi non corrispondono alla registrazione</translation>
+    </message>
+    <message>
+        <source>Frame indices must be sequential and start at zero</source>
+        <translation>Gli indici dei fotogrammi devono essere consecutivi e partire da zero</translation>
+    </message>
+    <message>
+        <source>Frame rate and sample interval must be positive and finite</source>
+        <translation>La frequenza di acquisizione e l’intervallo di campionamento devono essere finiti e positivi</translation>
+    </message>
+    <message>
+        <source>Frame rate must be finite and positive</source>
+        <translation>La frequenza di acquisizione delle immagini deve essere finita e positiva</translation>
+    </message>
+    <message>
+        <source>Frame source sample timestamps do not match model samples</source>
+        <translation>Le marche temporali di origine dei fotogrammi non corrispondono ai campioni del modello</translation>
+    </message>
+    <message>
+        <source>Frame-to-sample cross-reference does not agree</source>
+        <translation>La corrispondenza fra fotogrammi e campioni è incoerente</translation>
+    </message>
+    <message>
+        <source>Frame-to-sample indices must be strictly increasing</source>
+        <translation>Gli indici che collegano fotogrammi e campioni devono essere strettamente crescenti</translation>
+    </message>
+    <message>
+        <source>Imaging metadata does not declare its CSV columns</source>
+        <translation>I metadati di imaging non dichiarano le colonne CSV</translation>
+    </message>
+    <message>
+        <source>Imaging metadata has an unknown acquisition source</source>
+        <translation>La sorgente di acquisizione nei metadati è sconosciuta</translation>
+    </message>
+    <message>
+        <source>Imaging metadata has no imaging_params object</source>
+        <translation>L’oggetto imaging_params manca nei metadati</translation>
+    </message>
+    <message>
+        <source>Inference interval must be positive</source>
+        <translation>L’intervallo di inferenza deve essere positivo</translation>
+    </message>
+    <message>
+        <source>Inference requires at least three acquired camera frames</source>
+        <translation>L’inferenza richiede almeno tre fotogrammi acquisiti</translation>
+    </message>
+    <message>
+        <source>Inference result does not correspond to this acquisition</source>
+        <translation>Il risultato dell’inferenza non corrisponde a questa acquisizione</translation>
+    </message>
+    <message>
+        <source>Invalid camera acquisition timing</source>
+        <translation>Temporizzazione dell’acquisizione ottica non valida</translation>
+    </message>
+    <message>
+        <source>Invalid file_sha256 metadata</source>
+        <translation>Metadato file_sha256 non valido</translation>
+    </message>
+    <message>
+        <source>Invalid saved reference event timestamps</source>
+        <translation>Marche temporali degli eventi di riferimento salvati non valide</translation>
+    </message>
+    <message>
+        <source>Loop onsets must be strictly increasing</source>
+        <translation>I tempi d’inizio dei cicli devono essere strettamente crescenti</translation>
+    </message>
+    <message>
+        <source>Manual cycle period must be finite and positive</source>
+        <translation>Il periodo inserito deve essere finito e positivo</translation>
+    </message>
+    <message>
+        <source>Matching tolerance and rate bin must be positive and finite</source>
+        <translation>La tolleranza di abbinamento e l’intervallo per calcolare il tasso devono essere finiti e positivi</translation>
+    </message>
+    <message>
+        <source>Metadata sample/frame counts do not match the CSV files</source>
+        <translation>I conteggi dichiarati di campioni e fotogrammi non corrispondono ai CSV</translation>
+    </message>
+    <message>
+        <source>Metadata {0} declaration does not match schema</source>
+        <translation>La dichiarazione di {0} nei metadati non corrisponde allo schema</translation>
+    </message>
+    <message>
+        <source>Missing or invalid frame rate / sample interval</source>
+        <translation>Frequenza di acquisizione o intervallo di campionamento mancante o non valido</translation>
+    </message>
+    <message>
+        <source>Missing or invalid hash for {0}</source>
+        <translation>Hash mancante o non valido per {0}</translation>
+    </message>
+    <message>
+        <source>Missing three-channel saved reference event flags</source>
+        <translation>Mancano gli indicatori salvati degli eventi di riferimento dei tre canali</translation>
+    </message>
+    <message>
+        <source>Need increasing frame timestamps</source>
+        <translation>Le marche temporali dei fotogrammi devono essere crescenti</translation>
+    </message>
+    <message>
+        <source>Neuron index must be 0, 1, or 2</source>
+        <translation>L’indice del neurone deve essere 0, 1 o 2</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: F0 is zero or negative; check background</source>
+        <translation>Neurone {0}: F0 è nullo o negativo. Controlla il fondo.</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: empirical F0 is not positive</source>
+        <translation>Neurone {0}: il valore empirico di F0 deve essere positivo</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: fixed F0 is zero or negative; check background</source>
+        <translation>Neurone {0}: il valore fisso di F0 è nullo o negativo. Controlla il fondo.</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: no valid optical frames</source>
+        <translation>Neurone {0}: nessun fotogramma ottico valido</translation>
+    </message>
+    <message>
+        <source>Neuron {0}: non-positive bleaching envelope; check background and optical signal</source>
+        <translation>Neurone {0}: l’inviluppo di fotobleaching è nullo o negativo. Controlla il fondo e il segnale ottico.</translation>
+    </message>
+    <message>
+        <source>No repeated cycle duration was found; enter the period manually.</source>
+        <translation>Non è stata trovata una durata di ciclo ricorrente. Inserisci il periodo manualmente.</translation>
+    </message>
+    <message>
+        <source>No usable complete cycles. Observed {0} onsets; {1} irregular, {2} incomplete/timebase interruptions, {3} insufficient optical-frame coverage. Try shorter pre-trigger time or check acquisition gaps.</source>
+        <translation>Nessun ciclo completo utilizzabile. Su {0} inizi rilevati, {1} sono irregolari, {2} incompleti o interrotti e {3} con copertura ottica insufficiente. Riduci il tempo prima del trigger o verifica le lacune di acquisizione.</translation>
+    </message>
+    <message>
+        <source>Not enough camera bins in the chosen alignment window</source>
+        <translation>Intervalli di acquisizione insufficienti nella finestra di allineamento</translation>
+    </message>
+    <message>
+        <source>Pre-onset window cannot be negative</source>
+        <translation>La finestra prima dell’inizio non può essere negativa</translation>
+    </message>
+    <message>
+        <source>Pre-trigger window is too long relative to the cycle</source>
+        <translation>La finestra prima del trigger è troppo lunga rispetto al ciclo</translation>
+    </message>
+    <message>
+        <source>Pre-trigger window must be a non-negative number of milliseconds</source>
+        <translation>La finestra prima del trigger deve essere non negativa, in millisecondi</translation>
+    </message>
+    <message>
+        <source>Processed signal belongs to another acquisition</source>
+        <translation>Il segnale elaborato appartiene a un’altra acquisizione</translation>
+    </message>
+    <message>
+        <source>Processed signal is not aligned with this acquisition</source>
+        <translation>Il segnale elaborato non è allineato a questa acquisizione</translation>
+    </message>
+    <message>
+        <source>Processed signal must contain three camera-frame channels without infinity</source>
+        <translation>Il segnale elaborato deve contenere tre canali ottici senza valori infiniti</translation>
+    </message>
+    <message>
+        <source>Processing parameters must be finite numbers</source>
+        <translation>I parametri di elaborazione devono essere numeri finiti</translation>
+    </message>
+    <message>
+        <source>Recorded optical offset must be finite (one or three values)</source>
+        <translation>L’offset ottico registrato deve essere finito (uno o tre valori)</translation>
+    </message>
+    <message>
+        <source>Recording metadata does not declare optical offset_a.u.</source>
+        <translation>I metadati non dichiarano l’offset ottico offset_a.u.</translation>
+    </message>
+    <message>
+        <source>Sample frame timestamps disagree with frames CSV</source>
+        <translation>Le marche temporali dei fotogrammi nei campioni non corrispondono al CSV dei fotogrammi</translation>
+    </message>
+    <message>
+        <source>Samples reference camera frames, but frames CSV is empty</source>
+        <translation>I campioni rimandano a fotogrammi, ma il CSV dei fotogrammi è vuoto</translation>
+    </message>
+    <message>
+        <source>Select Trigger or Stimulus rising edges</source>
+        <translation>Scegli i fronti di salita del trigger o dello stimolo</translation>
+    </message>
+    <message>
+        <source>Select a valid difference direction</source>
+        <translation>Scegli una direzione di sottrazione valida</translation>
+    </message>
+    <message>
+        <source>Select processing parameters before comparing processed signals</source>
+        <translation>Configura l’elaborazione prima di confrontare i segnali elaborati</translation>
+    </message>
+    <message>
+        <source>Sparsity penalty, event threshold and separation must be non-negative</source>
+        <translation>La penalità di sparsità, la soglia e la separazione degli eventi devono essere non negative</translation>
+    </message>
+    <message>
+        <source>Stimulus threshold must be finite</source>
+        <translation>La soglia dello stimolo deve essere finita</translation>
+    </message>
+    <message>
+        <source>Too many alignment bins: reduce the period or increase frame rate</source>
+        <translation>Troppi intervalli di allineamento. Riduci il periodo o aumenta la frequenza di acquisizione.</translation>
+    </message>
+    <message>
+        <source>Transient parameters must be finite</source>
+        <translation>I parametri dei transitori devono essere finiti</translation>
+    </message>
+    <message>
+        <source>Trigger intervals have competing cycle durations. Enter the known cycle period manually.</source>
+        <translation>Gli intervalli fra i trigger indicano più durate possibili. Inserisci il periodo noto del ciclo.</translation>
+    </message>
+    <message>
+        <source>Unknown alignment mode</source>
+        <translation>Modalità di allineamento sconosciuta</translation>
+    </message>
+    <message>
+        <source>Unknown optical comparison signal</source>
+        <translation>Segnale ottico di confronto sconosciuto</translation>
+    </message>
+    <message>
+        <source>Unsupported imaging metadata: expected schema_version 2</source>
+        <translation>Metadati di imaging non supportati. È richiesto schema_version 2.</translation>
+    </message>
+    <message>
+        <source>Valid sample FrameIdx has no finite frame timestamp</source>
+        <translation>Un indice FrameIdx valido è privo di una marca temporale finita</translation>
+    </message>
+    <message>
+        <source>{0} contains out-of-range indices</source>
+        <translation>{0} contiene indici fuori intervallo</translation>
+    </message>
+    <message>
+        <source>{0} is missing required columns: {1}</source>
+        <translation>Colonne obbligatorie mancanti in {0}: {1}</translation>
+    </message>
+    <message>
+        <source>{0} must be finite</source>
+        <translation>Serve un valore finito per {0}</translation>
+    </message>
+    <message>
+        <source>{0} must be strictly increasing</source>
+        <translation>{0} deve essere strettamente crescente</translation>
+    </message>
+    <message>
+        <source>{0} must contain finite integer indices</source>
+        <translation>{0} deve contenere indici interi finiti</translation>
+    </message>
+    <message>
+        <source>{0} must contain finite values</source>
+        <translation>{0} deve contenere valori finiti</translation>
+    </message>
+    <message>
+        <source>{0}, neuron {1}: {2}</source>
+        <translation>{0}, neurone {1}: {2}</translation>
+    </message>
+    <message>
+        <source>{0}: at least three acquired optical frames are needed</source>
+        <translation>{0}: servono almeno tre fotogrammi ottici acquisiti</translation>
+    </message>
+    <message>
+        <source>{0}: channel alignment grids disagree</source>
+        <translation>{0}: le griglie di allineamento differiscono fra i canali</translation>
+    </message>
+    <message>
+        <source>{0}: expected three optical channels</source>
+        <translation>{0}: servono tre canali ottici</translation>
+    </message>
+    <message>
+        <source>{0}: no {1} anchor found</source>
+        <translation>{0}: nessun riferimento trovato per {1}</translation>
+    </message>
+    <message>
+        <source>{0}: {1} contains infinity</source>
+        <translation>{0}: {1} contiene valori infiniti</translation>
+    </message>
+    <message>
+        <source>{0}: {1} must be numeric</source>
+        <translation>{0}: {1} deve contenere valori numerici</translation>
+    </message>
+</context>
+    <context>
+        <name>ImagingLesson</name>
+        <message>
+            <source>Connect a live imaging source</source>
+            <translation>Collegare una sorgente di imaging in tempo reale</translation>
+        </message>
+        <message>
+            <source>Start imaging with the Neuron Emulator or a connected Spikeling board.</source>
+            <translation>Avvia l’imaging dall’emulatore del neurone o da una scheda Spikeling collegata.</translation>
+        </message>
+        <message>
+            <source>Choose a calcium indicator preset</source>
+            <translation>Scegliere un indicatore del calcio</translation>
+        </message>
+        <message>
+            <source>Switch between two indicator presets during live imaging and read their parameter values.</source>
+            <translation>Confronta due preset dell’indicatore durante l’imaging in tempo reale.</translation>
+        </message>
+        <message>
+            <source>Compare fluorescence models and display units</source>
+            <translation>Confrontare modelli di fluorescenza e unità di visualizzazione</translation>
+        </message>
+        <message>
+            <source>Explore how the same calcium activity is mapped to fluorescence.</source>
+            <translation>Esplora come la stessa attività del calcio produce segnali ottici diversi.</translation>
+        </message>
+        <message>
+            <source>Shape the calcium transient</source>
+            <translation>Modificare il transitorio di calcio</translation>
+        </message>
+        <message>
+            <source>Use the calcium controls to change how a spike contributes to a calcium transient.</source>
+            <translation>Regola il contributo di una scarica al transitorio di calcio.</translation>
+        </message>
+        <message>
+            <source>Tune indicator response and kinetics</source>
+            <translation>Regolare la risposta dell’indicatore</translation>
+        </message>
+        <message>
+            <source>Adjust the selected indicator in the Hill model and restore its preset values.</source>
+            <translation>Modifica l’indicatore selezionato con il modello di Hill e ripristina il suo preset.</translation>
+        </message>
+        <message>
+            <source>Change the fluorescence frame rate</source>
+            <translation>Cambiare la frequenza dei fotogrammi</translation>
+        </message>
+        <message>
+            <source>Sample the optical signal at different rates while the neuron runs at the same settings.</source>
+            <translation>Campiona il segnale ottico a frequenze diverse mantenendo le stesse impostazioni del neurone.</translation>
+        </message>
+        <message>
+            <source>Set illumination and detector gain</source>
+            <translation>Regolare illuminazione e guadagno del rivelatore</translation>
+        </message>
+        <message>
+            <source>Explore brightness and baseline changes in the raw fluorescence trace.</source>
+            <translation>Osserva come ampiezza e livello della fluorescenza grezza dipendono dalle impostazioni.</translation>
+        </message>
+        <message>
+            <source>Distinguish calcium and detector noise</source>
+            <translation>Distinguere rumore del calcio e rumore del rivelatore</translation>
+        </message>
+        <message>
+            <source>Compare fluctuations in the simulated calcium signal and in the optical readout.</source>
+            <translation>Confronta le fluttuazioni nel calcio simulato e nel segnale ottico.</translation>
+        </message>
+        <message>
+            <source>Record a live imaging run</source>
+            <translation>Registrare una sessione di imaging</translation>
+        </message>
+        <message>
+            <source>Save the sample and frame data from the live simulation for Imaging Data Analysis.</source>
+            <translation>Salva campioni del modello e fotogrammi simulati per l’analisi.</translation>
+        </message>
+        <message>
+            <source>Choose an active source</source>
+            <translation>Scegliere una sorgente attiva</translation>
+        </message>
+        <message>
+            <source>Start the Neuron Emulator from the Neuron menu, or connect the board from Neuron Interface. Come back with Return to tutorial module if you left Imaging. Choose the matching source in the imaging source list.</source>
+            <translation>Nel menu Neurone, avvia l’emulatore oppure collega la scheda dall’interfaccia del neurone. Se hai lasciato la simulazione di imaging, usa «Torna al modulo del tutorial» e seleziona la sorgente corrispondente.</translation>
+        </message>
+        <message>
+            <source>Start receiving data</source>
+            <translation>Ricevere i primi campioni</translation>
+        </message>
+        <message>
+            <source>Press Connect imaging to source. Wait for Receiving. The voltage stream comes from the selected source. Imaging uses it to simulate calcium and fluorescence live as the neuron runs.</source>
+            <translation>Premi «Collega la sorgente» e attendi «Ricezione in corso». La simulazione usa il potenziale di membrana ricevuto per calcolare calcio e fluorescenza mentre il neurone è in funzione.</translation>
+        </message>
+        <message>
+            <source>If Imaging stays on Waiting for source, check that the selected board or emulator is already streaming.</source>
+            <translation>Se compare ancora «In attesa dei campioni», verifica che la scheda o l’emulatore selezionato stia già inviando dati.</translation>
+        </message>
+        <message>
+            <source>Show and scale the traces</source>
+            <translation>Mostrare e ridimensionare le tracce</translation>
+        </message>
+        <message>
+            <source>Tick the main neuron's Vm, [Ca²⁺] and Fluorescence checkboxes to follow the electrical signal, simulated calcium and optical readout. Show Stimulus if your source has a waveform. Use Auto Range Y axis to fit the visible signals. Additional channels are useful when your source supplies their activity.</source>
+            <translation>Seleziona Vm, [Ca²⁺] e la fluorescenza del neurone principale per seguire il segnale elettrico, il calcio simulato e il segnale ottico. Mostra lo stimolo se la sorgente lo fornisce. Usa «Adatta scala verticale» per inquadrare le tracce visibili. Gli altri canali sono utili se la sorgente trasmette la loro attività.</translation>
+        </message>
+        <message>
+            <source>Select an indicator</source>
+            <translation>Applicare un preset</translation>
+        </message>
+        <message>
+            <source>With Imaging receiving, open Imaging Parameters. Choose GCaMP6s in Calcium Indicator. Selection applies the preset immediately. The readouts summarise affinity (Kd), cooperativity, rise and decay times, and dynamic range.</source>
+            <translation>Quando arrivano i campioni, apri «Parametri di imaging» e scegli GCaMP6s in «Indicatore del calcio». Il preset si applica subito. Leggi Kd, cooperatività, tempi di salita e decadimento e intervallo dinamico.</translation>
+        </message>
+        <message>
+            <source>Compare with another preset</source>
+            <translation>Confrontare un altro indicatore</translation>
+        </message>
+        <message>
+            <source>Use the Hill equilibrium model for this comparison. With the source and stimulus steady, choose GCaMP6f and compare the new readouts and the live fluorescence. Use equivalent stimulus runs when comparing separate recordings. Reselect your starting indicator when finished.</source>
+            <translation>Scegli «Hill all’equilibrio». Mantieni sorgente e stimolo e seleziona GCaMP6f. Confronta i parametri e la fluorescenza in tempo reale. Per confrontare registrazioni distinte, ripeti lo stesso protocollo di stimolazione. Alla fine ripristina l’indicatore iniziale.</translation>
+        </message>
+        <message>
+            <source>Compare the calcium-to-fluorescence models</source>
+            <translation>Confrontare le risposte al calcio</translation>
+        </message>
+        <message>
+            <source>Show both calcium and fluorescence for an active source. In Imaging Parameters, try Linear, Hill equilibrium and Logistic with the same input. Linear scales with calcium. Hill and Logistic use saturating curves. Switching models changes fluorescence while the calcium source stays the same.</source>
+            <translation>Mostra calcio e fluorescenza da una sorgente attiva. Con lo stesso ingresso, prova «Lineare», «Hill all’equilibrio» e «Logistica» nei parametri di imaging. La risposta lineare è proporzionale al calcio, mentre le altre due saturano. Cambiare modello modifica la fluorescenza e lascia intatto il calcio simulato.</translation>
+        </message>
+        <message>
+            <source>Switch between raw and normalised fluorescence</source>
+            <translation>Passare dalla fluorescenza grezza a ΔF/F₀</translation>
+        </message>
+        <message>
+            <source>Turn on ΔF/F₀ to display the change in fluorescence relative to the model baseline F₀, expressed as a percentage. Switch it off for raw fluorescence. Restore your original fluorescence model when you finish.</source>
+            <translation>Attiva «Mostra ΔF/F₀» per vedere la variazione percentuale rispetto alla fluorescenza a riposo del modello. Disattiva l’opzione per tornare al segnale grezzo. Ripristina il modello di fluorescenza iniziale.</translation>
+        </message>
+        <message>
+            <source>Set resting calcium and spike amplitude</source>
+            <translation>Regolare il calcio a riposo e l’incremento per scarica</translation>
+        </message>
+        <message>
+            <source>Show Vm and [Ca²⁺] on a source producing occasional spikes. In Calcium Parameters, enable Calcium Baseline and Calcium jump per spike individually before moving their sliders. Baseline sets the resting concentration. The per-spike parameter scales the calcium transient after a spike.</source>
+            <translation>Mostra Vm e [Ca²⁺] con una sorgente che scarica occasionalmente. Nei parametri del calcio, attiva separatamente le regolazioni manuali del calcio basale e dell’incremento per scarica. Il primo stabilisce la concentrazione a riposo, il secondo scala la risposta del calcio alla scarica.</translation>
+        </message>
+        <message>
+            <source>Change the rise and decay times</source>
+            <translation>Modificare i tempi di salita e decadimento</translation>
+        </message>
+        <message>
+            <source>Enable Calcium rise before changing how quickly the transient develops. Enable Calcium decay before changing how long it persists. Try one change at a time, then switch off the overrides you used to restore their defaults.</source>
+            <translation>Attiva la regolazione della salita del calcio per cambiare la rapidità con cui compare il transitorio e quella del decadimento per modificarne la durata. Cambia un parametro alla volta, poi disattiva le regolazioni manuali per ripristinare i valori predefiniti.</translation>
+        </message>
+        <message>
+            <source>Adjust affinity and cooperativity</source>
+            <translation>Regolare affinità e cooperatività</translation>
+        </message>
+        <message>
+            <source>Choose Hill equilibrium and show calcium and fluorescence for a spiking source. In Fluorescence Parameters, enable Kd and Cooperativity individually before adjusting them. A lower Kd shifts half-saturation to a lower calcium level. Hill n changes the steepness of the response around that level.</source>
+            <translation>Scegli «Hill all’equilibrio» e mostra calcio e fluorescenza da una sorgente che scarica. Nei parametri di fluorescenza attiva Kd e cooperatività separatamente. Un Kd minore abbassa la concentrazione a metà saturazione. Il coefficiente di Hill n regola la pendenza attorno a tale concentrazione.</translation>
+        </message>
+        <message>
+            <source>Adjust kinetics and dynamic range</source>
+            <translation>Regolare cinetica e intervallo dinamico</translation>
+        </message>
+        <message>
+            <source>Enable Indicator rise and Indicator decay individually before adjusting the speed of the fluorescence response. Enable Dynamic range before changing the maximum fractional response relative to the calcium-free indicator. Switch off each override to restore that parameter to the selected indicator's preset value.</source>
+            <translation>Attiva separatamente salita e decadimento dell’indicatore per variare la rapidità della risposta. Attiva l’intervallo dinamico per cambiare l’aumento relativo massimo rispetto all’indicatore senza calcio legato. Disattiva ciascuna regolazione manuale per ripristinare il valore del preset.</translation>
+        </message>
+        <message>
+            <source>Sample at a lower rate</source>
+            <translation>Campionare a una frequenza più bassa</translation>
+        </message>
+        <message>
+            <source>Show Vm and fluorescence during repeated activity. In Imaging Parameters, enable Frame rate before adjusting the slider. Select a lower rate in kHz. It changes how often fluorescence is sampled in model time.</source>
+            <translation>Mostra Vm e fluorescenza durante un’attività ripetuta. Nei parametri di imaging attiva la regolazione manuale della frequenza dei fotogrammi e scegli un valore più basso in kHz. La frequenza si riferisce al tempo del modello.</translation>
+        </message>
+        <message>
+            <source>Restore the default frame rate</source>
+            <translation>Ripristinare la frequenza predefinita</translation>
+        </message>
+        <message>
+            <source>Compare how much detail you see in the optical trace at a higher rate under the same stimulus. Switch off Frame rate to restore the default, which follows model samples at 10 kHz, one frame per 0.1 ms model step.</source>
+            <translation>Con lo stesso stimolo, confronta i dettagli della traccia ottica a frequenze maggiori. Disattiva la regolazione manuale per tornare a 10 kHz, un fotogramma per passo del modello da 0,1 ms.</translation>
+        </message>
+        <message>
+            <source>Adjust simulated illumination and detection</source>
+            <translation>Regolare illuminazione e rivelazione simulate</translation>
+        </message>
+        <message>
+            <source>Use raw fluorescence and keep the source steady. In Imaging Parameters, enable Laser power or Photo-detection gain before moving its slider. Both scale the optical signal. Above 100%, simulated laser power can cause photobleaching and detector gain can add noise.</source>
+            <translation>Mostra la fluorescenza grezza e mantieni stabile la sorgente. Nei parametri di imaging attiva «Potenza laser» o «Guadagno del rivelatore» prima di muovere il cursore. Entrambi scalano il segnale. Sopra il 100% il laser può anche causare fotosbiancamento e il guadagno aggiungere rumore.</translation>
+        </message>
+        <message>
+            <source>Separate scaling from offset</source>
+            <translation>Distinguere il guadagno dall’offset</translation>
+        </message>
+        <message>
+            <source>In Fluorescence Parameters, enable Brightness / Gain and Detector baseline individually before adjusting them. Gain scales the signal. Offset shifts its baseline. Switch off each override you used to restore its default.</source>
+            <translation>Nei parametri di fluorescenza attiva separatamente «Guadagno di fluorescenza» e «Offset del rivelatore». Il guadagno moltiplica il segnale e l’offset aggiunge una costante. Disattiva le regolazioni manuali per tornare ai valori predefiniti.</translation>
+        </message>
+        <message>
+            <source>Add noise to calcium</source>
+            <translation>Aggiungere rumore al calcio</translation>
+        </message>
+        <message>
+            <source>Show both calcium and fluorescence. In Calcium Parameters, enable Calcium noise before increasing it. This adds fluctuations to calcium itself, which can also pass through to fluorescence. Switch it off to restore its default.</source>
+            <translation>Mostra calcio e fluorescenza. Nei parametri del calcio, attiva la regolazione della scala del rumore prima di aumentarla. Le fluttuazioni agiscono sul calcio e possono trasmettersi alla fluorescenza. Disattiva la regolazione per ripristinare il valore predefinito.</translation>
+        </message>
+        <message>
+            <source>Add noise to the optical readout</source>
+            <translation>Aggiungere rumore al segnale ottico</translation>
+        </message>
+        <message>
+            <source>In Fluorescence Parameters, enable Detector noise or Photon shot noise before adjusting its slider. Detector noise adds a background fluctuation. The simulated shot-noise contribution depends on brightness. Compare the fluorescence trace with calcium, then switch the overrides off to reset them.</source>
+            <translation>Nei parametri di fluorescenza, attiva il rumore del rivelatore o il rumore di conteggio dei fotoni prima di muovere il cursore. Il primo è indipendente dalla luminosità, il secondo dipende dall’intensità del segnale. Confronta fluorescenza e calcio, poi disattiva le regolazioni manuali.</translation>
+        </message>
+        <message>
+            <source>Set the recording file name</source>
+            <translation>Assegnare un nome alla registrazione</translation>
+        </message>
+        <message>
+            <source>Start live imaging and wait for Receiving. Enter a new file name in Data Recording. Open folder shows where the files will be saved. Set the indicator and acquisition parameters before starting the recording.</source>
+            <translation>Avvia l’imaging e attendi «Ricezione in corso». Inserisci un nuovo nome in «Registrazione dati». «Apri cartella» mostra dove saranno salvati i file. Scegli indicatore e parametri di acquisizione prima di registrare.</translation>
+        </message>
+        <message>
+            <source>Capture and save</source>
+            <translation>Registrare e salvare</translation>
+        </message>
+        <message>
+            <source>Press Record, capture several seconds, then press the same button to stop. Wait for the message showing how many samples were saved. Open the main CSV in Imaging Data Analysis. Keep its companion frame CSV and metadata JSON in the same folder.</source>
+            <translation>Premi «Registra», acquisisci per alcuni secondi e premi «Ferma registrazione». Attendi il messaggio con il numero di campioni salvati. Apri il CSV principale in Analisi dei dati di imaging. Conserva nella stessa cartella il CSV dei fotogrammi e il JSON dei metadati.</translation>
+        </message>
+        <message>
+            <source>If the GUI offers Retry save, correct the filename or check that the recording folder is writable, then retry before confirming this step.</source>
+            <translation>Se compare «Riprova a salvare», correggi il nome o verifica che la cartella di registrazione sia scrivibile e riprova.</translation>
+        </message>
+        <message>
+            <source>Open and inspect an imaging recording</source>
+            <translation>Aprire ed esaminare una registrazione di imaging</translation>
+        </message>
+        <message>
+            <source>Review a saved live imaging run, its camera-frame traces and acquisition metadata.</source>
+            <translation>Esamina le tracce per fotogramma e i metadati di un’acquisizione salvata.</translation>
+        </message>
+        <message>
+            <source>Process fluorescence and estimate F₀</source>
+            <translation>Elaborare la fluorescenza e stimare F₀</translation>
+        </message>
+        <message>
+            <source>Use a loaded recording to compare a baseline estimated from fluorescence with the normalisation saved by the simulator.</source>
+            <translation>Confronta un riferimento stimato dalla fluorescenza con la normalizzazione salvata dal simulatore.</translation>
+        </message>
+        <message>
+            <source>Align and average stimulus repeats</source>
+            <translation>Allineare e mediare i cicli di stimolo</translation>
+        </message>
+        <message>
+            <source>Use an imaging recording with repeated stimulus events and compare responses on a common time axis.</source>
+            <translation>Confronta le risposte a stimoli ripetuti su un asse temporale comune.</translation>
+        </message>
+        <message>
+            <source>Detect fluorescence transients</source>
+            <translation>Rilevare i transitori di fluorescenza</translation>
+        </message>
+        <message>
+            <source>Find optical events and review their timing and shape in a saved recording.</source>
+            <translation>Individua gli eventi ottici e osservane tempi e forma.</translation>
+        </message>
+        <message>
+            <source>Infer activity from fluorescence</source>
+            <translation>Stimare l’attività a partire dalla fluorescenza</translation>
+        </message>
+        <message>
+            <source>Estimate event timing from the optical trace, then check it against the simulator reference.</source>
+            <translation>Stima i tempi degli eventi dalla traccia ottica, poi confrontali con il riferimento registrato.</translation>
+        </message>
+        <message>
+            <source>Compare two imaging runs</source>
+            <translation>Confrontare due acquisizioni di imaging</translation>
+        </message>
+        <message>
+            <source>Use two independently saved runs, ideally with the same stimulus and one changed setting.</source>
+            <translation>Usa due registrazioni indipendenti, idealmente con lo stesso stimolo e una sola impostazione diversa.</translation>
+        </message>
+        <message>
+            <source>Load the main CSV</source>
+            <translation>Aprire il CSV principale</translation>
+        </message>
+        <message>
+            <source>In Recording, select Load imaging recording and open the main CSV from a saved Imaging run. Keep the matching _frames.csv and _meta.json files next to it. The summary reports the source, indicator, sample count and frame count.</source>
+            <translation>In «Registrazione», apri il CSV principale di una sessione di imaging salvata. Tieni i file _frames.csv e _meta.json accanto al CSV principale. Il riepilogo mostra sorgente, indicatore e numero di campioni e fotogrammi.</translation>
+        </message>
+        <message>
+            <source>Compare optical traces with the simulator reference</source>
+            <translation>Confrontare le tracce ottiche con il riferimento</translation>
+        </message>
+        <message>
+            <source>Choose a neuron and inspect raw fluorescence and recorded ΔF/F₀. Enable Show simulator reference to reveal Vm, calcium and event markers where available. Fluorescence is sampled at camera-frame times, while the simulator references use model-sample times.</source>
+            <translation>Scegli un neurone ed esamina la fluorescenza grezza e il ΔF/F₀ registrato. Mostra il riferimento del simulatore per vedere Vm, calcio ed eventi disponibili. La fluorescenza usa i tempi dei fotogrammi, i riferimenti quelli dei campioni del modello.</translation>
+        </message>
+        <message>
+            <source>Read the acquisition settings</source>
+            <translation>Leggere le impostazioni di acquisizione</translation>
+        </message>
+        <message>
+            <source>Open Metadata to check the recorded source, indicator and acquisition settings. Use Back to traces to return to the plots. Export plots saves the visible traces.</source>
+            <translation>Apri «Metadati» per controllare sorgente, indicatore e impostazioni registrate. Usa «Torna alle tracce» per rivedere i grafici. «Esporta grafici» salva le tracce visibili.</translation>
+        </message>
+        <message>
+            <source>Choose a baseline estimator</source>
+            <translation>Scegliere come stimare il riferimento</translation>
+        </message>
+        <message>
+            <source>Load an imaging recording in Recording, then open Processing. Select the neuron. In Settings, choose Global percentile for one baseline per uninterrupted segment, Rolling percentile for a changing baseline, or Fixed time window to use the median of a quiet interval. Use Apply processing to calculate empirical ΔF/F₀.</source>
+            <translation>Apri una registrazione e seleziona il neurone in «Elaborazione». In «Impostazioni», prova «Percentile per segmento» per un riferimento per ogni tratto continuo, «Percentile mobile» per un riferimento variabile o «Finestra temporale fissa» per usare la mediana in un intervallo tranquillo. Premi «Applica elaborazione» per calcolare il ΔF/F₀ empirico.</translation>
+        </message>
+        <message>
+            <source>Inspect the effect of processing</source>
+            <translation>Esaminare gli effetti dell’elaborazione</translation>
+        </message>
+        <message>
+            <source>Show empirical F₀ and Recorded ΔF/F₀. Try background subtraction, slow optical drift correction or a smoothing filter one at a time and apply processing again. Check how each setting affects baseline and peak shape. Export processed CSV saves the result.</source>
+            <translation>Mostra F₀ empirica e ΔF/F₀ registrato. Prova separatamente sottrazione del fondo, correzione della deriva lenta e filtraggio. Applica l’elaborazione dopo ogni modifica. Controlla l’effetto sul riferimento e sulla forma dei picchi. Esporta il CSV elaborato per conservare il risultato.</translation>
+        </message>
+        <message>
+            <source>Choose an alignment event</source>
+            <translation>Scegliere il marcatore di allineamento</translation>
+        </message>
+        <message>
+            <source>Load the recording, then open Align &amp; Average. Choose Trigger onsets if the recording has trigger markers, or Stimulus rising edges and set the threshold when the waveform itself marks each repeat.</source>
+            <translation>Apri la registrazione e la scheda di allineamento e media. Se sono presenti dei trigger, usa i loro inizi. Se la forma d’onda indica le ripetizioni, usa gli attraversamenti ascendenti dello stimolo e regola la soglia per trovare l’inizio di ogni ciclo.</translation>
+        </message>
+        <message>
+            <source>Inspect repeats and their mean</source>
+            <translation>Confrontare le ripetizioni con la media</translation>
+        </message>
+        <message>
+            <source>Choose the neuron and signal, then click Align &amp; Average. Time zero is the selected alignment event. Enable Show repetitions to compare individual responses with the mean. If you need a processed signal, run Processing first. Use Export aligned CSV to save the result.</source>
+            <translation>Scegli neurone e segnale, poi premi «Allinea e calcola la media». Il marcatore scelto definisce il tempo zero. Mostra i singoli cicli accanto alla media. Per usare un segnale elaborato, applica prima l’elaborazione. Esporta il CSV allineato per salvare il risultato.</translation>
+        </message>
+        <message>
+            <source>Run transient detection</source>
+            <translation>Eseguire il rilevamento</translation>
+        </message>
+        <message>
+            <source>Load a recording with visible fluorescence responses. In Transients, choose the neuron and recorded or processed ΔF/F₀. Adjust the detection settings on Settings and click Detect transients. Use Show event markers and inspect detected peaks in the trace before relying on the event table.</source>
+            <translation>Apri una registrazione con risposte visibili. In «Transitori», scegli il neurone e il ΔF/F₀ registrato o elaborato. Regola le soglie in «Impostazioni» e avvia il rilevamento. Mostra i marcatori e controlla i picchi sulla traccia prima di interpretare la tabella.</translation>
+        </message>
+        <message>
+            <source>Relate the events to the stimulus</source>
+            <translation>Associare gli eventi allo stimolo</translation>
+        </message>
+        <message>
+            <source>If the run has stimulus events, choose Recorded trigger or Stimulus rising edge as the response source in Settings. Set a response window and run detection again. Show stimulus onsets to check timing. Select an event row to inspect its waveform, then use Export event CSV to save the measurements.</source>
+            <translation>Se lo stimolo ha inizi riconoscibili, usa un trigger registrato o un fronte di salita. Imposta una finestra di risposta e ripeti il rilevamento. Mostra gli inizi dello stimolo per verificare i tempi. Seleziona una riga per esaminare il picco, poi esporta il CSV degli eventi.</translation>
+        </message>
+        <message>
+            <source>Choose a fluorescence response model</source>
+            <translation>Scegliere un modello di risposta</translation>
+        </message>
+        <message>
+            <source>Load a recording with fluorescence transients. In Inference, select a neuron and a ΔF/F₀ signal. In Settings, choose AR(1) for exponential decay or AR(2)-like for a response with distinct rise and decay. Set the timing parameters, then click Run inference and show the fit and inferred events.</source>
+            <translation>Apri una registrazione con transitori. Nella scheda di inferenza, scegli un neurone e un segnale ΔF/F₀. Nelle impostazioni scegli AR(1) per un decadimento esponenziale o un modello di tipo AR(2) per salita e decadimento distinti. Imposta i tempi, avvia la stima e mostra l’adattamento e gli eventi candidati.</translation>
+        </message>
+        <message>
+            <source>Check the inferred events</source>
+            <translation>Verificare gli eventi stimati</translation>
+        </message>
+        <message>
+            <source>Use Reveal reference &amp; validate to compare inferred events with the recorded event reference. Inspect timing disagreements and missed or extra events. Inference uses frame-sampled fluorescence. For a board recording, the reference may come from Vm threshold crossings. Export CSV + metadata to keep the result and its settings.</source>
+            <translation>Premi «Mostra il riferimento e valida». Controlla le differenze nei tempi e gli eventi mancati o in eccesso. La stima usa la fluorescenza campionata per fotogramma. Nelle registrazioni della scheda il riferimento può derivare dagli attraversamenti della soglia di Vm. Esporta CSV e metadati per conservare risultati e impostazioni.</translation>
+        </message>
+        <message>
+            <source>Load reference and comparison recordings</source>
+            <translation>Aprire la registrazione di riferimento e quella di confronto</translation>
+        </message>
+        <message>
+            <source>Load the reference run in Recording. In Compare, use Load comparison to open the main CSV from the second run. Choose the neuron and a signal recipe appropriate to both recordings. Raw fluorescence is available for overlay.</source>
+            <translation>Apri il riferimento in «Registrazione». Nella scheda di confronto, apri il CSV principale della seconda acquisizione. Scegli un neurone e un’elaborazione del segnale adatta a entrambe. La fluorescenza grezza consente di sovrapporre le tracce.</translation>
+        </message>
+        <message>
+            <source>Align and compare the signals</source>
+            <translation>Allineare e confrontare le risposte</translation>
+        </message>
+        <message>
+            <source>Choose a time origin or independent stimulus-cycle averages. For cycles, select the anchor event and inspect both averages. Press Compare and check the stimulus alignment. When enabled, Show difference uses the selected subtraction direction. Export data + provenance preserves the comparison settings.</source>
+            <translation>Scegli un’origine temporale o le medie dei cicli calcolate separatamente. Per i cicli scegli il marcatore d’inizio. Avvia il confronto e controlla l’allineamento dello stimolo. Il segno della differenza dipende dall’ordine di sottrazione. Esporta dati e provenienza per conservare le impostazioni.</translation>
+        </message>
+        <message>
+            <source>Imaging</source>
+            <translation>Imaging</translation>
+        </message>
+        <message>
+            <source>Imaging Simulation</source>
+            <translation>Simulazione di imaging</translation>
+        </message>
+        <message>
+            <source>Imaging Data Analysis</source>
+            <translation>Analisi dei dati di imaging</translation>
+        </message>
+    </context>
+    <context>
+        <name>ExtracellularScope</name>
+        <message>
+            <source>  Scope</source>
+            <translation>  Tracce in tempo reale</translation>
+        </message>
+        <message>
+            <source>  from GUI emulator</source>
+            <translation>  Emulatore software</translation>
+        </message>
+        <message>
+            <source>  from Spikeling device</source>
+            <translation>  Scheda Spikeling</translation>
+        </message>
+        <message>
+            <source>%1 samples</source>
+            <translation>%1 campioni</translation>
+        </message>
+        <message>
+            <source>50 Hz pickup</source>
+            <translation>Interferenza a 50 Hz</translation>
+        </message>
+        <message>
+            <source>50 Hz pickup (µV peak)</source>
+            <translation>Interferenza a 50 Hz (µV di picco)</translation>
+        </message>
+        <message>
+            <source>50 Hz pickup in µV peak</source>
+            <translation>Interferenza a 50 Hz in µV di picco</translation>
+        </message>
+        <message>
+            <source>Acquisition settings changed</source>
+            <translation>Impostazioni di acquisizione modificate</translation>
+        </message>
+        <message>
+            <source>Acquisition stopped</source>
+            <translation>Acquisizione ferma</translation>
+        </message>
+        <message>
+            <source>Applied filter off</source>
+            <translation>Filtro disattivato</translation>
+        </message>
+        <message>
+            <source>Applied: %1–%2 Hz</source>
+            <translation>Banda applicata: %1–%2 Hz</translation>
+        </message>
+        <message>
+            <source>Applied: 300–3000 Hz</source>
+            <translation>Banda applicata: 300–3000 Hz</translation>
+        </message>
+        <message>
+            <source>Apply 100%, 75%, 50% and 25% of the chosen 50 Hz amplitude to E1–E4.</source>
+            <translation>Applica il 100%, 75%, 50% e 25% dell’ampiezza a 50 Hz a E1–E4.</translation>
+        </message>
+        <message>
+            <source>Apply the same 50 Hz pickup amplitude to all four contacts.</source>
+            <translation>Applica la stessa ampiezza dell’interferenza a 50 Hz sui quattro contatti.</translation>
+        </message>
+        <message>
+            <source>Armed · waiting for samples</source>
+            <translation>Pronto · in attesa di campioni</translation>
+        </message>
+        <message>
+            <source>Auto Range (all contacts)</source>
+            <translation>Scala auto (4 contatti)</translation>
+        </message>
+        <message>
+            <source>Bandpass off</source>
+            <translation>Passa-banda disattivato</translation>
+        </message>
+        <message>
+            <source>Both · dashed broadband</source>
+            <translation>Entrambe · banda larga tratteggiata</translation>
+        </message>
+        <message>
+            <source>Broadband trace</source>
+            <translation>Traccia a banda larga</translation>
+        </message>
+        <message>
+            <source>CAR (common average reference)</source>
+            <translation>CAR (riferimento alla media comune)</translation>
+        </message>
+        <message>
+            <source>Cannot start recording</source>
+            <translation>Impossibile avviare la registrazione</translation>
+        </message>
+        <message>
+            <source>Check the applied filter band. Detection skips filter warm-up; the slow preset shows residual spike energy and contamination.</source>
+            <translation>Controlla la banda applicata. Il rilevamento attende l’assestamento del filtro. Nella banda lenta possono restare residui delle scariche e interferenze.</translation>
+        </message>
+        <message>
+            <source>Choose a broadband session to reprocess the contact signals after recording.</source>
+            <translation>Scegli una sessione a banda larga per rielaborare i segnali dopo la registrazione.</translation>
+        </message>
+        <message>
+            <source>Choose a standard waveform or a gated dV/dt proxy to generate the four-contact signal.</source>
+            <translation>Scegli una forma d’onda predefinita o un’approssimazione dV/dt limitata all’intorno della scarica.</translation>
+        </message>
+        <message>
+            <source>Choose a versioned broadband session for offline analysis or a legacy CSV of the live processed traces.</source>
+            <translation>Scegli una sessione a banda larga per l’analisi offline o un CSV classico delle tracce elaborate in tempo reale.</translation>
+        </message>
+        <message>
+            <source>Choose processed traces, broadband traces or both. Detection uses the processed signal.</source>
+            <translation>Mostra le tracce elaborate, a banda larga o entrambe. Il rilevamento usa il segnale elaborato.</translation>
+        </message>
+        <message>
+            <source>Choose the frequency band used for the processed traces and live detection.</source>
+            <translation>Scegli la banda di frequenze per le tracce elaborate e il rilevamento in tempo reale.</translation>
+        </message>
+        <message>
+            <source>Choose the live board or emulator input. Changing source finalises the active recording.</source>
+            <translation>Scegli la scheda o l’emulatore. Il cambio di sorgente finalizza la registrazione in corso.</translation>
+        </message>
+        <message>
+            <source>Choose whether all four contacts receive the same 50 Hz pickup amplitude or progressively smaller amplitudes.</source>
+            <translation>Scegli se l’interferenza ha la stessa ampiezza sui quattro contatti o diminuisce da un contatto all’altro.</translation>
+        </message>
+        <message>
+            <source>Committed rows: %1</source>
+            <translation>Righe salvate: %1</translation>
+        </message>
+        <message>
+            <source>Common-average referencing</source>
+            <translation>Riferimento alla media comune</translation>
+        </message>
+        <message>
+            <source>Conflicting emulator duplicate</source>
+            <translation>Campioni discordanti allo stesso tempo simulato</translation>
+        </message>
+        <message>
+            <source>Connect the Scope and start the selected hardware or emulator source.</source>
+            <translation>Avvia l’acquisizione e verifica che la scheda o l’emulatore selezionato invii dati.</translation>
+        </message>
+        <message>
+            <source>Contact (µV RMS)</source>
+            <translation>Indipendente (µV RMS)</translation>
+        </message>
+        <message>
+            <source>Contact crossings</source>
+            <translation>Attraversamenti per contatto</translation>
+        </message>
+        <message>
+            <source>Contact noise in µV RMS</source>
+            <translation>Rumore indipendente per contatto in µV RMS</translation>
+        </message>
+        <message>
+            <source>Correct the destination or enter another filename, then retry saving.</source>
+            <translation>Verifica la cartella o inserisci un altro nome, poi riprova a salvare.</translation>
+        </message>
+        <message>
+            <source>Custom bandpass</source>
+            <translation>Passa-banda personalizzato</translation>
+        </message>
+        <message>
+            <source>Data recording</source>
+            <translation>Registrazione dati</translation>
+        </message>
+        <message>
+            <source>Default %1</source>
+            <translation>Predefinito %1</translation>
+        </message>
+        <message>
+            <source>Destination changed since confirmation. Use a different filename.</source>
+            <translation>La destinazione è cambiata dopo la conferma. Usa un altro nome.</translation>
+        </message>
+        <message>
+            <source>Detection threshold changed</source>
+            <translation>Soglia di rilevamento modificata</translation>
+        </message>
+        <message>
+            <source>Displayed signal stage</source>
+            <translation>Tipo di segnale visualizzato</translation>
+        </message>
+        <message>
+            <source>Drag to pan and scroll to zoom the linked time axes. Contact voltages are in µV.</source>
+            <translation>Trascina per scorrere e usa la rotellina per ingrandire gli assi temporali collegati. I contatti sono espressi in µV.</translation>
+        </message>
+        <message>
+            <source>Emulator clock reversed</source>
+            <translation>Il clock dell’emulatore è tornato indietro</translation>
+        </message>
+        <message>
+            <source>Emulator model time</source>
+            <translation>Tempo del modello dell’emulatore</translation>
+        </message>
+        <message>
+            <source>Emulator model time, independent of playback speed.</source>
+            <translation>Tempo del modello dell’emulatore, indipendente dalla velocità di riproduzione.</translation>
+        </message>
+        <message>
+            <source>Emulator stopped</source>
+            <translation>Emulatore fermato</translation>
+        </message>
+        <message>
+            <source>Enable manual adjustment. Switch off to restore the default value of {value}.</source>
+            <translation>Attiva la regolazione manuale. Disattivala per ripristinare il valore predefinito ({value}).</translation>
+        </message>
+        <message>
+            <source>Enter 0 &lt; low &lt; high &lt; %1 Hz.</source>
+            <translation>Imposta 0 &lt; taglio inferiore &lt; taglio superiore &lt; %1 Hz.</translation>
+        </message>
+        <message>
+            <source>Enter a file name</source>
+            <translation>Inserisci un nome file</translation>
+        </message>
+        <message>
+            <source>Enter a filename for the next recording.</source>
+            <translation>Inserisci il nome della prossima registrazione.</translation>
+        </message>
+        <message>
+            <source>Enter the lower cutoff in Hz for a custom bandpass.</source>
+            <translation>Inserisci in Hz il taglio inferiore del passa-banda.</translation>
+        </message>
+        <message>
+            <source>Enter the upper cutoff in Hz for a custom bandpass.</source>
+            <translation>Inserisci in Hz il taglio superiore del passa-banda.</translation>
+        </message>
+        <message>
+            <source>Equal pickup</source>
+            <translation>Interferenza uniforme</translation>
+        </message>
+        <message>
+            <source>Extracellular source unavailable</source>
+            <translation>Sorgente extracellulare non disponibile</translation>
+        </message>
+        <message>
+            <source>File Name</source>
+            <translation>Nome file</translation>
+        </message>
+        <message>
+            <source>Filter</source>
+            <translation>Filtro</translation>
+        </message>
+        <message>
+            <source>Filter changed</source>
+            <translation>Filtro modificato</translation>
+        </message>
+        <message>
+            <source>Finalising session…</source>
+            <translation>Finalizzazione della sessione…</translation>
+        </message>
+        <message>
+            <source>Fit all four contacts, including hidden ones, over the visible time window. Click again to reset the voltage range.</source>
+            <translation>Adatta la scala ai quattro contatti, anche se nascosti, nell’intervallo visibile. Premi di nuovo per ripristinare la scala di tensione.</translation>
+        </message>
+        <message>
+            <source>Generate a standard extracellular waveform for each inferred source spike.</source>
+            <translation>Genera una forma d’onda extracellulare predefinita per ogni scarica rilevata nella sorgente.</translation>
+        </message>
+        <message>
+            <source>Hardware disconnected</source>
+            <translation>Scheda scollegata</translation>
+        </message>
+        <message>
+            <source>Hardware input resumed after host stall</source>
+            <translation>Flusso della scheda ripreso dopo una pausa del computer</translation>
+        </message>
+        <message>
+            <source>Hardware queue loss</source>
+            <translation>Campioni persi nella coda della scheda</translation>
+        </message>
+        <message>
+            <source>High cut (Hz)</source>
+            <translation>Taglio superiore (Hz)</translation>
+        </message>
+        <message>
+            <source>Incompatible or oversized acquisition block</source>
+            <translation>Blocco di acquisizione incompatibile o troppo grande</translation>
+        </message>
+        <message>
+            <source>Independent contact noise</source>
+            <translation>Rumore indipendente per contatto</translation>
+        </message>
+        <message>
+            <source>Input clock provenance changed</source>
+            <translation>Origine del clock di ingresso cambiata</translation>
+        </message>
+        <message>
+            <source>Invalid emulator row or timestamp</source>
+            <translation>Campione o timestamp dell’emulatore non valido</translation>
+        </message>
+        <message>
+            <source>Keep a wider band from 100 to 4,750 Hz.</source>
+            <translation>Mantiene una banda più ampia, da 100 a 4750 Hz.</translation>
+        </message>
+        <message>
+            <source>Keep frequencies from 300 to 3,000 Hz for detecting spikes.</source>
+            <translation>Mantiene la banda da 300 a 3000 Hz per rilevare le scariche.</translation>
+        </message>
+        <message>
+            <source>Keep slower variations from 1 to 300 Hz.</source>
+            <translation>Mantiene le variazioni lente, da 1 a 300 Hz.</translation>
+        </message>
+        <message>
+            <source>Legacy CSV</source>
+            <translation>CSV classico</translation>
+        </message>
+        <message>
+            <source>Local rows lost: %1</source>
+            <translation>Campioni persi localmente: %1</translation>
+        </message>
+        <message>
+            <source>Low cut (Hz)</source>
+            <translation>Taglio inferiore (Hz)</translation>
+        </message>
+        <message>
+            <source>Mains pickup across contacts</source>
+            <translation>Distribuzione dell’interferenza di rete</translation>
+        </message>
+        <message>
+            <source>Malformed hardware input</source>
+            <translation>Dati della scheda non validi</translation>
+        </message>
+        <message>
+            <source>Merged detections</source>
+            <translation>Rilevamenti raggruppati</translation>
+        </message>
+        <message>
+            <source>Misaligned emulator data</source>
+            <translation>Dati dell’emulatore disallineati</translation>
+        </message>
+        <message>
+            <source>Missing emulator steps</source>
+            <translation>Passi mancanti dell’emulatore</translation>
+        </message>
+        <message>
+            <source>Model time</source>
+            <translation>Tempo del modello</translation>
+        </message>
+        <message>
+            <source>Noise</source>
+            <translation>Rumore</translation>
+        </message>
+        <message>
+            <source>Nominal model time</source>
+            <translation>Tempo nominale del modello</translation>
+        </message>
+        <message>
+            <source>Nominal model time. Board packet continuity is unknown.</source>
+            <translation>Tempo nominale del modello. La continuità dei pacchetti della scheda non è verificabile.</translation>
+        </message>
+        <message>
+            <source>Open Tetrode View</source>
+            <translation>Apri vista del tetrodo</translation>
+        </message>
+        <message>
+            <source>Open folder</source>
+            <translation>Apri cartella</translation>
+        </message>
+        <message>
+            <source>Open the folder where extracellular recordings are saved.</source>
+            <translation>Apre la cartella delle registrazioni extracellulari.</translation>
+        </message>
+        <message>
+            <source>Open the geometry window to position the neurons and four tetrode contacts.</source>
+            <translation>Apre la vista geometrica per posizionare i neuroni e i quattro contatti del tetrodo.</translation>
+        </message>
+        <message>
+            <source>Overlay processed traces with dashed broadband traces.</source>
+            <translation>Sovrappone alle tracce elaborate le tracce a banda larga tratteggiate.</translation>
+        </message>
+        <message>
+            <source>Processed trace</source>
+            <translation>Traccia elaborata</translation>
+        </message>
+        <message>
+            <source>Ready to record</source>
+            <translation>Pronto per registrare</translation>
+        </message>
+        <message>
+            <source>Receiving</source>
+            <translation>Ricezione in corso</translation>
+        </message>
+        <message>
+            <source>Recording</source>
+            <translation>Registrazione in corso</translation>
+        </message>
+        <message>
+            <source>Recording format: </source>
+            <translation>Formato di registrazione: </translation>
+        </message>
+        <message>
+            <source>Reset Y range</source>
+            <translation>Ripristina scala Y</translation>
+        </message>
+        <message>
+            <source>Retry save</source>
+            <translation>Riprova a salvare</translation>
+        </message>
+        <message>
+            <source>Save a versioned session with broadband, live processed traces and acquisition metadata for offline analysis.</source>
+            <translation>Salva banda larga, tracce elaborate in tempo reale e metadati in una sessione per l’analisi offline.</translation>
+        </message>
+        <message>
+            <source>Save failed · samples retained</source>
+            <translation>Salvataggio non riuscito · campioni conservati</translation>
+        </message>
+        <message>
+            <source>Save processed contact traces as CSV with accompanying metadata.</source>
+            <translation>Salva le tracce elaborate in CSV con i metadati associati.</translation>
+        </message>
+        <message>
+            <source>Save recording</source>
+            <translation>Registra</translation>
+        </message>
+        <message>
+            <source>Save to</source>
+            <translation>Cartella di destinazione</translation>
+        </message>
+        <message>
+            <source>Saved</source>
+            <translation>Salvato</translation>
+        </message>
+        <message>
+            <source>Saving recording…</source>
+            <translation>Salvataggio della registrazione…</translation>
+        </message>
+        <message>
+            <source>Saving…</source>
+            <translation>Salvataggio…</translation>
+        </message>
+        <message>
+            <source>Scope disconnected</source>
+            <translation>Acquisizione extracellulare scollegata</translation>
+        </message>
+        <message>
+            <source>Session already exists. Choose a new filename.</source>
+            <translation>La sessione esiste già. Scegli un altro nome.</translation>
+        </message>
+        <message>
+            <source>Session failed · see details</source>
+            <translation>Sessione non riuscita · vedi dettagli</translation>
+        </message>
+        <message>
+            <source>Set how quickly waveform amplitude falls with distance. A larger exponent makes distant contacts weaker.</source>
+            <translation>Imposta l’attenuazione con la distanza. Un esponente maggiore indebolisce di più il segnale sui contatti lontani.</translation>
+        </message>
+        <message>
+            <source>Set how quickly waveform amplitude falls with distance. A larger exponent makes distant contacts weaker. Press Enter to apply.</source>
+            <translation>Imposta l’attenuazione con la distanza. Un esponente maggiore indebolisce di più il segnale sui contatti lontani. Premi Invio per applicare.</translation>
+        </message>
+        <message>
+            <source>Set the fixed negative voltage in µV used to detect downward crossings on the processed traces.</source>
+            <translation>Imposta la soglia negativa fissa in µV. Il rilevamento cerca attraversamenti verso il basso nella traccia elaborata.</translation>
+        </message>
+        <message>
+            <source>Set the peak amplitude of simulated 50 Hz interference, in µV.</source>
+            <translation>Imposta l’ampiezza di picco dell’interferenza simulata a 50 Hz, in µV.</translation>
+        </message>
+        <message>
+            <source>Set the peak amplitude of simulated 50 Hz interference, in µV. Press Enter to apply.</source>
+            <translation>Imposta l’ampiezza di picco dell’interferenza simulata a 50 Hz, in µV. Premi Invio per applicare.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of independent noise on each contact, in µV.</source>
+            <translation>Imposta la deviazione standard del rumore indipendente su ciascun contatto, in µV.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of independent noise on each contact, in µV. Press Enter to apply.</source>
+            <translation>Imposta la deviazione standard del rumore indipendente su ciascun contatto, in µV. Premi Invio per applicare.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of noise added equally to all contacts, in µV.</source>
+            <translation>Imposta la deviazione standard dello stesso rumore aggiunto a tutti i contatti, in µV.</translation>
+        </message>
+        <message>
+            <source>Set the standard deviation of noise added equally to all contacts, in µV. Press Enter to apply.</source>
+            <translation>Imposta la deviazione standard dello stesso rumore aggiunto a tutti i contatti, in µV. Premi Invio per applicare.</translation>
+        </message>
+        <message>
+            <source>Set your own lower and upper cutoff frequencies.</source>
+            <translation>Imposta frequenze di taglio inferiore e superiore.</translation>
+        </message>
+        <message>
+            <source>Settling: %1 model ms</source>
+            <translation>Assestamento: %1 ms del modello</translation>
+        </message>
+        <message>
+            <source>Shared (µV RMS)</source>
+            <translation>Comune (µV RMS)</translation>
+        </message>
+        <message>
+            <source>Shared noise</source>
+            <translation>Rumore comune</translation>
+        </message>
+        <message>
+            <source>Shared noise in µV RMS</source>
+            <translation>Rumore comune in µV RMS</translation>
+        </message>
+        <message>
+            <source>Show accepted threshold crossings as ticks on their individual processed contacts.</source>
+            <translation>Segna gli attraversamenti di soglia accettati sulla traccia elaborata di ciascun contatto.</translation>
+        </message>
+        <message>
+            <source>Show contact voltages before referencing and filtering.</source>
+            <translation>Mostra le tensioni dei contatti prima di riferimento e filtraggio.</translation>
+        </message>
+        <message>
+            <source>Show grouped crossings across contacts. A single source spike can produce multiple detections.</source>
+            <translation>Mostra gli attraversamenti raggruppati tra contatti. Una scarica della sorgente può essere rilevata su più contatti.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E1 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Mostra o nasconde il contatto E1. La registrazione comprende tutti e quattro i contatti.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E2 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Mostra o nasconde il contatto E2. La registrazione comprende tutti e quattro i contatti.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E3 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Mostra o nasconde il contatto E3. La registrazione comprende tutti e quattro i contatti.</translation>
+        </message>
+        <message>
+            <source>Show or hide contact E4 in the Scope. The recording still includes all four contacts.</source>
+            <translation>Mostra o nasconde il contatto E4. La registrazione comprende tutti e quattro i contatti.</translation>
+        </message>
+        <message>
+            <source>Show the fixed negative threshold in µV on the processed traces.</source>
+            <translation>Mostra la soglia negativa fissa in µV sulle tracce elaborate.</translation>
+        </message>
+        <message>
+            <source>Show the source soma membrane voltage in mV. Contact voltages use µV.</source>
+            <translation>Mostra il potenziale di membrana del soma in mV. I contatti sono espressi in µV.</translation>
+        </message>
+        <message>
+            <source>Show the source stimulus percentage on its own axis.</source>
+            <translation>Mostra lo stimolo della sorgente in percentuale, su un asse dedicato.</translation>
+        </message>
+        <message>
+            <source>Show the voltages after the current Scope reference and filter settings.</source>
+            <translation>Mostra le tensioni dopo il riferimento e il filtro attivi.</translation>
+        </message>
+        <message>
+            <source>Signal Mode</source>
+            <translation>Modello del segnale</translation>
+        </message>
+        <message>
+            <source>Slow components</source>
+            <translation>Componenti lente</translation>
+        </message>
+        <message>
+            <source>Soma Vm</source>
+            <translation>Vm del soma</translation>
+        </message>
+        <message>
+            <source>Soma Vm (mV)</source>
+            <translation>Vm del soma (mV)</translation>
+        </message>
+        <message>
+            <source>Spatial fall-off</source>
+            <translation>Attenuazione spaziale</translation>
+        </message>
+        <message>
+            <source>Spatial falloff (γ)</source>
+            <translation>Attenuazione spaziale (γ)</translation>
+        </message>
+        <message>
+            <source>Spatial falloff exponent</source>
+            <translation>Esponente di attenuazione spaziale</translation>
+        </message>
+        <message>
+            <source>Spike detection</source>
+            <translation>Rilevamento delle scariche</translation>
+        </message>
+        <message>
+            <source>Spikeling broadband session</source>
+            <translation>Sessione Spikeling a banda larga</translation>
+        </message>
+        <message>
+            <source>Staged CSV contains a malformed sample row.</source>
+            <translation>Il CSV temporaneo contiene una riga campione non valida.</translation>
+        </message>
+        <message>
+            <source>Staged recording failed validation.</source>
+            <translation>Impossibile convalidare la registrazione temporanea.</translation>
+        </message>
+        <message>
+            <source>Stalled</source>
+            <translation>Flusso interrotto</translation>
+        </message>
+        <message>
+            <source>Start a recording in the selected format. Connect the Scope and start its source first.</source>
+            <translation>Avvia una registrazione nel formato scelto. Avvia prima la sorgente e l’acquisizione.</translation>
+        </message>
+        <message>
+            <source>Start acquisition</source>
+            <translation>Avvia acquisizione</translation>
+        </message>
+        <message>
+            <source>Start acquisition from the selected live source.</source>
+            <translation>Avvia l’acquisizione dalla sorgente scelta.</translation>
+        </message>
+        <message>
+            <source>Start or stop acquisition from the selected live source. Stopping finalises any active recording.</source>
+            <translation>Avvia o arresta l’acquisizione dalla sorgente scelta. L’arresto finalizza la registrazione in corso.</translation>
+        </message>
+        <message>
+            <source>Stimulus</source>
+            <translation>Stimolo</translation>
+        </message>
+        <message>
+            <source>Stimulus (%)</source>
+            <translation>Stimolo (%)</translation>
+        </message>
+        <message>
+            <source>Stop acquisition</source>
+            <translation>Ferma acquisizione</translation>
+        </message>
+        <message>
+            <source>Stop acquisition and finalise any active recording.</source>
+            <translation>Arresta l’acquisizione e finalizza la registrazione in corso.</translation>
+        </message>
+        <message>
+            <source>Stop collecting samples and finalise the recording.</source>
+            <translation>Interrompe la raccolta e finalizza la registrazione.</translation>
+        </message>
+        <message>
+            <source>Stop recording</source>
+            <translation>Ferma registrazione</translation>
+        </message>
+        <message>
+            <source>Stopped · no samples recorded</source>
+            <translation>Registrazione interrotta · nessun campione</translation>
+        </message>
+        <message>
+            <source>Storage could not keep up (writer queue full)</source>
+            <translation>La scrittura non ha tenuto il passo (coda piena)</translation>
+        </message>
+        <message>
+            <source>Subtract the four-contact mean from each trace. This can remove shared noise and shared neural signal.</source>
+            <translation>Sottrae la media dei quattro contatti da ogni traccia. Può attenuare il rumore comune e parte del segnale neuronale condiviso.</translation>
+        </message>
+        <message>
+            <source>Template</source>
+            <translation>Forma d’onda predefinita</translation>
+        </message>
+        <message>
+            <source>Tetrode Geometry</source>
+            <translation>Geometria del tetrodo</translation>
+        </message>
+        <message>
+            <source>The simulated amplitude at each contact depends on its distance from each source.</source>
+            <translation>L’ampiezza simulata su ogni contatto dipende dalla distanza da ciascuna sorgente.</translation>
+        </message>
+        <message>
+            <source>Threshold</source>
+            <translation>Soglia</translation>
+        </message>
+        <message>
+            <source>Threshold (µV)</source>
+            <translation>Soglia (µV)</translation>
+        </message>
+        <message>
+            <source>Turn off bandpass filtering. Referencing still applies when enabled.</source>
+            <translation>Disattiva il passa-banda. Il riferimento resta applicato se attivo.</translation>
+        </message>
+        <message>
+            <source>Unequal pickup</source>
+            <translation>Interferenza decrescente</translation>
+        </message>
+        <message>
+            <source>Use live samples from a board connected through the Neuron Interface.</source>
+            <translation>Riceve campioni dalla scheda collegata nell’interfaccia del neurone.</translation>
+        </message>
+        <message>
+            <source>Use live samples from the running Neuron Emulator.</source>
+            <translation>Riceve campioni dall’emulatore del neurone in esecuzione.</translation>
+        </message>
+        <message>
+            <source>Use the negative rate of change of smoothed source voltage as a waveform proxy around a spike.</source>
+            <translation>Approssima la forma d’onda vicino alla scarica usando l’opposto della derivata della tensione filtrata della sorgente.</translation>
+        </message>
+        <message>
+            <source>View simulated extracellular signals at four tetrode contacts from a live source.</source>
+            <translation>Mostra i segnali extracellulari simulati sui quattro contatti da una sorgente in tempo reale.</translation>
+        </message>
+        <message>
+            <source>Wait for the recording to finish saving.</source>
+            <translation>Attendi la fine del salvataggio.</translation>
+        </message>
+        <message>
+            <source>Waiting</source>
+            <translation>In attesa</translation>
+        </message>
+        <message>
+            <source>Waveform mode</source>
+            <translation>Modello di forma d’onda</translation>
+        </message>
+        <message>
+            <source>Wider spike band</source>
+            <translation>Banda di rilevamento più ampia</translation>
+        </message>
+        <message>
+            <source>{parameter} override</source>
+            <translation>Regolazione manuale · {parameter}</translation>
+        </message>
+    </context>
+    <context>
+        <name>Tetrode</name>
+        <message>
+            <source>Aux Neuron {n} ↔ Contacts</source>
+            <translation>Neurone ausiliario {n} ↔ contatti</translation>
+        </message>
+        <message>
+            <source>Auxiliary Neuron 1</source>
+            <translation>Neurone ausiliario 1</translation>
+        </message>
+        <message>
+            <source>Auxiliary Neuron 2</source>
+            <translation>Neurone ausiliario 2</translation>
+        </message>
+        <message>
+            <source>Auxiliary Neuron {n}</source>
+            <translation>Neurone ausiliario {n}</translation>
+        </message>
+        <message>
+            <source>Center on Electrode</source>
+            <translation>Centra sull’elettrodo</translation>
+        </message>
+        <message>
+            <source>Centre the view on the electrode.</source>
+            <translation>Centra la vista sull’elettrodo.</translation>
+        </message>
+        <message>
+            <source>Close tetrode geometry</source>
+            <translation>Chiudi geometria del tetrodo</translation>
+        </message>
+        <message>
+            <source>Close the geometry window. Geometry edits are applied as you make them.</source>
+            <translation>Chiude la vista geometrica. Le modifiche si applicano man mano.</translation>
+        </message>
+        <message>
+            <source>Contact spacing</source>
+            <translation>Distanza tra contatti</translation>
+        </message>
+        <message>
+            <source>Contact spacing={spacing:.1f} µm</source>
+            <translation>Distanza: {spacing:.1f} µm</translation>
+        </message>
+        <message>
+            <source>Drag a source or the electrode to move it. Middle-drag to pan and scroll to zoom.</source>
+            <translation>Trascina una sorgente o l’elettrodo per spostarli. Trascina con il tasto centrale per scorrere e usa la rotellina per ingrandire.</translation>
+        </message>
+        <message>
+            <source>Electrode</source>
+            <translation>Elettrodo</translation>
+        </message>
+        <message>
+            <source>Extracellular Geometry view</source>
+            <translation>Geometria del tetrodo</translation>
+        </message>
+        <message>
+            <source>Grid Size</source>
+            <translation>Passo della griglia</translation>
+        </message>
+        <message>
+            <source>Grid off</source>
+            <translation>Griglia disattivata</translation>
+        </message>
+        <message>
+            <source>Grid spacing: %1 µm</source>
+            <translation>Passo della griglia: %1 µm</translation>
+        </message>
+        <message>
+            <source>Main Neuron</source>
+            <translation>Neurone principale</translation>
+        </message>
+        <message>
+            <source>Main Neuron ↔ Contacts</source>
+            <translation>Neurone principale ↔ contatti</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Nessuna</translation>
+        </message>
+        <message>
+            <source>Reset</source>
+            <translation>Ripristina</translation>
+        </message>
+        <message>
+            <source>Restore the default geometry and reset the zoom.</source>
+            <translation>Ripristina geometria e zoom predefiniti.</translation>
+        </message>
+        <message>
+            <source>Rotate the tetrode about its X axis in degrees. This changes the contact positions.</source>
+            <translation>Ruota il tetrodo intorno al suo asse X, in gradi. Cambia la posizione dei contatti.</translation>
+        </message>
+        <message>
+            <source>Rotate the tetrode about its Y axis in degrees. This changes the contact positions.</source>
+            <translation>Ruota il tetrodo intorno al suo asse Y, in gradi. Cambia la posizione dei contatti.</translation>
+        </message>
+        <message>
+            <source>Rotate the tetrode about its Z axis in degrees. This changes the contact positions.</source>
+            <translation>Ruota il tetrodo intorno al suo asse Z, in gradi. Cambia la posizione dei contatti.</translation>
+        </message>
+        <message>
+            <source>Rotation</source>
+            <translation>Rotazione</translation>
+        </message>
+        <message>
+            <source>Selected: {name}</source>
+            <translation>Selezione: {name}</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 1’s X position in µm.</source>
+            <translation>Imposta la coordinata X del neurone ausiliario 1, in µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 1’s Y position in µm.</source>
+            <translation>Imposta la coordinata Y del neurone ausiliario 1, in µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 1’s depth in µm.</source>
+            <translation>Imposta la profondità del neurone ausiliario 1, in µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 2’s X position in µm.</source>
+            <translation>Imposta la coordinata X del neurone ausiliario 2, in µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 2’s Y position in µm.</source>
+            <translation>Imposta la coordinata Y del neurone ausiliario 2, in µm.</translation>
+        </message>
+        <message>
+            <source>Set auxiliary neuron 2’s depth in µm.</source>
+            <translation>Imposta la profondità del neurone ausiliario 2, in µm.</translation>
+        </message>
+        <message>
+            <source>Set grid spacing in µm. Zero turns off the grid and snapping.</source>
+            <translation>Passo della griglia in µm. Zero disattiva griglia e allineamento.</translation>
+        </message>
+        <message>
+            <source>Set the distance between neighbouring tetrode contacts in µm.</source>
+            <translation>Imposta in µm la distanza tra contatti adiacenti del tetrodo.</translation>
+        </message>
+        <message>
+            <source>Set the electrode centre’s X position in µm.</source>
+            <translation>Imposta la coordinata X del centro dell’elettrodo, in µm.</translation>
+        </message>
+        <message>
+            <source>Set the electrode centre’s Y position in µm.</source>
+            <translation>Imposta la coordinata Y del centro dell’elettrodo, in µm.</translation>
+        </message>
+        <message>
+            <source>Set the electrode centre’s depth in µm.</source>
+            <translation>Imposta la profondità del centro dell’elettrodo, in µm.</translation>
+        </message>
+        <message>
+            <source>Set the main neuron’s X position in µm.</source>
+            <translation>Imposta la coordinata X del neurone principale, in µm.</translation>
+        </message>
+        <message>
+            <source>Set the main neuron’s Y position in µm.</source>
+            <translation>Imposta la coordinata Y del neurone principale, in µm.</translation>
+        </message>
+        <message>
+            <source>Set the main neuron’s depth in µm.</source>
+            <translation>Imposta la profondità del neurone principale, in µm.</translation>
+        </message>
+        <message>
+            <source>Show Distance Lines</source>
+            <translation>Mostra le linee di distanza</translation>
+        </message>
+        <message>
+            <source>Show Labels</source>
+            <translation>Mostra i nomi</translation>
+        </message>
+        <message>
+            <source>Show or hide lines between each neuron source and each contact.</source>
+            <translation>Mostra o nasconde le linee tra ogni sorgente neuronale e ogni contatto.</translation>
+        </message>
+        <message>
+            <source>Show or hide the names drawn beside the neuron sources and the tetrode.</source>
+            <translation>Mostra o nasconde i nomi delle sorgenti neuronali e del tetrodo.</translation>
+        </message>
+        <message>
+            <source>Snap each source and the electrode centre to the nearest grid point in the X–Y plane.</source>
+            <translation>Allinea ciascuna sorgente e il centro dell’elettrodo al punto della griglia più vicino sul piano X–Y.</translation>
+        </message>
+        <message>
+            <source>Snap to Grid</source>
+            <translation>Allinea alla griglia</translation>
+        </message>
+        <message>
+            <source>Tetrode</source>
+            <translation>Tetrodo</translation>
+        </message>
+        <message>
+            <source>View Options</source>
+            <translation>Opzioni di vista</translation>
+        </message>
+        <message>
+            <source>Zoom: {value:.0f}%</source>
+            <translation>Zoom: {value:.0f}%</translation>
+        </message>
+    </context>
+<context>
+    <name>ExtracellularRecording</name>
+    <message>
+        <source>50 Hz</source>
+        <translation>50 Hz</translation>
+    </message>
+    <message>
+        <source>60 Hz</source>
+        <translation>60 Hz</translation>
+    </message>
+    <message>
+        <source>A RMS (µV)</source>
+        <translation>RMS A (µV)</translation>
+    </message>
+    <message>
+        <source>A and B are analyses of the same recording. Run B and save it as baseline A, then change one setting and rerun B. Dashed traces show A; solid traces show B. Matching counts describe temporal agreement, not spike identity.</source>
+        <translation>A e B analizzano la stessa registrazione. Esegui B e salvalo come riferimento A. Cambia un parametro e riesegui B. Le tracce tratteggiate mostrano A, quelle continue B. Le corrispondenze indicano accordo temporale senza stabilire l’identità dei potenziali d’azione.</translation>
+    </message>
+    <message>
+        <source>A mean p-p (µV)</source>
+        <translation>Picco-picco della media A (µV)</translation>
+    </message>
+    <message>
+        <source>A threshold crossing is not proof of a spike. Refractory and grouping windows affect whether two waveform lobes form one event or two.</source>
+        <translation>Il superamento della soglia da solo non dimostra la presenza di un potenziale d’azione. L’intervallo refrattario e la finestra di raggruppamento influiscono sul conteggio di due lobi come uno o due eventi.</translation>
+    </message>
+    <message>
+        <source>All remaining</source>
+        <translation>Tutti i gruppi rimanenti</translation>
+    </message>
+    <message>
+        <source>B RMS (µV)</source>
+        <translation>RMS B (µV)</translation>
+    </message>
+    <message>
+        <source>B mean p-p (µV)</source>
+        <translation>Picco-picco della media B (µV)</translation>
+    </message>
+    <message>
+        <source>Back to Recording</source>
+        <translation>Torna a Registrazione</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>Entrambe</translation>
+    </message>
+    <message>
+        <source>Causal bandpass</source>
+        <translation>Passa-banda causale</translation>
+    </message>
+    <message>
+        <source>Choose a saved signal and sample interval to preview.</source>
+        <translation>Scegli il segnale salvato e i campioni da visualizzare in anteprima.</translation>
+    </message>
+    <message>
+        <source>Choose a saved signal for preview and CSV export. Offline recipes start from saved broadband.</source>
+        <translation>Scegli il segnale da visualizzare ed esportare in CSV. L’analisi offline parte dal segnale a banda larga salvato.</translation>
+    </message>
+    <message>
+        <source>Choose downward, upward or both kinds of threshold crossing.</source>
+        <translation>Scegli gli attraversamenti della soglia in discesa, in salita o in entrambe le direzioni.</translation>
+    </message>
+    <message>
+        <source>Choose how to transform the saved broadband, then run B. CAR subtracts the selected contacts’ mean from all four contacts. It removes shared neuronal signal as well as shared noise; identical contacts become zero.</source>
+        <translation>Configura l’elaborazione a banda larga, quindi esegui B. CAR sottrae la media dei contatti selezionati da tutti e quattro i segnali. Rimuove sia il segnale neuronale sia il rumore condivisi. I segnali identici si annullano.</translation>
+    </message>
+    <message>
+        <source>Choose one contact for the recipe B spectrum and the baseline A spectrum when available.</source>
+        <translation>Scegli un contatto per lo spettro di B e quello del riferimento A, se disponibile.</translation>
+    </message>
+    <message>
+        <source>Choose the first numbered detection group to include when extracting waveforms.</source>
+        <translation>Scegli il numero del primo gruppo da includere nell’estrazione.</translation>
+    </message>
+    <message>
+        <source>Choose whether to reveal inferred source launches or native emulator events when available.</source>
+        <translation>Mostra gli inneschi stimati o gli eventi nativi dell’emulatore, se disponibili.</translation>
+    </message>
+    <message>
+        <source>Common average (CAR)</source>
+        <translation>Media comune (CAR)</translation>
+    </message>
+    <message>
+        <source>Compare completed recipe B with a pinned baseline A or available source-event markers.</source>
+        <translation>Confronta il risultato B con il riferimento A salvato o con i marcatori della sorgente disponibili.</translation>
+    </message>
+    <message>
+        <source>Compare the same settled samples. Dashed A, solid B. Turn bandpass off to examine mains pickup.</source>
+        <translation>Confronta gli stessi campioni stabilizzati. A tratteggiata, B continua. Disattiva il passa-banda per esaminare il disturbo di rete.</translation>
+    </message>
+    <message>
+        <source>Comparison</source>
+        <translation>Confronto</translation>
+    </message>
+    <message>
+        <source>Contact</source>
+        <translation>Contatto</translation>
+    </message>
+    <message>
+        <source>Contacts in average</source>
+        <translation>Contatti nella media</translation>
+    </message>
+    <message>
+        <source>Detection</source>
+        <translation>Rilevamento</translation>
+    </message>
+    <message>
+        <source>Detection contacts</source>
+        <translation>Contatti di rilevamento</translation>
+    </message>
+    <message>
+        <source>E1</source>
+        <translation>E1</translation>
+    </message>
+    <message>
+        <source>E2</source>
+        <translation>E2</translation>
+    </message>
+    <message>
+        <source>E3</source>
+        <translation>E3</translation>
+    </message>
+    <message>
+        <source>E4</source>
+        <translation>E4</translation>
+    </message>
+    <message>
+        <source>Enter a voltage in µV: negative for downward crossings, positive for upward, and a positive magnitude for both.</source>
+        <translation>Inserisci una tensione in µV: negativa per discese, positiva per salite e in valore assoluto per entrambe.</translation>
+    </message>
+    <message>
+        <source>Enter at least two samples from one settled, uninterrupted block to measure baseline noise.</source>
+        <translation>Seleziona almeno due campioni in un unico blocco continuo e stabilizzato per misurare il rumore di fondo.</translation>
+    </message>
+    <message>
+        <source>Enter how many accepted samples to include from the starting index. Changing the interval clears A and B.</source>
+        <translation>Inserisci il numero di campioni accettati a partire dall’indice iniziale. Cambiare intervallo cancella A e B.</translation>
+    </message>
+    <message>
+        <source>Enter the first accepted sample index of a quiet interval within the analysed region.</source>
+        <translation>Inserisci l’indice del primo campione accettato di un tratto senza attività nell’intervallo analizzato.</translation>
+    </message>
+    <message>
+        <source>Enter the first accepted sample index. Changing the interval clears the completed A and B results.</source>
+        <translation>Inserisci l’indice del primo campione accettato. Cambiare intervallo cancella i risultati A e B.</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Esporta CSV…</translation>
+    </message>
+    <message>
+        <source>Export analysis…</source>
+        <translation>Esporta analisi…</translation>
+    </message>
+    <message>
+        <source>Export the chosen stage and sample interval from a versioned session as CSV.</source>
+        <translation>Esporta in CSV il segnale e l’intervallo scelti da una sessione con formato versionato.</translation>
+    </message>
+    <message>
+        <source>Export the completed recipes, events and analysis details. Refresh agreement after changing the matching tolerance.</source>
+        <translation>Esporta le configurazioni eseguite, gli eventi e i dettagli di analisi. Ricalcola la concordanza dopo aver modificato la tolleranza.</translation>
+    </message>
+    <message>
+        <source>Extracellular Data Analysis</source>
+        <translation>Analisi dei dati extracellulari</translation>
+    </message>
+    <message>
+        <source>Filter signals to the chosen band. Detection skips filter warm-up samples after a reset.</source>
+        <translation>Filtra nella banda scelta. Dopo un ripristino il rilevamento salta i campioni di assestamento del filtro.</translation>
+    </message>
+    <message>
+        <source>First group</source>
+        <translation>Primo gruppo</translation>
+    </message>
+    <message>
+        <source>Group count</source>
+        <translation>Numero di gruppi</translation>
+    </message>
+    <message>
+        <source>Grouping (ms)</source>
+        <translation>Raggruppamento (ms)</translation>
+    </message>
+    <message>
+        <source>High (Hz)</source>
+        <translation>Superiore (Hz)</translation>
+    </message>
+    <message>
+        <source>Include contact E1 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Includi E1 nella media che CAR sottrae alle quattro tracce.</translation>
+    </message>
+    <message>
+        <source>Include contact E1 when finding crossings and grouping detection events.</source>
+        <translation>Includi E1 nella ricerca degli attraversamenti e nel raggruppamento degli eventi.</translation>
+    </message>
+    <message>
+        <source>Include contact E2 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Includi E2 nella media che CAR sottrae alle quattro tracce.</translation>
+    </message>
+    <message>
+        <source>Include contact E2 when finding crossings and grouping detection events.</source>
+        <translation>Includi E2 nella ricerca degli attraversamenti e nel raggruppamento degli eventi.</translation>
+    </message>
+    <message>
+        <source>Include contact E3 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Includi E3 nella media che CAR sottrae alle quattro tracce.</translation>
+    </message>
+    <message>
+        <source>Include contact E3 when finding crossings and grouping detection events.</source>
+        <translation>Includi E3 nella ricerca degli attraversamenti e nel raggruppamento degli eventi.</translation>
+    </message>
+    <message>
+        <source>Include contact E4 in the mean subtracted from all four traces in common-average referencing.</source>
+        <translation>Includi E4 nella media che CAR sottrae alle quattro tracce.</translation>
+    </message>
+    <message>
+        <source>Include contact E4 when finding crossings and grouping detection events.</source>
+        <translation>Includi E4 nella ricerca degli attraversamenti e nel raggruppamento degli eventi.</translation>
+    </message>
+    <message>
+        <source>Individual overlays</source>
+        <translation>Tracce singole sovrapposte</translation>
+    </message>
+    <message>
+        <source>Inspect contact voltage in µV. Time zero is the grouped detection anchor.</source>
+        <translation>Esamina la tensione del contatto in µV. Il tempo zero corrisponde al primo attraversamento del gruppo.</translation>
+    </message>
+    <message>
+        <source>Inspect how the completed recipe B distributes signal power across frequencies for one contact.</source>
+        <translation>Esamina la distribuzione della potenza in frequenza per un contatto del risultato B.</translation>
+    </message>
+    <message>
+        <source>Inspect measurements for the completed analysis and selected quiet baseline interval.</source>
+        <translation>Consulta le misure dell’analisi completata e del tratto senza attività scelto come riferimento.</translation>
+    </message>
+    <message>
+        <source>Inspect power spectral density in µV²/Hz against frequency in Hz.</source>
+        <translation>Esamina la densità spettrale di potenza in µV²/Hz in funzione della frequenza in Hz.</translation>
+    </message>
+    <message>
+        <source>Inspect recipe B traces and detections on the shared model-time axis.</source>
+        <translation>Esamina tracce e rilevamenti di B sull’asse temporale comune del modello.</translation>
+    </message>
+    <message>
+        <source>Inspect short windows around grouped detections. Zero marks the first crossing in a group. The mean includes every valid selected window; overlays show a limited sample. These waveforms have not been sorted into neurons.</source>
+        <translation>Esamina brevi finestre attorno ai rilevamenti raggruppati. Lo zero indica il primo attraversamento. La media include tutte le finestre valide selezionate e solo alcune sono sovrapposte. Le forme d’onda non sono assegnate ai singoli neuroni.</translation>
+    </message>
+    <message>
+        <source>Inspect the loaded recording’s acquisition settings, schema and source details.</source>
+        <translation>Consulta le impostazioni di acquisizione, il formato e la sorgente della registrazione caricata.</translation>
+    </message>
+    <message>
+        <source>Inspect the saved contact voltages in µV against model time in milliseconds.</source>
+        <translation>Esamina le tensioni salvate in µV in funzione del tempo del modello in millisecondi.</translation>
+    </message>
+    <message>
+        <source>Inspect voltage snippets aligned to detections and update their selection in recipe B.</source>
+        <translation>Esamina i segmenti di tensione allineati ai rilevamenti e aggiornane la selezione in B.</translation>
+    </message>
+    <message>
+        <source>Limit how many detection groups to include. Leave blank to include all remaining groups.</source>
+        <translation>Limita il numero di gruppi. Lascia vuoto per includere tutti i gruppi rimanenti.</translation>
+    </message>
+    <message>
+        <source>Limit the number of individual waveforms shown. The mean uses all valid selected groups.</source>
+        <translation>Limita le singole forme d’onda visibili. La media usa tutti i gruppi validi selezionati.</translation>
+    </message>
+    <message>
+        <source>Load a non-empty broadband session and choose a sample interval on the Recording page to run recipe B.</source>
+        <translation>Carica una sessione a banda larga con dati e scegli un intervallo in Registrazione per eseguire B.</translation>
+    </message>
+    <message>
+        <source>Load extracellular recording…</source>
+        <translation>Carica registrazione extracellulare…</translation>
+    </message>
+    <message>
+        <source>Low (Hz)</source>
+        <translation>Inferiore (Hz)</translation>
+    </message>
+    <message>
+        <source>Mains notch</source>
+        <translation>Elimina-banda di rete</translation>
+    </message>
+    <message>
+        <source>Match tolerance (ms)</source>
+        <translation>Tolleranza di abbinamento (ms)</translation>
+    </message>
+    <message>
+        <source>Metadata…</source>
+        <translation>Metadati…</translation>
+    </message>
+    <message>
+        <source>Negative</source>
+        <translation>Negativa</translation>
+    </message>
+    <message>
+        <source>Negative threshold (µV)</source>
+        <translation>Soglia negativa (µV)</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nessuna</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Disattivata</translation>
+    </message>
+    <message>
+        <source>Open a recording and inspect its saved signals, acquisition settings and metadata.</source>
+        <translation>Apri una registrazione per esaminarne segnali, impostazioni di acquisizione e metadati.</translation>
+    </message>
+    <message>
+        <source>Open a recording to see its acquisition summary.</source>
+        <translation>Apri una registrazione per vedere il riepilogo di acquisizione.</translation>
+    </message>
+    <message>
+        <source>Open a session manifest or an extracellular CSV.</source>
+        <translation>Apri un manifesto di sessione o un CSV extracellulare.</translation>
+    </message>
+    <message>
+        <source>Open a session manifest or an extracellular CSV. Broadband recipe analysis requires a versioned session.</source>
+        <translation>Apri un manifesto di sessione o un CSV extracellulare. L’analisi a banda larga richiede una sessione con formato versionato.</translation>
+    </message>
+    <message>
+        <source>Plot every available contact for the selected saved signal and sample interval.</source>
+        <translation>Traccia tutti i contatti disponibili per il segnale e l’intervallo scelti.</translation>
+    </message>
+    <message>
+        <source>Polarity</source>
+        <translation>Polarità</translation>
+    </message>
+    <message>
+        <source>Positive</source>
+        <translation>Positiva</translation>
+    </message>
+    <message>
+        <source>Post-event (ms)</source>
+        <translation>Dopo (ms)</translation>
+    </message>
+    <message>
+        <source>Pre-event (ms)</source>
+        <translation>Prima (ms)</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Anteprima</translation>
+    </message>
+    <message>
+        <source>Process the selected broadband interval, detect events and extract waveforms using the current recipe B.</source>
+        <translation>Elabora l’intervallo a banda larga, rileva gli eventi ed estrai le forme d’onda con i parametri di B.</translation>
+    </message>
+    <message>
+        <source>Processing</source>
+        <translation>Elaborazione</translation>
+    </message>
+    <message>
+        <source>Quiet interval start index</source>
+        <translation>Indice iniziale del tratto senza attività</translation>
+    </message>
+    <message>
+        <source>Recalculate agreement for the completed recipes or selected source events using the current tolerance.</source>
+        <translation>Ricalcola la concordanza delle analisi completate o degli eventi della sorgente selezionati con la tolleranza attuale.</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Registrazione in corso</translation>
+    </message>
+    <message>
+        <source>Reduce interference near 50 or 60 Hz using a narrow filter.</source>
+        <translation>Attenua le interferenze attorno a 50 o 60 Hz con un filtro elimina-banda stretto.</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Riferimento</translation>
+    </message>
+    <message>
+        <source>Refractory (ms)</source>
+        <translation>Intervallo refrattario (ms)</translation>
+    </message>
+    <message>
+        <source>Refresh agreement</source>
+        <translation>Ricalcola concordanza</translation>
+    </message>
+    <message>
+        <source>Run B on at least 0.5 s of contiguous settled samples to display power in µV²/Hz.</source>
+        <translation>Esegui B su almeno 0,5 s di campioni contigui stabilizzati per mostrare la densità spettrale in µV²/Hz.</translation>
+    </message>
+    <message>
+        <source>Run B · apply current settings</source>
+        <translation>Esegui B · applica impostazioni</translation>
+    </message>
+    <message>
+        <source>Run recipe B again using the current settings and selected waveform windows.</source>
+        <translation>Riesegui B con le impostazioni correnti e le finestre selezionate.</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Campioni</translation>
+    </message>
+    <message>
+        <source>Samples requested</source>
+        <translation>Campioni richiesti</translation>
+    </message>
+    <message>
+        <source>Save completed B as baseline A</source>
+        <translation>Salva B come riferimento A</translation>
+    </message>
+    <message>
+        <source>Save the completed B result as baseline A for comparison with a later run.</source>
+        <translation>Salva il risultato B come riferimento A per confrontarlo con un’esecuzione successiva.</translation>
+    </message>
+    <message>
+        <source>Set how recipe B finds and groups threshold crossings across contacts.</source>
+        <translation>Imposta come B rileva e raggruppa gli attraversamenti della soglia fra contatti.</translation>
+    </message>
+    <message>
+        <source>Set the lower frequency cutoff in Hz for recipe B.</source>
+        <translation>Imposta la frequenza di taglio inferiore di B in Hz.</translation>
+    </message>
+    <message>
+        <source>Set the maximum timing difference in milliseconds for matching events one to one.</source>
+        <translation>Imposta la differenza temporale massima in millisecondi per abbinare gli eventi uno a uno.</translation>
+    </message>
+    <message>
+        <source>Set the minimum time in milliseconds between accepted crossings on the same contact.</source>
+        <translation>Imposta il tempo minimo in millisecondi fra attraversamenti accettati sullo stesso contatto.</translation>
+    </message>
+    <message>
+        <source>Set the reference and filters to apply to the saved broadband in recipe B.</source>
+        <translation>Imposta il riferimento e i filtri che B applica alla banda larga salvata.</translation>
+    </message>
+    <message>
+        <source>Set the time in milliseconds after each detection. Windows must fit inside one settled block.</source>
+        <translation>Imposta la durata in millisecondi dopo ogni rilevamento. La finestra deve rientrare in un unico blocco stabilizzato.</translation>
+    </message>
+    <message>
+        <source>Set the time in milliseconds before each detection. Windows crossing a recording or warm-up boundary are excluded.</source>
+        <translation>Imposta la durata in millisecondi prima di ogni rilevamento. Le finestre che oltrepassano un limite di registrazione o di assestamento sono escluse.</translation>
+    </message>
+    <message>
+        <source>Set the time window in milliseconds for grouping crossings after the first accepted crossing.</source>
+        <translation>Imposta la finestra in millisecondi per raggruppare gli attraversamenti dopo il primo accettato.</translation>
+    </message>
+    <message>
+        <source>Set the upper frequency cutoff in Hz for recipe B.</source>
+        <translation>Imposta la frequenza di taglio superiore di B in Hz.</translation>
+    </message>
+    <message>
+        <source>Single contact</source>
+        <translation>Contatto singolo</translation>
+    </message>
+    <message>
+        <source>Source evidence</source>
+        <translation>Dati sugli eventi della sorgente</translation>
+    </message>
+    <message>
+        <source>Source evidence is optional. Inferred Vm launches are proxies; native emulator events are separate evidence when saved. An unmatched detection can reflect noise, filter lobes, timing or overlapping sources.</source>
+        <translation>I dati della sorgente sono facoltativi. Gli inneschi stimati da Vm sono indicatori indiretti. Gli eventi nativi salvati dall’emulatore forniscono un riscontro distinto. Un rilevamento senza corrispondenza può dipendere da rumore, lobi del filtro, scarti temporali o sorgenti sovrapposte.</translation>
+    </message>
+    <message>
+        <source>Spectrum</source>
+        <translation>Spettro</translation>
+    </message>
+    <message>
+        <source>Start sample index</source>
+        <translation>Indice del primo campione</translation>
+    </message>
+    <message>
+        <source>Subtract one contact or the mean of selected contacts from each broadband trace in recipe B.</source>
+        <translation>Sottrai da ogni traccia a banda larga il segnale di un contatto o la media dei contatti selezionati in B.</translation>
+    </message>
+    <message>
+        <source>Subtract this contact from all four signals. Its own referenced signal becomes zero.</source>
+        <translation>Sottrai questo contatto da tutti e quattro i segnali. Il suo segnale riferito si annulla.</translation>
+    </message>
+    <message>
+        <source>Update B waveforms</source>
+        <translation>Aggiorna forme d’onda di B</translation>
+    </message>
+    <message>
+        <source>View saved signal</source>
+        <translation>Segnale da visualizzare</translation>
+    </message>
+    <message>
+        <source>Waveforms</source>
+        <translation>Forme d’onda</translation>
+    </message>
+</context>
+<context>
+    <name>RecordingPage</name>
+    <message>
+        <source>%1 samples</source>
+        <translation>%1 campioni</translation>
+    </message>
+    <message>
+        <source>%1 samples · contacts %2</source>
+        <translation>%1 campioni · contatti %2</translation>
+    </message>
+    <message>
+        <source>Acquisition summary. Select the saved signal and sample interval below.</source>
+        <translation>Riepilogo dell’acquisizione. Scegli il segnale salvato e l’intervallo di campioni qui sotto.</translation>
+    </message>
+    <message>
+        <source>Broadband unavailable</source>
+        <translation>Segnale a banda larga non disponibile</translation>
+    </message>
+    <message>
+        <source>Broadband: before reference and filtering. Live processed: original Scope output.</source>
+        <translation>Banda larga: prima del riferimento e del filtraggio. Elaborato in diretta: uscita originale dell’oscilloscopio.</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>File CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>CSV interval exported</source>
+        <translation>Intervallo esportato in CSV</translation>
+    </message>
+    <message>
+        <source>Export selected interval</source>
+        <translation>Esporta intervallo selezionato</translation>
+    </message>
+    <message>
+        <source>Extracellular CSV</source>
+        <translation>CSV extracellulare</translation>
+    </message>
+    <message>
+        <source>Extracellular recordings (manifest.json *.csv)</source>
+        <translation>Registrazioni extracellulari (manifest.json *.csv)</translation>
+    </message>
+    <message>
+        <source>Legacy processed recording: broadband reanalysis is unavailable.</source>
+        <translation>Registrazione elaborata in formato precedente: rianalisi a banda larga non disponibile.</translation>
+    </message>
+    <message>
+        <source>Live processed</source>
+        <translation>Elaborato in diretta</translation>
+    </message>
+    <message>
+        <source>Model rate: %1 Hz · sampled duration: %2 ms</source>
+        <translation>Frequenza del modello: %1 Hz · durata campionata: %2 ms</translation>
+    </message>
+    <message>
+        <source>Model time</source>
+        <translation>Tempo del modello</translation>
+    </message>
+    <message>
+        <source>Offline recipes create new results from broadband; the acquired recording is preserved.</source>
+        <translation>L’analisi offline produce nuovi risultati dalla banda larga e conserva la registrazione originale.</translation>
+    </message>
+    <message>
+        <source>Open extracellular recording</source>
+        <translation>Apri registrazione extracellulare</translation>
+    </message>
+    <message>
+        <source>Preview or export processed voltages produced by the original Scope settings.</source>
+        <translation>Visualizza o esporta le tensioni elaborate con le impostazioni originali dell’oscilloscopio.</translation>
+    </message>
+    <message>
+        <source>Preview or export synthetic contact voltages before referencing and filtering.</source>
+        <translation>Visualizza o esporta le tensioni simulate prima del riferimento e del filtraggio.</translation>
+    </message>
+    <message>
+        <source>Recording error</source>
+        <translation>Errore di registrazione</translation>
+    </message>
+    <message>
+        <source>Recovered · incomplete</source>
+        <translation>Recuperata · incompleta</translation>
+    </message>
+    <message>
+        <source>Source evidence: inferred Vm launches only; native events were not saved.</source>
+        <translation>Dati della sorgente: solo inneschi stimati da Vm. Gli eventi nativi non sono stati salvati.</translation>
+    </message>
+    <message>
+        <source>Source evidence: native emulator events saved</source>
+        <translation>Dati della sorgente: eventi nativi dell’emulatore salvati</translation>
+    </message>
+    <message>
+        <source>Stop the capture before opening this session.</source>
+        <translation>Interrompi l’acquisizione prima di aprire questa sessione.</translation>
+    </message>
+    <message>
+        <source>Synthetic broadband</source>
+        <translation>Banda larga simulata</translation>
+    </message>
+    <message>
+        <source>Use an accepted index in range and 1–40,000 rows.</source>
+        <translation>Usa un indice accettato nell’intervallo e da 1 a 40 000 righe.</translation>
+    </message>
+    <message>
+        <source>Validated CSV</source>
+        <translation>CSV convalidato</translation>
+    </message>
+    <message>
+        <source>Validated · complete</source>
+        <translation>Convalidata · completa</translation>
+    </message>
+    <message>
+        <source>Validating recording…</source>
+        <translation>Convalida della registrazione…</translation>
+    </message>
+</context>
+<context>
+    <name>AnalysisPage</name>
+    <message>
+        <source>%1 Hz notch</source>
+        <translation>filtro elimina-banda a %1 Hz</translation>
+    </message>
+    <message>
+        <source>%1 matched · %2 source only · %3 B only · %4 ambiguous detections · %5 eligible rows · %6 detections excluded</source>
+        <translation>%1 corrispondenze · %2 solo sorgente · %3 solo B · %4 rilevamenti ambigui · %5 righe valide · %6 rilevamenti esclusi</translation>
+    </message>
+    <message>
+        <source>%1 valid waveforms from %2 selected groups · %3 excluded · %4 overlays</source>
+        <translation>%1 forme d’onda valide da %2 gruppi selezionati · %3 escluse · %4 sovrapposte</translation>
+    </message>
+    <message>
+        <source>A mean dashed, B mean and overlays solid</source>
+        <translation>Media A tratteggiata, media B e sovrapposizioni continue</translation>
+    </message>
+    <message>
+        <source>A/B agreement: %1 matched · %2 A only · %3 B only · %4 outside common exposure</source>
+        <translation>Concordanza A/B: %1 corrispondenze · %2 solo in A · %3 solo in B · %4 fuori dai tratti validi comuni</translation>
+    </message>
+    <message>
+        <source>Accept crossings above the positive threshold.</source>
+        <translation>Rileva gli attraversamenti ascendenti della soglia positiva.</translation>
+    </message>
+    <message>
+        <source>Accept crossings below the negative threshold.</source>
+        <translation>Rileva gli attraversamenti discendenti della soglia negativa.</translation>
+    </message>
+    <message>
+        <source>Accept crossings in either direction using the same threshold magnitude.</source>
+        <translation>Rileva in entrambe le direzioni con lo stesso valore assoluto della soglia.</translation>
+    </message>
+    <message>
+        <source>Accepted rows %1–%2 · %3 model Hz · set the interval in Recording</source>
+        <translation>Righe accettate %1–%2 · modello a %3 Hz · intervallo impostabile in Registrazione</translation>
+    </message>
+    <message>
+        <source>Accepted rows from interval start · × unmatched</source>
+        <translation>Righe accettate dall’inizio dell’intervallo · × senza corrispondenza</translation>
+    </message>
+    <message>
+        <source>Analyse each contact without subtracting a reference signal.</source>
+        <translation>Analizza ogni contatto senza sottrarre un segnale di riferimento.</translation>
+    </message>
+    <message>
+        <source>Analysis error</source>
+        <translation>Errore di analisi</translation>
+    </message>
+    <message>
+        <source>Analysis exported</source>
+        <translation>Analisi esportata</translation>
+    </message>
+    <message>
+        <source>Analysis recipe (*.json)</source>
+        <translation>Configurazione di analisi (*.json)</translation>
+    </message>
+    <message>
+        <source>Apply no mains-frequency notch.</source>
+        <translation>Disattiva il filtro elimina-banda per la rete elettrica.</translation>
+    </message>
+    <message>
+        <source>B contains %1 contact crossings, grouped into %2 candidate events.</source>
+        <translation>B contiene %1 attraversamenti sui contatti, raggruppati in %2 eventi candidati.</translation>
+    </message>
+    <message>
+        <source>B: %1 grouped detections · %2 filter warm-up rows · A dashed, B solid</source>
+        <translation>B: %1 rilevamenti raggruppati · %2 righe di assestamento del filtro · A tratteggiata, B continua</translation>
+    </message>
+    <message>
+        <source>Both recipes must use the same recording, broadband bytes and accepted interval.</source>
+        <translation>Entrambe le analisi devono usare la stessa registrazione, gli stessi dati a banda larga e lo stesso intervallo accettato.</translation>
+    </message>
+    <message>
+        <source>CAR requires at least two distinct reference contacts in E1–E4 order.</source>
+        <translation>CAR richiede almeno due contatti di riferimento distinti in ordine E1–E4.</translation>
+    </message>
+    <message>
+        <source>Changed settings</source>
+        <translation>Parametri modificati</translation>
+    </message>
+    <message>
+        <source>Choose 50 Hz or 60 Hz below the Nyquist frequency.</source>
+        <translation>Scegli 50 Hz o 60 Hz al di sotto della frequenza di Nyquist.</translation>
+    </message>
+    <message>
+        <source>Choose a detection polarity.</source>
+        <translation>Scegli una polarità di rilevamento.</translation>
+    </message>
+    <message>
+        <source>Choose a quiet interval for RMS.</source>
+        <translation>Scegli un tratto senza attività per calcolare il valore RMS.</translation>
+    </message>
+    <message>
+        <source>Choose a quiet interval within one common settled block, clear of gaps and warm-up.</source>
+        <translation>Scegli un intervallo senza attività in un blocco valido comune, senza lacune né transitori del filtro.</translation>
+    </message>
+    <message>
+        <source>Choose a supported reference method.</source>
+        <translation>Scegli un metodo di riferimento supportato.</translation>
+    </message>
+    <message>
+        <source>Choose a supported source-event stream.</source>
+        <translation>Scegli un flusso di eventi della sorgente supportato.</translation>
+    </message>
+    <message>
+        <source>Choose a waveform window of at least two samples of at most 40,000 samples.</source>
+        <translation>Scegli una finestra da 2 a 40 000 campioni.</translation>
+    </message>
+    <message>
+        <source>Choose one reference contact.</source>
+        <translation>Scegli un contatto di riferimento.</translation>
+    </message>
+    <message>
+        <source>Common average of %1</source>
+        <translation>Media comune di %1</translation>
+    </message>
+    <message>
+        <source>Compare with event flags emitted by the emulator’s neuron model.</source>
+        <translation>Confronta con gli eventi segnalati dal modello neuronale dell’emulatore.</translation>
+    </message>
+    <message>
+        <source>Compare with source spikes estimated from upward membrane-voltage crossings.</source>
+        <translation>Confronta con gli inneschi d’onda stimati dagli attraversamenti ascendenti di Vm.</translation>
+    </message>
+    <message>
+        <source>Detection requires finite samples within a validated run.</source>
+        <translation>Il rilevamento richiede campioni finiti di un tratto convalidato.</translation>
+    </message>
+    <message>
+        <source>Enter a finite threshold with the sign shown for the selected polarity.</source>
+        <translation>Inserisci una soglia finita con il segno indicato per la polarità scelta.</translation>
+    </message>
+    <message>
+        <source>Enter a number in each enabled analysis field.</source>
+        <translation>Inserisci un numero in ogni campo di analisi attivo.</translation>
+    </message>
+    <message>
+        <source>Enter a start index and at least two samples within the analysed interval.</source>
+        <translation>Inserisci un indice iniziale e almeno due campioni nell’intervallo analizzato.</translation>
+    </message>
+    <message>
+        <source>Event markers show a display subset; counts include all groups</source>
+        <translation>Viene mostrata solo una parte dei marcatori. Il conteggio include tutti i gruppi.</translation>
+    </message>
+    <message>
+        <source>Excluded waveforms: %1 — %2</source>
+        <translation>Forme d’onda escluse: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Expected finite samples in E1–E4 order.</source>
+        <translation>Sono richiesti campioni finiti in ordine E1–E4.</translation>
+    </message>
+    <message>
+        <source>Export extracellular analysis</source>
+        <translation>Esporta analisi extracellulare</translation>
+    </message>
+    <message>
+        <source>Frequency</source>
+        <translation>Frequenza</translation>
+    </message>
+    <message>
+        <source>Grouped detections: A %1 · B %2</source>
+        <translation>Rilevamenti raggruppati: A %1 · B %2</translation>
+    </message>
+    <message>
+        <source>Hide source events</source>
+        <translation>Nascondi eventi della sorgente</translation>
+    </message>
+    <message>
+        <source>Hide source-event markers and compare the recipe outputs alone.</source>
+        <translation>Nascondi i marcatori della sorgente per confrontare solo i risultati dell’analisi.</translation>
+    </message>
+    <message>
+        <source>Inferred Vm launches</source>
+        <translation>Inneschi stimati da Vm</translation>
+    </message>
+    <message>
+        <source>Inferred Vm launches (proxy)</source>
+        <translation>Inneschi stimati da Vm (indicatore indiretto)</translation>
+    </message>
+    <message>
+        <source>Matching events…</source>
+        <translation>Abbinamento degli eventi…</translation>
+    </message>
+    <message>
+        <source>Native emulator events</source>
+        <translation>Eventi nativi dell’emulatore</translation>
+    </message>
+    <message>
+        <source>Negative threshold (µV)</source>
+        <translation>Soglia negativa (µV)</translation>
+    </message>
+    <message>
+        <source>No detections at this threshold. Inspect signal amplitude and reference settings before interpreting neuronal activity.</source>
+        <translation>Nessun rilevamento con questa soglia. Controlla l’ampiezza del segnale e il riferimento prima di interpretare l’attività neuronale.</translation>
+    </message>
+    <message>
+        <source>No reference subtraction</source>
+        <translation>Senza sottrazione del riferimento</translation>
+    </message>
+    <message>
+        <source>Nominal model time; upstream continuity unknown</source>
+        <translation>Tempo nominale del modello, continuità a monte sconosciuta</translation>
+    </message>
+    <message>
+        <source>None — A and B use identical settings</source>
+        <translation>Nessuno — A e B usano gli stessi parametri</translation>
+    </message>
+    <message>
+        <source>Offline processing needs a non-empty versioned broadband session. Inspect this file in Recording.</source>
+        <translation>L’elaborazione offline richiede una sessione a banda larga con dati e formato versionato. Esamina il file in Registrazione.</translation>
+    </message>
+    <message>
+        <source>Offline processing requires a validated broadband session.</source>
+        <translation>L’elaborazione offline richiede una sessione a banda larga convalidata.</translation>
+    </message>
+    <message>
+        <source>Open a recording in Recording to begin.</source>
+        <translation>Apri un file in Registrazione per iniziare.</translation>
+    </message>
+    <message>
+        <source>Positive threshold (µV)</source>
+        <translation>Soglia positiva (µV)</translation>
+    </message>
+    <message>
+        <source>Power spectral density</source>
+        <translation>Densità spettrale di potenza</translation>
+    </message>
+    <message>
+        <source>Processing the selected broadband interval…</source>
+        <translation>Elaborazione dell’intervallo a banda larga…</translation>
+    </message>
+    <message>
+        <source>Quiet interval uses %1 common settled samples.</source>
+        <translation>Il tratto senza attività usa %1 campioni stabilizzati comuni.</translation>
+    </message>
+    <message>
+        <source>Recovered prefix</source>
+        <translation>Parte iniziale recuperata</translation>
+    </message>
+    <message>
+        <source>Reduce interference close to 50 Hz.</source>
+        <translation>Attenua le interferenze attorno a 50 Hz.</translation>
+    </message>
+    <message>
+        <source>Reduce interference close to 60 Hz.</source>
+        <translation>Attenua le interferenze attorno a 60 Hz.</translation>
+    </message>
+    <message>
+        <source>Refractory and grouping windows must be finite and non-negative.</source>
+        <translation>L’intervallo refrattario e la finestra di raggruppamento devono essere finiti e non negativi.</translation>
+    </message>
+    <message>
+        <source>Reveal native emulator events</source>
+        <translation>Mostra eventi nativi</translation>
+    </message>
+    <message>
+        <source>Rows %1–%2 · %3 Hz resolution</source>
+        <translation>Righe %1–%2 · risoluzione di %3 Hz</translation>
+    </message>
+    <message>
+        <source>Run B to measure the signal.</source>
+        <translation>Esegui B per misurare il segnale.</translation>
+    </message>
+    <message>
+        <source>Run B with at least 0.5 s of contiguous settled samples.</source>
+        <translation>Esegui B su almeno 0,5 s di campioni contigui stabilizzati.</translation>
+    </message>
+    <message>
+        <source>Save the derivative outside the source session directory.</source>
+        <translation>Salva il file derivato fuori dalla cartella della sessione originale.</translation>
+    </message>
+    <message>
+        <source>Select an accepted interval of 1–40,000 rows in Recording.</source>
+        <translation>In Registrazione, seleziona da 1 a 40 000 righe accettate.</translation>
+    </message>
+    <message>
+        <source>Select one or more detection contacts.</source>
+        <translation>Seleziona almeno un contatto di rilevamento.</translation>
+    </message>
+    <message>
+        <source>Settings edited. Run B to apply them; plots show the last completed run.</source>
+        <translation>Impostazioni modificate. Esegui B per applicarle. I grafici mostrano l’ultima analisi completata.</translation>
+    </message>
+    <message>
+        <source>Show between 0 and 64 individual waveforms.</source>
+        <translation>Mostra da 0 a 64 forme d’onda singole.</translation>
+    </message>
+    <message>
+        <source>Single contact %1</source>
+        <translation>Contatto singolo %1</translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation>Sorgente</translation>
+    </message>
+    <message>
+        <source>Source events must come from the analysed recording.</source>
+        <translation>Gli eventi della sorgente devono provenire dalla registrazione analizzata.</translation>
+    </message>
+    <message>
+        <source>Source evidence covers the eligible interval; no source events were recorded there.</source>
+        <translation>I dati della sorgente coprono l’intervallo valido. Non vi sono stati registrati eventi della sorgente.</translation>
+    </message>
+    <message>
+        <source>Source evidence unavailable in the eligible interval.</source>
+        <translation>Dati della sorgente non disponibili nell’intervallo valido.</translation>
+    </message>
+    <message>
+        <source>Subtract one chosen contact from all four signals.</source>
+        <translation>Sottrai il contatto scelto da tutti e quattro i segnali.</translation>
+    </message>
+    <message>
+        <source>Subtract the mean of the selected reference contacts from all four signals.</source>
+        <translation>Sottrai la media dei contatti di riferimento da tutti e quattro i segnali.</translation>
+    </message>
+    <message>
+        <source>The analysed CAR signal is exactly zero: identical contact voltages can cancel completely. Inspect saved broadband in Recording.</source>
+        <translation>Il segnale con CAR è nullo. Tensioni identiche possono annullarsi del tutto. Esamina la banda larga in Registrazione.</translation>
+    </message>
+    <message>
+        <source>The recording's scientific boundaries changed between runs.</source>
+        <translation>I limiti di validità della registrazione sono cambiati tra le due analisi.</translation>
+    </message>
+    <message>
+        <source>The selected filter cannot be represented as a stable causal filter.</source>
+        <translation>Il filtro scelto non è rappresentabile come filtro causale stabile.</translation>
+    </message>
+    <message>
+        <source>The validated source no longer covers the selected interval.</source>
+        <translation>La sorgente convalidata non copre più l’intervallo selezionato.</translation>
+    </message>
+    <message>
+        <source>Threshold %1 µV (%5) · refractory %2 ms · grouping %3 ms · contacts %4</source>
+        <translation>Soglia %1 µV (%5) · intervallo refrattario %2 ms · raggruppamento %3 ms · contatti %4</translation>
+    </message>
+    <message>
+        <source>Threshold magnitude (µV)</source>
+        <translation>Valore assoluto della soglia (µV)</translation>
+    </message>
+    <message>
+        <source>Time from group anchor</source>
+        <translation>Tempo dal primo attraversamento</translation>
+    </message>
+    <message>
+        <source>To compare: save completed B as baseline A, change one setting, then run B again.</source>
+        <translation>Per confrontare, salva B come riferimento A, modifica un parametro e riesegui B.</translation>
+    </message>
+    <message>
+        <source>Use a matching tolerance between 0 and 5 model ms.</source>
+        <translation>Usa una tolleranza tra 0 e 5 ms del tempo del modello.</translation>
+    </message>
+    <message>
+        <source>Waveform groups use positive indices and counts.</source>
+        <translation>Gli indici e i conteggi dei gruppi devono essere positivi.</translation>
+    </message>
+    <message>
+        <source>Waveform window: %1 ms before / %2 ms after each group anchor.</source>
+        <translation>Finestra: %1 ms prima e %2 ms dopo il primo attraversamento di ogni gruppo.</translation>
+    </message>
+    <message>
+        <source>Waveform windows must be finite and non-negative.</source>
+        <translation>Le durate delle finestre devono essere finite e non negative.</translation>
+    </message>
+    <message>
+        <source>Waveforms in each mean</source>
+        <translation>Forme d’onda in ogni media</translation>
+    </message>
+    <message>
+        <source>bandpass</source>
+        <translation>passa-banda</translation>
+    </message>
+    <message>
+        <source>bandpass %1–%2 Hz</source>
+        <translation>passa-banda %1–%2 Hz</translation>
+    </message>
+    <message>
+        <source>bandpass off</source>
+        <translation>passa-banda disattivato</translation>
+    </message>
+    <message>
+        <source>both polarities</source>
+        <translation>entrambe le polarità</translation>
+    </message>
+    <message>
+        <source>detection contacts</source>
+        <translation>contatti di rilevamento</translation>
+    </message>
+    <message>
+        <source>detection polarity</source>
+        <translation>polarità di rilevamento</translation>
+    </message>
+    <message>
+        <source>first waveform group</source>
+        <translation>primo gruppo di forme d’onda</translation>
+    </message>
+    <message>
+        <source>grouping window</source>
+        <translation>finestra di raggruppamento</translation>
+    </message>
+    <message>
+        <source>mains notch</source>
+        <translation>elimina-banda di rete</translation>
+    </message>
+    <message>
+        <source>negative</source>
+        <translation>negativa</translation>
+    </message>
+    <message>
+        <source>notch off</source>
+        <translation>elimina-banda disattivato</translation>
+    </message>
+    <message>
+        <source>overlay count</source>
+        <translation>numero di tracce sovrapposte</translation>
+    </message>
+    <message>
+        <source>positive</source>
+        <translation>positiva</translation>
+    </message>
+    <message>
+        <source>post-event window</source>
+        <translation>finestra dopo l’evento</translation>
+    </message>
+    <message>
+        <source>pre-event window</source>
+        <translation>finestra prima dell’evento</translation>
+    </message>
+    <message>
+        <source>reference contacts</source>
+        <translation>contatti di riferimento</translation>
+    </message>
+    <message>
+        <source>reference method</source>
+        <translation>metodo di riferimento</translation>
+    </message>
+    <message>
+        <source>refractory time</source>
+        <translation>intervallo refrattario</translation>
+    </message>
+    <message>
+        <source>threshold</source>
+        <translation>soglia</translation>
+    </message>
+    <message>
+        <source>waveform group count</source>
+        <translation>numero di gruppi di forme d’onda</translation>
+    </message>
+    <message>
+        <source>window crosses the selected interval, segment or settings boundary</source>
+        <translation>la finestra oltrepassa un limite di intervallo, segmento o impostazioni</translation>
+    </message>
+    <message>
+        <source>window overlaps filter warm-up</source>
+        <translation>la finestra si sovrappone all’assestamento del filtro</translation>
+    </message>
+    <message>
+        <source>Bandpass limits must satisfy 0 &lt; low &lt; high &lt; {0:g} Hz.</source>
+        <translation>Le frequenze di taglio del passa-banda devono rispettare 0 &lt; inferiore &lt; superiore &lt; {0:g} Hz.</translation>
+    </message>
+    <message>
+        <source>Select 1–{0:,} accepted rows inside the session.</source>
+        <translation>Seleziona da 1 a {0:,} righe accettate nella sessione.</translation>
+    </message>
+</context>
+<context>
+    <name>CustomStimulusController</name>
+    <message>
+        <source>A voltage protocol needs step markers. Save it from Stimulus Generator.</source>
+        <translation>Un protocollo di tensione richiede marcatori dei gradini. Salvalo dal generatore di stimoli.</translation>
+    </message>
+    <message>
+        <source>Apply stimulus</source>
+        <translation>Applica stimolo</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>File CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Cannot apply stimulus</source>
+        <translation>Impossibile applicare lo stimolo</translation>
+    </message>
+    <message>
+        <source>Cannot load stimulus</source>
+        <translation>Impossibile caricare lo stimolo</translation>
+    </message>
+    <message>
+        <source>Connect the board before applying a stimulus.</source>
+        <translation>Collega la scheda prima di applicare uno stimolo.</translation>
+    </message>
+    <message>
+        <source>Custom stimulus</source>
+        <translation>Stimolo personalizzato</translation>
+    </message>
+    <message>
+        <source>Each marked step needs a valid duration within its cycle.</source>
+        <translation>Ogni gradino marcato deve avere una durata valida all’interno del ciclo.</translation>
+    </message>
+    <message>
+        <source>Enter a loop count between 1 and 1000000.</source>
+        <translation>Inserisci un numero di cicli tra 1 e 1 000 000.</translation>
+    </message>
+    <message>
+        <source>Load a stimulus first.</source>
+        <translation>Carica prima uno stimolo.</translation>
+    </message>
+    <message>
+        <source>Select a custom stimulus</source>
+        <translation>Seleziona uno stimolo personalizzato</translation>
+    </message>
+    <message>
+        <source>Step duration is ambiguous. Re-save this protocol in Stimulus Generator.</source>
+        <translation>La durata dei gradini è ambigua. Salva nuovamente il protocollo nel generatore di stimoli.</translation>
+    </message>
+    <message>
+        <source>Step onset must contain only 0 and 1.</source>
+        <translation>La colonna Step onset deve contenere solo 0 e 1.</translation>
+    </message>
+    <message>
+        <source>Stimulus values must be between {low} and {high}.</source>
+        <translation>I valori dello stimolo devono essere compresi tra {low} e {high}.</translation>
+    </message>
+    <message>
+        <source>Stop stimulus</source>
+        <translation>Interrompi stimolo</translation>
+    </message>
+    <message>
+        <source>Stopped: board did not confirm command voltage</source>
+        <translation>Interrotto: la scheda non ha confermato la tensione di comando</translation>
+    </message>
+    <message>
+        <source>Stopped: serial write failed</source>
+        <translation>Interrotto: invio sulla porta seriale non riuscito</translation>
+    </message>
+    <message>
+        <source>Switch to Voltage Clamp before applying a voltage protocol.</source>
+        <translation>Passa al clamp di tensione prima di applicare un protocollo di tensione.</translation>
+    </message>
+    <message>
+        <source>The stimulus must contain finite samples.</source>
+        <translation>Lo stimolo deve contenere campioni con valori finiti.</translation>
+    </message>
+    <message>
+        <source>Use 0.01 mV increments for voltage commands or whole percentages for intensity.</source>
+        <translation>Usa incrementi di 0,01 mV per la tensione di comando e percentuali intere per l’intensità.</translation>
+    </message>
+    <message>
+        <source>Use either the Stim column for percentages or Command voltage (mV).</source>
+        <translation>Usa la colonna Stim per le percentuali o Command voltage (mV) per la tensione.</translation>
+    </message>
+    <message>
+        <source>{file} — completed</source>
+        <translation>{file} — completato</translation>
+    </message>
+    <message>
+        <source>{file} — loop {current}/{total}</source>
+        <translation>{file} — ciclo {current}/{total}</translation>
+    </message>
+</context>
+<context>
+    <name>SynapseSTPControl</name>
+    <message>
+        <source>Could not restore Synapse {0} STP mode</source>
+        <translation>Impossibile ripristinare la modalità di plasticità a breve termine della sinapsi {0}</translation>
+    </message>
+    <message>
+        <source>Short-Term Plasticity</source>
+        <translation>Plasticità a breve termine</translation>
+    </message>
+    <message>
+        <source>The STP command could not be sent. Check the connection and try again.</source>
+        <translation>Impossibile inviare il comando di plasticità a breve termine. Controlla la connessione e riprova.</translation>
+    </message>
+</context>
 </TS>

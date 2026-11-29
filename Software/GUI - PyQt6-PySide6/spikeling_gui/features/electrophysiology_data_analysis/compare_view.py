@@ -82,10 +82,12 @@ class CompareView(QObject):
         self.unmatched = ([], [])
         self.settings = None
         self.table_trials = []
+        self._default_condition_names = ("Reference", "Comparison")
         self.fields = [
             (ui.refName, ui.refStart, ui.refEnd, ui.refFile),
             (ui.cmpName, ui.cmpStart, ui.cmpEnd, ui.cmpFile),
         ]
+        self._translate_condition_names()
         for index, button in enumerate((ui.refLoad, ui.cmpLoad)):
             button.clicked.connect(lambda checked=False, i=index: self.open_csv(i))
         for index, preset in enumerate((CC, VC, STP, TRAIN)):
@@ -231,10 +233,19 @@ class CompareView(QObject):
                       if condition.reviewed is not None else tr("Recording · detected input events"))
         return f"{condition.recording.source}\n{provenance}"
 
+    def _translate_condition_names(self):
+        names = (tr("Reference"), tr("Comparison"))
+        for (editor, *_), previous, name in zip(self.fields, self._default_condition_names, names):
+            if editor.text() == previous:
+                with QSignalBlocker(editor):
+                    editor.setText(name)
+        self._default_condition_names = names
+
     def retranslate(self):
         ui = self.form
         refresh_choices(ui.sourceCombo)
         refresh_choices(ui.metricCombo)
+        self._translate_condition_names()
         self.refresh_setting_captions()
         for condition, (_, _, _, file_label) in zip(self.conditions, self.fields):
             if condition is not None:

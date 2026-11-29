@@ -13,6 +13,8 @@ neural events, NOT verified spikes or their biological amplitude.
 """
 from __future__ import annotations
 
+from .i18n import Message
+
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -83,24 +85,24 @@ def _validate_settings(settings: InferenceSettings, recording, processed) -> np.
     for name in ('decay_ms', 'rise_ms', 'baseline_percentile', 'sparsity_penalty',
                  'event_threshold', 'min_separation_ms', 'analysis_interval_ms'):
         if not np.isfinite(getattr(settings, name)):
-            raise ValueError(f'{name} must be finite')
+            raise ValueError(Message('{0} must be finite', Message(name)))
     if not 0 <= settings.baseline_percentile <= 100:
-        raise ValueError('Baseline percentile must be between 0 and 100')
+        raise ValueError(Message('Baseline percentile must be between 0 and 100'))
     if settings.decay_ms <= 0 or settings.rise_ms <= 0:
-        raise ValueError('Rise and decay must be positive')
+        raise ValueError(Message('Rise and decay must be positive'))
     if settings.model == 'ar2' and settings.rise_ms >= settings.decay_ms:
-        raise ValueError('AR(2)-like model needs rise time shorter than decay time')
+        raise ValueError(Message('AR(2)-like model needs rise time shorter than decay time'))
     if min(settings.sparsity_penalty, settings.event_threshold, settings.min_separation_ms) < 0:
         raise ValueError('Sparsity penalty, event threshold and separation must be non-negative')
     if settings.analysis_interval_ms <= 0:
         raise ValueError('Inference interval must be positive')
     if not isinstance(settings.max_iterations, int) or not 10 <= settings.max_iterations <= 2000:
-        raise ValueError('Iterations must be an integer in 10–2000')
+        raise ValueError(Message('Iterations must be an integer in 10–2000'))
     if recording.n_frames < 3:
         raise ValueError('Inference requires at least three acquired camera frames')
     if settings.source == 'processed':
         if processed is None:
-            raise ValueError('Apply processing first or select recorded ΔF/F₀')
+            raise ValueError(Message('Apply processing first or select recorded ΔF/F₀'))
         if not np.array_equal(np.asarray(processed.time_ms), recording.frame_time_ms):
             raise ValueError('Processed signal belongs to another acquisition')
         y = np.asarray(processed.dff_percent, dtype=float)
@@ -253,7 +255,7 @@ def infer_activity(recording, processed=None, settings: InferenceSettings | None
     if np.any(np.diff(time) < settings.analysis_interval_ms):
         warnings.append('Inference uses observed-frame subsampling for stability; event times are limited by the chosen inference interval')
     if gaps.any():
-        warnings.append(f'{int(gaps.sum())} camera gap boundary/boundaries; fitted independently')
+        warnings.append(Message('{0} camera gap boundary/boundaries; fitted independently', int(gaps.sum())))
     for neuron in range(3):
         values = measured[:, neuron]
         segments = _segments(np.isfinite(values), gaps)

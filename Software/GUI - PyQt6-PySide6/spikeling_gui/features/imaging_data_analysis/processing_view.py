@@ -1,6 +1,8 @@
 """Imaging processing tab controller; all visible widgets are in Qt Designer."""
 from __future__ import annotations
 
+from .i18n import Message, display, set_text, tr
+
 from datetime import datetime
 from hashlib import sha256
 import json
@@ -75,12 +77,8 @@ class ImagingProcessingView(QObject):
         self.ui.ImagingAnalysis_processing_neuronCombo.setEnabled(loaded)
         self.ui.ImagingAnalysis_processing_exportButton.setEnabled(False)
         self.ui.ImagingAnalysis_processing_imageButton.setEnabled(False)
-        self.ui.ImagingAnalysis_processing_statusLabel.setText(
-            'Load an imaging recording, select processing settings, then click Apply processing.'
-        )
-        self.ui.ImagingAnalysis_processing_qualityLabel.setText(
-            'Quality metrics will appear after processing. Original camera frames remain unchanged.'
-        )
+        set_text(self.ui.ImagingAnalysis_processing_statusLabel, Message('Load an imaging recording, select processing settings, then click Apply processing.'))
+        set_text(self.ui.ImagingAnalysis_processing_qualityLabel, Message('Quality metrics will appear after processing. Original camera frames remain unchanged.'))
         for plot in self.plots:
             plot.clear()
         transients = getattr(self.page, "transients_view", None)
@@ -96,9 +94,7 @@ class ImagingProcessingView(QObject):
     def invalidate(self, *_):
         if self.result is not None:
             self.reset()
-            self.ui.ImagingAnalysis_processing_statusLabel.setText(
-                'Parameters changed. Click Apply processing to recalculate before exporting or aligning.'
-            )
+            set_text(self.ui.ImagingAnalysis_processing_statusLabel, Message('Parameters changed. Click Apply processing to recalculate before exporting or aligning.'))
             align = getattr(self.page, 'align_view', None)
             if align is not None:
                 align.reset()
@@ -106,7 +102,7 @@ class ImagingProcessingView(QObject):
     def _settings(self) -> ProcessingSettings:
         ui=self.ui
         def number(name):
-            return float(getattr(ui,'ImagingAnalysis_processing_'+name).text().strip())
+            return float(getattr(ui,'ImagingAnalysis_processing_'+name).text().strip().replace(",", "."))
         return ProcessingSettings(
             baseline_method=('percentile','rolling','fixed')[ui.ImagingAnalysis_processing_baselineMethodCombo.currentIndex()],
             baseline_percentile=number('percentileEdit'),
@@ -129,18 +125,14 @@ class ImagingProcessingView(QObject):
             processed=process_imaging_recording(rec,self._settings())
         except (ValueError, TypeError, KeyError, OverflowError) as exc:
             self.reset()
-            self.ui.ImagingAnalysis_processing_statusLabel.setText('Processing unavailable: '+str(exc))
+            set_text(self.ui.ImagingAnalysis_processing_statusLabel, Message('Processing unavailable: {0}', exc))
             align = getattr(self.page,'align_view',None)
             if align is not None:
                 align.reset()
             return
         self.result=processed
         self.page.processed_recording=processed
-        self.ui.ImagingAnalysis_processing_statusLabel.setText(
-            f'Processed all 3 one-pixel channels · {rec.n_frames:,} recorded camera frames · '
-            'model reference channels excluded from processing.'
-            + (f' {len(processed.warnings)} processing notice(s).' if processed.warnings else '')
-        )
+        set_text(self.ui.ImagingAnalysis_processing_statusLabel, Message("{0}{1}", Message('Processed all 3 one-pixel channels · {0:,} recorded camera frames · model reference channels excluded from processing.', rec.n_frames), (Message(' {0} processing notice(s).', len(processed.warnings)) if processed.warnings else '')))
         self.ui.ImagingAnalysis_processing_exportButton.setEnabled(True)
         self.ui.ImagingAnalysis_processing_imageButton.setEnabled(True)
         self.draw()
@@ -174,9 +166,9 @@ class ImagingProcessingView(QObject):
             theme_manager.themed_plot(plot,x,y,role,connect='finite')
         role=f'imaging_fluo{neuron+1}'
         fplot,dplot=self.plots
-        fplot.setTitle('Fluorescence — raw, processed, empirical F₀',
+        fplot.setTitle(tr('Fluorescence — raw, processed, empirical F₀'),
                        color=theme_manager.active_colour('text_primary'),size='9pt')
-        dplot.setTitle('ΔF/F₀ — empirical processing and simulator normalisation',
+        dplot.setTitle(tr('ΔF/F₀ — empirical processing and simulator normalisation'),
                        color=theme_manager.active_colour('text_primary'),size='9pt')
         if self.ui.ImagingAnalysis_processing_rawCheck.isChecked():
             trace(fplot,rec.frame_fluorescence_au[:,neuron],'analysis_loop','Raw fluorescence')
@@ -187,24 +179,15 @@ class ImagingProcessingView(QObject):
             trace(dplot,rec.recorded_dff_percent[:,neuron],'analysis_loop','Recorded ΔF/F0')
         trace(dplot,data.dff_percent[:,neuron],role,'Processed ΔF/F0')
         for plot in self.plots:
-            plot.setLabel('bottom','Frame time (ms)' if plot is dplot else '')
+            plot.setLabel('bottom',(tr('Frame time (ms)') if plot is dplot else ''))
             plot.enableAutoRange(axis='y')
         m=data.metrics[neuron]
         def fmt(v,unit='',digits=3):
             return ('not estimable' if v is None or not np.isfinite(v)
                     else f'{v:.{digits}g}{unit}')
-        self.ui.ImagingAnalysis_processing_qualityLabel.setText(
-            f'Neuron {neuron+1} · valid frames {m["valid_frames"]:,} · '
-            f'camera gap boundaries {m["frame_gap_boundaries"]} · '
-            f'estimated missing frames {m["missing_frames_estimated"]} · '
-            f'effective frame rate {fmt(m["effective_rate_hz"]," Hz")} · '
-            f'empirical F₀ {fmt(m.get("median_f0_au")," a.u.")} · '
-            f'noise proxy {fmt(m["noise_sd_au"]," a.u.")} · '
-            f'SNR proxy {fmt(m["snr_proxy"])}'
-        )
+        set_text(self.ui.ImagingAnalysis_processing_qualityLabel, Message('Neuron {0} · valid frames {1:,} · camera gap boundaries {2} · estimated missing frames {3} · effective frame rate {4} · empirical F₀ {5} · noise proxy {6} · SNR proxy {7}', neuron+1, m["valid_frames"], m["frame_gap_boundaries"], m["missing_frames_estimated"], fmt(m["effective_rate_hz"]," Hz"), fmt(m.get("median_f0_au")," a.u."), fmt(m["noise_sd_au"]," a.u."), fmt(m["snr_proxy"])))
         self.ui.ImagingAnalysis_processing_qualityLabel.setToolTip(
-            'Noise and SNR are approximate robust first-difference measures, not calibrated '
-            'signal-detection metrics. Missing-frame count is an estimate from timestamps.'
+            tr('Noise and SNR are approximate robust first-difference measures, not calibrated signal-detection metrics. Missing-frame count is an estimate from timestamps.')
         )
         theme_manager.style_traces()
 
@@ -219,9 +202,9 @@ class ImagingProcessingView(QObject):
         if self.result is None:
             return
         path,_=QFileDialog.getSaveFileName(
-            self.window,'Export processed imaging signals',
+            self.window,tr('Export processed imaging signals'),
             str(recordings_directory()/(self._stem()+'.csv')),
-            'CSV files (*.csv)',
+            tr('CSV files (*.csv)'),
         )
         if not path:
             return
@@ -232,8 +215,8 @@ class ImagingProcessingView(QObject):
                       self.page.recording.metadata_source)
         meta_dest=destination.with_name(destination.stem+'_processing.json')
         if destination.resolve() in {p.resolve() for p in source_paths} or meta_dest.resolve() in {p.resolve() for p in source_paths}:
-            themed_message_box(self.window,'Cannot overwrite source recording',
-                               'Choose a new export name. Original imaging recording files must remain unchanged.').exec()
+            themed_message_box(self.window,tr('Cannot overwrite source recording'),
+                               tr('Choose a new export name. Original imaging recording files must remain unchanged.')).exec()
             return
         data=self.result
         rec=self.page.recording
@@ -270,12 +253,12 @@ class ImagingProcessingView(QObject):
                 data_file.replace(destination)
                 meta_file.replace(meta_dest)
         except (OSError,ValueError,TypeError) as exc:
-            themed_message_box(self.window,'Cannot export processing results',str(exc)).exec()
+            themed_message_box(self.window,tr('Cannot export processing results'),display(exc)).exec()
 
     def export_images(self):
         if self.result is None:
             return
-        folder=QFileDialog.getExistingDirectory(self.window,'Export imaging processing plots',
+        folder=QFileDialog.getExistingDirectory(self.window,tr('Export imaging processing plots'),
                                                  save_dialog_directory(recordings_directory()))
         if not folder:
             return
@@ -283,4 +266,4 @@ class ImagingProcessingView(QObject):
             for suffix,plot in zip(('fluorescence','dff'),self.plots):
                 ImageExporter(plot.getPlotItem()).export(str(Path(folder)/f'{self._stem()}_{suffix}.png'))
         except (OSError,RuntimeError,ValueError) as exc:
-            themed_message_box(self.window,'Cannot export processing graphs',str(exc)).exec()
+            themed_message_box(self.window,tr('Cannot export processing graphs'),display(exc)).exec()

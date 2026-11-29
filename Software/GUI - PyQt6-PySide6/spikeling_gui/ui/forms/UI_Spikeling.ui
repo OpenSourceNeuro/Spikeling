@@ -3057,9 +3057,13 @@ border-radius:10px;</string>
                                 <string>Load a custom neuron CSV into the selection list.</string>
                                </property>
                                <property name="styleSheet">
-                                <string notr="true">background-color: rgb(7,54,66);
-padding: 2px 10px;
-border-radius:10px;</string>
+                                <string notr="true">QPushButton {
+    background-color: rgb(7, 54, 66);
+    padding: 2px 10px;
+    border-radius: 10px;
+}
+QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }
+QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
                                </property>
                                <property name="text">
                                 <string>Browse</string>
@@ -3072,9 +3076,13 @@ border-radius:10px;</string>
                                 <string>Apply the selected neuron parameters to the board.</string>
                                </property>
                                <property name="styleSheet">
-                                <string notr="true">background-color: rgb(7,54,66);
-padding: 2px 10px;
-border-radius:10px;</string>
+                                <string notr="true">QPushButton {
+    background-color: rgb(7, 54, 66);
+    padding: 2px 10px;
+    border-radius: 10px;
+}
+QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }
+QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
                                </property>
                                <property name="text">
                                 <string>Apply</string>
@@ -13124,9 +13132,13 @@ background-color: rgb(220, 50, 47);</string>
                                 <string>Load a custom neuron CSV into the selection list.</string>
                                </property>
                                <property name="styleSheet">
-                                <string notr="true">background-color: rgb(7,54,66);
-padding: 2px 10px;
-border-radius:10px;</string>
+                                <string notr="true">QPushButton {
+    background-color: rgb(7, 54, 66);
+    padding: 2px 10px;
+    border-radius: 10px;
+}
+QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }
+QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
                                </property>
                                <property name="text">
                                 <string>Browse</string>
@@ -13139,9 +13151,13 @@ border-radius:10px;</string>
                                 <string>Apply the selected neuron parameters to the simulation.</string>
                                </property>
                                <property name="styleSheet">
-                                <string notr="true">background-color: rgb(7,54,66);
-padding: 2px 10px;
-border-radius:10px;</string>
+                                <string notr="true">QPushButton {
+    background-color: rgb(7, 54, 66);
+    padding: 2px 10px;
+    border-radius: 10px;
+}
+QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }
+QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
                                </property>
                                <property name="text">
                                 <string>Apply</string>
@@ -47137,7 +47153,7 @@ QScrollArea { border: none; }
                                    </font>
                                   </property>
                                   <property name="toolTip">
-                                   <string>Choose where to save the next extracellular recording.</string>
+                                   <string>Open the folder where extracellular recordings are saved.</string>
                                   </property>
                                   <property name="text">
                                    <string>Open folder</string>
@@ -47258,7 +47274,7 @@ QScrollArea { border: none; }
                                 <item>
                                  <widget class="QLineEdit" name="ExtraCellular_DataRecording_RecordFolder_value">
                                   <property name="toolTip">
-                                   <string>Enter a name for the next recording in the selected folder.</string>
+                                   <string>Enter a filename for the next recording.</string>
                                   </property>
                                  </widget>
                                 </item>
@@ -47930,7 +47946,7 @@ background-color: rgb(220, 50, 47);</string>
                                </item>
                                <item>
                                 <property name="text">
-                                 <string>Broadband · filter off</string>
+                                 <string>Bandpass off</string>
                                 </property>
                                </item>
                                <item>
@@ -59832,7 +59848,7 @@ border-radius: 0px;</string>
                                </item>
                                <item>
                                 <property name="text">
-                                 <string>German </string>
+                                 <string>Deutsch</string>
                                 </property>
                                 <property name="icon">
                                  <iconset resource="../../../resources.qrc">

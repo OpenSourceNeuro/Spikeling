@@ -50,6 +50,7 @@ class CustomStimulusController(QObject):
         self.command_timer.timeout.connect(self.voltage_command_timeout)
         self.step_schedule = {}
         self.filename = ""
+        self._status = None
         self.running = False
 
         self.index = 0
@@ -119,9 +120,30 @@ class CustomStimulusController(QObject):
             )
         )
 
+        self._refresh_caption()
+
+    def _refresh_caption(self):
         self.ui.Spikeling_CustomStimulus_Label.setText(
-            "Stop stimulus" if self.running else "Apply stimulus"
+            self.tr("Stop stimulus") if self.running else self.tr("Apply stimulus")
         )
+
+    def _set_status(self, source, **values):
+        self._status = source, values
+        self._show_status()
+
+    def _show_status(self):
+        if self._status is not None:
+            source, values = self._status
+            self.ui.Spikeling_CustomStimulus_StimLabel.setText(self.tr(source).format(**values))
+        elif self.filename:
+            self.ui.Spikeling_CustomStimulus_StimLabel.setText(self.filename)
+
+    def retranslate(self):
+        self._refresh_caption()
+        self._show_status()
+        if self.running and not self.voltage:
+            for binding in (self.host.stimulus_frequency_binding, self.host.stimulus_strength_binding):
+                binding.editor.setText(self.tr("Custom stimulus"))
 
     def _set_apply_checked(self, checked):
         # Avoid recursively calling the playback handler.
@@ -137,9 +159,9 @@ class CustomStimulusController(QObject):
 
         path, _ = QFileDialog.getOpenFileName(
             self.host,
-            caption="Select a custom stimulus",
+            caption=self.tr("Select a custom stimulus"),
             dir=str(data_directory("Stimuli")),
-            filter="CSV files (*.csv)",
+            filter=self.tr("CSV files (*.csv)"),
         )
 
         if not path:
@@ -157,7 +179,7 @@ class CustomStimulusController(QObject):
                 raise ValueError("The stimulus must contain finite samples.")
             low, high = VOLTAGE_RANGE if voltage else (-100, 100)
             if ((values < low) | (values > high)).any():
-                raise ValueError(f"Stimulus values must be between {low} and {high}.")
+                raise ValueError(self.tr("Stimulus values must be between {low} and {high}.").format(low=low, high=high))
             rounded = np.round(values, 2 if voltage else 0)
             if not np.allclose(values, rounded, rtol=0, atol=1e-9):
                 raise ValueError("Use 0.01 mV increments for voltage commands or whole percentages for intensity.")
@@ -173,8 +195,8 @@ class CustomStimulusController(QObject):
         ) as error:
             show_popup(
                 self.host,
-                "Cannot load stimulus",
-                str(error),
+                self.tr("Cannot load stimulus"),
+                self.tr(str(error)),
             )
             return
 
@@ -186,9 +208,8 @@ class CustomStimulusController(QObject):
             os.path.basename(path)
         )[0]
 
-        self.ui.Spikeling_CustomStimulus_StimLabel.setText(
-            self.filename
-        )
+        self._status = None
+        self._show_status()
 
         x = (
             np.arange(samples.size, dtype=float)
@@ -234,8 +255,8 @@ class CustomStimulusController(QObject):
             self._refresh_controls()
             show_popup(
                 self.host,
-                "Cannot apply stimulus",
-                error,
+                self.tr("Cannot apply stimulus"),
+                self.tr(error),
             )
             return
 
@@ -289,7 +310,7 @@ class CustomStimulusController(QObject):
             )
             toggle.setEnabled(False)
 
-            binding.editor.setText("Custom stimulus")
+            binding.editor.setText(self.tr("Custom stimulus"))
 
         # Prevent changing the waveform's interpretation mid-playback.
         for widget in (
@@ -322,9 +343,7 @@ class CustomStimulusController(QObject):
             return True
 
         self.stop(send=self.voltage)
-        self.ui.Spikeling_CustomStimulus_StimLabel.setText(
-            "Stopped: serial write failed"
-        )
+        self._set_status("Stopped: serial write failed")
         return False
 
     def _send_next_sample(self):
@@ -353,9 +372,7 @@ class CustomStimulusController(QObject):
 
     def voltage_command_timeout(self):
         self.stop()
-        self.ui.Spikeling_CustomStimulus_StimLabel.setText(
-            "Stopped: board did not confirm command voltage"
-        )
+        self._set_status("Stopped: board did not confirm command voltage")
 
     def voltage_loop_start(self):
         return self.index == 1
@@ -388,10 +405,9 @@ class CustomStimulusController(QObject):
         self._send_next_sample()
 
     def _update_progress(self):
-        self.ui.Spikeling_CustomStimulus_StimLabel.setText(
-            f"{self.filename} — "
-            f"loop {self.completed_loops + 1}/"
-            f"{self.requested_loops}"
+        self._set_status(
+            "{file} — loop {current}/{total}",
+            file=self.filename, current=self.completed_loops + 1, total=self.requested_loops,
         )
 
     def stop(self, *, send=True, completed=False):
@@ -416,11 +432,11 @@ class CustomStimulusController(QObject):
 
         self.last_sent_value = None
 
-        if self.filename:
-            suffix = " — completed" if completed else ""
-            self.ui.Spikeling_CustomStimulus_StimLabel.setText(
-                self.filename + suffix
-            )
+        if self.filename and completed:
+            self._set_status("{file} — completed", file=self.filename)
+        else:
+            self._status = None
+            self._show_status()
 
         self._refresh_controls()
 
@@ -1725,7 +1741,7 @@ class Spikeling():
     def BrowseNeuron(self):
         FileName, _= QFileDialog.getOpenFileName(caption=QCoreApplication.translate("NeuronInterface", "Select Neuron"),
                                                  dir=str(data_directory("Neurons")),
-                                                 filter='csv files (*.csv)')
+                                                 filter=QCoreApplication.translate('CustomStimulusController', 'CSV files (*.csv)'))
 
         if not FileName:
             return

@@ -79,7 +79,7 @@ TUTORIALS = (
             TutorialStep(
                 "IM-03-02", "Switch between raw and normalised fluorescence",
                 "Turn on ΔF/F₀ to display the change in fluorescence relative to the model "
-                "baseline F₀. Switch it off to return to the raw fluorescence display. "
+                "baseline F₀, expressed as a percentage. Switch it off for raw fluorescence. "
                 "Restore your original fluorescence model when you finish.",
                 "Imaging_Df_toggleButton", panel=IMAGING_PANEL,
             ),
@@ -124,7 +124,8 @@ TUTORIALS = (
                 "IM-05-02", "Adjust kinetics and dynamic range",
                 "Enable Indicator rise and Indicator decay individually before adjusting "
                 "the speed of the fluorescence response. Enable Dynamic range before "
-                "changing the maximum fractional response. Switch off each override to "
+                "changing the maximum fractional response relative to the calcium-free indicator. "
+                "Switch off each override to "
                 "restore that parameter to the selected indicator's preset value.",
                 "Imaging_IndRise_toggleButton", panel=FLUORESCENCE_PANEL,
             ),
@@ -146,7 +147,7 @@ TUTORIALS = (
                 "IM-06-02", "Restore the default frame rate",
                 "Compare how much detail you see in the optical trace at a higher rate "
                 "under the same stimulus. Switch off Frame rate to restore the default, "
-                "which follows model samples at 10 kHz.",
+                "which follows model samples at 10 kHz, one frame per 0.1 ms model step.",
                 "Imaging_FrameRate_toggleButton", panel=IMAGING_PANEL,
             ),
         ),
@@ -160,8 +161,8 @@ TUTORIALS = (
                 "IM-07-01", "Adjust simulated illumination and detection",
                 "Use raw fluorescence and keep the source steady. In Imaging Parameters, "
                 "enable Laser power or Photo-detection gain before moving its slider. "
-                "Both scale the optical signal. Higher simulated laser power can also "
-                "increase bleaching, and higher detector gain can add noise.",
+                "Both scale the optical signal. Above 100%, simulated laser power can "
+                "cause photobleaching and detector gain can add noise.",
                 "Imaging_Laser_toggleButton", panel=IMAGING_PANEL,
             ),
             TutorialStep(
@@ -210,11 +211,11 @@ TUTORIALS = (
             TutorialStep(
                 "IM-09-02", "Capture and save",
                 "Press Record, capture several seconds, then press the same button to "
-                "stop. Wait for the Saved status. Open the main CSV in Imaging Data "
+                "stop. Wait for the message showing how many samples were saved. Open the main CSV in Imaging Data "
                 "Analysis. Keep its companion frame CSV and metadata JSON in the same folder.",
                 "Imaging_DataRecording_Record_pushButton",
-                hint="If the GUI offers Retry save, choose a writable destination and retry "
-                     "before confirming this step.",
+                hint="If the GUI offers Retry save, correct the filename or check that the "
+                     "recording folder is writable, then retry before confirming this step.",
             ),
         ),
     ),

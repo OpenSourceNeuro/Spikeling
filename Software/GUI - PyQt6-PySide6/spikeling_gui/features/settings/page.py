@@ -168,6 +168,8 @@ class SettingsPage:
     def _configure_languages(self):
         """Preserve flag icons and disable languages without installed catalogues."""
         combo = self.ui.Settings_Language_comboBox
+        while combo.count() > len(LANGUAGES):
+            combo.removeItem(combo.count() - 1)
         for index, (code, name) in enumerate(LANGUAGES):
             if index >= combo.count():
                 combo.addItem(name)

@@ -1,8 +1,4 @@
-"""Imaging Data Analysis: recording overview for single-pixel optical recordings.
-
-All page widgets live in UI_Spikeling.ui; this controller only wires them and
-renders saved recordings. Other analysis tabs are intentionally placeholders.
-"""
+"""Imaging Data Analysis for saved single-pixel optical recordings."""
 from __future__ import annotations
 
 import json
@@ -18,6 +14,7 @@ from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.paths import recordings_directory, save_dialog_directory
 
+from .i18n import Message, refresh_text, set_notices, set_text, tr
 from .recording import ImagingRecordingError, load_imaging_recording
 from .align_view import ImagingAlignView
 from .processing_view import ImagingProcessingView
@@ -72,10 +69,8 @@ class ImagingDataAnalysisPage(QObject):
         self.ui.ImagingAnalysis_recording_neuronCombo.setEnabled(False)
         self.ui.ImagingAnalysis_recording_referenceCheck.setEnabled(False)
         self.ui.ImagingAnalysis_recording_referenceCheck.setChecked(False)
-        self.ui.ImagingAnalysis_recording_fileLabel.setText("No imaging recording loaded")
-        self.ui.ImagingAnalysis_recording_summaryLabel.setText(
-            "Load a three-file imaging recording (.csv, _frames.csv, _meta.json)."
-        )
+        set_text(self.ui.ImagingAnalysis_recording_fileLabel, Message('No imaging recording loaded'))
+        set_text(self.ui.ImagingAnalysis_recording_summaryLabel, Message('Load a three-file imaging recording (.csv, _frames.csv, _meta.json).'))
         self._plots = [getattr(self.ui, name) for name in PLOT_NAMES]
         for index, widget in enumerate(self._plots):
             theme_manager.set_plot_background_role(widget, "panel_background")
@@ -100,65 +95,65 @@ class ImagingDataAnalysisPage(QObject):
         # Explain domain-specific choices while keeping the visible labels compact.
         for combo, tooltips in (
             (self.ui.ImagingAnalysis_processing_baselineMethodCombo, (
-                self.tr("Use one percentile of fluorescence over each uninterrupted segment."),
-                self.tr("Estimate a changing baseline using a moving percentile window."),
-                self.tr("Use the median fluorescence within a time window you choose."),
+                tr("Use one percentile of fluorescence over each uninterrupted segment."),
+                tr("Estimate a changing baseline using a moving percentile window."),
+                tr("Use the median fluorescence within a time window you choose."),
             )),
             (self.ui.ImagingAnalysis_processing_backgroundMethodCombo, (
-                self.tr("Keep the recorded detector background in the input."),
-                self.tr("Subtract the detector offset stored in acquisition metadata."),
-                self.tr("Subtract the constant background you enter."),
+                tr("Keep the recorded detector background in the input."),
+                tr("Subtract the detector offset stored in acquisition metadata."),
+                tr("Subtract the constant background you enter."),
             )),
             (self.ui.ImagingAnalysis_processing_filterMethodCombo, (
-                self.tr("Keep the processed signal unsmoothed."),
-                self.tr("Smooth fluctuations by averaging nearby samples."),
-                self.tr("Smooth fluctuations by fitting a polynomial across nearby samples."),
+                tr("Keep the processed signal unsmoothed."),
+                tr("Smooth fluctuations by averaging nearby samples."),
+                tr("Smooth fluctuations by fitting a polynomial across nearby samples."),
             )),
             (self.ui.ImagingAnalysis_align_sourceCombo, (
-                self.tr("Align to recorded trigger onsets."),
-                self.tr("Align to upward crossings of the chosen stimulus threshold."),
+                tr("Align to recorded trigger onsets."),
+                tr("Align to upward crossings of the chosen stimulus threshold."),
             )),
             (self.ui.ImagingAnalysis_align_signalCombo, (
-                self.tr("Use the simulator’s recorded percent change from its resting baseline."),
-                self.tr("Use recorded fluorescence in arbitrary units."),
-                self.tr("Use percent change calculated by the Processing tab."),
-                self.tr("Use fluorescence corrected by the Processing tab, in arbitrary units."),
+                tr("Use the simulator’s recorded percent change from its resting baseline."),
+                tr("Use recorded fluorescence in arbitrary units."),
+                tr("Use percent change calculated by the Processing tab."),
+                tr("Use fluorescence corrected by the Processing tab, in arbitrary units."),
             )),
             (self.ui.ImagingAnalysis_transients_responseSourceCombo, (
-                self.tr("Detect optical events without associating them with stimulation."),
-                self.tr("Associate optical peaks with recorded trigger onsets."),
-                self.tr("Associate optical peaks with upward crossings of the stimulus threshold."),
+                tr("Detect optical events without associating them with stimulation."),
+                tr("Associate optical peaks with recorded trigger onsets."),
+                tr("Associate optical peaks with upward crossings of the stimulus threshold."),
             )),
             (self.ui.ImagingAnalysis_transients_signalCombo, (
-                self.tr("Detect events in the simulator’s saved ΔF/F₀ trace."),
-                self.tr("Detect events in the ΔF/F₀ calculated in Processing."),
+                tr("Detect events in the simulator’s saved ΔF/F₀ trace."),
+                tr("Detect events in the ΔF/F₀ calculated in Processing."),
             )),
             (self.ui.ImagingAnalysis_inference_signalCombo, (
-                self.tr("Fit the simulator’s saved ΔF/F₀ trace."),
-                self.tr("Fit the ΔF/F₀ calculated in Processing."),
+                tr("Fit the simulator’s saved ΔF/F₀ trace."),
+                tr("Fit the ΔF/F₀ calculated in Processing."),
             )),
             (self.ui.ImagingAnalysis_inference_modelCombo, (
-                self.tr("Fit an event response with an immediate rise followed by exponential decay."),
-                self.tr("Fit an event response with separate rise and decay time constants."),
+                tr("Fit an event response with an immediate rise followed by exponential decay."),
+                tr("Fit an event response with separate rise and decay time constants."),
             )),
             (self.ui.ImagingAnalysis_compare_sourceCombo, (
-                self.tr("Compare using the baseline saved by the simulator for each acquisition."),
-                self.tr("Estimate each baseline independently using the same percentile."),
-                self.tr("Apply the current Processing settings independently to both recordings."),
-                self.tr("Overlay raw fluorescence in arbitrary units. Subtraction is unavailable."),
+                tr("Compare using the baseline saved by the simulator for each acquisition."),
+                tr("Estimate each baseline independently using the same percentile."),
+                tr("Apply the current Processing settings independently to both recordings."),
+                tr("Overlay raw fluorescence in arbitrary units. Subtraction is unavailable."),
             )),
             (self.ui.ImagingAnalysis_compare_modeCombo, (
-                self.tr("Average stimulus cycles separately, then compare the averages relative to cycle onset."),
-                self.tr("Set time zero to the start of each acquisition."),
-                self.tr("Set time zero to the first detected trigger or stimulus onset in each recording."),
+                tr("Average stimulus cycles separately, then compare the averages relative to cycle onset."),
+                tr("Set time zero to the start of each acquisition."),
+                tr("Set time zero to the first detected trigger or stimulus onset in each recording."),
             )),
             (self.ui.ImagingAnalysis_compare_anchorCombo, (
-                self.tr("Use recorded trigger onsets to define time zero."),
-                self.tr("Use upward stimulus crossings to define time zero."),
+                tr("Use recorded trigger onsets to define time zero."),
+                tr("Use upward stimulus crossings to define time zero."),
             )),
             (self.ui.ImagingAnalysis_compare_differenceDirectionCombo, (
-                self.tr("Subtract the comparison trace from the reference trace."),
-                self.tr("Subtract the reference trace from the comparison trace."),
+                tr("Subtract the comparison trace from the reference trace."),
+                tr("Subtract the reference trace from the comparison trace."),
             )),
         ):
             for index, tip in enumerate(tooltips):
@@ -169,30 +164,42 @@ class ImagingDataAnalysisPage(QObject):
     def retranslate_tab_help(self):
         for tabs, tooltips in (
             (self.ui.ImagingAnalysis_processing_resultsTabs, (
-                self.tr("Inspect the processed and original fluorescence traces."),
-                self.tr("Review frame coverage, noise estimates and processing warnings."),
-                self.tr("Set the baseline, background, drift correction and smoothing recipe."),
+                tr("Inspect the processed and original fluorescence traces."),
+                tr("Review frame coverage, noise estimates and processing warnings."),
+                tr("Set the baseline, background, drift correction and smoothing recipe."),
             )),
             (self.ui.ImagingAnalysis_transients_resultsTabs, (
-                self.tr("Inspect the optical signal and detected fluorescence peaks."),
-                self.tr("Review individual optical events and their measured timing and amplitude."),
-                self.tr("Set how fluorescence peaks are detected and associated with stimulation."),
+                tr("Inspect the optical signal and detected fluorescence peaks."),
+                tr("Review individual optical events and their measured timing and amplitude."),
+                tr("Set how fluorescence peaks are detected and associated with stimulation."),
             )),
             (self.ui.ImagingAnalysis_inference_resultsTabs, (
-                self.tr("Inspect the optical fit and estimated event activity."),
-                self.tr("Review times and amplitudes of candidate events inferred from the optical signal."),
-                self.tr("Set the fluorescence response model and the fitting controls."),
+                tr("Inspect the optical fit and estimated event activity."),
+                tr("Review times and amplitudes of candidate events inferred from the optical signal."),
+                tr("Set the fluorescence response model and the fitting controls."),
             )),
             (self.ui.ImagingAnalysis_compare_resultsTabs, (
-                self.tr("Inspect optical signals and any difference on the selected aligned time axis."),
-                self.tr("Review quantitative differences between the optical responses."),
-                self.tr("Inspect the two acquisition settings and comparison provenance."),
-                self.tr("Choose the optical signal, timing alignment and subtraction order."),
+                tr("Inspect optical signals and any difference on the selected aligned time axis."),
+                tr("Review quantitative differences between the optical responses."),
+                tr("Inspect the two acquisition settings and comparison provenance."),
+                tr("Choose the optical signal, timing alignment and subtraction order."),
             )),
         ):
             for index, tip in enumerate(tooltips):
                 tabs.setTabToolTip(index, tip)
 
+
+    def retranslate(self):
+        self._configure_option_help()
+        refresh_text(self.ui.page_Imaging_DataAnalysis)
+        for plot in self.align_view.plots:
+            plot.setLabel("bottom", tr("Time from loop onset (ms)"))
+        if self.recording is not None:
+            self._update_recording_text()
+            self.draw()
+        for view in (self.processing_view, self.align_view, self.transients_view,
+                     self.inference_view, self.compare_view):
+            view.refresh_theme()
 
     def show_page(self):
         self.ui.mainbody_stackedWidget.setCurrentWidget(self.ui.page_Imaging_DataAnalysis)
@@ -223,30 +230,20 @@ class ImagingDataAnalysisPage(QObject):
 
     def load(self):
         filename, _ = QFileDialog.getOpenFileName(
-            self.window, "Open imaging recording", save_dialog_directory(recordings_directory()),
-            "Imaging recordings (*.csv);;All files (*)",
+            self.window, tr('Open imaging recording'), save_dialog_directory(recordings_directory()),
+            tr('Imaging recordings (*.csv);;All files (*)'),
         )
         if not filename:
             return
         try:
             recording = load_imaging_recording(filename)
         except (OSError, ValueError, ImagingRecordingError) as error:
-            themed_message_box(self.window, "Cannot load imaging recording", str(error)).exec()
+            themed_message_box(self.window, tr('Cannot load imaging recording'), display(error)).exec()
             return
         self.recording = recording
-        self.ui.ImagingAnalysis_recording_fileLabel.setText(recording.source.name)
+        set_text(self.ui.ImagingAnalysis_recording_fileLabel, recording.source.name)
         self.ui.ImagingAnalysis_recording_fileLabel.setToolTip(str(recording.source))
-        parts = [
-            f"{recording.n_frames:,} frames",
-            f"{recording.n_samples:,} model samples",
-            f"{recording.nominal_frame_rate_hz:g} Hz (nominal)",
-            str(recording.metadata.get("indicator_name", "Unknown indicator")),
-            str(recording.metadata.get("source", "Unknown source")),
-        ]
-        if recording.warnings:
-            parts.append(f"{len(recording.warnings)} acquisition notice(s)")
-        self.ui.ImagingAnalysis_recording_summaryLabel.setText(" · ".join(parts))
-        self.ui.ImagingAnalysis_recording_summaryLabel.setToolTip("\n".join(recording.warnings))
+        self._update_recording_text()
         self.ui.ImagingAnalysis_recording_metadataButton.setEnabled(True)
         self.ui.ImagingAnalysis_recording_neuronCombo.setEnabled(True)
         self.ui.ImagingAnalysis_recording_referenceCheck.setEnabled(True)
@@ -264,6 +261,22 @@ class ImagingDataAnalysisPage(QObject):
             self._plots[1].setXRange(recording.frame_time_ms[0],
                                       recording.frame_time_ms[-1] if recording.n_frames > 1
                                       else recording.frame_time_ms[0] + 100, padding=0.015)
+
+
+    def _update_recording_text(self):
+        recording = self.recording
+        source = recording.metadata.get("source", "Unknown source")
+        parts = [
+            tr("{0:,} frames", recording.n_frames),
+            tr("{0:,} model samples", recording.n_samples),
+            tr("{0:g} Hz (nominal)", recording.nominal_frame_rate_hz),
+            recording.metadata.get("indicator_name") or tr("Unknown indicator"),
+            tr(str(source)),
+        ]
+        if recording.warnings:
+            parts.append(tr("{0} acquisition notice(s)", len(recording.warnings)))
+        self.ui.ImagingAnalysis_recording_summaryLabel.setText(" · ".join(parts))
+        set_notices(self.ui.ImagingAnalysis_recording_summaryLabel, recording.warnings)
 
     def _draw_trace(self, plot, x, values, gaps, role, label):
         plot.setTitle(label, color=theme_manager.active_colour("text_primary"), size="9pt")
@@ -284,20 +297,20 @@ class ImagingDataAnalysisPage(QObject):
         self._plots[3].setVisible(ref)
         self._plots[4].setVisible(ref)
         self._draw_trace(self._plots[0], rec.sample_time_ms, rec.stimulus,
-                         rec.sample_gap_before, "imaging_stimulus", "Stimulus (model samples)")
+                         rec.sample_gap_before, "imaging_stimulus", tr('Stimulus (model samples)'))
         self._draw_trace(self._plots[1], rec.frame_time_ms,
                          rec.frame_fluorescence_au[:, neuron], rec.frame_gap_before,
-                         f"imaging_fluo{neuron + 1}", "Measured fluorescence (a.u.)")
+                         f"imaging_fluo{neuron + 1}", tr('Measured fluorescence (a.u.)'))
         self._draw_trace(self._plots[2], rec.frame_time_ms,
                          rec.recorded_dff_percent[:, neuron], rec.frame_gap_before,
-                         f"imaging_fluo{neuron + 1}", "Recorded ΔF/F₀ (%) — simulator normalisation")
+                         f"imaging_fluo{neuron + 1}", tr('Recorded ΔF/F₀ (%) — simulator normalisation'))
         if ref:
             self._draw_trace(self._plots[3], rec.sample_time_ms, rec.calcium_um[:, neuron],
                              rec.sample_gap_before, f"imaging_calcium{neuron + 1}",
-                             "Model reference: intracellular calcium (µM)")
+                             tr('Model reference: intracellular calcium (µM)'))
             self._draw_trace(self._plots[4], rec.sample_time_ms, rec.voltage_mv[:, neuron],
                              rec.sample_gap_before, f"imaging_vm{neuron + 1}",
-                             "Model reference: membrane voltage (mV)")
+                             tr('Model reference: membrane voltage (mV)'))
             indices = np.flatnonzero(rec.reference_events[:, neuron] != 0)
             if indices.size:
                 marker_y = rec.voltage_mv[indices, neuron]
@@ -307,7 +320,7 @@ class ImagingDataAnalysisPage(QObject):
                 )
         last_shown = self._plots[4 if ref else 2]
         for widget in self._plots:
-            widget.setLabel("bottom", "Time (ms)" if widget is last_shown else "")
+            widget.setLabel("bottom", (tr('Time (ms)') if widget is last_shown else ""))
             widget.getAxis("bottom").setStyle(showValues=widget is last_shown)
         theme_manager.style_traces()
 
@@ -320,7 +333,7 @@ class ImagingDataAnalysisPage(QObject):
             return
         self.show_overview()
         path = QFileDialog.getExistingDirectory(
-            self.window, "Export imaging recording graphs",
+            self.window, tr('Export imaging recording graphs'),
             save_dialog_directory(recordings_directory()),
         )
         if not path:
@@ -334,4 +347,4 @@ class ImagingDataAnalysisPage(QObject):
                         str(folder / f"{self.recording.source.stem}_{suffix}.png")
                     )
         except (OSError, RuntimeError, ValueError) as error:
-            themed_message_box(self.window, "Cannot export imaging graphs", str(error)).exec()
+            themed_message_box(self.window, tr('Cannot export imaging graphs'), display(error)).exec()

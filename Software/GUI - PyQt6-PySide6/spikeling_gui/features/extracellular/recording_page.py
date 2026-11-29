@@ -62,6 +62,7 @@ class RecordingPage(QWidget):
         self.host = parent
         self.reader = None
         self.result = None
+        self.status = None
         self.navigation = QButtonGroup(self)
         for button, page in (
             (self.ui.navRecording, self.ui.recording),
@@ -109,9 +110,17 @@ class RecordingPage(QWidget):
             selected = self.ui.stageCombo.currentData()
             self.ui.retranslateUi(self)
             self._stage_choices(selected)
+            if self.reader is not None:
+                self._show_metadata_summary()
+            if self.status is not None:
+                self.ui.statusLabel.setText(self.status())
             self.analysis.retranslate()
             for axis, _ in self.axes:
                 axis.setLabel("bottom", self.tr("Model time"), units="ms")
+
+    def _set_status(self, message, detail=None):
+        self.status = lambda: self.tr(message) + (" · " + detail if detail else "")
+        self.ui.statusLabel.setText(self.status())
 
     def show_page(self):
         self.host.ui.mainbody_stackedWidget.setCurrentWidget(self)
@@ -163,7 +172,7 @@ class RecordingPage(QWidget):
         try:
             complete(future.result())
         except Exception as error:
-            self.ui.statusLabel.setText(self.tr("Recording error") + " · " + str(error))
+            self._set_status("Recording error", str(error))
 
     def _stage_choices(self, selected=None):
         self.ui.stageCombo.clear()
@@ -190,16 +199,24 @@ class RecordingPage(QWidget):
     def open_path(self, name):
         writer = self.host.extracellular_graph.session_recording.writer
         if writer is not None and Path(name).parent.resolve() == writer.partial.resolve():
-            self.ui.statusLabel.setText(self.tr("Stop the capture before opening this session."))
+            self._set_status("Stop the capture before opening this session.")
             return
         self.analysis.set_reader(None)
         self.ui.pageStack.setCurrentWidget(self.ui.recording)
         self.ui.recordingStack.setCurrentWidget(self.ui.recordingOverview)
-        self.ui.statusLabel.setText(self.tr("Validating recording…"))
+        self._set_status("Validating recording…")
         self._background(lambda: load_overview(Path(name)), self._loaded)
 
     def _loaded(self, result):
-        self.reader, metadata = result
+        self.reader, _ = result
+        self._show_metadata_summary()
+        self.ui.indexEdit.setText(str(self.reader.first_index))
+        self.analysis.set_reader(self.reader)
+        self._stage_choices()
+        self._enable()
+        self.preview()
+
+    def _show_metadata_summary(self):
         summary = self.reader.summary
         rate = (self.reader.manifest["nominal_model_rate_hz"] if isinstance(self.reader, SessionReader)
                 else None)
@@ -217,11 +234,6 @@ class RecordingPage(QWidget):
             lines.append(self.tr("Legacy processed recording: broadband reanalysis is unavailable."))
         self.ui.metadata.setPlainText("\n".join(lines))
         self.ui.metadata.setToolTip(self.tr("Acquisition summary. Select the saved signal and sample interval below."))
-        self.ui.indexEdit.setText(str(self.reader.first_index))
-        self.analysis.set_reader(self.reader)
-        self._stage_choices()
-        self._enable()
-        self.preview()
 
     def _interval(self):
         try:
@@ -230,20 +242,25 @@ class RecordingPage(QWidget):
             if not self.reader.first_index <= first < self.reader.end_index or not 1 <= count <= MAX_PREVIEW_ROWS:
                 raise ValueError
         except ValueError:
-            self.ui.statusLabel.setText(self.tr("Use an accepted index in range and 1–40,000 rows."))
+            self._set_status("Use an accepted index in range and 1–40,000 rows.")
             return None
         return first, min(first + count, self.reader.end_index)
 
-    def preview(self):
-        if self.reader is None or self.result is not None:
-            return
-        summary = self.reader.summary
+    def _preview_status(self):
         status = (self.tr("Recovered · incomplete") if self.reader.recovered else
                   self.tr("Validated · complete") if isinstance(self.reader, SessionReader) else
                   self.tr("Validated CSV"))
         if "broadband" not in self.reader.stages:
             status += " · " + self.tr("Broadband unavailable")
-        self.ui.statusLabel.setText(f"{status} · {summary['samples']:,} {self.tr('samples')}")
+        count = self.reader.summary["samples"]
+        return status + " · " + self.tr("%1 samples").replace("%1", f"{count:,}")
+
+    def preview(self):
+        if self.reader is None or self.result is not None:
+            return
+        summary = self.reader.summary
+        self.status = self._preview_status
+        self.ui.statusLabel.setText(self.status())
         if not self.reader.sample_count:
             for _, curve in self.axes:
                 curve.setData([], [])
@@ -287,4 +304,4 @@ class RecordingPage(QWidget):
             if path.suffix.lower() != ".csv":
                 path = path.with_suffix(".csv")
             self._background(lambda: reader.export_csv(path, stage, *interval),
-                             lambda _: self.ui.statusLabel.setText(self.tr("CSV interval exported")))
+                             lambda _: self._set_status("CSV interval exported"))

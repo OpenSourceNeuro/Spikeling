@@ -76,7 +76,7 @@ class SynapseSTPControl(QObject):
         # announcing CONNECTED. Replay Off too, in case the board stayed powered.
         mode = self.selector.currentIndex()
         if not self._send(self._command(mode, self._parameters[mode])):
-            raise RuntimeError(f"Could not restore Synapse {self.synapse} STP mode")
+            raise RuntimeError(self.tr("Could not restore Synapse {0} STP mode").format(self.synapse))
 
     def _apply_selection(self, mode):
         command = self._command(mode, self._parameters[mode])
