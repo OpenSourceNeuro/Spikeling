@@ -1,321 +1,260 @@
-<p align="left">
-  <img width="270" height="170" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo">
+<img align="left" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+
+<h1 align="center">Spikeling Software</h1>
+<p align="center"><strong>Experiment, simulate, record and analyse neuronal activity</strong></p>
+<p align="center">The shared desktop application and software development resources for Spikeling.</p>
+<br clear="all">
+
+<p align="center">
+  <a href="https://github.com/OpenSourceNeuro/Spikeling/releases/latest"><img src="https://img.shields.io/github/v/release/OpenSourceNeuro/Spikeling?label=Desktop%20GUI" alt="Latest stable GUI release"></a>
+  <a href="GUI%20-%20PyQt6-PySide6/requirements.txt"><img src="https://img.shields.io/badge/GUI-PySide6-073642" alt="PySide6 desktop application"></a>
+  <a href="GUI%20-%20PyQt6-PySide6/requirements-build.txt"><img src="https://img.shields.io/badge/build-Python%203.12-268BD2" alt="Python 3.12 reference build environment"></a>
+  <a href="../LICENSES/GPL-3.0-or-later.txt"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-586E75" alt="Software licence GPL-3.0-or-later"></a>
 </p>
 
-<div align="center">
-
-# **Software applications, GUI, and development setup**
-
-<p>
-  <a href="../LICENSE.txt">
-    <img alt="Software license" src="https://img.shields.io/github/license/OpenSourceNeuro/Spikeling">
-  </a>
-  <a href="https://github.com/OpenSourceNeuro/Spikeling/releases">
-    <img alt="Releases" src="https://img.shields.io/badge/releases-prebuilt_GUI-blue">
-  </a>
-  <a href="../Software/GUI%20-%20PyQt6-PySide6">
-    <img alt="Desktop GUI" src="https://img.shields.io/badge/desktop-PySide6%20GUI-green">
-  </a>
-  <a href="../Software/App%20-%20AndroidStudioProjects">
-    <img alt="Android app" src="https://img.shields.io/badge/mobile-Android%20Studio-orange">
-  </a>
+<p align="center">
+  <a href="../">Home</a> · <strong>Software</strong> · <a href="../Hardware/">Hardware</a> · <a href="../Firmware/">Firmware</a> · <a href="../Documentation/">Documentation</a>
 </p>
 
-</div>
+The **Spikeling Desktop GUI** is a cross-platform experimental environment for neuroscience teaching and outreach. It connects physical model neurons to live acquisition and analysis, provides hardware-free emulation, and introduces simulated calcium imaging and extracellular recordings. A separate Android source project is also available in this directory.
 
-This folder contains the **software side of Spikeling**. At present, it is split into two main application tracks:
+> [!NOTE]
+> This page describes the development source in this checkout. A published GUI release may not contain every feature shown here. The application models neuronal activity and measurement processes; it is not a clinical instrument or a biological electrophysiology acquisition system.
 
-- a **cross-platform desktop GUI** built with **PyQt6 / PySide6**
-- an **Android Studio mobile application project**
+## Start here
 
-The desktop GUI is the main user-facing application used to communicate with Spikeling hardware, visualise data streams, configure experiments, and export recordings. The Android project is provided separately for mobile-oriented development.
+| Objective | Resource |
+| --- | --- |
+| Install the desktop application | [Latest stable GUI release](https://github.com/OpenSourceNeuro/Spikeling/releases/latest) · [Installation guide](../Documentation/docs/quickstart/install-gui.md) |
+| Connect a physical Spikeling | [Hardware setup](../Documentation/docs/quickstart/hardware-setup.md) · [First experiment](../Documentation/docs/quickstart/first-experiment.md) |
+| Experiment without hardware | [Neuron Emulator](#neuron-emulator) |
+| Analyse recorded data | [Data analysis](#data-analysis) |
+| Prepare a teaching practical | [Teaching Hub](../Documentation/docs/teaching-hub/index.md) |
+| Develop the desktop GUI | [Running from source](#running-from-source) · [Desktop architecture](#desktop-architecture) |
+| Explore the Android project | [Android application](#android-application) |
 
-**Quick links**
-- [Main repository](../)
-- [Firmware folder](../Firmware)
-- [Hardware folder](../Hardware)
-- [Documentation folder](../Documentation)
-- [Desktop GUI source](./GUI%20-%20PyQt6-PySide6)
-- [Android Studio project](./App%20-%20AndroidStudioProjects)
-- [Project documentation](https://opensourceneuro.github.io/Spikeling/)
-- [Releases](https://github.com/OpenSourceNeuro/Spikeling/releases)
+## Install and launch
 
-<p align="right">
-  developed by M.J.Y. Zimmermann<br>
-  maintained by P. Rignanese & A. Koumoundourou<br>
-  based on an original idea by T. Baden
-</p>
+Download the archive for your operating system from [GitHub Releases](https://github.com/OpenSourceNeuro/Spikeling/releases/latest). Windows, macOS and Linux builds are produced by the [release workflow](../.github/workflows/build.yml); check the selected release for the actual assets and platform requirements.
 
----
+1. Extract the complete archive into a writable directory. Keep the executable and accompanying `Data/` directory together.
+2. Launch the Spikeling executable. On macOS or Linux, if the extracted executable lacks permission to run, use `chmod +x Spikeling` in its directory, then `./Spikeling`.
+3. For a hardware experiment, connect your board with a data-capable USB cable, open Neuron Interface, select the serial port and click **Connect**. For a software-only experiment, open Neuron Emulator and start its simulation instead.
+4. Select a neuron preset, apply a controlled input and observe the membrane-voltage and stimulus traces. Choose a recording folder and filename before recording; stop the recording before closing or moving the files.
 
-## **1. What this folder contains**
+If a board is not detected, check the cable, serial-port permissions and generation-specific driver requirements. Close other applications using the same serial port. Do not flash firmware simply to launch the emulator. See the [quickstart troubleshooting guide](../Documentation/docs/quickstart/troubleshooting.md).
 
-The `Software` folder groups the applications used to interact with Spikeling hardware and its teaching workflows.
+## Desktop application
 
-### **Current subfolders**
-- [`GUI - PyQt6-PySide6`](./GUI%20-%20PyQt6-PySide6)  
-  Main desktop application for Windows, macOS, and Linux
-- [`App - AndroidStudioProjects`](./App%20-%20AndroidStudioProjects)  
-  Android Studio project for mobile development
+### Neuron Interface
 
----
+The Neuron Interface connects to a physical Spikeling and provides real-time signal visualisation, experiment control and recording. Learners can examine firing patterns, excitability, adaptation, synaptic integration and responses to current injection or light stimulation. Compatible firmware also supports current-clamp and voltage-clamp modelling, short-term plasticity and probabilistic-release or pharmacology-related experiments.
 
-## **2. Software overview**
+<p align="center"><img src="../Documentation/Images/README/neuron-interface.png" alt="Spikeling Desktop GUI Neuron Interface" width="900"></p>
+<p align="center"><sub>Neuron Interface — live signals and experimental controls.</sub></p>
 
-### **Desktop GUI**
-The desktop GUI is the central application for most Spikeling users. It is designed for:
+<p align="center"><img src="../Documentation/Images/README/voltage-clamp.png" alt="Spikeling simulated voltage-clamp interface" width="900"></p>
+<p align="center"><sub>Voltage-clamp modelling — command and response on compatible firmware.</sub></p>
 
-- real-time signal visualisation
-- experiment control
-- serial communication with the device
-- stimulus generation
-- data recording and export
-- teaching workflows spanning electrophysiology, imaging, and analysis
+Advanced model functionality and its validation status depend on the firmware and GUI revision. A simulated clamp current must not be interpreted as a measurement from a living cell.
 
-### **Android app**
-The Android project is a separate software track intended for mobile development and Android-based use cases. It is stored as a standard Android Studio / Gradle project.
+### Neuron Emulator
 
-> For most users, the desktop GUI is the primary entry point. The Android project is best treated as a developer-oriented companion project unless your workflow specifically targets Android devices.
+The emulator provides an interactive model neuron without a physical board. Use it for demonstrations, remote learning, protocol design and development. It supports model parameter exploration, stimulus application and recording. It does not reproduce all electrical properties of a physical Spikeling, including converter behaviour, physical inter-unit coupling or USB acquisition timing.
 
----
+### Imaging Simulation
 
-## **3. Desktop GUI structure**
+The imaging environment maps model activity to simulated calcium dynamics and indicator-dependent fluorescence. Students can investigate indicator properties, temporal sampling, noise, saturation and bleaching, and compare indirect optical readouts with the model activity that produced them.
 
-The desktop application currently lives in:
+<p align="center"><img src="../Documentation/Images/README/imaging-simulation.png" alt="Calcium and fluorescence simulation in the Spikeling GUI" width="900"></p>
+<p align="center"><sub>Imaging Simulation — simulated membrane, calcium and fluorescence signals.</sub></p>
 
-- [`./GUI - PyQt6-PySide6`](./GUI%20-%20PyQt6-PySide6)
+### Extracellular recording simulation
 
-Its structure shows a modular design with separate pages and graph logic for different parts of the Spikeling ecosystem.
+The extracellular environment introduces multichannel simulated signals, electrode geometry, referencing, filtering and spike detection. The development application supports recording sessions and offline analysis, allowing learners to compare detection settings and waveform measurements while retaining acquisition context. Spatial or biological-reference models must be interpreted within their documented validation scope.
 
-### **Main entry points and core files**
-- `Main.py`
-- `serial_manager.py`
-- `Spikeling_UI.py`
-- `Spikeling_UI.ui`
-- `resources.qrc`
-- `resources_rc.py`
+<p align="center"><img src="../Documentation/Images/README/extracellular-scope.png" alt="Simulated multichannel extracellular recording in Spikeling" width="900"></p>
+<p align="center"><sub>Extracellular Scope — simulated electrode signals, not biological recordings.</sub></p>
 
-### **Graph / acquisition modules**
-- `Graph_Spikeling.py`
-- `Graph_Imaging.py`
-- `Graph_ExtraCellular.py`
-- `Graph_Emulator.py`
+### Data analysis
 
-### **GUI page modules**
-- `Page_About.py`
-- `Page_Settings.py`
-- `Page_GitHub.py`
+The three analysis environments connect experimental design to quantitative interpretation. Availability of individual operations depends on the selected release and recording format.
 
-### **Neuron / experiment pages**
-- `Page_Spikeling_NeuronInterface.py`
-- `Page_Spikeling_NeuronEmulator.py`
-- `Page_Spikeling_DataAnalysis.py`
-- `Page_StimulusGenerator.py`
-- `Page_NeuronGenerator.py`
-- `Page_NeuronParameters.py`
+| Environment | Development capabilities |
+| --- | --- |
+| Electrophysiology | Recording inspection, spike timing and rasters, alignment and averaging, step summaries, stimulus-triggered comparisons, train analysis and spike-triggered averaging |
+| Imaging | Signal processing, transient measurements, alignment and averaging, comparisons and inference of activity from fluorescence |
+| Extracellular | Session inspection, offline referencing and filtering, event detection, waveform measurements and comparison of detection or processing choices |
 
-### **Imaging pages**
-- `Page_Imaging_ImagingSimulation.py`
-- `Page_Imaging_DataAnalysis.py`
-- `Page_Imaging_Tutorial.py`
+A common learning objective is to compare results under controlled conditions, document processing parameters, retain source data and consider limitations rather than accepting an automated measurement uncritically.
 
-### **Extracellular pages**
-- `Page_ExtraCellular_Scope.py`
+### Experimental design tools and tutorials
 
-### **Supporting parameter modules**
-- `Parameters_Izhikevich.py`
-- `Parameters_GECI.py`
-- `Parameters_Settings.py`
-- `Parameters_Sliders.py`
-- `Parameters_ToggleButtons.py`
-- `Parameters_NavigationButtons.py`
+| Tool | Purpose |
+| --- | --- |
+| Neuron Generator | Explore Izhikevich parameters and create reusable neuron presets. |
+| Stimulus Generator | Design and preview current or light stimulation protocols, including steps, periodic waveforms and noise-like inputs. |
+| Tutorials | Guided, thematic activities for neuron interaction, emulation, data analysis and imaging; use the catalogue associated with the relevant modality. |
+| Settings | Configure appearance and available language catalogues; use Apply to commit preferences. |
+| About / GitHub | Project information, source links and release information. |
 
-### **Bundled resources / user content folders**
-- `Neurons`
-- `Stimuli`
-- `Recordings`
-- `resources`
+## Hardware and firmware compatibility
 
-This structure makes it clear that the GUI is not just a serial monitor: it is a full teaching and experiment environment covering live neuron interaction, stimulus design, imaging simulation, extracellular/tetrode simulation, and data analysis.
+The desktop application is a shared software project across hardware generations. This does not imply feature parity or universal protocol compatibility across all board and firmware revisions.
 
----
+| Board generation | Firmware target | Connection |
+| --- | --- | --- |
+| Spikeling V2 (v2.5) | [Spikeling_V2.5](../Firmware/Spikeling_V2.5/) | USB-to-UART (CP210x) |
+| Spikeling V3 (v3.2) | [Spikeling_V3](../Firmware/Spikeling_V3/) | ESP32-S3 native USB |
+| Spikeling V4 | Not yet documented | Future shared GUI support intended |
+| No physical board | None | Neuron Emulator |
 
-## **4. Android project structure**
+Check [Hardware](../Hardware/) and [Firmware](../Firmware/) before flashing or testing generation-specific features. Record the hardware revision, firmware source or release, GUI version, relevant acquisition settings and recording schema when sharing results. See [GUI version declaration](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py) for the version of the checked-out source; use [Releases](https://github.com/OpenSourceNeuro/Spikeling/releases) to identify published binaries.
 
-The Android application currently lives in:
+## Running from source
 
-- [`./App - AndroidStudioProjects`](./App%20-%20AndroidStudioProjects)
+The desktop application uses **PySide6** (Qt for Python), despite the historical directory name `GUI - PyQt6-PySide6`. Python 3.12 is the reference environment used by the release workflow. Install Python before following these commands. Run them from the repository root.
 
-This folder contains a standard Android Studio / Gradle project layout, including:
+### Windows (PowerShell)
 
-- `app/`
-- `gradle/`
-- `build.gradle.kts`
-- `settings.gradle.kts`
-- `gradle.properties`
-- `gradlew`
-- `gradlew.bat`
-
-This means Android development is organised as a separate native application project rather than being embedded inside the Python GUI codebase.
-
----
-
-## **5. Desktop GUI dependencies**
-
-The current pinned Python dependencies listed in `GUI - PyQt6-PySide6/requirements.txt` are:
-
-```text
-PySide6==6.9.2
-numpy==2.3.2
-pandas==2.3.2
-pyinstaller==6.15
-pyqtgraph==0.13.7
-scipy==1.16.1
+```powershell
+cd "Software/GUI - PyQt6-PySide6"
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe Main.py
 ```
 
-These dependencies reflect the current desktop software stack:
-
-- **PySide6** for the Qt-based GUI
-- **pyqtgraph** for fast scientific plotting
-- **numpy / scipy** for numerical processing
-- **pandas** for tabular data handling and export workflows
-- **pyinstaller** for packaging distributable desktop applications
-
----
-
-## **6. Platform packaging**
-
-The desktop GUI folder includes dedicated PyInstaller spec files for the main desktop operating systems:
-
-- `Spikeling-win.spec`
-- `Spikeling-mac.spec`
-- `Spikeling-linux.spec`
-
-This means the repository is already organised for cross-platform packaged builds, not only source-based execution.
-
-If you are building from source, these spec files are useful references for:
-- included resources
-- packaging behaviour
-- OS-specific build workflows
-
----
-
-## **7. Releases and pre-built software**
-
-Pre-built software packages are distributed through the project’s GitHub releases page:
-
-- [Spikeling releases](https://github.com/OpenSourceNeuro/Spikeling/releases)
-
-This is the recommended entry point for users who want to install the GUI without setting up a local Python environment.
-
-If you are a contributor or developer, the source folders in this directory provide the editable codebase used to create those packaged releases.
-
----
-
-## **8. What the desktop software is used for**
-
-The desktop GUI extends Spikeling beyond simple live monitoring. Based on the current repository structure and project documentation, the software supports workflows such as:
-
-- live membrane voltage and spike visualisation
-- serial communication with Spikeling hardware
-- data recording and export
-- built-in data analysis pages
-- neuron parameter editing
-- custom stimulus generation
-- neuron emulation
-- fluorescence imaging simulation
-- extracellular / tetrode-style simulation
-- tutorial and teaching pages
-
-This architecture is particularly important for teaching, because it lets students move from **stimulation** to **recording** to **analysis** in one interface.
-
----
-
-## **9. Recommended usage paths**
-
-### **For end users**
-Use a pre-built release when available:
-1. download the latest GUI release
-2. install / unpack it on your platform
-3. connect your Spikeling device
-4. launch the GUI and select the correct serial port
-
-### **For developers**
-Work from the `GUI - PyQt6-PySide6` source folder:
-1. create a Python virtual environment
-2. install the dependencies from `requirements.txt`
-3. run the GUI locally
-4. use the PyInstaller spec files when preparing distributable builds
-
-### **For Android developers**
-Open `App - AndroidStudioProjects` directly in Android Studio and work through the Gradle-based project.
-
----
-
-## **10. Example desktop development setup**
-
-A typical local setup for the desktop GUI is:
+### macOS and Linux (shell)
 
 ```bash
 cd "Software/GUI - PyQt6-PySide6"
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python Main.py
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python Main.py
 ```
 
-On Windows, activation is typically:
+The explicit virtual-environment interpreter avoids activation and PowerShell execution-policy issues. Native Qt platform libraries or serial-port permissions may need to be configured on Linux. Do not run the GUI as root to bypass port permissions.
+
+Runtime dependencies are maintained in [requirements.txt](GUI%20-%20PyQt6-PySide6/requirements.txt): PySide6 for the interface, PyQtGraph for plotting, NumPy and SciPy for numerical processing, pandas for tabular data and PySerial for board communication. [requirements-build.txt](GUI%20-%20PyQt6-PySide6/requirements-build.txt) adds PyInstaller for packaging. Use the version pins in those files instead of independently installing the latest packages.
+
+## Desktop architecture
+
+The desktop code is organised into a Python package with feature-specific controllers and shared services. The [desktop source directory](GUI%20-%20PyQt6-PySide6/) contains:
+
+```text
+GUI - PyQt6-PySide6/
+├── Main.py                     # application entry point
+├── spikeling_gui/
+│   ├── main_window.py          # window and feature integration
+│   ├── navigation.py           # application navigation
+│   ├── appearance/             # themes, styling and dialogs
+│   ├── features/               # experimental pages and analysis
+│   ├── hardware/               # serial, discovery and protocol
+│   ├── plotting/                # shared plotting utilities
+│   ├── ui/
+│   │   ├── forms/               # editable Qt Designer forms
+│   │   └── generated/           # generated Python UI and resources
+│   ├── widgets/                 # shared UI components
+│   ├── updates/                 # update management
+│   ├── paths.py                 # asset and writable-data paths
+│   ├── preferences.py           # application preferences
+│   └── version.py               # application version
+├── Data/                       # portable teaching and recording data
+├── resources/                  # graphical and application assets
+├── resources.qrc               # Qt resource manifest
+├── translations/               # Qt translation source and catalogues
+├── tools/                      # development utilities
+├── tests/                      # automated regression tests
+├── requirements.txt
+├── requirements-build.txt
+└── Spikeling-*.spec             # platform-specific packaging
+```
+
+### Feature modules
+
+| Package under `spikeling_gui/features/` | Responsibility |
+| --- | --- |
+| [neuron_interface](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/neuron_interface/) | Physical-board interaction and acquisition |
+| [emulator](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/emulator/) | Hardware-free model experiments |
+| [electrophysiology_data_analysis](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/electrophysiology_data_analysis/) | Neuronal recording analysis |
+| [imaging](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/imaging/) · [imaging_data_analysis](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/imaging_data_analysis/) | Calcium and fluorescence simulation and analysis |
+| [extracellular](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/extracellular/) | Simulated scope, geometry, acquisition, recording and offline processing |
+| [neuron_generator](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/neuron_generator/) · [stimulus_generator](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/stimulus_generator/) | Preset and protocol design |
+| [tutorials](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/tutorials/) · [settings](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/settings/) · [about](GUI%20-%20PyQt6-PySide6/spikeling_gui/features/about/) | Guided learning, preferences and project information |
+
+The [hardware package](GUI%20-%20PyQt6-PySide6/spikeling_gui/hardware/) separates board discovery, connection supervision, serial communication and protocol handling from the feature pages. Firmware and GUI protocol changes should be reviewed together. Keep model time, wall-clock time, acquisition timestamps and display refresh rates distinct.
+
+### GUI development
+
+Edit layout sources in [`ui/forms/`](GUI%20-%20PyQt6-PySide6/spikeling_gui/ui/forms/) with Qt Designer. The corresponding Python classes are in [`ui/generated/`](GUI%20-%20PyQt6-PySide6/spikeling_gui/ui/generated/). Regenerate the affected forms with `pyside6-uic` from the same PySide6 environment, preserving package-relative resource imports. Regenerate `resources_rc.py` with `pyside6-rcc` when the Qt resource manifest changes. Review generated diffs before committing; avoid maintaining independent changes to generated layout code that will disappear on regeneration.
+
+Keep event handling and scientific processing in the relevant feature or shared service rather than in generated forms. Use the existing appearance, widget and localisation utilities for new controls, dialogs and labels. Check the layout in both themes and at realistic window sizes.
+
+## Data and resources
+
+The portable `Data/` directory sits beside `Main.py` when running from source or beside the executable when running a packaged application. It is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
+
+| Directory or format | Use |
+| --- | --- |
+| `Data/Neurons/` | Reusable neuron parameter sets |
+| `Data/Recordings/` | Default recording location; choose a writable destination for experiments |
+| `Data/Tutorials/` | Teaching example datasets |
+| `resources/` and `resources.qrc` | Application assets and Qt resources |
+| CSV recordings | Portable time-series data for external analysis |
+| `.spikeling` sessions | Development extracellular recording format with acquisition and event context; retain the complete session |
+
+Do not modify raw recordings during analysis. Save processing outputs separately; preserve associated metadata and event data. Check the recording schema, units and timestamps before comparing sessions or loading data into external tools. See [Recording and export](../Documentation/docs/user-guide/recording-and-export.md).
+
+## Localisation
+
+English is the base language. French, Greek, Italian and Spanish Qt catalogues are present in [`translations/`](GUI%20-%20PyQt6-PySide6/translations/). The development tree also contains Tengwar catalogue and font tooling; Tengwar is a script representation, not an additional natural-language translation. The presence of a catalogue or flag icon does not establish complete translation coverage or availability in every release. The Settings page and application preference code determine which options can actually be selected.
+
+Maintain editable `.ts` files and their compiled `.qm` counterparts. Preserve scientific notation, variables, placeholders, units, shortcuts and links. Use `pyside6-lrelease` to compile a changed Qt catalogue and test switching languages, layout sizing and persistence. For Tengwar-specific development, consult [`tools/tengwar_catalogue.py`](GUI%20-%20PyQt6-PySide6/tools/tengwar_catalogue.py) and the corresponding catalogue tests; do not overwrite transcribed text with ordinary automated translation.
+
+## Testing and validation
+
+The [tests directory](GUI%20-%20PyQt6-PySide6/tests/) contains regression coverage for neuron presets, localisation, tutorials, imaging analysis, extracellular acquisition, geometry, session recording and offline processing.
+
+From the desktop source directory, with the runtime environment active (or use its interpreter explicitly):
 
 ```bash
-.venv\Scripts\activate
+python -m pip install pytest
+python -m pytest tests
 ```
 
-> Exact launch steps may vary depending on your Python installation and platform.
+For GUI tests on a headless Linux environment, try `QT_QPA_PLATFORM=offscreen python -m pytest tests`; tests requiring an actual display or hardware may need a different environment. Use a disposable test environment and preserve experimental recordings. Where a feature test fails, inspect the affected test and its fixtures rather than treating a partial test run as complete acceptance.
 
----
+Before publishing changes, manually verify the affected workflows: application launch, connect/disconnect, recording finalisation, numerical or protocol behaviour, theme and language switching, and representative packaged builds. Hardware-specific acceptance must use the correct physical board and firmware; software tests alone do not establish scientific validation.
 
-## **11. Suggested contribution areas**
+## Packaging and releases
 
-Software contributions are welcome in areas such as:
+Install the build requirements into the same Python environment, then select the spec file for the operating system on which you are building:
 
-- GUI usability and layout
-- serial communication robustness
-- plotting performance and analysis tools
-- packaging and release automation
-- Android app development
-- documentation and onboarding
-- teaching-specific features and exercise support
+```bash
+python -m pip install -r requirements-build.txt
+python -m PyInstaller --clean Spikeling-win.spec   # Windows
+python -m PyInstaller --clean Spikeling-mac.spec   # macOS
+python -m PyInstaller --clean Spikeling-linux.spec # Linux
+```
 
-When opening an issue or pull request, it helps to include:
-- operating system
-- GUI version or commit hash
-- firmware version and board revision
-- steps to reproduce
-- screenshots, logs, or exported data when relevant
+Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. A binary build is not a complete release until the portable teaching data have been staged and the extracted archive tested. The workflow uses [`stage_release_data.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/stage_release_data.py) for this; confirm its required data files exist in the checkout before packaging.
 
----
+The workflow builds Windows, macOS and Linux archives and publishes releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
 
-## **12. Relationship to the rest of the project**
+## Android application
 
-The `Software` folder works together with the rest of the repository:
+[`App - AndroidStudioProjects/`](App%20-%20AndroidStudioProjects/) contains a separate Android Studio / Gradle source project. Open that directory in Android Studio for mobile development. It is not required for desktop installation or board experiments. Its current distribution, device compatibility and feature parity with the desktop GUI are not established by this README.
 
-- **Hardware** defines the physical Spikeling device
-- **Firmware** runs on the ESP32 / ESP32-S3 hardware
-- **Software** provides the user interface, control layer, plotting, and export
-- **Documentation** explains setup, usage, and teaching workflows
+## Contributing
 
-Together, these layers make Spikeling a complete open-source neuroscience teaching platform rather than a standalone board or a standalone app.
+Contributions are welcome in experimental workflows, numerical analysis, usability, serial communication, accessibility, localisation, tutorials and packaging. Open an [issue](https://github.com/OpenSourceNeuro/Spikeling/issues) or a focused [pull request](https://github.com/OpenSourceNeuro/Spikeling/pulls).
 
----
+Include the GUI version or commit, operating system, hardware and firmware revision if relevant, a reproducible procedure, expected and observed behaviour, and relevant logs or screenshots. For scientific or acquisition changes, document parameters, units, assumptions, fixtures and the scope of validation. For interface changes, review layout and tooltips, both themes and translations, and keep editable and generated UI files consistent.
 
-## **13. License**
+Further resources: [Teaching Hub](../Documentation/docs/teaching-hub/index.md) · [Full documentation](https://opensourceneuro.github.io/Spikeling/) · [Scientific provenance and acknowledgements](../#scientific-provenance-and-citation).
 
-Software in this repository is released under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**.
+## Licence
 
-See:
-- [`../LICENSE.txt`](../LICENSE.txt)
-- [Repository license information](https://github.com/OpenSourceNeuro/Spikeling)
-
-Hardware files are licensed separately under **CERN-OHL-S-2.0**.
-
----
+Project software is distributed under [GNU General Public License v3.0 or later (GPL-3.0-or-later)](../LICENSES/GPL-3.0-or-later.txt), subject to file-level and third-party notices. Hardware is licensed separately under CERN-OHL-S-2.0. See the [main README](../) for attribution and citation guidance.
