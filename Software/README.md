@@ -104,6 +104,11 @@ A common learning objective is to compare results under controlled conditions, d
 <p align="center"><img src="../Documentation/Images/README/imaging-analysis.png" alt="Imaging Data Analysis page" width="900"></p>
 <p align="center"><sub>Imaging Data Analysis — investigate simulated fluorescence recordings.</sub></p>
 
+#### Extracellular data analysis
+
+<p align="center"><img src="../Documentation/Images/README/extracellular-analysis.png" alt="Extracellular Data Analysis page" width="900"></p>
+<p align="center"><sub>Extracellular Data Analysis — inspect recorded sessions, process multichannel signals and analyse detected events.</sub></p>
+
 ### Experimental design tools and tutorials
 
 | Tool | Purpose |
