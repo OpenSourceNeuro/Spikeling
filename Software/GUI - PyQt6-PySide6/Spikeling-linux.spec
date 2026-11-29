@@ -1,6 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os, sys
-import runpy
 from PySide6 import QtCore
 from PyInstaller.building.datastruct import Tree
 
@@ -125,9 +124,3 @@ exe = EXE(
     noupx=True,
     console=False,
 )
-
-# Stage editable data beside the executable after building it.
-stage_release_data = runpy.run_path(
-    os.path.join(spec_dir, "spikeling_gui", "stage_release_data.py")
-)["stage_release_data"]
-stage_release_data(os.path.join(spec_dir, "Data"), DISTPATH)
