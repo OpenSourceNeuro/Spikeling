@@ -1,289 +1,298 @@
-<p align="left">
-  <img width="270" height="170" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo">
+<img align="left" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+
+<h1 align="center">Spikeling Firmware</h1>
+<p align="center"><strong>Embedded neuronal simulation and hardware control</strong></p>
+<p align="center">Compile, flash, configure and extend the Spikeling firmware.</p>
+<br clear="all">
+
+<p align="center">
+  <a href="../LICENSES/GPL-3.0-or-later.txt"><img src="https://img.shields.io/badge/firmware-GPL--3.0--or--later-586E75" alt="Firmware licence GPL-3.0-or-later"></a>
+  <a href="https://www.arduino.cc/en/software"><img src="https://img.shields.io/badge/framework-Arduino-268BD2" alt="Arduino framework"></a>
+  <a href="https://github.com/espressif/arduino-esp32"><img src="https://img.shields.io/badge/platform-ESP32-073642" alt="Espressif ESP32 platform"></a>
+  <img src="https://img.shields.io/badge/language-C%2B%2B-B58900" alt="C++ firmware">
 </p>
 
-<div align="center">
-
-# **Upload firmware and install drivers**
-
-<p>
-  <a href="../LICENSES/GPL-3.0-or-later.txt">
-    <img alt="License" src="https://img.shields.io/github/license/OpenSourceNeuro/Spikeling">
-  </a>
-  <a href="./Spikeling_V2.5">
-    <img alt="Spikeling v2.5" src="https://img.shields.io/badge/version_2-v2.5-blue">
-  </a>
-  <a href="./Spikeling_V3">
-    <img alt="Spikeling v3" src="https://img.shields.io/badge/version_3-v3.1-blue">
-  </a>
-  <a href="https://opensourceneuro.github.io/Spikeling/firmware/">
-    <img alt="Docs" src="https://img.shields.io/badge/docs-wiki-green">
-  </a>
+<p align="center">
+  <a href="../">Home</a> · <a href="../Software/">Software</a> · <a href="../Hardware/">Hardware</a> · <strong>Firmware</strong> · <a href="../Documentation/">Documentation</a>
 </p>
 
-</div>
+The Spikeling firmware implements a computational model neuron on an ESP32 microcontroller. It integrates neuronal dynamics, processes physical controls and electrical or optical inputs, drives the analogue and digital outputs, and exchanges experimental data and commands with the [Spikeling Desktop GUI](../Software/).
 
-Spikeling firmware is written in Arduino-style C++ and runs on ESP32-based hardware. This page explains how to install the Arduino IDE, add ESP32 board support, install the required libraries, select the correct board target, and upload firmware to either **Spikeling v2.x** or **Spikeling v3.x**.
+> [!IMPORTANT]
+> Choose the firmware that matches the actual PCB revision. The shared desktop GUI does not imply identical firmware, electrical mappings or experimental capabilities across board generations. This page describes the source in this checkout, not a guarantee that every feature is included in a published release.
 
-**Quick links**
-- [Spikeling v2.5 source](./Spikeling_V2.5)
-- [Spikeling v3 source](./Spikeling_V3)
-- [Bundled libraries](./Librairies)
-- [Firmware documentation](https://opensourceneuro.github.io/Spikeling/firmware/)
-- [Quickstart: Flash firmware](https://opensourceneuro.github.io/Spikeling/quickstart/flash-firmware/)
+## Start here
 
-<p align="right">
-  developed by M.J.Y. Zimmermann<br>
-  maintained by P. Rignanese & A. Koumoundourou<br>
-  based on an original idea by T. Baden
-</p>
+| Objective | Resource |
+| --- | --- |
+| Identify your hardware | [Firmware targets](#firmware-targets) · [Hardware](../Hardware/) |
+| Flash a board | [Quickstart](#quickstart) · [Board configuration](#board-configuration) |
+| Reproduce a build | [Development environment](#development-environment) · [Dependencies](#dependencies) |
+| Understand or extend the model | [V3 firmware architecture](#v3-firmware-architecture) · [Timing and integration](#timing-and-integration) |
+| Develop a host interface | [Serial communication](#serial-communication) |
+| Check a new firmware build | [Validation](#validation) · [Troubleshooting](#troubleshooting) |
 
----
+## Firmware targets
 
-## **1. Choose your hardware version**
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center" width="33%">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
+      <th align="center" width="33%">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
+      <th align="center" width="33%">Spikeling V4<br><sub>Future generation</sub></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" width="33%"><a href="../Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
+      <td align="center" width="33%"><a href="../Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
+      <td align="center" width="33%"><img src="https://img.shields.io/badge/Hardware-Pending-777777" alt="V4 hardware pending"> <img src="https://img.shields.io/badge/Firmware-Pending-777777" alt="V4 firmware pending"></td>
+    </tr>
+  </tbody>
+</table>
 
-### **Spikeling v2.x**
-- Based on an **ESP32 WROOM-32**
-- Connected through a **USB-to-UART bridge**
-- Usually requires the **CP210x driver**
-- Firmware folder: [`./Spikeling_V2.5`](./Spikeling_V2.5)
+| | V2 — PCB v2.5 | V3 — PCB v3.2 |
+| --- | --- | --- |
+| Microcontroller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1 |
+| Sketch | [Spikeling_V2.5.ino](Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) |
+| Arduino board | ESP32 Dev Module | ESP32S3 Dev Module |
+| USB transport | USB-to-UART bridge (CP210x) | Native USB Serial/JTAG (hardware CDC) |
+| Analogue acquisition | External MCP3208 ADCs | External MCP3208 ADCs |
+| Analogue output | ESP32 DAC | External MCP4922 DAC |
+| Neuron and clamp model | Legacy Izhikevich implementation, including PI voltage clamp | Izhikevich current clamp and extended voltage-clamp and pharmacology implementations |
 
-### **Spikeling v3.x**
-- Based on an **ESP32-S3 WROOM-1**
-- Uses **native USB**
-- Usually does **not** require a separate USB-to-UART driver
-- Firmware folder: [`./Spikeling_V3`](./Spikeling_V3)
+V4 is reserved for future hardware; no V4 firmware target is present here. The V2.5 sketch is maintained separately from V3. Do not flash a V3 sketch onto V2 hardware, or assume that earlier archived boards share the same pinout. For older revisions, consult [Documentation/Archives](../Documentation/Archives/).
 
-> The Arduino IDE setup is largely shared across both generations. The main differences are the board target, USB behaviour, and the additional DAC library required for v3.x.
+## Quickstart
 
----
+1. Identify the PCB revision and select the corresponding sketch above.
+2. Install Arduino IDE and the Espressif ESP32 board package.
+3. Install the matching bundled libraries (see [Dependencies](#dependencies)).
+4. Open the `.ino` file with all accompanying headers in its original sketch directory.
+5. Select the correct board target, USB options and serial port (see [Board configuration](#board-configuration)).
+6. Disconnect the Spikeling GUI and close any serial monitors. Click **Verify**, then **Upload**.
+7. After upload, reconnect the board if necessary, launch the desktop GUI, select its serial port and explicitly connect. Verify live membrane-voltage traces and the response to a known input.
 
-## **2. Install Arduino IDE**
+For the teaching-oriented workflow, see [Flash firmware](../Documentation/docs/quickstart/flash-firmware.md) and [First experiment](../Documentation/docs/quickstart/first-experiment.md).
 
-Download and install the Arduino IDE from the official website:
+## Development environment
 
-- [Arduino IDE download page](https://www.arduino.cc/en/software)
-
----
-
-## **3. Install the ESP32 board package**
-
-Once the Arduino IDE is installed, add the Espressif ESP32 board support package.
-
-### **Step 1 — Open Preferences**
-
-In Arduino IDE, go to:
-
-**File > Preferences**
-
-<img align="right" height="200" src="../Documentation/Images/Arduino01.png" alt="Arduino IDE Preferences window">
-
-### **Step 2 — Add the ESP32 board manager URL**
-
-Paste the following into **Additional Board Manager URLs**:
+Install the [Arduino IDE](https://www.arduino.cc/en/software). In its preferences, add the official Espressif package index under **Additional Boards Manager URLs**:
 
 ```text
 https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
 ```
 
-<img align="center" height="300" src="../Documentation/Images/Arduino02.png" alt="Additional Board Manager URLs field">
+Open **Tools → Board → Boards Manager**, search for `esp32`, and install **esp32 by Espressif Systems**. See the [Espressif Arduino installation guide](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) for platform-specific instructions.
 
-Then click **OK**.
+### Reproducible toolchain
 
-### **Step 3 — Install the ESP32 package**
+Record the exact Arduino IDE or Arduino CLI version, Espressif Arduino core version, sketch commit, board menu settings and library versions used for each verified build. Do not silently update dependencies when reproducing a previous experiment.
 
-Open:
+The V3 telemetry code explicitly discusses HWCDC behaviour in ESP32 Arduino core 3.3.12. This is a source-level reference, not a confirmed compatibility matrix or a verified minimum version. The repository does not currently pin a complete, independently reproduced firmware toolchain. Confirm the working core version from a successful local compilation before publishing a supported build profile.
 
-**Tools > Board > Boards Manager...**
+## Dependencies
 
-Search for **ESP32** and install:
+The repository includes the libraries used by the sketches in [`Librairies/`](Librairies/) (existing directory spelling retained). The versions below are from their bundled `library.properties` files.
 
-**ESP32 by Espressif Systems**
+| Library | Bundled version | V2.5 | V3 | Purpose |
+| --- | --- | --- | --- | --- |
+| [SerialCommand Advanced](Librairies/Arduino-SerialCommand/) | 1.0.0 | Required | Required | Serial command parsing |
+| [Gaussian](Librairies/Gaussian/) | 1.0.7 | Required | Required | Gaussian noise generation |
+| [MCP_ADC](Librairies/MCP_ADC/) | 0.5.1 | Required | Required | External ADC access |
+| [MCP_DAC](Librairies/MCP_DAC/) | 0.5.3 | — | Required | External DAC access |
+| [WebSockets](Librairies/WebSockets/) | Optional | Optional | Optional | Experimental Wi-Fi transport |
+| [ArduinoJson](Librairies/ArduinoJson/) | Optional | Optional | Optional | Experimental Wi-Fi data exchange |
 
-<img align="center" height="300" src="../Documentation/Images/Arduino03.png" alt="Boards Manager install ESP32 by Espressif Systems">
+Copy the required individual library folders into the `libraries` subdirectory of the Arduino sketchbook (its location is shown in IDE Preferences). On a default Windows installation, this is typically `Documents/Arduino/libraries/`. Do not copy the whole `Librairies` directory as a single Arduino library. Restart the IDE if necessary. Prefer these bundled copies for repeatable builds; avoid duplicate copies of the same library, and inspect the compiler output to verify which copy was used.
 
----
+Wi-Fi includes are commented out in both main sketches. The normal desktop workflow uses serial communication; enabling Wi-Fi is a separate development task.
 
-## **4. Install required libraries**
+## Board configuration
 
-Open:
+### V2.5 — ESP32 Dev Module
 
-**Sketch > Include Library > Manage Libraries...**
+Select **Tools → Board → esp32 → ESP32 Dev Module**. Use the settings appropriate to the installed ESP32 module. The USB-to-UART bridge may require the [Silicon Labs CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers), depending on the host OS. Reconnect the board after installing a driver.
 
-Then search and install the libraries below.
+### V3 — ESP32S3 Dev Module
 
-### **Core libraries**
-- **Arduino-SerialCommand** — Shyd (based on Steven Cogswell)  
-  <https://github.com/shyd/Arduino-SerialCommand>
-- **Gaussian** — Ivan Seidel  
-  <https://github.com/ivanseidel/Gaussian>
-- **MCP_ADC** — Rob Tillaart  
-  <https://github.com/RobTillaart/MCP_ADC>
+Select **Tools → Board → esp32 → ESP32S3 Dev Module**. The documented configuration for the v3.2 N4 module is:
 
-### **Additional library for Spikeling v3.x**
-- **MCP_DAC** — Rob Tillaart  
-  <https://github.com/RobTillaart/MCP_DAC>
+| Arduino IDE setting | Value |
+| --- | --- |
+| USB Mode | Hardware CDC and JTAG |
+| USB CDC On Boot | Enabled |
+| CPU Frequency | 240 MHz |
+| Flash Frequency | 80 MHz |
+| Flash Mode | QIO |
+| Flash Size | 4 MB |
+| PSRAM | Disabled |
+| Arduino Runs On | Core 1 |
 
-### **Optional libraries for Wi-Fi / extended branches**
-- **arduinoWebSockets** — Markus Sattler  
-  <https://github.com/Links2004/arduinoWebSockets>
-- **ArduinoJson** — Benoit Blanchon  
-  <https://arduinojson.org/>
+Menu wording and available options can differ with the installed ESP32 core. The V3 sketch explicitly requires a dual-core ESP32-S3 with Arduino running on core 1. Retain [`build_opt.h`](Spikeling_V3/build_opt.h) alongside the sketch: it defines USB manufacturer, product and serial branding. Native USB generally does not require a separate CP210x driver.
 
-Libraries can also be installed manually from the repository folder:
+If uploading fails, check the cable, target and port; close other programs using the port. If needed, follow the board's BOOT/RESET procedure to enter the ROM bootloader. On native USB, the enumerated port can change when the device enters or exits the bootloader; select the new port when appropriate.
 
-- [Bundled libraries](./Librairies)
+## V3 firmware architecture
 
-**Windows Arduino libraries folder**
-```text
-C:/Users/<your-user-name>/Documents/Arduino/libraries
-```
+The current V3 firmware is organised into focused headers around the Arduino `setup()` and `loop()` entry points. This is a modular header-based sketch, not a library with independent compilation units for each header.
 
----
+| Source | Responsibility |
+| --- | --- |
+| [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) | Startup sequence and scheduled model loop |
+| [User_settings.h](Spikeling_V3/User_settings.h) | User-configurable defaults, including indicator preferences |
+| [General_settings.h](Spikeling_V3/General_settings.h) | Shared model, timing and mutable runtime state |
+| [Model_settings.h](Spikeling_V3/Model_settings.h) | Fixed numerical parameters, default coefficients and model limits |
+| [Hardware_settings.h](Spikeling_V3/Hardware_settings.h) | GPIO and converter channel mappings, resolution and hardware constants |
+| [Hardware_functions.h](Spikeling_V3/Hardware_functions.h) | Initialisation of peripherals and control filters |
+| [Potentiometer_functions.h](Spikeling_V3/Potentiometer_functions.h) | Physical potentiometer filtering and control selection |
+| [Indicator_functions.h](Spikeling_V3/Indicator_functions.h) | LED, buzzer and physical toggle controls |
+| [Izhikevich_parameters.h](Spikeling_V3/Izhikevich_parameters.h) | Built-in neuronal parameter sets |
+| [Core_functions.h](Spikeling_V3/Core_functions.h) | Shared input processing, synaptic currents and neuronal outputs |
+| [Clamp_functions.h](Spikeling_V3/Clamp_functions.h) | Current injection, clamp mode integration and external Current-In handling |
+| [VoltageClamp_functions.h](Spikeling_V3/VoltageClamp_functions.h) | Voltage-clamp solvers, state and diagnostic support |
+| [STP_functions.h](Spikeling_V3/STP_functions.h) | Event-driven short-term synaptic plasticity |
+| [Pharmacology_functions.h](Spikeling_V3/Pharmacology_functions.h) | Intrinsic and synaptic pharmacological models, including probabilistic release |
+| [Stimulus_functions.h](Spikeling_V3/Stimulus_functions.h) | Physical and GUI-driven stimulus generation |
+| [Timing_functions.h](Spikeling_V3/Timing_functions.h) | Reference-cadence filter coefficient scaling |
+| [Serial_functions.h](Spikeling_V3/Serial_functions.h) | Host commands, configuration and queries |
+| [Telemetry_protocol.h](Spikeling_V3/Telemetry_protocol.h) | Binary sample layout and quantisation |
+| [Telemetry_functions.h](Spikeling_V3/Telemetry_functions.h) | Binary samples and optional diagnostic streams |
+| [WiFi_functions.h](Spikeling_V3/WiFi_functions.h) | Optional Wi-Fi implementation, disabled in the main sketch |
 
-## **5. Open the firmware sketch**
+### Main model loop
 
-Open the `.ino` file that matches your hardware:
+At each scheduled update, the firmware processes serial commands, reads and conditions physical inputs, updates the two synapses and optional pharmacological state, produces stimulus outputs, resolves the injected currents or clamp command, advances the selected neuronal model, updates output signals and transmits telemetry.
 
-- **Spikeling v2.x** → `Spikeling_V2.5/Spikeling_V2.5.ino`
-- **Spikeling v3.x** → `Spikeling_V3/Spikeling_V3.ino`
+The V2.5 sketch has its own earlier header organisation and PI-based voltage-clamp implementation. The V3 architecture table must not be used as a description of the V2.5 source.
 
-Keep the `.ino`, `.h`, and associated source files together in the same folder.
+## Neuronal models and experimental capabilities
 
----
+The baseline current-clamp model follows Izhikevich's spiking-neuron formalism: the membrane-voltage variable `v` and recovery variable `u` evolve with injected current; a threshold crossing produces a spike event and a reset of the model state. The physical board maps the computed quantities to electrical outputs and indicators.
 
-## **6. Select the correct board target (FQBN)**
+- **Current clamp (CC):** physical or GUI-controlled injection, optical input, noise, external current commands and two synaptic inputs influence the model dynamics.
+- **Voltage clamp (VC):** V3 provides separate passive and active clamp calculations, configurable membrane/access parameters, voltage commands and current limits. This is a simulated clamp experiment, not a biological feedback amplifier.
+- **Short-term plasticity:** independent synaptic state can modify event-dependent gain for facilitation or depression.
+- **Pharmacology and probabilistic release:** additional intrinsic and synaptic models support controlled perturbations and stochastic release experiments. These are numerical representations, not direct biochemical measurements.
+- **Stimulus generation:** physical controls or host commands drive optical and electrical stimulus outputs, with trigger markers for experiment alignment.
 
-### **For Spikeling v2.x**
-Select:
+These capabilities describe the V3 development source. Their presence does not establish parity with V2, inclusion in stable GUI releases, or complete scientific validation of every model parameter. See the original [Spikeling publication](https://doi.org/10.1371/journal.pbio.2006760) and the [Izhikevich model paper](https://doi.org/10.1109/TNN.2003.820440) for scientific provenance.
 
-**Tools > Board > esp32 > ESP32 Dev Module**
+## Timing and integration
 
-<img align="center" src="../Documentation/Images/Arduino04.png" alt="Select ESP32 Dev Module">
+Two independent clocks must be distinguished:
 
-### **For Spikeling v3.x**
-Select:
+| Quantity | V3 source default | Meaning |
+| --- | --- | --- |
+| Numerical integration interval | `neuron_config::dt_ms = 0.1 ms` | Model time advanced per numerical step |
+| Scheduled wall-clock interval | `timing.step_us = 2000 µs` | Requested time between firmware updates |
+| Nominal wall-clock update rate | 500 updates/s | Reciprocal of the scheduled period, not a measured rate |
+| Nominal model-time progression | 50 ms of model time per wall-clock second | Default ratio, assuming every scheduled step executes |
 
-**Tools > Board > esp32 > ESP32S3 Dev Module**
+The host `DT` command changes the **wall-clock interval**, not the integration interval. At this checkout the V3 parser accepts integer values from 500 to 1,000,000 µs; use the actual source of your build for the supported range, which may change. Smaller requested intervals do not guarantee sustained sampling rates or loss-free transport.
 
-<img align="center" src="../Documentation/Images/Arduino05.png" alt="Select ESP32S3 Dev Module">
+Current clamp retains its scheduled cadence, whereas voltage clamp re-anchors overdue periods rather than replaying bursts of delayed input samples. `Timing_functions.h` scales selected filter coefficients with the relevant wall-clock or model-time interval to preserve nominal time constants. Measure realised update rate, scheduling overruns and transport behaviour when assessing timing-sensitive experiments.
 
-For **Spikeling v3.x**, also confirm these Arduino IDE settings:
+## Serial communication
 
-```text
-Core / Board
-  Tools > Board:                 ESP32S3 Dev Module
-  Tools > USB Mode:              Hardware CDC and JTAG (wording may vary)
-  Tools > USB CDC On Boot:       Enabled
+The normal V3 workflow combines host-to-board text commands and board-to-host framed binary telemetry. `BaudRate = 500000` is the serial API setting; native USB CDC does not use that value as a physical UART line speed. The V2.5 USB-to-UART implementation is a different transport and must be configured according to its own sketch.
 
-CPU / Flash / PSRAM
-  Tools > CPU Frequency:         240MHz
-  Tools > Flash Frequency:       80MHz
-  Tools > Flash Mode:            QIO 80MHz
-  Tools > Flash Size:            4MB
-  Tools > PSRAM:                 Disabled
-```
+### Command interface
 
----
+The authoritative registry is [Serial_functions.h](Spikeling_V3/Serial_functions.h). Representative V3 commands include:
 
-## **7. Driver installation**
+| Command | Purpose |
+| --- | --- |
+| `CON` | Connection initialisation |
+| `DT` | Set requested wall-clock update period (µs) |
+| `NEU` / `NE` | Select a preset / configure custom neuron parameters |
+| `PC1` / `PC0` | Enable host patch override / return to physical control |
+| `VCM`, `VCMD`, `VCA` | Clamp mode, absolute voltage command and active clamp selection |
+| `VCINFO`, `VCSTRM` | Explicit clamp information query and extended telemetry opt-in |
+| `STP1` / `STP2` | Independent synaptic plasticity mode selection |
+| `PH`, `PHS`, `PHQ` | Pharmacology control, status and audit requests |
+| `NOA`, `NO0` | Set GUI noise amplitude / return to physical knob control |
+| `LED1` / `LED0`, `BZ1` / `BZ0` | Enable or disable indicator outputs |
 
-### **Spikeling v2.x**
-Spikeling v2.x uses a CP210x USB-to-UART bridge. Install the Silicon Labs **CP210x** driver so the board appears as a serial / COM port.
+This is a command index, not a complete command syntax specification. Check each handler for argument count, units, accepted ranges, response type and mode restrictions. Do not inject ad hoc queries while the desktop GUI owns the serial connection. Maintain compatibility with the corresponding [GUI protocol decoder](../Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/hardware/protocol.py).
 
-- [CP210x driver page](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
-- [CP210x downloads](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers?tab=downloads)
+### Binary sample format (V3)
 
-After installation, unplug and reconnect the board.
+| Frame | Header (hex) | Payload | Total size |
+| --- | --- | --- | --- |
+| Legacy sample | `AA 55` | 8 signed 16-bit fields | 18 bytes |
+| Extended VC sample | `AA 56` | Legacy fields + applied voltage command | 20 bytes |
 
-### **Spikeling v3.x**
-Spikeling v3.x uses the ESP32-S3 native USB interface, so a separate USB-to-UART driver is generally not required.
+Fields are transmitted in the following order, as little-endian signed 16-bit integers on the ESP32-S3:
 
----
+| Field | Interpretation | Decode |
+| --- | --- | --- |
+| `v_q` | Displayed membrane voltage | / 100 → mV |
+| `stim_state` | Signed stimulus state | Unscaled |
+| `Itot_q` | Total injected CC current or recorded VC clamp current | / 100 → mode-dependent current units |
+| `syn1_vm_q` | Synapse 1 presynaptic voltage | / 100 → mV |
+| `Isyn1_q` | Synapse 1 current | / 100 → mode-dependent current units |
+| `syn2_vm_q` | Synapse 2 presynaptic voltage | / 100 → mV |
+| `Isyn2_q` | Synapse 2 current | / 100 → mode-dependent current units |
+| `trigger_q` | Stimulus trigger marker | Unscaled |
+| Optional voltage command | Applied Vcmd in extended VC frames only | / 100 → mV |
 
-## **8. Compile and upload**
+CC currents retain legacy model units; VC current channels use nA. Neither should be interpreted as a directly measured biological current. Quantisation resolution is not the accuracy of the physical ADC or DAC.
 
-1. Connect the board to your computer.
-2. Select the correct serial port in:
+The extended frame is enabled by the host and applies in voltage clamp. The V3 firmware also implements separate VC1/VC2 ASCII diagnostic streams and explicit status/audit responses. These are development interfaces with mode and stream-ownership restrictions, not interchangeable with the normal binary stream. Some native USB paths drop telemetry rather than block the model loop if transmission fails. A host must therefore not assume every model step produces a received sample.
 
-   **Tools > Port**
+Consult [Telemetry_protocol.h](Spikeling_V3/Telemetry_protocol.h), [Telemetry_functions.h](Spikeling_V3/Telemetry_functions.h) and the GUI decoder before modifying the wire format.
 
-3. Click **Verify** to compile the firmware.
-4. Click **Upload** to flash the board.
+## Customisation
 
-Before uploading, close any software that may already be using the serial port, such as:
-- the Spikeling GUI
-- Arduino Serial Monitor
-- PuTTY, CoolTerm, or other serial terminals
+| Intended change | Starting point |
+| --- | --- |
+| User-facing indicator preferences | `User_settings.h` |
+| Neuron presets | `Izhikevich_parameters.h` |
+| Fixed numerical ranges and default coefficients | `Model_settings.h` |
+| Startup defaults and shared runtime state | `General_settings.h` |
+| Pin assignments and converters for a different PCB | `Hardware_settings.h` |
+| Model or control behaviour | Corresponding functional header |
+| Host command or sample format | `Serial_functions.h`, telemetry headers and GUI decoder |
 
-Only one application can use the serial port at a time.
+Prefer GUI overrides for ordinary experiments. Modify firmware only when developing a model, changing a hardware mapping or testing behaviour that cannot be controlled from the application. Keep hardware, numerical defaults and mutable runtime state separate; document changes to units, timing and calibration assumptions. Never treat model voltage limits as connector electrical ratings.
 
----
+## Validation
 
-## **9. If upload fails**
+A successful compilation is necessary but not sufficient. For each board revision and firmware build:
 
-Common causes include:
-- wrong board target selected
-- wrong serial port selected
-- missing Arduino library
-- serial port already in use
-- the ESP32 not entering bootloader mode
+1. Record the firmware commit, PCB revision, toolchain, board menu settings and GUI version.
+2. Compile and upload using the matching target; verify USB enumeration, GUI connection and disconnection.
+3. Check baseline neuron activity and physical LED/buzzer controls.
+4. Check positive, negative and neutral current inputs, photodiode response, both synaptic inputs and stimulus outputs within documented electrical limits.
+5. Check GUI overrides and return to physical control, custom stimuli, trigger alignment and recording.
+6. Where supported, test CC/VC transitions, voltage-step polarity, sustained clamp commands, short-term plasticity, probabilistic release and pharmacological controls.
+7. Exercise repeated connections, mode changes and timing settings; inspect telemetry continuity and compare recordings with expected model behaviour.
 
-A common recovery sequence on many ESP32 boards is:
+Report the observed results and any deviations. Do not report a scientific validation pass solely from the firmware compiling or the GUI showing plausible traces. The repository's current GitHub Actions build workflow targets desktop packaging; this README does not claim an automated firmware compilation matrix.
 
-1. Hold **BOOT**
-2. Tap **RESET** or **EN**
-3. Release **BOOT** when the upload starts
+## Troubleshooting
 
-If your board does not expose BOOT / RESET buttons, check the PCB silkscreen or the project documentation for the exact procedure.
+| Symptom | Checks |
+| --- | --- |
+| No serial port | Data-capable USB cable; driver for V2; native USB settings for V3; OS serial permissions |
+| Header/library missing | Install the exact bundled library; check sketchbook location and duplicate library copies |
+| Board-target or core error | Select the correct ESP32 family; check dual-core/Core 1 requirements for V3 |
+| Upload stalls | Close GUI/serial monitors; reselect port; use the board's bootloader procedure |
+| Upload succeeds but no GUI data | Verify firmware/PCB match, USB CDC on boot, correct port and compatible GUI; disconnect and reconnect |
+| Unexpected model or clamp behaviour | Check current mode, active host overrides, input zero/neutral state, stimulus and neuron parameters |
+| Timing or recording gaps | Compare requested and realised cadence, serial transport health and host decoding; repeat at a slower update rate |
 
----
+If troubleshooting requires electrical measurements, use the revision-specific schematic and [hardware documentation](../Hardware/). Do not connect unverified external voltages or attach the board to living subjects.
 
-## **10. Verify after flashing**
+## Contributing
 
-After a successful upload:
+Keep changes specific to the relevant hardware target. Preserve the distinction between physical signals, simulated variables and host protocol units. When reporting an issue or submitting a change, include the PCB revision, firmware commit, GUI version, ESP32 core and libraries, reproduction procedure, expected and observed behaviour, and relevant recordings or diagnostic output. Changes to command semantics or packet formats should include corresponding GUI changes and compatibility tests.
 
-1. Unplug and reconnect the board
-2. Launch the Spikeling GUI
-3. Select the correct serial port
-4. Confirm that the GUI connects and live traces are received
+See the [repository](../), [Software](../Software/), [Hardware](../Hardware/) and [Documentation](../Documentation/) for related development resources.
 
-If the GUI connects but the behaviour is incorrect, first confirm that the uploaded firmware matches the hardware generation:
+## Licence and attribution
 
-- `Spikeling_V2.5` for **v2.x hardware**
-- `Spikeling_V3` for **v3.x hardware**
+Spikeling firmware is distributed under **GPL-3.0-or-later**; see [licence text](../LICENSES/GPL-3.0-or-later.txt) and individual source notices. Bundled third-party libraries retain their own licences and attribution. Hardware design files are licensed separately under CERN-OHL-S-2.0.
 
----
-
-## **11. Troubleshooting checklist**
-
-### **Board does not appear in Tools > Port**
-- reinstall the CP210x driver for v2.x
-- try another USB cable
-- unplug and reconnect the board
-- try another USB port
-
-### **Compilation fails with a missing library error**
-- install the missing library through **Manage Libraries**
-- check whether it belongs in your Arduino `libraries` folder
-- confirm the library folder name is correct
-
-### **Upload starts but never completes**
-- close the GUI and all serial monitors
-- verify the board target again
-- retry using bootloader mode
-
-### **Firmware uploads but the GUI does not respond**
-- confirm the correct firmware version was uploaded
-- reconnect the board
-- select the correct serial port in the GUI
-- test with a fresh re-flash after a clean compile
-
----
-
-## **Related links**
-
-- [Main repository](https://github.com/OpenSourceNeuro/Spikeling)
-- [Firmware folder](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware)
-- [Firmware documentation](https://opensourceneuro.github.io/Spikeling/firmware/)
-- [Quickstart: Flash firmware](https://opensourceneuro.github.io/Spikeling/quickstart/flash-firmware/)
+Developed by M. J. Y. Zimmermann; maintained by P. Rignanese and A. Koumoundourou; based on an original idea by T. Baden. See source headers and repository history for contributor attribution.
