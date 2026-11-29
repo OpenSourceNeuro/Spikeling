@@ -16,16 +16,16 @@
 <table align="center">
   <thead>
     <tr>
-      <th align="center">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
-      <th align="center">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
-      <th align="center">Spikeling V4<br><sub>Future generation</sub></th>
+      <th align="center" width="300">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
+      <th align="center" width="300">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
+      <th align="center" width="300">Spikeling V4<br><sub>Future generation</sub></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td align="center"><a href="Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Firmware/Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
-      <td align="center"><a href="Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Firmware/Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
-      <td align="center"><img src="https://img.shields.io/badge/Hardware-not%20yet%20documented-777777" alt="V4 hardware not yet documented"> <img src="https://img.shields.io/badge/Firmware-not%20yet%20documented-777777" alt="V4 firmware not yet documented"></td>
+      <td align="center" width="300"><a href="Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Firmware/Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
+      <td align="center" width="300"><a href="Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Firmware/Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
+      <td align="center" width="300"><img src="https://img.shields.io/badge/Hardware-Pending-777777" alt="V4 hardware not yet documented"> <img src="https://img.shields.io/badge/Firmware-Pending-777777" alt="V4 firmware not yet documented"></td>
     </tr>
   </tbody>
 </table>
