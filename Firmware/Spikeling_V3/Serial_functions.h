@@ -435,7 +435,7 @@ static inline void setIntParam(bool &usePotFlag, int &param) {
 
 inline void SetRefreshRate(){
   int val_us;
-  if (readNextInt(val_us) && SCmd.next() == nullptr && val_us >= 500 && val_us <= 1000000) {
+  if (readNextInt(val_us) && SCmd.next() == nullptr && val_us >= 200 && val_us <= 1000000) {
     timing.step_us  = (uint32_t)(val_us);               // Guard against zero/negative periods and scheduler overflow.
   }
 }
