@@ -1,13 +1,9 @@
-<table>
-  <tr>
-    <td width="180" align="left" valign="middle"><img src="Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160"></td>
-    <td valign="middle">
-      <h1>Spikeling</h1>
-      <strong>An open-source experimental platform for neuroscience education</strong>
-      <p>Stimulate a neuron. Observe its activity. Connect a circuit. Record and interpret the data.</p>
-    </td>
-  </tr>
-</table>
+<img align="left" src="Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+
+<h1 align="center">Spikeling</h1>
+<p align="center"><strong>An open-source experimental platform for neuroscience education</strong></p>
+<p align="center">Stimulate a neuron. Observe its activity. Connect a circuit. Record and interpret the data.</p>
+<br clear="all">
 
 <p align="center">
   <a href="https://github.com/OpenSourceNeuro/Spikeling/releases/latest"><img src="https://img.shields.io/github/v/release/OpenSourceNeuro/Spikeling?label=Desktop%20GUI" alt="Latest GUI release"></a>
@@ -16,22 +12,23 @@
   <a href="https://spdx.org/licenses/CERN-OHL-S-2.0.html"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
 </p>
 
-<!-- Shared GUI above; board-specific hardware and firmware below. -->
-<p align="center">
-  <strong>Spikeling V2</strong> · ESP32 · Mini-USB<br>
-  <a href="Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a>
-  <a href="Firmware/Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a>
-</p>
-<p align="center">
-  <strong>Spikeling V3</strong> · ESP32-S3 · USB-C<br>
-  <a href="Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a>
-  <a href="Firmware/Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a>
-</p>
-<p align="center">
-  <strong>Spikeling V4</strong> · Future generation<br>
-  <img src="https://img.shields.io/badge/Hardware-not%20yet%20documented-777777" alt="V4 hardware not yet documented">
-  <img src="https://img.shields.io/badge/Firmware-not%20yet%20documented-777777" alt="V4 firmware not yet documented">
-</p>
+<!-- Shared GUI above; hardware and firmware badges organised by board generation. -->
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
+      <th align="center">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
+      <th align="center">Spikeling V4<br><sub>Future generation</sub></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><a href="Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Firmware/Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
+      <td align="center"><a href="Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Firmware/Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
+      <td align="center"><img src="https://img.shields.io/badge/Hardware-not%20yet%20documented-777777" alt="V4 hardware not yet documented"> <img src="https://img.shields.io/badge/Firmware-not%20yet%20documented-777777" alt="V4 firmware not yet documented"></td>
+    </tr>
+  </tbody>
+</table>
 
 <p align="center"><img src="Documentation/Images/README/SpikelingGUI.gif" alt="Animated demonstration of the Spikeling graphical interface" width="900"></p>
 <p align="center"><sub>Earlier Spikeling GUI demonstration; the current interface may differ.</sub></p>
