@@ -1,307 +1,191 @@
-<p align="left">
-  <img width="270" height="170" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo">
+<img align="left" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+
+<h1 align="center">Spikeling Hardware</h1>
+<p align="center"><strong>Open hardware for hands-on neuronal experimentation</strong></p>
+<p align="center">Identify, build, connect and extend the physical Spikeling platform.</p>
+<br clear="all">
+
+<p align="center">
+  <a href="https://spdx.org/licenses/CERN-OHL-S-2.0.html"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
+  <a href="PCB/"><img src="https://img.shields.io/badge/design-KiCad-073642" alt="PCB design sources"></a>
+  <a href="PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/current%20PCB-v3.2-859900" alt="Current documented PCB revision 3.2"></a>
+  <a href="PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/legacy%20PCB-v2.5-586E75" alt="Legacy PCB revision 2.5"></a>
 </p>
 
-<div align="center">
-
-# **Hardware design, assembly, and revision notes**
-
-<p>
-  <a href="../LICENSES/CERN-OHL-S-2.0.txt">
-    <img alt="Hardware license" src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-blue">
-  </a>
-  <a href="https://opensourceneuro.github.io/Spikeling/hardware/">
-    <img alt="Hardware docs" src="https://img.shields.io/badge/docs-hardware-green">
-  </a>
-  <a href="https://opensourceneuro.github.io/Spikeling/reference/pinout-and-connectors/">
-    <img alt="Pinout" src="https://img.shields.io/badge/reference-pinout-orange">
-  </a>
-  <a href="https://opensourceneuro.github.io/Spikeling/reference/specs/">
-    <img alt="Specs" src="https://img.shields.io/badge/reference-specs-purple">
-  </a>
+<p align="center">
+  <a href="../">Home</a> · <a href="../Software/">Software</a> · <strong>Hardware</strong> · <a href="../Firmware/">Firmware</a> · <a href="../Documentation/">Documentation</a>
 </p>
 
-</div>
+<p align="center"><img src="../Documentation/Images/README/spikeling-v3.2-hero.png" alt="Assembled Spikeling v3.2 hardware" width="760"></p>
+<p align="center"><sub>Spikeling v3.2 — physical controls, electrical inputs and outputs, and visual indicators for experimental neuroscience teaching.</sub></p>
+
+Spikeling is a physical implementation of a computational model neuron. It provides hands-on access to membrane-voltage dynamics, current injection, sensory inputs and synaptic interactions. The hardware exposes the model through real electrical signals, physical controls and a USB connection to the shared desktop application. It is an educational model, not a biological acquisition amplifier or a device for connection to living subjects.
 
-This folder contains the hardware side of **Spikeling**: board revisions, build notes, connector conventions, and practical guidance for bringing a unit from PCB to a working neuroscience teaching device.
+## Start here
 
-Spikeling is an open hardware + software platform for hands-on neuroscience teaching and outreach. It exposes a spiking neuron model through real controls, real I/O, and real-time visualisation, allowing students to run electrophysiology-style experiments without a full wet-lab rig.
+| Objective | Resource |
+| --- | --- |
+| Identify the board you own | [Hardware generations](#hardware-generations) |
+| Connect and use an assembled board | [Controls and connectors](#controls-and-connectors) · [Hardware setup](../Documentation/docs/quickstart/hardware-setup.md) |
+| Manufacture a board | [PCB design and manufacturing](PCB/) |
+| Assemble the mechanical enclosure | [Cover files](#mechanical-design) |
+| Flash the correct firmware | [Firmware](../Firmware/) |
+| Run a first experiment | [First experiment](../Documentation/docs/quickstart/first-experiment.md) · [Software](../Software/) |
+| Modify the design | [Electrical architecture](#electrical-architecture) · [Contributing](#contributing) |
+
+## Hardware generations
+
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center" width="300">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
+      <th align="center" width="300">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
+      <th align="center" width="300">Spikeling V4<br><sub>Future generation</sub></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" width="300"><a href="PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="../Firmware/Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
+      <td align="center" width="300"><a href="PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="../Firmware/Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
+      <td align="center" width="300"><img src="https://img.shields.io/badge/Hardware-Pending-777777" alt="V4 hardware not yet documented"> <img src="https://img.shields.io/badge/Firmware-Pending-777777" alt="V4 firmware not yet documented"></td>
+    </tr>
+  </tbody>
+</table>
 
-**Quick links**
-- [Main repository](../)
-- [Firmware folder](../Firmware)
-- [Software folder](../Software)
-- [Documentation folder](../Documentation)
-- [Hardware documentation](https://opensourceneuro.github.io/Spikeling/hardware/)
-- [Quickstart: hardware setup](https://opensourceneuro.github.io/Spikeling/quickstart/hardware-setup/)
-- [Reference: pinout and connectors](https://opensourceneuro.github.io/Spikeling/reference/pinout-and-connectors/)
-- [Reference: specs](https://opensourceneuro.github.io/Spikeling/reference/specs/)
+Check the PCB silkscreen and actual assembly before selecting firmware. USB connector type is a useful clue, not a substitute for identifying the board revision. The current design directories cover v2.5 and v3.2; older revisions are available in [Archives](../Documentation/Archives/). V4 is reserved for future hardware and is not a documented manufacturing target in this checkout.
 
-<p align="right">
-  developed by M.J.Y. Zimmermann<br>
-  maintained by P. Rignanese & A. Koumoundourou<br>
-  based on an original idea by T. Baden
-</p>
+| Characteristic | V2 — revision 2.5 | V3 — revision 3.2 |
+| --- | --- | --- |
+| Controller | ESP32-DEVKITC-32D design | ESP32-S3-WROOM-1-N4 |
+| USB interface | Mini-USB, USB-to-UART bridge (CP210x) | USB-C, native USB serial |
+| Analogue acquisition | Two MCP3208 12-bit ADCs | Two MCP3208 12-bit ADCs |
+| Analogue output | Earlier ESP32-based design | Dual-channel MCP4922 12-bit DAC |
+| Power | USB-powered board | USB power; battery power circuitry included in the PCB design |
+| Neuron mode selection | On-board mode control in the original workflow | GUI-driven mode selection |
+| Firmware | [`Spikeling_V2.5`](../Firmware/Spikeling_V2.5/) | [`Spikeling_V3`](../Firmware/Spikeling_V3/) |
 
----
+The desktop application is shared across generations; compatibility and feature availability still depend on the board, firmware and GUI revision. Do not assume that a V3 firmware binary or every V3 experiment is compatible with V2 hardware.
 
-## **1. What this folder is for**
+## Electrical architecture
 
-Use the `Hardware` folder as the entry point for:
+The v3.2 design combines a real-time embedded neuron model with analogue and digital interfaces. Two external MCP3208 converters digitise analogue inputs and front-panel potentiometers. The ESP32-S3 processes these signals and generates neuronal activity; an MCP4922 provides two analogue output channels for membrane voltage and stimulus. Dedicated digital pathways carry timing or spike events and drive indicators.
 
-- PCB design files and revision history
-- manufacturing outputs and sourcing material
-- assembly notes and bring-up checks
-- connector / wiring conventions
-- calibration and troubleshooting notes
-- hardware differences between Spikeling generations
+| Subsystem | v3.2 components and function |
+| --- | --- |
+| Embedded processing | ESP32-S3-WROOM-1-N4; model execution, communication and I/O |
+| Analogue input | Two MCP3208 12-bit ADCs; synapses, current input, photodiode and physical controls |
+| Analogue output | MCP4922 12-bit dual DAC; model membrane-voltage and stimulus-current signals |
+| Optical input | BPW34S-Z photodiode and associated analogue front end |
+| Visual and audio feedback | RGB indicators, digital spike buzzer and physical controls |
+| USB and power | USB-C; LM66100 devices, TPS62162 buck regulator and TPS7A2033 LDO |
+| Battery circuitry | MCP73812 charger, BQ29700 protection controller and TPS61200 converter; consult schematic before use |
 
-This README is meant to help contributors, builders, and teaching staff quickly understand which board they have, how it differs from other revisions, and where to find the next level of detail.
+Component names above are based on the [v3.2 production BOM](PCB/Spikeling%203.2/production/bom.csv) and [firmware hardware mapping](../Firmware/Spikeling_V3/Hardware_settings.h). The schematic and PCB are the authoritative design sources. The BOM is an export and must be reconciled with the selected PCB, fitted options and component availability before ordering.
 
----
+## Controls and connectors
 
-## **2. Hardware families**
+The exact legends and behaviour depend on the board and firmware. The main teaching-facing controls adjust injected current, stimulus frequency and strength, noise, photodiode gain and the gain of two synaptic inputs. Reset, buzzer and LED controls depend on the generation; some physical controls can be superseded by GUI settings. Consult the [device setup](../Documentation/docs/quickstart/hardware-setup.md) and [firmware](../Firmware/) for the selected revision.
 
-Spikeling currently exists in two official board families.
+### TRS signal convention
 
-### **Spikeling v2.x**
-- **Microcontroller:** ESP32 WROOM-32
-- **USB connector:** mini-USB
-- **USB behaviour:** USB-to-UART bridge (**CP210x**)
-- **Driver requirement:** often required, especially on Windows
-- **Neuron mode selection:** on-board **Mode** button
-- **Preset neuron modes:** 12
+Spikeling uses 3.5 mm TRS connectors for its inter-unit and stimulus connections. The intended convention is shown below; the actual function and direction are port-specific.
 
-### **Spikeling v3.x**
-- **Microcontroller:** ESP32-S3 WROOM-1
-- **USB connector:** USB-C
-- **USB behaviour:** native USB (**USB CDC serial**)
-- **Driver requirement:** typically no separate USB-UART driver required
-- **Neuron mode selection:** from the **GUI**
-- **Preset neuron modes:** 20
-- **Additional hardware compared to v2.x:** external DAC IC
-- **Additional convenience features:** LiPo power-control hardware and a dedicated control to disable the Vm LED
+| Contact | Signal convention |
+| --- | --- |
+| Tip (T) | Digital signal, such as a spike or stimulus marker |
+| Ring (R) | Analogue signal, such as encoded membrane voltage or stimulus |
+| Sleeve (S) | Signal ground/reference |
 
-> In practice, both families support the same teaching workflow: stimulate the model neuron, observe Vm and spikes, connect units together, and record/export data. The main differences affect USB connection, firmware target, mode selection, and a few hardware conveniences.
+| Port or connection | Typical use |
+| --- | --- |
+| Axon output | Send presynaptic voltage and spike events to another unit |
+| Synapse 1 / Synapse 2 | Receive a compatible presynaptic signal; adjust synaptic gain and polarity |
+| Stimulus output | Output a stimulus waveform or drive a suitable LED stimulus cable |
+| Current-In | Receive a compatible analogue input for current injection; operation depends on clamp mode and firmware |
+| Photodiode | Detect light for sensory stimulation experiments |
 
----
+> [!IMPORTANT]
+> The simulated membrane potential displayed in mV is not the physical voltage on the TRS ring. Likewise, model current units are not necessarily amperes. Verify connector direction, voltage range, scaling, common reference and loading from the relevant schematic and measured hardware before connecting external equipment. Do not connect two outputs together, short a signal with an unsuitable cable, or connect the board to a biological preparation.
 
-## **3. Version 2 vs version 3 — practical differences**
+### Physical neuronal networks
 
-### **Connection and setup**
-- **v2.x** uses a CP210x USB-to-UART bridge, so serial detection depends on that driver being installed.
-- **v3.x** uses the ESP32-S3 native USB interface and usually enumerates directly as a USB serial device.
+Connect the axon output of one Spikeling to a synapse input of another using a suitable TRS cable. Begin with a single known-good connection and a controlled presynaptic stimulus, then vary synaptic gain or polarity while observing the postsynaptic response. Multiple boards can demonstrate coincidence detection, inhibition and simple network motifs. Confirm electrical and firmware compatibility before mixing hardware generations.
 
-### **User interaction**
-- **v2.x** changes neuron behaviour using an on-board **Mode** button.
-- **v3.x** moves neuron mode selection into the GUI, which makes classroom switching and software-driven workflows more convenient.
+<p align="center"><img src="../Documentation/Images/README/spikeling-v3.2-network.png" alt="Physically connected Spikeling v3.2 units" width="900"></p>
+<p align="center"><sub>Interconnected Spikeling units — physical electrical coupling between computational model neurons.</sub></p>
 
-### **Analogue output hardware**
-- **v3.x** adds an external DAC compared with **v2.x**, improving the hardware architecture for the newer board generation.
+## Technical specifications and limits
 
-### **Power and convenience controls**
-- **v3.x** adds hardware support for the LiPo extension and includes a control to disable the Vm LED.
-- **v2.x** is the simpler earlier platform and is closer to the minimal USB-to-ESP32 teaching-board architecture.
+The documented v3.2 hardware includes two 12-bit ADCs, one dual-channel 12-bit DAC, native USB communication and separate digital and analogue regulation circuitry. Converter resolution is not a guarantee of measurement accuracy, bandwidth or temporal precision.
 
-### **How to identify them quickly**
-- **mini-USB = v2.x**
-- **USB-C = v3.x**
+Electrical input and output limits, rail tolerances, signal calibration, board dimensions, battery requirements, timing and inter-board variation should be established from the design and measured hardware. Numerical values that have not been verified are deliberately not specified here. The [specifications](../Documentation/docs/reference/specs.md), [pinout](../Documentation/docs/reference/pinout-and-connectors.md) and [calibration](../Documentation/docs/hardware/calibration.md) pages are intended destinations for these detailed references; they currently contain incomplete material.
 
----
+## PCB design and manufacturing
 
-## **4. What Spikeling hardware does**
+The [`PCB/`](PCB/) directory contains the revision-specific KiCad projects, fabrication and assembly files. Use the [PCB manufacturing guide](PCB/README.md) for the full resource matrix and pre-order checks.
 
-At the hardware level, Spikeling behaves like a compact teaching-oriented electrophysiology preparation:
+| Resource | Spikeling v2.5 | Spikeling v3.2 |
+| --- | --- | --- |
+| Design folder | [v2.5](PCB/Spikeling%202.5/) | [v3.2](PCB/Spikeling%203.2/) |
+| KiCad project | [Project](PCB/Spikeling%202.5/Spikeling_V2.5.kicad_pro) | [Project](PCB/Spikeling%203.2/Spikeling_v3.2.kicad_pro) |
+| Schematic | [Schematic](PCB/Spikeling%202.5/Spikeling_V2.5.kicad_sch) | [Schematic](PCB/Spikeling%203.2/Spikeling_v3.2.kicad_sch) · [PDF](PCB/Spikeling%203.2/Spikeling_v3.2.pdf) |
+| PCB layout | [PCB](PCB/Spikeling%202.5/Spikeling_V2.5.kicad_pcb) | [PCB](PCB/Spikeling%203.2/Spikeling_v3.2.kicad_pcb) |
+| Fabrication archive | [ZIP](PCB/Spikeling%202.5/production/Spikeling_V2.5.zip) | [ZIP](PCB/Spikeling%203.2/production/Spikeling_v3.2.zip) |
+| Production BOM | [BOM](PCB/Spikeling%202.5/production/bom.csv) | [BOM](PCB/Spikeling%203.2/production/bom.csv) |
+| Placement | [Positions](PCB/Spikeling%202.5/production/positions.csv) | [Positions](PCB/Spikeling%203.2/production/positions.csv) |
 
-- multiple input pathways contribute to the neuron’s total drive
-- the board exposes a measurable membrane potential (**Vm**)
-- threshold crossings generate discrete spike events
-- the board streams signals to the desktop GUI for visualisation, stimulation, and recording
+The top-level [`BoM.csv`](BoM.csv) describes older hardware and must not be used to order v3.2. The production BOM and placement files are manufacturing exports, not a complete list of all mechanical parts or assembly options.
 
-### **Main input pathways**
-- current injection control
-- on-board square-wave stimulus generator
-- GUI-driven stimulus generator
-- photodiode input for light stimulation
-- Synapse 1 / Synapse 2 inputs from other Spikeling units
+> [!WARNING]
+> Manufacturing outputs exist, but their presence does not establish production readiness. The stored [v3.2 DRC report](PCB/Spikeling%203.2/DRC.rpt) contains 18 reported violations, including excluded USB-connector hole-clearance errors and excluded warnings. Review the exclusions, library availability, fabrication constraints and regenerated files before placing an order. Do not treat this report as a clean design-rule check.
 
-### **Main outputs**
-- analogue **Vm**
-- digital spike events
-- stimulus output for external use
-- real-time USB serial stream to the GUI
-
----
-
-## **5. Controls and I/O philosophy**
-
-Spikeling uses **3.5 mm stereo TRS jacks** to carry both analogue and digital signals with a shared ground.
-
-### **TRS convention**
-- **Tip (T)** = digital / TTL
-- **Ring (R)** = analogue signal
-- **Sleeve (S)** = ground
+## Mechanical design
 
-This makes the hardware compact and classroom-friendly: one cable can carry both a continuously varying signal and an event marker.
-
-### **Typical signal roles**
-- **Synaptic / axon output:** analogue = presynaptic Vm, digital = spike events
-- **Stimulus output:** analogue = stimulus waveform, digital = PWM / timing signal
-- **Synapse input 1 / 2:** receives a TRS feed from another unit
-- **Current input:** receives an injected analogue waveform
-- **Photodiode workflow:** an LED driven through the stimulus path can act as a controlled light stimulus
-
-### **Common wiring patterns**
-- **Axon output (unit A) → Synapse input (unit B)** for two-unit network experiments
-- **Stimulus output → LED cable → photodiode** for controlled light stimulation
-- **Stimulus output → current input** for waveform-based injected current experiments
-
-> Ground continuity matters. Many noisy or unstable measurements are caused by missing or inconsistent ground reference on the TRS sleeve.
-
----
-
-## **6. Core teaching-facing controls**
-
-The exact silkscreen may vary slightly between revisions, but the core controls remain conceptually stable.
-
-- **Current injection**: direct depolarising / hyperpolarising drive
-- **Stimulus strength**: amplitude of the on-board square-wave drive
-- **Stimulus frequency**: repetition rate of the on-board stimulus
-- **Noise**: Gaussian noise added to the input drive
-- **Photo gain (±)**: gain and polarity of the photodiode input
-- **Synapse 1 gain (±)**: excitatory or inhibitory strength of synapse 1
-- **Synapse 2 gain (±)**: excitatory or inhibitory strength of synapse 2
-- **Reset**: return the board to a known state
-- **Buzzer mute**: disable spike audio feedback
-
-### **Revision-specific controls**
-- **v2.x:** Mode button selects one of 12 preset Izhikevich parameter sets
-- **v3.x:** neuron mode is selected in the GUI, and the board adds:
-  - **Vm LED disable**
-  - **LiPo power switch / power-control hardware**
-
----
-
-## **7. Minimum hardware needed to use a board**
-
-### **For either generation**
-- one Spikeling unit
-- one data-capable USB cable
-- at least one **3.5 mm TRS stereo cable**
-- a computer running the GUI
-- optionally, an LED stimulus cable for photodiode experiments
-
-### **Board-specific USB cables**
-- **v2.x:** mini-USB data cable
-- **v3.x:** USB-C data cable
-
-### **Recommended extras**
-- powered USB hub
-- spare TRS patch cables
-- TRS-to-breakout adapter(s)
-- multimeter
-- optional oscilloscope or logic analyser for debugging
-
----
-
-## **8. Quick bring-up checklist**
-
-Before troubleshooting firmware or GUI issues, confirm the physical layer first.
-
-- I know whether the board is **v2.x** or **v3.x**
-- I am using a **data-capable** USB cable
-- The board appears as a serial device on the computer
-- For **v2.x**, the **CP210x** driver is installed
-- I have at least one known-good **TRS** cable
-- I understand the **Tip / Ring / Sleeve** mapping
-- No other application is already holding the serial port
-- The board can be reset cleanly and reconnects
-
----
-
-## **9. Recommended workflow**
-
-### **If you are using an already-built board**
-1. Identify the board family (**v2.x** or **v3.x**)
-2. Connect USB and confirm the serial port appears
-3. Install / launch the GUI
-4. Flash the correct firmware if needed
-5. Run a simple current injection or stimulus protocol
-6. Add TRS cabling for synapse or photodiode experiments
-
-### **If you are assembling hardware**
-1. Start from the correct board revision
-2. Follow a disciplined soldering order
-3. Inspect for shorts, polarity mistakes, and connector orientation
-4. Bring the board up with USB only before adding more hardware
-5. Verify serial enumeration
-6. Verify basic stimulus / Vm / spike behaviour before multi-unit experiments
-
----
-
-## **10. Documentation map**
-
-### **Hardware**
-- [Hardware overview](https://opensourceneuro.github.io/Spikeling/hardware/)
-- [Bill of materials](https://opensourceneuro.github.io/Spikeling/hardware/bom/)
-- [Assembly](https://opensourceneuro.github.io/Spikeling/hardware/assembly/)
-- [Calibration](https://opensourceneuro.github.io/Spikeling/hardware/calibration/)
-- [Mechanical mounting](https://opensourceneuro.github.io/Spikeling/hardware/mechanical-mounting/)
-- [Revisions](https://opensourceneuro.github.io/Spikeling/hardware/revisions/)
-- [Known hardware issues](https://opensourceneuro.github.io/Spikeling/hardware/known-hardware-issues/)
-- [Safety and handling](https://opensourceneuro.github.io/Spikeling/hardware/safety-and-handling/)
-
-### **Quickstart / use**
-- [What you need](https://opensourceneuro.github.io/Spikeling/quickstart/what-you-need/)
-- [Hardware setup](https://opensourceneuro.github.io/Spikeling/quickstart/hardware-setup/)
-- [Flash firmware](https://opensourceneuro.github.io/Spikeling/quickstart/flash-firmware/)
-- [First experiment](https://opensourceneuro.github.io/Spikeling/quickstart/first-experiment/)
-
-### **Reference**
-- [Device overview](https://opensourceneuro.github.io/Spikeling/user-guide/device-overview/)
-- [Controls and I/O](https://opensourceneuro.github.io/Spikeling/user-guide/controls-and-io/)
-- [Specs](https://opensourceneuro.github.io/Spikeling/reference/specs/)
-- [Pinout and connectors](https://opensourceneuro.github.io/Spikeling/reference/pinout-and-connectors/)
-
-### **Related repository folders**
-- [Firmware](../Firmware)
-- [Software](../Software)
-- [Documentation](../Documentation)
-
----
-
-## **11. Contributing hardware changes**
-
-Contributions are welcome for:
-
-- new board revisions
-- BOM cleanup and sourcing notes
-- manufacturing outputs
-- assembly photos and bring-up procedures
-- known-issue tracking and validated fixes
-- connector diagrams and calibration procedures
-
-When submitting hardware changes, it helps to include:
-- board revision name
-- schematic / PCB source files
-- fabrication outputs if relevant
-- BOM updates
-- assembly notes
-- photos or annotated screenshots
-- compatibility notes with firmware and GUI versions
-
----
-
-## **12. License**
-
-Spikeling hardware is released under the **CERN Open Hardware Licence – Strongly Reciprocal v2.0 (CERN-OHL-S-2.0)**.
-
-See:
-- [`../LICENSES`](../LICENSES)
-- [`../LICENSE.txt`](../LICENSE.txt)
-
-Software and firmware are released separately under **GPL-3.0-or-later**.
-
-If you reuse or modify the hardware, keep the appropriate license notices and attribution.
-
----
+The [`Cover/`](Cover/) directory contains the v3 mechanical cover artwork and fabrication formats. Use the files appropriate for your fabrication process, and verify dimensions, mounting-hole locations, material thickness, fastener lengths and clearance against the PCB you intend to assemble.
+
+| Resource | File |
+| --- | --- |
+| Editable artwork | [Illustrator source](Cover/Spikeling-v3_Cover.ai) |
+| Cutting geometry | [DXF](Cover/SpikelingV3_CoverFront_Cut.dxf) · [DWG](Cover/SpikelingV3_CoverFront_Cut.dwg) |
+| Laser project | [RLD](Cover/Spikeling3.2.rld) |
+| Engraving artwork | [PNG](Cover/SpikelingV3_CoverFront_Engraving.png) · [BMP](Cover/SpikelingV3_CoverFront_Engraving.bmp) |
+
+<p align="center"><img src="Cover/SpikelingV3_CoverFront_Cut.png" alt="Spikeling V3 cover cutting artwork preview" width="430"> <img src="Cover/SpikelingV3_CoverFront_Engraving.png" alt="Spikeling V3 cover engraving artwork preview" width="430"></p>
+<p align="center"><sub>Cover artwork previews — cutting and engraving. Use the original fabrication files, not these previews, for production.</sub></p>
+
+The [`Design/`](Design/) directory contains graphical artwork used by the project and is distinct from the electrical PCB and mechanical fabrication sources. Do not infer enclosure dimensions from GUI artwork or photographs.
+
+## Assembly and bring-up
+
+The following sequence is a verification framework, not a complete illustrated assembly manual. Exact population options, soldering order and calibration procedures must be established for the chosen revision.
+
+1. Confirm the PCB revision and compare the schematic, BOM, placement and fabrication files.
+2. Inspect the delivered PCB/PCBA for damage, missing or incorrectly oriented components, solder bridges and connector alignment. Check the intended manually fitted components and mechanical parts.
+3. With power disconnected, check for unintended shorts and confirm polarity and ground references. Leave any optional battery disconnected during initial USB-only bring-up.
+4. Under appropriate supervision and current-limited test conditions, confirm the power rails before operating the board. Stop if there is abnormal current draw, heating or odour.
+5. Identify the serial port, flash the matching [firmware](../Firmware/) if necessary and verify GUI connection. Do not flash a different board target to troubleshoot a hardware fault.
+6. Test current injection, the stimulus generator, Vm/spike outputs, indicators and individual synaptic and photodiode inputs using known compatible equipment. Record observed scaling, polarity and behaviour.
+7. Only after basic checks pass, fit the cover and verify the mechanical clearances; test multi-unit experiments and optional subsystems separately.
+
+Use ESD precautions, disconnect power before making electrical changes, and verify the battery circuitry, cell compatibility, connector polarity and protection before attempting battery operation. A detailed battery assembly and safety procedure is not established by this README.
+
+## Troubleshooting
+
+| Symptom | First checks |
+| --- | --- |
+| No serial port | Data-capable USB cable, board generation, CP210x driver for V2, OS permissions and power |
+| GUI cannot connect | Correct port, matching firmware, other serial applications closed; follow [quickstart troubleshooting](../Documentation/docs/quickstart/troubleshooting.md) |
+| Incorrect analogue readings | Port selection, cable, common reference, documented electrical scaling and calibration |
+| No synaptic response | Axon-to-synapse wiring, compatible signals, presynaptic activity and selected gain/polarity |
+| No optical response | Correct photodiode stimulus, gain, LED cable and firmware state |
+| Abnormal power behaviour | Disconnect power; inspect the board and consult the schematic before further testing |
+
+Record the PCB, firmware and GUI revisions together with measurement conditions when reporting faults. A working serial connection alone is not evidence of complete hardware acceptance.
+
+## Contributing
+
+Hardware contributions are welcome, including schematic and PCB improvements, revision-specific BOM corrections, manufacturing exports, verified electrical specifications, assembly photographs and reproducible calibration methods. Open an [issue](https://github.com/OpenSourceNeuro/Spikeling/issues) or a focused [pull request](https://github.com/OpenSourceNeuro/Spikeling/pulls) with the affected revision, rationale, design-source changes, fabrication impact, firmware compatibility and test evidence. Preserve source files and identify any externally sourced libraries or components.
+
+## Licence and attribution
+
+Spikeling hardware is licensed under the [CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0)](https://spdx.org/licenses/CERN-OHL-S-2.0.html). Retain applicable design notices and source-location information. The software and firmware use [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt), subject to file-level and third-party notices. See the [main README](../) for scientific citation and contributor attribution.
