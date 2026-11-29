@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" role="img" aria-labelledby="title desc">
+  <title id="title">Spikeling platform architecture</title>
+  <desc id="desc">Physical inputs and a V3 hardware and firmware model, or a desktop emulator, supply model signals to desktop experimental workflows. Electrophysiology, calcium imaging simulation and extracellular simulation lead to recording, analysis and educational interpretation. Conceptual diagram, not a wiring schematic.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#93A1A1"/></marker>
+  </defs>
+  <rect x="1" y="1" width="958" height="458" rx="16" fill="#002B36" stroke="#586E75" stroke-width="2"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="32" y="39" font-size="22" font-weight="bold" fill="#FDF6E3">One platform, multiple experimental workflows</text>
+    <text x="32" y="62" font-size="13" fill="#93A1A1">Conceptual overview · not a wiring diagram or measured data</text>
+    <g stroke="#93A1A1" fill="none" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M246 127H273"/><path d="M550 127H584"/><path d="M724 164V187H480V211"/>
+      <path d="M480 262V278H172V302"/><path d="M480 262V302"/><path d="M480 278H788V302"/>
+      <path d="M172 360V378H480V393"/><path d="M480 360V393"/><path d="M788 360V378H480V393"/>
+    </g>
+    <g fill="#073642" stroke="#586E75" stroke-width="1.5">
+      <rect x="32" y="90" width="214" height="74" rx="8"/>
+      <rect x="274" y="90" width="276" height="74" rx="8"/>
+      <rect x="585" y="90" width="343" height="74" rx="8"/>
+      <rect x="32" y="212" width="250" height="50" rx="8"/>
+      <rect x="310" y="212" width="340" height="50" rx="8" stroke="#B58900" stroke-width="2"/>
+      <rect x="32" y="302" width="280" height="58" rx="8"/>
+      <rect x="340" y="302" width="280" height="58" rx="8"/>
+      <rect x="648" y="302" width="280" height="58" rx="8"/>
+      <rect x="215" y="394" width="530" height="42" rx="8" stroke="#B58900" stroke-width="2"/>
+    </g>
+    <path d="M282 237H309" fill="none" stroke="#93A1A1" stroke-width="2" marker-end="url(#arrow)"/>
+    <g font-size="15" font-weight="bold" fill="#FDF6E3" text-anchor="middle">
+      <text x="139" y="116">Physical inputs</text><text x="412" y="116">Board + firmware</text><text x="756" y="116">Model signals + events</text>
+      <text x="157" y="232">Desktop neuron emulator</text><text x="480" y="232">Desktop experimental environment</text>
+      <text x="172" y="325">Electrophysiology</text><text x="480" y="325">Calcium imaging</text><text x="788" y="325">Extracellular recording</text>
+      <text x="480" y="420">Recording · Analysis · Scientific interpretation</text>
+    </g>
+    <g font-size="12" fill="#93A1A1" text-anchor="middle">
+      <text x="139" y="139">Current, light, noise, synapses</text><text x="412" y="139">Real-time spiking neuron model</text><text x="756" y="139">Analogue / digital I/O and USB telemetry</text>
+      <text x="157" y="249">Hardware-free workflow</text><text x="480" y="249">Control, acquisition and simulation</text>
+      <text x="172" y="344">Membrane dynamics and spikes</text><text x="480" y="344">Simulated fluorescence</text><text x="788" y="344">Simulated electrode signals</text>
+    </g>
+  </g>
+</svg>
