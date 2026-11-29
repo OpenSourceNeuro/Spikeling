@@ -88,7 +88,7 @@ inline void setClampMode(ClampMode m) {
     vc::diagnosticUsbMode(false);                                                     // Leave guarded diagnostic streaming mode.
     voltageClamp.trace.stop();                                                        // Stop any ongoing VC timing trace.
     neuron.v = voltageClamp.sample().voltage_mV;                                      // Continue CC from the latest simulated VC voltage, not a pre-clamp value.
-    voltageClamp.rearm_spike_output = neuron.v >= neuron.Vm_spike;                    // Suppress inherited spike indications until Vm falls below the output threshold, if needed.
+    voltageClamp.rearm_spike_output = neuron.v >= neuron_config::Vm_spike;                    // Suppress inherited spike indications until Vm falls below the output threshold, if needed.
     voltageClamp.diagnostic = false;                                                  // Disable the VC diagnostic telemetry format.
     pot.use_patch_pot = voltageClamp.cc_pot_enabled;                                  // Restore the physical/GUI control selection saved when entering VC.
     patch.v_step = 0.0f;                                                              // Prevent the last voltage step from being retained for the next VC session.
@@ -109,20 +109,20 @@ inline void update_PatchInput() {
   if (clampMode == ClampMode::VoltageClamp) {                                         // Select the voltage-command interpretation.
     if (!pot.use_patch_pot) return;                                                   // Do not overwrite a GUI-controlled holding command.
 
-    const uint16_t pot_raw = ADC1.read(patch.pot_pin);                                // Acquire the raw 12-bit patch knob sample (0 to 4095 counts).
+    const uint16_t pot_raw = ADC1.read(pins.adc1.current_in_pot);                                // Acquire the raw 12-bit patch knob sample (0 to 4095 counts).
     const uint16_t pot_adc = patch.pot_filt.update(pot_raw, timing.step_us);                          // Apply median, IIR low-pass and temporal deadband filtering.
-    float pot_value = float((int32_t)pot_adc - (int32_t)pot.half_range);              // Centre the ADC code around 2048 (-2048 to +2047 counts).
+    float pot_value = float((int32_t)pot_adc - (int32_t)pot_config::half_range);              // Centre the ADC code around 2048 (-2048 to +2047 counts).
 
     // Remove the central mapping dead zone, maintaining continuity at both boundaries.
-    if (pot_value >= pot.deadzone_counts) {                                              // Positive displacement outside the neutral region.
-      pot_value -= pot.deadzone_counts;                                                  // Subtract the positive dead-zone boundary.
-    } else if (pot_value <= -pot.deadzone_counts) {                                      // Negative displacement outside the neutral region.
-      pot_value += pot.deadzone_counts;                                                  // Add the negative dead-zone magnitude.
+    if (pot_value >= pot_config::deadzone_counts) {                                              // Positive displacement outside the neutral region.
+      pot_value -= pot_config::deadzone_counts;                                                  // Subtract the positive dead-zone boundary.
+    } else if (pot_value <= -pot_config::deadzone_counts) {                                      // Negative displacement outside the neutral region.
+      pot_value += pot_config::deadzone_counts;                                                  // Add the negative dead-zone magnitude.
     } else {                                                                          // Position lies inside the neutral region.
       pot_value = 0.0f;                                                         // Select exactly zero displacement from the holding baseline.
     }
 
-    const float denom = float(pot.half_range - pot.deadzone_counts);                                 // Nominal usable half-span after removing the mapping dead zone (counts).
+    const float denom = float(pot_config::half_range - pot_config::deadzone_counts);                                 // Nominal usable half-span after removing the mapping dead zone (counts).
     float frac = (denom > 1.0f) ? (pot_value / denom) : 0.0f;       // Normalise the displacement; avoid dividing by an invalid or tiny span.
     frac = constrain(frac, -1.0f, 1.0f);                                  // Bound the dimensionless knob position to [-1, +1].
 
@@ -134,14 +134,14 @@ inline void update_PatchInput() {
   else{
     if (!pot.use_patch_pot) return;                                                   // Preserve the host's current command when the physical knob is disabled.
 
-    const uint16_t pot_raw = ADC1.read(patch.pot_pin);                                // Acquire the raw 12-bit patch knob sample.
+    const uint16_t pot_raw = ADC1.read(pins.adc1.current_in_pot);                                // Acquire the raw 12-bit patch knob sample.
     const uint16_t pot_adc = patch.pot_filt.update(pot_raw, timing.step_us);                          // Apply the same independent physical-knob filter.
-    float pot_value = float((int32_t)pot_adc - (int32_t)pot.half_range);              // Centre the filtered reading around the nominal midpoint (counts).
+    float pot_value = float((int32_t)pot_adc - (int32_t)pot_config::half_range);              // Centre the filtered reading around the nominal midpoint (counts).
 
-    if (pot_value >= pot.deadzone_counts) {                                              // Positive displacement beyond the dead zone.
-      patch.current_clamp = (pot_value - pot.deadzone_counts) * patch.pot_scaling;       // Positive injected current in legacy model units.
-    } else if (pot_value <= -pot.deadzone_counts) {                                      // Negative displacement beyond the dead zone.
-      patch.current_clamp = (pot_value + pot.deadzone_counts) * patch.pot_scaling;       // Negative injected current in legacy model units.
+    if (pot_value >= pot_config::deadzone_counts) {                                              // Positive displacement beyond the dead zone.
+      patch.current_clamp = (pot_value - pot_config::deadzone_counts) * clamp_config::pot_scaling;       // Positive injected current in legacy model units.
+    } else if (pot_value <= -pot_config::deadzone_counts) {                                      // Negative displacement beyond the dead zone.
+      patch.current_clamp = (pot_value + pot_config::deadzone_counts) * clamp_config::pot_scaling;       // Negative injected current in legacy model units.
     } else {                                                                          // Physical knob within its neutral region.
       patch.current_clamp = 0.0f;                                                     // Command no injection from the knob.
     }
@@ -154,7 +154,7 @@ inline void update_PatchInput() {
 /*                                 External Current-In zero calibration                                 */
 
 inline bool isNearNominalCurrentInZero(float counts) {
-  return fabsf(counts - current_in_nominal_zero) < patch.current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal midscale dead zone.
+  return fabsf(counts - current_in_nominal_zero) < clamp_config::current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal midscale dead zone.
 }
 
 // Perform a startup zero measurement with the stimulus output idle. Do not adopt a large external
@@ -166,7 +166,7 @@ inline void calibrate_CurrentInZero() {
   uint32_t acc = 0;                                                                   // Accumulate the raw samples without overflowing a 16-bit value.
 
   for (int i = 0; i < n; i++) {                                                       // Acquire all samples before accepting a new zero reference.
-    const uint16_t sample = ADC1.read(patch.pin);                                     // Read external Current-In, not the physical patch potentiometer.
+    const uint16_t sample = ADC1.read(pins.adc1.current_in);                                     // Read external Current-In, not the physical patch potentiometer.
     if (!isNearNominalCurrentInZero(sample)) return;                                  // Abort calibration on any out-of-window sample; runtime acquisition can still arm the input.
     acc += sample;                                                                    // Add the qualifying ADC sample to the running sum.
     delayMicroseconds(200);                                                           // Space startup samples by 200 us (51.2 ms nominal total waiting for 256 samples, plus acquisition overhead).
@@ -201,11 +201,11 @@ inline void neutralise_CurrentIn() {
 inline void update_CurrentIn() {
 
   // --- Acquire and filter the external analogue input ---
-  const uint16_t input_value_raw = ADC1.read(patch.pin);                                       // Acquire a raw 12-bit ADC sample from Current-In.
+  const uint16_t input_value_raw = ADC1.read(pins.adc1.current_in);                                       // Acquire a raw 12-bit ADC sample from Current-In.
 
   static spikeling_timing::StepAlpha input_alpha;
 
-  const float effective_alpha = input_alpha.get(patch.alpha_in, spikeling_timing::modelStepRatio(neuron.dt_ms));
+  const float effective_alpha = input_alpha.get(clamp_config::alpha_in, spikeling_timing::modelStepRatio(neuron_config::dt_ms));
 
   patch.input_value_f += effective_alpha * (float(input_value_raw) - patch.input_value_f);
   patch.input_value = (uint16_t)lroundf(patch.input_value_f);                         // Round the smoothed signal to integer ADC counts.
@@ -280,10 +280,10 @@ inline void update_CurrentIn() {
 
   // Remove the mapping dead zone around the electrical zero, preserving the sign of the input.
   float current_in_adjusted;  // Assigned in every dead-zone branch.
-  if (current_in_centered >= patch.current_in_deadzone_counts) {
-    current_in_adjusted = current_in_centered - patch.current_in_deadzone_counts;                                  // Positive external-input displacement beyond the dead zone (counts).
-  } else if (current_in_centered <= -patch.current_in_deadzone_counts) {
-    current_in_adjusted = current_in_centered + patch.current_in_deadzone_counts;                                  // Negative external-input displacement beyond the dead zone (counts).
+  if (current_in_centered >= clamp_config::current_in_deadzone_counts) {
+    current_in_adjusted = current_in_centered - clamp_config::current_in_deadzone_counts;                                  // Positive external-input displacement beyond the dead zone (counts).
+  } else if (current_in_centered <= -clamp_config::current_in_deadzone_counts) {
+    current_in_adjusted = current_in_centered + clamp_config::current_in_deadzone_counts;                                  // Negative external-input displacement beyond the dead zone (counts).
   } else {
     current_in_adjusted = 0.0f;                                                             // Treat the learned-zero region as exactly neutral.
   }
@@ -311,9 +311,9 @@ inline void update_CurrentIn() {
     }
 
     float magnitude =                                                                 // Convert the absolute adjusted ADC displacement into a voltage increment (mV).
-      (fabsf(current_in_adjusted) / (float)stim_dac_span) * patch.v_step_max;               // Use the configured 2047-count stimulus span as the normalisation reference.
+      (fabsf(current_in_adjusted) / (float)stim_dac_span) * clamp_config::v_step_max;               // Use the configured 2047-count stimulus span as the normalisation reference.
 
-    magnitude = constrain(magnitude, 0.0f, patch.v_step_max);             // Limit the magnitude to the configured maximum step (70 mV by default).
+    magnitude = constrain(magnitude, 0.0f, clamp_config::v_step_max);             // Limit the magnitude to the configured maximum step (70 mV by default).
 
     patch.v_step = currentInSign * magnitude;                                   // Restore the external-input polarity to the voltage increment.
     patch.v_cmd  = constrain(patch.v_hold + patch.v_step,                             // Add the step to the holding voltage and enforce the independent VC command limits.
@@ -328,7 +328,7 @@ inline void update_CurrentIn() {
   if (currentInSign == 0.0f) {
     patch.current_input = 0.0f;                                                       // No external current within the electrical dead zone.
   } else {
-    patch.current_input = current_in_adjusted * patch.input_scaling;                        // Convert signed adjusted ADC counts to legacy current units (0.1 unit/count by default).
+    patch.current_input = current_in_adjusted * clamp_config::input_scaling;                        // Convert signed adjusted ADC counts to legacy current units (0.1 unit/count by default).
   }
 }
 
@@ -377,10 +377,10 @@ inline void update_VoltageClamp() {
   bool ok;                                                                            // Capture the solver's success/failure result for diagnostics.
   if (voltageClamp.active) {                                                          // Use the active Na/K membrane backend when selected.
     voltageClamp.active_cell.configure(voltageClamp.cell.parameters());               // Keep the active backend configured from the shared circuit parameters.
-    ok = voltageClamp.active_cell.step(patch.v_cmd, neuron.dt_ms, input, voltageClamp.mode,  // Integrate one model step with the selected access/ideal clamp mode.
+    ok = voltageClamp.active_cell.step(patch.v_cmd, neuron_config::dt_ms, input, voltageClamp.mode,  // Integrate one model step with the selected access/ideal clamp mode.
       pharmacology.enabled ? 1-pharmacology.block[0] : 1,                             // Sodium channel availability: unblocked fraction, or full availability without pharmacology.
       pharmacology.enabled ? 1-pharmacology.block[1] : 1);                            // Potassium channel availability: unblocked fraction, or full availability without pharmacology.
-  } else ok = voltageClamp.cell.step(patch.v_cmd, neuron.dt_ms, input, voltageClamp.mode);  // Advance the passive circuit with the same command, input and model dt.
+  } else ok = voltageClamp.cell.step(patch.v_cmd, neuron_config::dt_ms, input, voltageClamp.mode);  // Advance the passive circuit with the same command, input and model dt.
   voltageClamp.solve_us = micros() - started;                                         // Measure input preparation plus solver time, not the complete firmware iteration.
 
   // --- Publish solver state and diagnostic flags ---
@@ -389,10 +389,10 @@ inline void update_VoltageClamp() {
   if (!ok) voltageClamp.flags |= vc::SolverFault;                                     // Report a solver failure; the runtime sample is still obtained below.
   const auto& sample = voltageClamp.sample();                                         // Read the selected solver's sample without copying its structure.
   neuron.v = sample.voltage_mV;                                                       // Transfer the simulated membrane voltage (mV), not merely the command voltage.
-  neuron.u += neuron.dt_ms * neuron.a * (neuron.b * neuron.v - neuron.u);             // Relax Izhikevich recovery towards b*Vm over one model step without generating a CC spike.
+  neuron.u += neuron_config::dt_ms * neuron.a * (neuron.b * neuron.v - neuron.u);             // Relax Izhikevich recovery towards b*Vm over one model step without generating a CC spike.
   patch.I_clamp = sample.clamp_nA;                                                    // Publish interval-averaged clamp current in nA for output and telemetry.
   if (sample.saturated_fraction > 0) voltageClamp.flags |= vc::Compliance;            // Flag any portion of the interval limited by current compliance.
-  if (neuron.v < neuron.Vm_min || neuron.v > neuron.Vm_max) voltageClamp.flags |= vc::DisplayRange;  // Report Vm beyond the normal analogue/display mapping range.
+  if (neuron.v < neuron_config::Vm_min || neuron.v > neuron_config::Vm_max) voltageClamp.flags |= vc::DisplayRange;  // Report Vm beyond the normal analogue/display mapping range.
   if (sample.clamp_nA*I_SCALE > 32767 || sample.clamp_nA*I_SCALE < -32768)            // Test the scaled clamp current against signed 16-bit packet bounds before quantisation.
     voltageClamp.flags |= vc::PacketRange;                                            // Flag a value outside the legacy binary current-field representation.
 
@@ -405,11 +405,11 @@ inline void update_VoltageClamp() {
   // --- Maintain selected intrinsic pharmacology states for the return to CC ---
   if (pharmacology.enabled) {
     auto& state = pharmacology.intrinsic;                                             // Access the shared CC intrinsic state by reference.
-    state.s_sk *= expf(-neuron.dt_ms/120);                                            // Relax SK activation exponentially towards zero (120 ms time constant).
+    state.s_sk *= expf(-neuron_config::dt_ms/120);                                            // Relax SK activation exponentially towards zero (120 ms time constant).
     state.h_na += (pharmSigmoid(-(neuron.v+55)/6)-state.h_na)*                        // Relax sodium availability towards its Vm-dependent sigmoid target.
-                  (-expm1f(-neuron.dt_ms/(neuron.v<=-62?2:9)));                       // Use the exact exponential update fraction with a 2 or 9 ms time constant.
+                  (-expm1f(-neuron_config::dt_ms/(neuron.v<=-62?2:9)));                       // Use the exact exponential update fraction with a 2 or 9 ms time constant.
     state.h_a += (pharmSigmoid(-(neuron.v+78)/6)-state.h_a)*                          // Relax A-type channel availability towards its Vm-dependent sigmoid target.
-                 (-expm1f(-neuron.dt_ms/(neuron.v>=-78?35:80)));                      // Use the exact exponential update fraction with a 35 or 80 ms time constant.
+                 (-expm1f(-neuron_config::dt_ms/(neuron.v>=-78?35:80)));                      // Use the exact exponential update fraction with a 35 or 80 ms time constant.
   }
   if (voltageClamp.previous_loop_us >= timing.step_us || voltageClamp.missed_wall_period)  // Check previous full-loop execution time or a missed wall-clock scheduling period.
     voltageClamp.flags |= vc::LoopDeadline;                                           // Mark a timing overrun in the diagnostic flags.

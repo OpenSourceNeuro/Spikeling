@@ -147,10 +147,10 @@ void loop() {
 
     ++stpStepCount;                                                                   // Advance the shared CC/VC model-step counter used by short-term plasticity (STP) and events.
 
-    update_Synapse(syn1, syn1.defaultdecay);                                          // Update synapse 1 using its configured default decay parameter.
+    update_Synapse(syn1, syn1_config);                                          // Update synapse 1 using its configured default decay parameter.
     pharmSyncReceptorFromGain(0, syn1.gain);                                          // Synchronise synapse 1 receptor polarity with its gain; clear incompatible tails only on polarity transitions.
 
-    update_Synapse(syn2, syn2.defaultdecay);                                          // Update synapse 2 using its configured default decay parameter.
+    update_Synapse(syn2, syn2_config);                                          // Update synapse 2 using its configured default decay parameter.
     pharmSyncReceptorFromGain(1, syn2.gain);                                          // Synchronise synapse 2 receptor polarity independently, without resetting STP or the random-number generator.
     
     if (voltageClamp.trace.capturing) {                                               // Record input-stage timing if diagnostic capture is active.
@@ -162,9 +162,9 @@ void loop() {
                                 voltageClamp.tick + 1U :                                // Use the next VC tick for VC2 sample alignment,
                                 stpStepCount;                                           // or the shared model-step counter for CC events.
 
-      pharmStepSynapse(0, syn1.risingEdge, syn1.event_gain, syn1.decay, neuron.v, neuron.dt_ms,  // Advance pharmacological synapse 1 using its rising-edge event, event gain, decay, Vm and step duration.
+      pharmStepSynapse(0, syn1.risingEdge, syn1.event_gain, syn1.decay, neuron.v, neuron_config::dt_ms,  // Advance pharmacological synapse 1 using its rising-edge event, event gain, decay, Vm and step duration.
                       audit_tick, syn1.gain != 0.0f ? syn1.event_gain/syn1.gain : 1.0f); 
-      pharmStepSynapse(1, syn2.risingEdge, syn2.event_gain, syn2.decay, neuron.v, neuron.dt_ms, // Advance pharmacological synapse 2 using its own rising-edge event, gain and decay.
+      pharmStepSynapse(1, syn2.risingEdge, syn2.event_gain, syn2.decay, neuron.v, neuron_config::dt_ms, // Advance pharmacological synapse 2 using its own rising-edge event, gain and decay.
                       audit_tick, syn2.gain != 0.0f ? syn2.event_gain/syn2.gain : 1.0f);
     }
 
@@ -193,28 +193,28 @@ void loop() {
     } 
     else if (pharmacology.enabled) {                                                  // In current clamp, select the pharmacology-aware model if pharmacology is enabled.
       pharmStepIntrinsic(neuron.v, neuron.u, neuron.a, neuron.b, neuron.c, neuron.d,    // Advance the pharmacology-aware intrinsic model using the neuron state, model parameters, time step, total current and spike peak threshold. The call also passes false as its mode argument.
-                         neuron.dt_ms, neuron.total_current, false, neuron.Vm_peak);
+                         neuron_config::dt_ms, neuron.total_current, false, neuron_config::Vm_peak);
 
-      if (neuron.v <= neuron.Vm_min) {                                                // Check whether Vm has reached or fallen below its configured lower bound.
-        neuron.v = neuron.Vm_min;                                                       // Limit Vm to the minimum allowed membrane voltage.
+      if (neuron.v <= neuron_config::Vm_min) {                                                // Check whether Vm has reached or fallen below its configured lower bound.
+        neuron.v = neuron_config::Vm_min;                                                       // Limit Vm to the minimum allowed membrane voltage.
       }
 
       if (voltageClamp.rearm_spike_output) {                                          // Check whether spike output is awaiting rearming.
         pharmacology.intrinsic.verified_event = false;                                  // Suppress the verified spike-event flag while spike output is awaiting rearming.
-        if (neuron.v < neuron.Vm_spike) {                                               // Check whether Vm has fallen below the spike-output threshold.
+        if (neuron.v < neuron_config::Vm_spike) {                                               // Check whether Vm has fallen below the spike-output threshold.
           voltageClamp.rearm_spike_output = false;                                        // Rearm spike output once Vm is below that threshold.
         }
       }
     } 
     else {                                                                            // Otherwise, run the original Izhikevich current-clamp model.
-      neuron.v = neuron.v + neuron.dt_ms*(0.04 * neuron.v * neuron.v + 5*neuron.v + 140 - neuron.u + neuron.total_current); // v is membrane voltage; u is the recovery variable. a and b control recovery dynamics, while c and d define the post-spike reset. Integrate membrane voltage v by an explicit Euler step using the total model current.
-      neuron.u = neuron.u + neuron.dt_ms*(neuron.a * (neuron.b * neuron.v - neuron.u)); // Integrate recovery variable u by one Euler step using the newly updated v.
-      if (neuron.v >= neuron.Vm_peak) {                                               // Detect when Vm reaches the model's spike peak threshold.
+      neuron.v = neuron.v + neuron_config::dt_ms*(0.04 * neuron.v * neuron.v + 5*neuron.v + 140 - neuron.u + neuron.total_current); // v is membrane voltage; u is the recovery variable. a and b control recovery dynamics, while c and d define the post-spike reset. Integrate membrane voltage v by an explicit Euler step using the total model current.
+      neuron.u = neuron.u + neuron_config::dt_ms*(neuron.a * (neuron.b * neuron.v - neuron.u)); // Integrate recovery variable u by one Euler step using the newly updated v.
+      if (neuron.v >= neuron_config::Vm_peak) {                                               // Detect when Vm reaches the model's spike peak threshold.
         neuron.v = neuron.c;                                                            // Reset the membrane voltage to the model reset parameter c.
         neuron.u = neuron.u + neuron.d;                                                 // Increase the recovery variable by the model reset increment d.
       }
-      if (neuron.v <= neuron.Vm_min) {                                                // Check whether the updated Vm is below or at the configured lower limit.
-        neuron.v = neuron.Vm_min;                                                       // Clamp the membrane voltage to that lower limit.
+      if (neuron.v <= neuron_config::Vm_min) {                                                // Check whether the updated Vm is below or at the configured lower limit.
+        neuron.v = neuron_config::Vm_min;                                                       // Clamp the membrane voltage to that lower limit.
       }
     }
 

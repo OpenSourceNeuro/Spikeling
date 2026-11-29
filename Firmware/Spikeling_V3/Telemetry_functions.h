@@ -100,7 +100,7 @@ inline size_t formatActiveVC2(char* line, size_t capacity) {
   const auto& gates = voltageClamp.active_cell.gates();             // Read the active HH gating states once.
   out.text("VC2,");                                                 // Retain the original active diagnostic record identifier.
   out.number(static_cast<unsigned long>(voltageClamp.tick));       // Sequence as previously encoded on ESP32's 32-bit unsigned long.
-  out.text(","); out.fixed6(double(voltageClamp.tick)*neuron.dt_ms); // Simulated model time [ms].
+  out.text(","); out.fixed6(double(voltageClamp.tick)*neuron_config::dt_ms); // Simulated model time [ms].
   out.text(","); out.fixed6(double(patch.v_cmd));                  // Imposed voltage command [mV].
   out.text(","); out.fixed6(double(value.voltage_mV));            // Membrane voltage [mV].
   out.text(","); out.fixed6(double(value.clamp_nA));              // Clamp current [nA].
@@ -144,7 +144,7 @@ inline void send_SamplePacket() {
     const int size = snprintf(line, sizeof(line),
       "VC1,%lu,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%.6f,%u,%lu,%lu\n",
       static_cast<unsigned long>(voltageClamp.tick),
-      double(voltageClamp.tick)*neuron.dt_ms, double(patch.v_cmd),
+      double(voltageClamp.tick)*neuron_config::dt_ms, double(patch.v_cmd),
       double(value.voltage_mV), double(value.clamp_nA),
       double(value.capacitive_nA), double(value.leak_nA),
       double(value.input_nA), unsigned(voltageClamp.flags),

@@ -54,39 +54,39 @@
 inline void init_PotFilters() {                                                       // Configure and seed the seven physical potentiometer filters.
 
   // --- Patch command potentiometer (bipolar, centre-detent) ---
-  patch.pot_filt.alpha        = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  patch.pot_filt.deadband     = pot.deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  patch.pot_filt.reset(ADC1.read(patch.pot_pin));                                     // Seed the patch command filter with its current raw 12-bit ADC reading.
+  patch.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  patch.pot_filt.deadband     = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
+  patch.pot_filt.reset(ADC1.read(pins.adc1.current_in_pot));                                     // Seed the patch command filter with its current raw 12-bit ADC reading.
 
   // --- Noise amplitude potentiometer (unipolar, smooth) ---
-  noise.pot_filt.alpha        = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  noise.pot_filt.deadband     = pot.deadband_smooth;                                  // Apply the smooth-knob deadband (2 ADC counts by default).
-  noise.pot_filt.reset(ADC2.read(noise.pot_pin));                                     // Seed the noise amplitude filter with its current raw 12-bit ADC reading.
+  noise.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  noise.pot_filt.deadband     = pot_config::deadband_smooth;                                  // Apply the smooth-knob deadband (2 ADC counts by default).
+  noise.pot_filt.reset(ADC2.read(pins.adc2.noise_pot));                                     // Seed the noise amplitude filter with its current raw 12-bit ADC reading.
 
   // --- Photodiode gain potentiometer (bipolar, centre-detent) ---
-  PD.pot_filt.alpha           = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  PD.pot_filt.deadband        = pot.deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  PD.pot_filt.reset(ADC1.read(PD.pot_pin));                                           // Seed the photodiode gain filter with its current raw 12-bit ADC reading.
+  PD.pot_filt.alpha           = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  PD.pot_filt.deadband        = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
+  PD.pot_filt.reset(ADC1.read(pins.adc1.pd_pot));                                           // Seed the photodiode gain filter with its current raw 12-bit ADC reading.
 
   // --- Synapse 1 gain potentiometer (bipolar, centre-detent) ---
-  syn1.pot_filt.alpha         = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  syn1.pot_filt.deadband      = pot.deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  syn1.pot_filt.reset(ADC1.read(syn1.pot_pin));                                       // Seed the synapse 1 gain filter with its current raw 12-bit ADC reading.
+  syn1.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  syn1.pot_filt.deadband      = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
+  syn1.pot_filt.reset(ADC1.read(syn1_config.pot_pin));                                       // Seed the synapse 1 gain filter with its current raw 12-bit ADC reading.
 
   // --- Synapse 2 gain potentiometer (bipolar, centre-detent) ---
-  syn2.pot_filt.alpha         = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  syn2.pot_filt.deadband      = pot.deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  syn2.pot_filt.reset(ADC1.read(syn2.pot_pin));                                       // Seed the synapse 2 gain filter with its current raw 12-bit ADC reading.
+  syn2.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  syn2.pot_filt.deadband      = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
+  syn2.pot_filt.reset(ADC1.read(syn2_config.pot_pin));                                       // Seed the synapse 2 gain filter with its current raw 12-bit ADC reading.
 
   // --- Stimulus strength potentiometer (bipolar, centre-detent) ---
-  stim.strPot_filt.alpha      = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  stim.strPot_filt.deadband   = pot.deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  stim.strPot_filt.reset(ADC2.read(stim.pin_strPot));                                 // Seed the stimulus strength filter with its current raw 12-bit ADC reading.
+  stim.strPot_filt.alpha      = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  stim.strPot_filt.deadband   = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
+  stim.strPot_filt.reset(ADC2.read(static_cast<int>(pins.adc2.stim_str_pot)));                                 // Seed the stimulus strength filter with its current raw 12-bit ADC reading.
 
   // --- Stimulus frequency potentiometer (centre-detent) ---
-  stim.freqPot_filt.alpha     = pot.alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
-  stim.freqPot_filt.deadband  = pot.deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  stim.freqPot_filt.reset(ADC2.read(stim.pin_freqPot));                               // Seed the stimulus frequency filter with its current raw 12-bit ADC reading.
+  stim.freqPot_filt.alpha     = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  stim.freqPot_filt.deadband  = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
+  stim.freqPot_filt.reset(ADC2.read(static_cast<int>(pins.adc2.stim_freq_pot)));                               // Seed the stimulus frequency filter with its current raw 12-bit ADC reading.
 }
 
 
@@ -211,7 +211,7 @@ inline void HardwareSettings(){                                                 
   ADC1.begin(pins.spi.cs_adc1);                                                       // Initialise the first external 12-bit ADC using its assigned chip-select pin.
   ADC2.begin(pins.spi.cs_adc2);                                                       // Initialise the second external 12-bit ADC using its assigned chip-select pin.
   DAC.begin(pins.spi.cs_dac);                                                         // Initialise the external dual-channel 12-bit DAC using its assigned chip-select pin.
-  DAC.write(stim_dac_zero, stim.pin_stim_current);                                    // Set the analogue stimulus-current output to nominal zero current (DAC code 2048).
+  DAC.write(stim_dac_zero, static_cast<int>(pins.dac.stim_a));                                    // Set the analogue stimulus-current output to nominal zero current (DAC code 2048).
 
 /*====================================================================================================*/
 /*                                   Seed physical control filters                                    */

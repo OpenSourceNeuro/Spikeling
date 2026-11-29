@@ -393,14 +393,14 @@ inline void VCStep() {
   if (clampMode != ClampMode::VoltageClamp || !vcReadFloat(target) || !vcReadFloat(delay_ms) ||
       !vcReadFloat(duration_ms) || !vcNoMoreArguments() || !vcValidCommand(target) ||
       delay_ms < 0 || duration_ms <= 0 || delay_ms > 60000 || duration_ms > 60000 ||
-      !std::isfinite(neuron.dt_ms) || neuron.dt_ms <= 0) {
+      !std::isfinite(neuron_config::dt_ms) || neuron_config::dt_ms <= 0) {
     voltageClamp.command_ok = false;
     return;
   }
-  const uint64_t delay_ticks = static_cast<uint64_t>(llround(delay_ms/neuron.dt_ms));
-  const uint64_t duration_ticks = static_cast<uint64_t>(llround(duration_ms/neuron.dt_ms));
-  if (!duration_ticks || std::fabs(delay_ticks*double(neuron.dt_ms)-delay_ms) > 1e-4 ||
-      std::fabs(duration_ticks*double(neuron.dt_ms)-duration_ms) > 1e-4) {
+  const uint64_t delay_ticks = static_cast<uint64_t>(llround(delay_ms/neuron_config::dt_ms));
+  const uint64_t duration_ticks = static_cast<uint64_t>(llround(duration_ms/neuron_config::dt_ms));
+  if (!duration_ticks || std::fabs(delay_ticks*double(neuron_config::dt_ms)-delay_ms) > 1e-4 ||
+      std::fabs(duration_ticks*double(neuron_config::dt_ms)-duration_ms) > 1e-4) {
     voltageClamp.command_ok = false;
     return;
   }

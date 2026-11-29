@@ -222,8 +222,8 @@ inline void clearIndicatorOutputs() {
 // The mapping does not change the neuronal model, the analogue Vm output or spike detection.
 
 inline uint16_t vmLedDuty(float vm) {                                                   // Convert membrane voltage (mV) to a perceptually adjusted PWM duty code.
-  const float minimum = neuron.Vm_min;                                                    // Lower voltage endpoint: LED off (mV).
-  const float threshold = neuron.Vm_spike;                                                // Upper voltage endpoint: maximum duty (mV), not the model reset peak.
+  const float minimum = neuron_config::Vm_min;                                                    // Lower voltage endpoint: LED off (mV).
+  const float threshold = neuron_config::Vm_spike;                                                // Upper voltage endpoint: maximum duty (mV), not the model reset peak.
   const float span = threshold - minimum;                                                 // Voltage interval available for graded brightness (mV).
   const int maximum = spike.ledc_Max;                                                     // Maximum duty code for the Vm indicator.
 

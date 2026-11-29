@@ -78,10 +78,9 @@ constexpr unsigned long BaudRate   = 500000;                                    
 
 struct NeuronModel {
 
-  // --- Dynamical state and model time ---
+  // --- Dynamical state ---
   float       v;                                                                    // Simulated membrane potential (mV).
   float       u;                                                                    // Izhikevich recovery variable, in model units; feeds back into the voltage equation.
-  float       dt_ms;                                                                // Numerical integration interval per update (model ms), independent of wall-clock scheduling.
 
   // --- Izhikevich model parameters ---
   float       a;                                                                    // Recovery-variable rate coefficient; smaller values give slower recovery.
@@ -90,11 +89,7 @@ struct NeuronModel {
   float       d;                                                                    // Increment applied to the recovery variable after a spike (model units).
   float       v_rest;                                                               // Preset resting/reference voltage (mV); also used as the physical VC knob reference.
 
-  // --- Voltage limits and output state ---
-  float       Vm_min;                                                               // Lower model voltage limit and lower endpoint of the analogue/LED mappings (mV).
-  float       Vm_max;                                                               // Upper endpoint of analogue Vm and presynaptic voltage mappings (mV).
-  float       Vm_spike;                                                             // Threshold for standard spike indication and Vm LED brightness saturation (mV).
-  float       Vm_peak;                                                              // Numerical Izhikevich spike peak/reset threshold (mV).
+  // --- Output state ---
   float       v_out;                                                                // Output/display voltage (mV); may differ from v during spike indication.
 
   // --- Accumulated input and spike state ---
@@ -111,16 +106,11 @@ constexpr IzhikevichParams defaultParams = getIzhikevichParams(defaultModel);   
 inline NeuronModel neuron = {
   .v                           = defaultParams.v_rest,                              // Initialise Vm at the selected preset reference voltage.
   .u                           = 0.0f,                                              // Initial recovery state; preserve the existing zero initialisation.
-  .dt_ms                       = 0.1f,                                              // Advance model time by 0.1 ms per numerical update.
   .a                           = defaultParams.a,                                   // Recovery-variable rate coefficient; smaller values give slower recovery.
   .b                           = defaultParams.b,                                   // Sensitivity of the recovery variable to membrane voltage.
   .c                           = defaultParams.c,                                   // Membrane potential after an Izhikevich spike reset (mV).
   .d                           = defaultParams.d,                                   // Increment applied to the recovery variable after a spike (model units).
   .v_rest                      = defaultParams.v_rest,                              // Preset resting/reference voltage (mV); also used as the physical VC knob reference.
-  .Vm_min                      = -110.0f,                                           // Lower model/mapping endpoint: -110 mV.
-  .Vm_max                      = 100.0f,                                            // Upper analogue mapping endpoint: +100 mV.
-  .Vm_spike                    = -30.0f,                                            // Standard spike indication threshold: -30 mV.
-  .Vm_peak                     = 30.0f,                                             // Numerical reset threshold: +30 mV.
   .v_out                       = 0.0f,                                              // Initial output value; updated by the output routine.
   .total_current               = 0.0f,                                              // Sum of selected current inputs in legacy model units; VC solves its clamp current separately.
   .selected_model              = static_cast<int16_t>(defaultModel),                // Track the selected built-in preset.
@@ -142,18 +132,12 @@ inline ClampMode clampMode = ClampMode::CurrentClamp;                           
 struct PatchClamp{
 
   // --- External Current-In jack acquisition ---
-  uint8_t     pin;                                                                  // ADC1 channel for the external analogue Current-In signal.
   uint16_t    input_value;                                                          // Rounded IIR-filtered Current-In ADC reading (counts).
   float       input_value_f;                                                        // Floating-point IIR accumulator for Current-In (counts).
-  float       alpha_in;                                                             // Dimensionless Current-In IIR coefficient (0 to 1).
-  float       input_scaling;                                                        // CC conversion from dead-zone-adjusted Current-In counts to legacy current units.
   float       current_input;                                                        // External Current-In contribution in CC (model current units); zero in VC.
-  int         current_in_deadzone_counts;  // External Current-In dead zone, independent of the physical knobs.
 
-  // --- Physical patch potentiometer and mapping state ---
-  uint8_t     pot_pin;                                                              // ADC1 channel for the front-panel patch command knob.
+  // --- Physical patch potentiometer filter ---
   PotFilter   pot_filt;                                                             // Independent median/IIR/deadband filter for the physical patch knob.
-  float       pot_scaling;                                                          // CC physical knob gain (legacy current units per adjusted ADC count).
 
   // --- Current clamp and Current-In zero acquisition ---
   float       current_clamp;                                                        // CC command current from the physical knob or host (legacy model units).
@@ -168,7 +152,6 @@ struct PatchClamp{
   float       v_cmd;                                                                // Applied voltage command (mV), constrained to the VC range by the control/solver path.
   float       v_cmd_span;                                                           // Physical VC knob half-span around neuron.v_rest (mV).
   float       v_step;                                                               // Signed voltage increment derived from external Current-In (mV).
-  float       v_step_max;                                                           // Maximum magnitude of the external Current-In voltage step (mV).
 
   // --- Recorded clamp current ---
   float       I_clamp;                                                              // Recorded clamp current (nA), supplied by the current VC backend.
@@ -176,15 +159,9 @@ struct PatchClamp{
 };
 
 inline PatchClamp patch{
-  .pin                         = pins.adc1.current_in,                              // ADC1 channel for the external analogue Current-In signal.
   .input_value                 = 0,                                                 // Rounded IIR-filtered Current-In ADC reading (counts).
   .input_value_f               = 0.0f,                                              // Floating-point IIR accumulator for Current-In (counts).
-  .alpha_in                    = 0.25f,                                             // IIR accepts 25% of the remaining input difference per update.
-  .input_scaling               = 0.1f,                                              // Map each adjusted count to 0.1 legacy current units in CC.
   .current_input               = 0.0f,                                              // External Current-In contribution in CC (model current units); zero in VC.
-  .current_in_deadzone_counts = bits12 / 15,  // Preserve the existing 273-count threshold.
-  .pot_pin                     = pins.adc1.current_in_pot,                          // ADC1 channel for the front-panel patch command knob.
-  .pot_scaling                 = 1.0f / (bits12/200.0f),                            // Preserve the existing physical knob-to-current gain.
   .current_clamp               = 0.0f,                                              // CC command current from the physical knob or host (legacy model units).
   .current_in_zero             = 0.0f,                                              // Acquired Current-In zero (counts); held fixed once the input is armed.
   .current_in_ready            = false,                                             // Keep external Current-In neutral until valid zero acquisition.
@@ -195,7 +172,6 @@ inline PatchClamp patch{
   .v_cmd                       = defaultParams.v_rest,                              // Initial command from the default neuronal preset.
   .v_cmd_span                  = 70.0f,                                             // Physical VC knob half-span around neuron.v_rest (mV).
   .v_step                      = 0.0f,                                              // Signed voltage increment derived from external Current-In (mV).
-  .v_step_max                  = 70.0f,                                             // Maximum magnitude of the external Current-In voltage step (mV).
   .I_clamp                     = 0.0f,                                              // Recorded clamp current (nA), supplied by the current VC backend.
 };
 
@@ -212,29 +188,19 @@ inline vc::Runtime voltageClamp;                                                
 // The legacy direct-sample serial command can instead hold a specified current value.
 
 struct NoiseGenerator {
-  uint8_t     pot_pin;                                                              // ADC2 channel for the physical noise amplitude knob.
   PotFilter   pot_filt;                                                             // Independent median/IIR/deadband filter for the noise knob.
-  float       pot_scaling;                                                          // Noise amplitude units per ADC count above the low-end mapping dead zone.
   bool        gui_amplitude_enabled;                                                // Select GUI amplitude generation when physical knob control is disabled.
   float       gui_amp;                                                              // GUI amplitude as a percentage of the physical knob's maximum amplitude (0 to 100).
   float       current;                                                              // Generated Gaussian current sample, or held legacy direct sample (model units).
-  float       mean;                                                                 // Gaussian mean (model current units).
   float       sigma;                                                                // Accepted Gaussian standard deviation (model current units).
-  float       sigma_per_amp;                                                        // Conversion factor from amplitude to standard deviation.
-  float       kSigmaUpdateEps;                                                      // Minimum change in sigma required for distribution reconfiguration.
   Gaussian    dist;                                                                 // Gaussian distribution/random-number generator object (mean and variance).
 };
 
 inline NoiseGenerator noise{
-  .pot_pin                     = pins.adc2.noise_pot,                               // ADC2 channel for the physical noise amplitude knob.
-  .pot_scaling                 = 1.0f / (bits12/25.0f),                             // Noise amplitude units per ADC count above the low-end mapping dead zone.
   .gui_amplitude_enabled       = false,                                             // Start with physical control selected by pot.use_noise_pot.
   .gui_amp                     = 0.0f,                                              // GUI amplitude as a percentage of the physical knob's maximum amplitude (0 to 100).
   .current                     = 0.0f,                                              // Generated Gaussian current sample, or held legacy direct sample (model units).
-  .mean                        = 0.0f,                                              // Gaussian mean (model current units).
   .sigma                       = 0.0f,                                              // Accepted Gaussian standard deviation (model current units).
-  .sigma_per_amp               = 0.5f,                                              // Standard deviation equals half the selected amplitude.
-  .kSigmaUpdateEps             = 1e-3f,                                             // Minimum change in sigma required for distribution reconfiguration.
   .dist                        = Gaussian(0.0f, 0.0f)                               // Initial zero-mean, zero-variance distribution; zero amplitude bypasses random draws.
 };
 
@@ -250,51 +216,35 @@ inline NoiseGenerator noise{
 struct Photodiode {
 
   // --- Hardware and gain control ---
-  uint8_t     pin;                                                                  // ADC1 channel for the photodiode sensor signal.
-  uint8_t     pot_pin;                                                              // ADC1 channel for the bipolar, centre-detent photodiode gain knob.
   PotFilter   pot_filt;                                                             // Independent filter for the physical gain knob (not the light sensor).
-  float       pot_scaling;                                                          // Signed gain units per ADC count outside the mapping dead zone.
   float       gain;                                                                 // Signed photodiode gain; positive/negative values produce opposite current polarities.
   float       amp;                                                                  // Dynamic dimensionless adaptation multiplier applied to light-driven current.
 
   // --- Sensor moving-average history and configuration ---
-  int         values[10] = {0};                                                     // Fixed-capacity ring buffer of light-sensor readings (10 samples).
+  int         values[photodiode_config::window_size] = {0};                                                     // Ring buffer sized by photodiode_config::window_size.
   uint8_t     counter;                                                              // Index of the next light-sensor ring-buffer entry to replace.
-  uint8_t     windowN;                                                              // Number of samples in the moving average (must not exceed 10).
-  float       invWindowN;                                                           // Reciprocal of windowN used to calculate the mean.
   int32_t     sum;                                                                  // Running sum of the light-sensor samples in the active window (counts).
 
   // --- Baseline, normalisation and current generation ---
   float       dark_counts;                                                          // Measured startup sensor baseline with stimulus outputs off (counts; ambient light may remain).
-  float       full_counts;                                                          // Reference signal above baseline representing full light (counts).
-  float       I_full;                                                               // Model current at normalised full light with gain and adaptation multiplier both equal to 1.
   float       current;                                                              // Photodiode-driven current (legacy model units), before any mode-specific conversion.
 
   // --- Adaptation dynamics and control selection ---
   float       decay;                                                                // Per-update coefficient for current-dependent reduction of the adaptation multiplier.
-  float       ampMin;                                                               // Lower bound of the adaptation multiplier (dimensionless).
   float       recovery;                                                             // Per-update increment towards the reference adaptation multiplier of 1.
   bool        decay_enable;                                                         // True selects the default decay coefficient; false retains the host override.
   bool        recovery_enable;                                                      // True selects the default recovery increment; false retains the host override.
 };
 
 inline Photodiode PD = {
-  .pin                         = pins.adc1.pd,                                      // ADC1 channel for the photodiode sensor signal.
-  .pot_pin                     = pins.adc1.pd_pot,                                  // ADC1 channel for the bipolar, centre-detent photodiode gain knob.
-  .pot_scaling                 = 1 / (bits12/25.0f),                                // Signed gain units per ADC count outside the mapping dead zone.
   .gain                        = 0.0f,                                              // Signed photodiode gain; positive/negative values produce opposite current polarities.
   .amp                         = 1.0f,                                              // Start with unadapted sensitivity (multiplier 1).
   .counter                     = 0,                                                 // Index of the next light-sensor ring-buffer entry to replace.
-  .windowN                     = 10,                                                // Average the most recent ten sensor samples.
-  .invWindowN                  = 0.1f,                                              // Reciprocal of the ten-sample averaging window.
   .sum                         = 0,                                                 // Running sum of the light-sensor samples in the active window (counts).
   .dark_counts                 = 0.0f,                                              // Replaced by the startup baseline measurement.
-  .full_counts                 = 400.0f,                                            // Reference full-light signal: 400 counts above the baseline.
-  .I_full                      = 10.0f,                                             // Full-light current scale: 10 legacy model units at unit gain and adaptation.
   .current                     = 0.0f,                                              // Photodiode-driven current (legacy model units), before any mode-specific conversion.
-  .decay                       = 0.001f,                                            // Per-update coefficient for current-dependent reduction of the adaptation multiplier.
-  .ampMin                      = 0.0f,                                              // Lower bound of the adaptation multiplier (dimensionless).
-  .recovery                    = 0.025f,                                            // Per-update increment towards the reference adaptation multiplier of 1.
+  .decay                       = photodiode_config::default_decay,                                            // Per-update coefficient for current-dependent reduction of the adaptation multiplier.
+  .recovery                    = photodiode_config::default_recovery,                                            // Per-update increment towards the reference adaptation multiplier of 1.
   .decay_enable                = true,                                              // Use default adaptation decay; does not switch adaptation off.
   .recovery_enable             = true                                               // Use default recovery; does not switch recovery off.
 };
@@ -310,65 +260,44 @@ inline Photodiode PD = {
 
 struct Synapse {
 
-  // --- Hardware and physical gain knob ---
-  uint8_t     pin_digital;                                                          // Digital input for presynaptic spike/trigger events.
-  uint8_t     pin_analog;                                                           // ADC1 channel for the analogue presynaptic membrane-voltage signal.
-  uint8_t     pot_pin;                                                              // ADC1 channel for the physical synaptic gain knob.
+  // --- Physical gain knob filter ---
   PotFilter   pot_filt;                                                             // Independent median/IIR/deadband filter for this synapse's gain knob.
 
   // --- Synaptic weight and short-term plasticity ---
   float       gain;                                                                 // Signed baseline synaptic event increment (legacy model current units).
   float       event_gain;                                                           // Signed gain after one STP event update, before optional pharmacological release; zero otherwise.
   STPState    stp;                                                                  // Independent short-term plasticity state retained across clamp modes.
-  float       pot_scaling;                                                          // Gain units per ADC count after dead-zone removal.
 
   // --- Digital event detection and current tail ---
   uint8_t     lastSpikeState;                                                       // Previous sampled digital level, used for rising-edge detection.
   bool        risingEdge;                                                           // True for the model tick that detects a LOW-to-HIGH transition.
   float       current;                                                              // Legacy signed synaptic current tail (model units; not a calibrated uA measurement).
   float       decay;                                                                // Per-tick multiplicative tail decay factor; closer to 1 gives slower decay.
-  float       defaultdecay;                                                         // Default per-tick factor restored when decay_enable is true.
   float       Vm;                                                                   // Mapped presynaptic membrane potential for monitoring (mV).
 
-  // --- Presynaptic analogue Vm mapping and control selection ---
-  float       analogOffsetLow;                                                      // Lower ADC endpoint for Vm mapping (counts).
-  float       analogOffsetHigh;                                                     // Offset subtracted from bits12 to set the upper mapping endpoint (counts).
+  // --- Control selection ---
   bool        use_syn_pot;                                                          // True selects the physical gain knob; false retains the host-controlled gain.
   bool        decay_enable;                                                         // True selects the default decay factor; false retains the host override.
 };
 
 inline Synapse syn1 = {
-  .pin_digital                 = pins.gpio.syn1_d,                                  // Digital input for presynaptic spike/trigger events.
-  .pin_analog                  = pins.adc1.syn1_a,                                  // ADC1 channel for the analogue presynaptic membrane-voltage signal.
-  .pot_pin                     = pins.adc1.syn1_pot,                                // ADC1 channel for the physical synaptic gain knob.
   .gain                        = 0,                                                 // Signed baseline synaptic event increment (legacy model current units).
   .event_gain                  = 0.0f,                                              // No event pending at startup.
-  .pot_scaling                 = 1 / (bits12/50.0f),                                // Gain units per ADC count after dead-zone removal.
   .lastSpikeState              = LOW,                                               // Previous sampled digital level, used for rising-edge detection.
   .risingEdge                  = false,                                             // True for the model tick that detects a LOW-to-HIGH transition.
   .current                     = 0.0f,                                              // Legacy signed synaptic current tail (model units; not a calibrated uA measurement).
-  .decay                       = 0.995f,                                            // Synapse 1 retains 99.5% of its current tail per tick by default.
-  .defaultdecay                = 0.995f,                                            // Default synapse 1 tail multiplier.
+  .decay                       = syn1_config.defaultdecay,                                            // Synapse 1 retains 99.5% of its current tail per tick by default.
   .Vm                          = 0.0f,                                              // Mapped presynaptic membrane potential for monitoring (mV).
-  .analogOffsetLow             = 0.0f,                                              // Map from ADC code 0 at the lower endpoint.
-  .analogOffsetHigh            = 0.0f,                                              // Map to ADC code 4095 at the upper endpoint.
   .use_syn_pot                 = true,                                              // True selects the physical gain knob; false retains the host-controlled gain.
   .decay_enable                = true                                               // True selects the default decay factor; false retains the host override.
 };
 
 inline Synapse syn2 = {
-  .pin_digital                 = pins.gpio.syn2_d,                                  // Digital input for presynaptic spike/trigger events.
-  .pin_analog                  = pins.adc1.syn2_a,                                  // ADC1 channel for the analogue presynaptic membrane-voltage signal.
-  .pot_pin                     = pins.adc1.syn2_pot,                                // ADC1 channel for the physical synaptic gain knob.
   .gain                        = 0,                                                 // Signed baseline synaptic event increment (legacy model current units).
   .event_gain                  = 0.0f,                                              // No event pending at startup.
-  .pot_scaling                 = 1 / (bits12/50.0f),                                // Gain units per ADC count after dead-zone removal.
   .current                     = 0.0f,                                              // Legacy signed synaptic current tail (model units; not a calibrated uA measurement).
-  .decay                       = 0.990f,                                            // Synapse 2 retains 99.0% of its current tail per tick by default.
-  .defaultdecay                = 0.990f,                                            // Default synapse 2 tail multiplier (faster decay than synapse 1).
+  .decay                       = syn2_config.defaultdecay,                                            // Synapse 2 retains 99.0% of its current tail per tick by default.
   .Vm                          = 0.0f,                                              // Mapped presynaptic membrane potential for monitoring (mV).
-  .analogOffsetLow             = 0.0f,                                              // Map from ADC code 0 at the lower endpoint.
-  .analogOffsetHigh            = 0.0f,                                              // Map to ADC code 4095 at the upper endpoint.
   .use_syn_pot                 = true,                                              // True selects the physical gain knob; false retains the host-controlled gain.
   .decay_enable                = true                                               // True selects the default decay factor; false retains the host override.
 };
@@ -385,19 +314,12 @@ inline Synapse syn2 = {
 struct Stimulus {
 
   // --- Hardware and independent physical knob filters ---
-  int         pin_stim_light;                                                       // ESP32 LEDC PWM output driving the light stimulus, not the RGB status indicator.
-  int         pin_stim_current;                                                     // MCP4922 DAC channel for the analogue stimulus output (can be connected to Current-In).
-  int         pin_strPot;                                                           // ADC2 channel for the stimulus strength knob.
-  int         pin_freqPot;                                                          // ADC2 channel for the stimulus frequency knob.
   PotFilter   strPot_filt;                                                          // Independent median/IIR/deadband filter for the strength knob.
   PotFilter   freqPot_filt;                                                         // Independent median/IIR/deadband filter for the frequency knob.
 
-  // --- Retained strength command and output mapping ---
-  float       str_digitalMap;                                                       // Scale from adjusted ADC counts to signed light-strength command (%).
+  // --- Retained strength commands ---
   int16_t     str_digital;                                                          // Signed light-strength command; only positive values produce light PWM.
-  float       str_analogMap;                                                        // Scale from adjusted ADC counts to signed analogue-strength command (%).
   int16_t     str_analog;                                                           // Signed analogue stimulus strength (nominally -100 to +100 percent).
-  int         str_analog_min;                                                       // Minimum absolute command magnitude for analogue activation (percentage points).
 
   // --- Retained period modifier ---
   int         freq;                                                                 // Signed period modifier (nominally -100 to +100 percent; not a frequency in Hz).
@@ -405,18 +327,13 @@ struct Stimulus {
   // --- Host custom command conditioning ---
   int         cmd_hold;                                                             // Held custom command after applying the input deadband.
   float       cmd_f;                                                                // Floating-point IIR accumulator for custom commands.
-  int         cmd_deadband;                                                         // Held-command threshold; a change must exceed this value to be accepted.
-  float       cmd_alpha;                                                            // Custom-command IIR coefficient (0 to 1); 1 follows the held command immediately.
 
-  // --- Host stimulus command and DAC mapping ---
+  // --- Host stimulus command ---
   int         value_custom;                                                         // Host-provided signed custom stimulus command.
-  float       current_scaling;                                                      // DAC counts of offset from midscale per percentage point of stimulus magnitude.
 
   // --- Square-wave timing and telemetry state ---
   int         counter;                                                              // Tick counter within the current built-in stimulus period.
   int         steps;                                                                // Full period in model updates; the active phase is counter < steps/2.
-  int         dutyCycle;                                                            // Base period in ticks before applying the signed period modifier and additive minimum term.
-  int         dutyCycle_Min;                                                        // Additive minimum-period term in ticks; the generator also enforces a two-tick minimum.
   float       state;                                                                // Signed outgoing stimulus state for telemetry and the RGB status indicator; zero when inactive.
   int         trigger;                                                              // Single-tick stimulus marker (0/1) for telemetry and recording.
 
@@ -427,26 +344,14 @@ struct Stimulus {
 };
 
 inline Stimulus stim{
-  .pin_stim_light              = pins.gpio.stim_d,                                  // ESP32 LEDC PWM output driving the light stimulus, not the RGB status indicator.
-  .pin_stim_current            = pins.dac.stim_a,                                   // MCP4922 DAC channel for the analogue stimulus output (can be connected to Current-In).
-  .pin_strPot                  = pins.adc2.stim_str_pot,                            // ADC2 channel for the stimulus strength knob.
-  .pin_freqPot                 = pins.adc2.stim_freq_pot,                           // ADC2 channel for the stimulus frequency knob.
-  .str_digitalMap              = 100.0f / ((bits12 / 2) - pot.deadzone_counts),              // Scale from adjusted ADC counts to signed light-strength command (%).
   .str_digital                 = 0,                                                 // Signed light-strength command; only positive values produce light PWM.
-  .str_analogMap               = 100.0f / ((bits12 / 2) - pot.deadzone_counts),              // Scale from adjusted ADC counts to signed analogue-strength command (%).
   .str_analog                  = 0,                                                 // Signed analogue stimulus strength (nominally -100 to +100 percent).
-  .str_analog_min              = 5,                                                 // Activate analogue stimulus for magnitude at least 5 percentage points.
   .freq                        = 0,                                                 // Signed period modifier (nominally -100 to +100 percent; not a frequency in Hz).
   .cmd_hold                    = 0,                                                 // Held custom command after applying the input deadband.
   .cmd_f                       = 0.0f,                                              // Floating-point IIR accumulator for custom commands.
-  .cmd_deadband                = 2,                                                 // Update the held command only when its difference exceeds 2 units.
-  .cmd_alpha                   = 0.25f,                                             // Move 25% of the remaining difference towards the held command per update.
   .value_custom                = 0,                                                 // Host-provided signed custom stimulus command.
-  .current_scaling             = (float)stim_dac_span / 100.0f,                     // Convert 100% magnitude to the configured symmetric DAC span (2047 counts).
   .counter                     = 0,                                                 // Tick counter within the current built-in stimulus period.
   .steps                       = 0,                                                 // Initial period placeholder; generator enforces at least two ticks.
-  .dutyCycle                   = 500,                                               // Base period of 500 model updates before modifier and additive minimum.
-  .dutyCycle_Min               = 10,                                                // Add 10 model updates to the calculated base period.
   .state                       = 0.0f,                                              // Signed outgoing stimulus state for telemetry and the RGB status indicator; zero when inactive.
   .trigger                     = 0,                                                 // Single-tick stimulus marker (0/1) for telemetry and recording.
   .custom_disable              = true,                                              // Start with built-in stimulus generation rather than host custom mode.
@@ -457,21 +362,10 @@ inline Stimulus stim{
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
-/*                                           Axon parameters                                            */
 
-// The axon exports an independent digital spike signal and an analogue representation of displayed Vm.
+// Axonal output configuration is defined in Model_settings.h; output pins remain in Hardware_settings.h.
 
-struct Axon {
-  uint8_t     pin_digital;                                                          // ESP32 GPIO for the digital axonal spike output.
-  uint8_t     pin_analog;                                                           // MCP4922 DAC channel for the analogue Vm output.
-  float       Vm_range;                                                             // Reciprocal of the configured analogue voltage span (1/mV), computed at initialisation.
-};
 
-inline Axon axon{
-  .pin_digital                 = pins.gpio.axon_d,                                  // ESP32 GPIO for the digital axonal spike output.
-  .pin_analog                  = pins.dac.axon_a,                                   // MCP4922 DAC channel for the analogue Vm output.
-  .Vm_range                    = 1.0f / (neuron.Vm_max - neuron.Vm_min),            // Initial mapping gain from the voltage endpoints; not recomputed by this declaration.
-};
 
 
 
