@@ -1,4 +1,4 @@
-<img align="left" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+<img align="left" src="../Documentation/Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
 <h1 align="center">Spikeling Firmware</h1>
 <p align="center"><strong>Embedded neuronal simulation and hardware control</strong></p>
@@ -83,7 +83,13 @@ Install the [Arduino IDE](https://www.arduino.cc/en/software). In its preference
 https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
 ```
 
+<p align="center"><img src="../Documentation/Images/README/arduino-ide-preferences.png" alt="Arduino IDE Preferences window" width="650"></p>
+
+<p align="center"><img src="../Documentation/Images/README/arduino-esp32-board-manager-url.png" alt="Additional Boards Manager URLs field" width="650"></p>
+
 Open **Tools → Board → Boards Manager**, search for `esp32`, and install **esp32 by Espressif Systems**. See the [Espressif Arduino installation guide](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) for platform-specific instructions.
+
+<p align="center"><img src="../Documentation/Images/README/arduino-esp32-board-package.png" alt="Installing the Espressif ESP32 board package" width="650"></p>
 
 ### Reproducible toolchain
 
@@ -114,9 +120,13 @@ Wi-Fi includes are commented out in both main sketches. The normal desktop workf
 
 Select **Tools → Board → esp32 → ESP32 Dev Module**. Use the settings appropriate to the installed ESP32 module. The USB-to-UART bridge may require the [Silicon Labs CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers), depending on the host OS. Reconnect the board after installing a driver.
 
+<p align="center"><img src="../Documentation/Images/README/arduino-select-esp32-dev-module.png" alt="Selecting ESP32 Dev Module for Spikeling V2.5" width="650"></p>
+
 ### V3 — ESP32S3 Dev Module
 
 Select **Tools → Board → esp32 → ESP32S3 Dev Module**. The documented configuration for the v3.2 N4 module is:
+
+<p align="center"><img src="../Documentation/Images/README/arduino-select-esp32s3-dev-module.png" alt="Selecting ESP32S3 Dev Module for Spikeling V3" width="650"></p>
 
 | Arduino IDE setting | Value |
 | --- | --- |
@@ -189,7 +199,7 @@ Two independent clocks must be distinguished:
 | Nominal wall-clock update rate | 500 updates/s | Reciprocal of the scheduled period, not a measured rate |
 | Nominal model-time progression | 50 ms of model time per wall-clock second | Default ratio, assuming every scheduled step executes |
 
-The host `DT` command changes the **wall-clock interval**, not the integration interval. At this checkout the V3 parser accepts integer values from 500 to 1,000,000 µs; use the actual source of your build for the supported range, which may change. Smaller requested intervals do not guarantee sustained sampling rates or loss-free transport. The GUI speed model currently declares a 200 µs minimum, whereas this firmware accepts no period below 500 µs. Its configured board-speed ceiling is ×0.2 (500 µs nominal). Reconcile these constants before exposing faster board settings; do not assume a requested interval has been applied merely because the GUI permits it.
+The host `DT` command changes the **wall-clock interval**, not the integration interval. The V3 parser accepts integer values from 200 to 1,000,000 µs, consistent with the GUI minimum of 200 µs. The normal board-speed ceiling remains ×0.2 (500 µs nominal). Acceptance of a 200 µs command is not evidence that the firmware can sustain 5,000 updates/s in all experimental modes; verify actual timing and telemetry integrity before exposing faster settings.
 
 Current clamp retains its scheduled cadence, whereas voltage clamp re-anchors overdue periods rather than replaying bursts of delayed input samples. `Timing_functions.h` scales selected filter coefficients with the relevant wall-clock or model-time interval to preserve nominal time constants. Measure realised update rate, scheduling overruns and transport behaviour when assessing timing-sensitive experiments.
 

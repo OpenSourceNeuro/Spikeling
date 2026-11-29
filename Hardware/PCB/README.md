@@ -1,4 +1,4 @@
-<img align="left" src="../../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+<img align="left" src="../../Documentation/Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
 <h1 align="center">Spikeling PCB design and manufacturing</h1>
 <p align="center"><strong>Revision-specific design sources, fabrication and assembly files</strong></p>
@@ -6,7 +6,7 @@
 <br clear="all">
 
 <p align="center">
-  <a href="https://spdx.org/licenses/CERN-OHL-S-2.0.html"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
+  <a href="../../LICENSES/CERN-OHL-S-2.0.txt"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
   <a href="Spikeling%202.5/"><img src="https://img.shields.io/badge/PCB-v2.5-586E75" alt="Spikeling PCB v2.5"></a>
   <a href="Spikeling%203.2/"><img src="https://img.shields.io/badge/PCB-v3.2-859900" alt="Spikeling PCB v3.2"></a>
 </p>
@@ -32,6 +32,9 @@ This directory contains the editable KiCad design sources and manufacturing expo
 | V4 (future) | Not yet documented | Not yet documented |
 
 Older revisions are preserved in [Documentation/Archives](../../Documentation/Archives/). Identify the board revision from the silkscreen and schematic, not solely the USB connector or application version.
+
+<p align="center"><img src="../../Documentation/Images/README/spikeling-v3.2-pcb-render.png" alt="KiCad 3D render of Spikeling v3.2" width="430"> <img src="../../Documentation/Images/README/spikeling-v3.2-top.png" alt="Top-down photograph of the populated Spikeling v3.2 PCB" width="430"></p>
+<p align="center"><sub>Spikeling v3.2 — KiCad design render (left) and populated physical PCB (right). Visual references do not replace design-rule checks or assembly inspection.</sub></p>
 
 ## Design and production files
 
@@ -82,4 +85,4 @@ Keep editable schematic and PCB files together with reproducible project librari
 
 ## Licence
 
-The design sources are licensed under [CERN-OHL-S-2.0](https://spdx.org/licenses/CERN-OHL-S-2.0.html). Preserve the applicable source-location and copyright notices. `PCB/LICENSE` currently contains the CERN-OHL-S user guide rather than the complete licence text; consult the linked authoritative licence for the actual terms. See the [Hardware README](../README.md) and [main README](../../) for further context and attribution.
+The design sources are licensed under [CERN-OHL-S-2.0](../../LICENSES/CERN-OHL-S-2.0.txt). Preserve the applicable source-location and copyright notices. The complete licence is also provided in [LICENSE](LICENSE); the existing [CERN user guide](CERN-OHL-S-2.0-USER-GUIDE.txt) is retained separately as explanatory material. See the [Hardware README](../README.md) and [main README](../../) for further context and attribution.

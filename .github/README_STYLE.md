@@ -16,7 +16,7 @@ Use READMEs for orientation and short, verified operational instructions. Link t
 
 ## Shared page layout
 
-1. Spiky logo (existing `Documentation/Images/SpikyLogo.png`, width approximately 160–180 px, natural aspect ratio, meaningful alt text), aligned to the left beside the title rather than centred above it. Use a left-aligned HTML image and centred title/subtitle with a clearing break; avoid a table around the header so GitHub does not add cell borders.
+1. Spiky logo (existing `Documentation/Images/README/spikeling-logo.png`, width approximately 160–180 px, natural aspect ratio, meaningful alt text), aligned to the left beside the title rather than centred above it. Use a left-aligned HTML image and centred title/subtitle with a clearing break; avoid a table around the header so GitHub does not add cell borders.
 2. One H1, short purpose statement, small set of relevant badges. On the root page, use one shared GUI release badge and a three-column board-generation table (V2, V3, V4), with generation names and identification text in the first row, and both hardware and firmware badges side by side in each cell of the second row. Link only to existing targets; reserve unlinked neutral badges for future generations. Place the existing GUI demonstration GIF below the badge table and identify it as historical.
 3. Navigation in this order: Home · Software · Hardware · Firmware · Documentation; mark the current page in bold.
 4. A concise quick-start or resource table, then component-specific content.
@@ -35,7 +35,7 @@ Use Markdown headings and tables by default. Restrict HTML to GitHub-compatible 
 | Light surface | `#FDF6E3` |
 | Neutral | `#93A1A1` |
 
-Use the palette for source-controlled diagrams and assets, not to override GitHub's native text or background. Store README-specific graphical assets in `Documentation/Images/README/`; reuse existing images when appropriate. Integrate authentic assets incrementally as each README is rewritten. Do not introduce speculative screenshot or photograph paths. Use self-contained SVG diagrams or PNG/JPEG photos, descriptive alt text and concise captions. Avoid claims that an image is current unless its board or GUI version has been verified. Label conceptual diagrams and simulated traces; never present them as measured data. Confirm light/dark legibility and narrow-screen behaviour in GitHub.
+Use the palette for source-controlled diagrams and assets, not to override GitHub's native text or background. Store README-specific graphical assets in `Documentation/Images/README/`; reuse existing images when appropriate. Keep all README illustrations, including the shared logo, outreach photographs and mechanical artwork previews, in this directory. Preserve original assets used by other workflows or fabrication sources; README copies do not replace them. Integrate authentic assets incrementally as each README is rewritten. Do not introduce speculative screenshot or photograph paths. Use self-contained SVG diagrams or PNG/JPEG photos, descriptive alt text and concise captions. Avoid claims that an image is current unless its board or GUI version has been verified. Label conceptual diagrams and simulated traces; never present them as measured data. Confirm light/dark legibility and narrow-screen behaviour in GitHub.
 
 ## Terminology and versioning
 
@@ -66,7 +66,7 @@ These labels are not a single linear maturity scale. A feature can be released y
 
 Use component-specific SPDX identifiers: `GPL-3.0-or-later` for project software and firmware, `CERN-OHL-S-2.0` for project hardware, subject to file-level notices and third-party terms. Do not infer a licence for documentation or other assets without evidence. Preserve previous attribution and identify the original publication separately from subsequent contributions.
 
-At the Phase 0 baseline, `LICENSES/CERN-OHL-S-2.0.txt` was an HTML redirect, and `Hardware/PCB/LICENSE` contained the user guide rather than the licence. Until reconciled, link to the authoritative CERN licence resources or SPDX text instead of describing those local files as the full licence. Licence correction is a separate reviewed change; do not silently alter licence terms.
+Link to the complete local licence at `LICENSES/CERN-OHL-S-2.0.txt` and, for PCB sources, `Hardware/PCB/LICENSE`. The separately preserved CERN user guide is explanatory, not the licence. Retain file-level notices, source-location information and third-party terms; do not silently alter licence terms.
 
 ## Review checklist
 

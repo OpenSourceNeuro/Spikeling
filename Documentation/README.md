@@ -1,4 +1,4 @@
-<img align="left" src="Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+<img align="left" src="Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
 <h1 align="center">Spikeling Documentation</h1>
 <p align="center"><strong>Learn, experiment, teach and develop with Spikeling</strong></p>
@@ -214,7 +214,7 @@ The [documentation style guide](docs/community/documentation-style-guide.md) is 
 
 ## Licence and attribution
 
-Spikeling software and firmware are licensed under [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt). Hardware designs use the [CERN Open Hardware Licence – Strongly Reciprocal v2.0](https://spdx.org/licenses/CERN-OHL-S-2.0.html). These component licences do not automatically determine the terms of every archived document, photograph, teaching resource or third-party asset. Preserve individual notices; the documentation-specific licensing policy remains to be clarified in the [licence reference](docs/community/license.md).
+Spikeling software and firmware are licensed under [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt). Hardware designs use the [CERN Open Hardware Licence – Strongly Reciprocal v2.0](../LICENSES/CERN-OHL-S-2.0.txt). These component licences do not automatically determine the terms of every archived document, photograph, teaching resource or third-party asset. Preserve individual notices; the documentation-specific licensing policy remains to be clarified in the [licence reference](docs/community/license.md).
 
 Cite the original Spikeling publication when appropriate: [Baden et al. (2018), *Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach*](https://doi.org/10.1371/journal.pbio.2006760). See [scientific provenance and citation](../#scientific-provenance-and-citation) and the [Teaching Hub sources](docs/teaching-hub/sources.md) for further context. The original publication does not independently validate every later platform extension.
 

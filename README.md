@@ -1,4 +1,4 @@
-<img align="left" src="Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+<img align="left" src="Documentation/Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
 <h1 align="center">Spikeling</h1>
 <p align="center"><strong>An open-source experimental platform for neuroscience education</strong></p>
@@ -9,7 +9,7 @@
   <a href="https://github.com/OpenSourceNeuro/Spikeling/releases/latest"><img src="https://img.shields.io/github/v/release/OpenSourceNeuro/Spikeling?label=Desktop%20GUI" alt="Latest GUI release"></a>
   <a href="https://opensourceneuro.github.io/Spikeling/"><img src="https://img.shields.io/badge/documentation-MkDocs-073642" alt="Documentation"></a>
   <a href="LICENSES/GPL-3.0-or-later.txt"><img src="https://img.shields.io/badge/software%20%26%20firmware-GPL--3.0--or--later-586E75" alt="Software and firmware licence GPL-3.0-or-later"></a>
-  <a href="https://spdx.org/licenses/CERN-OHL-S-2.0.html"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
+  <a href="LICENSES/CERN-OHL-S-2.0.txt"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
 </p>
 
 <!-- Shared GUI above; hardware and firmware badges organised by board generation. -->
@@ -147,12 +147,12 @@ The [Teaching Hub](Documentation/docs/teaching-hub/index.md) provides a curricul
 
 <table>
   <tr>
-    <td width="50%"><img src="Documentation/Images/Workshop_SouthAfrica.jpg" alt="Spikeling teaching workshop in South Africa"><br><sub>Teaching workshop, South Africa (2022).</sub></td>
-    <td width="50%"><img src="Documentation/Images/Workshop_Ghana.jpg" alt="Spikeling outreach demonstration in Ghana"><br><sub>School outreach, Ghana (2025).</sub></td>
+    <td width="50%"><img src="Documentation/Images/README/workshop-south-africa-2022.jpg" alt="Spikeling teaching workshop in South Africa"><br><sub>Teaching workshop, South Africa (2022).</sub></td>
+    <td width="50%"><img src="Documentation/Images/README/workshop-ghana-2025.jpg" alt="Spikeling outreach demonstration in Ghana"><br><sub>School outreach, Ghana (2025).</sub></td>
   </tr>
   <tr>
-    <td><img src="Documentation/Images/Workshop_Rwanda.JPG" alt="Small-group practical in Rwanda"><br><sub>Small-group practical, Rwanda (2024).</sub></td>
-    <td><img src="Documentation/Images/Workshop_Zambia.jpg" alt="Hands-on experiment in Zambia"><br><sub>Hands-on experiments, Zambia (2025).</sub></td>
+    <td><img src="Documentation/Images/README/workshop-rwanda-2024.jpg" alt="Small-group practical in Rwanda"><br><sub>Small-group practical, Rwanda (2024).</sub></td>
+    <td><img src="Documentation/Images/README/workshop-zambia-2025.jpg" alt="Hands-on experiment in Zambia"><br><sub>Hands-on experiments, Zambia (2025).</sub></td>
   </tr>
 </table>
 
@@ -209,7 +209,7 @@ For scientific changes, document assumptions, units, test conditions, validation
 ## Licences and acknowledgements
 
 - **Software and firmware:** [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), subject to applicable file-level and third-party notices.
-- **Hardware:** CERN Open Hardware Licence Version 2 — Strongly Reciprocal ([CERN-OHL-S-2.0](https://spdx.org/licenses/CERN-OHL-S-2.0.html)). See the [definitive CERN licence resources](https://cern-ohl.web.cern.ch/) and applicable design-file notices.
+- **Hardware:** CERN Open Hardware Licence Version 2 — Strongly Reciprocal ([CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt)). See the [definitive CERN licence resources](https://cern-ohl.web.cern.ch/) and applicable design-file notices.
 
 The licences apply to their respective components. Preserve the relevant notices when reusing or redistributing source or design files; consult specific notices for bundled third-party code, documentation and other assets.
 

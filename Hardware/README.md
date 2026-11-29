@@ -1,4 +1,4 @@
-<img align="left" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+<img align="left" src="../Documentation/Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
 <h1 align="center">Spikeling Hardware</h1>
 <p align="center"><strong>Open hardware for hands-on neuronal experimentation</strong></p>
@@ -6,7 +6,7 @@
 <br clear="all">
 
 <p align="center">
-  <a href="https://spdx.org/licenses/CERN-OHL-S-2.0.html"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
+  <a href="../LICENSES/CERN-OHL-S-2.0.txt"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
   <a href="PCB/"><img src="https://img.shields.io/badge/design-KiCad-073642" alt="PCB design sources"></a>
   <a href="PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/current%20PCB-v3.2-859900" alt="Current documented PCB revision 3.2"></a>
   <a href="PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/legacy%20PCB-v2.5-586E75" alt="Legacy PCB revision 2.5"></a>
@@ -86,6 +86,9 @@ Component names above are based on the [v3.2 production BOM](PCB/Spikeling%203.2
 
 The exact legends and behaviour depend on the board and firmware. The main teaching-facing controls adjust injected current, stimulus frequency and strength, noise, photodiode gain and the gain of two synaptic inputs. Reset, buzzer and LED controls depend on the generation; some physical controls can be superseded by GUI settings. Consult the [device setup](../Documentation/docs/quickstart/hardware-setup.md) and [firmware](../Firmware/) for the selected revision.
 
+<p align="center"><img src="../Documentation/Images/README/spikeling-v3.2-top.png" alt="Top-down photograph of the populated Spikeling v3.2 PCB, showing its controls, components and connectors" width="820"></p>
+<p align="center"><sub>Spikeling v3.2 — top view of the populated physical PCB. Consult the schematic and port-specific documentation for electrical connections.</sub></p>
+
 ### TRS signal convention
 
 Spikeling uses 3.5 mm TRS connectors for its inter-unit and stimulus connections. The intended convention is shown below; the actual function and direction are port-specific.
@@ -124,6 +127,9 @@ Electrical input and output limits, rail tolerances, signal calibration, board d
 
 The [`PCB/`](PCB/) directory contains the revision-specific KiCad projects, fabrication and assembly files. Use the [PCB manufacturing guide](PCB/README.md) for the full resource matrix and pre-order checks.
 
+<p align="center"><img src="../Documentation/Images/README/spikeling-v3.2-pcb-render.png" alt="KiCad 3D render of the Spikeling v3.2 PCB" width="820"></p>
+<p align="center"><sub>Spikeling v3.2 — KiCad 3D design preview. The render illustrates the design; it is not a manufacturing or electrical acceptance record.</sub></p>
+
 | Resource | Spikeling v2.5 | Spikeling v3.2 |
 | --- | --- | --- |
 | Design folder | [v2.5](PCB/Spikeling%202.5/) | [v3.2](PCB/Spikeling%203.2/) |
@@ -150,7 +156,7 @@ The [`Cover/`](Cover/) directory contains the v3 mechanical cover artwork and fa
 | Laser project | [RLD](Cover/Spikeling3.2.rld) |
 | Engraving artwork | [PNG](Cover/SpikelingV3_CoverFront_Engraving.png) · [BMP](Cover/SpikelingV3_CoverFront_Engraving.bmp) |
 
-<p align="center"><img src="Cover/SpikelingV3_CoverFront_Cut.png" alt="Spikeling V3 cover cutting artwork preview" width="430"> <img src="Cover/SpikelingV3_CoverFront_Engraving.png" alt="Spikeling V3 cover engraving artwork preview" width="430"></p>
+<p align="center"><img src="../Documentation/Images/README/spikeling-v3-cover-cut.png" alt="Spikeling V3 cover cutting artwork preview" width="430"> <img src="../Documentation/Images/README/spikeling-v3-cover-engraving.png" alt="Spikeling V3 cover engraving artwork preview" width="430"></p>
 <p align="center"><sub>Cover artwork previews — cutting and engraving. Use the original fabrication files, not these previews, for production.</sub></p>
 
 The [`Design/`](Design/) directory contains graphical artwork used by the project and is distinct from the electrical PCB and mechanical fabrication sources. Do not infer enclosure dimensions from GUI artwork or photographs.
@@ -188,4 +194,4 @@ Hardware contributions are welcome, including schematic and PCB improvements, re
 
 ## Licence and attribution
 
-Spikeling hardware is licensed under the [CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0)](https://spdx.org/licenses/CERN-OHL-S-2.0.html). Retain applicable design notices and source-location information. The software and firmware use [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt), subject to file-level and third-party notices. See the [main README](../) for scientific citation and contributor attribution.
+Spikeling hardware is licensed under the [CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0)](../LICENSES/CERN-OHL-S-2.0.txt). Retain applicable design notices and source-location information. The software and firmware use [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt), subject to file-level and third-party notices. See the [main README](../) for scientific citation and contributor attribution.

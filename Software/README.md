@@ -1,4 +1,4 @@
-<img align="left" src="../Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160">
+<img align="left" src="../Documentation/Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
 <h1 align="center">Spikeling Software</h1>
 <p align="center"><strong>Experiment, simulate, record and analyse neuronal activity</strong></p>
@@ -268,7 +268,7 @@ python -m PyInstaller --clean Spikeling-mac.spec   # macOS
 python -m PyInstaller --clean Spikeling-linux.spec # Linux
 ```
 
-Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The intended distribution is an executable-only archive for each platform. **Release preparation remains incomplete:** the current workflow still invokes [`stage_release_data.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/stage_release_data.py), which expects teaching files no longer tracked in the source tree. Reconcile the workflow with the intended packaging policy and test the extracted archive in a writable directory before tagging a new release.
+Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The intended distribution is an executable-only archive for each platform. No separate example recordings, stimuli or neuron presets are staged alongside the executable. Internal resources required by the application remain bundled. Test the extracted archive in a writable directory before tagging a new release.
 
 The workflow is configured to build Windows, macOS and Linux archives and publish releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
 
