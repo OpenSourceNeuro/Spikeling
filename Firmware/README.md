@@ -37,16 +37,16 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 <table align="center">
   <thead>
     <tr>
-      <th align="center" width="33%">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
-      <th align="center" width="33%">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
-      <th align="center" width="33%">Spikeling V4<br><sub>Future generation</sub></th>
+      <th align="center" width="300">Spikeling V2<br><sub>ESP32 · Mini-USB</sub></th>
+      <th align="center" width="300">Spikeling V3<br><sub>ESP32-S3 · USB-C</sub></th>
+      <th align="center" width="300">Spikeling V4<br><sub>Future generation</sub></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td align="center" width="33%"><a href="../Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
-      <td align="center" width="33%"><a href="../Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
-      <td align="center" width="33%"><img src="https://img.shields.io/badge/Hardware-Pending-777777" alt="V4 hardware pending"> <img src="https://img.shields.io/badge/Firmware-Pending-777777" alt="V4 firmware pending"></td>
+      <td align="center" width="300"><a href="../Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
+      <td align="center" width="300"><a href="../Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
+      <td align="center" width="300"><img src="https://img.shields.io/badge/Hardware-Pending-777777" alt="V4 hardware not yet documented"> <img src="https://img.shields.io/badge/Firmware-Pending-777777" alt="V4 firmware not yet documented"></td>
     </tr>
   </tbody>
 </table>
@@ -189,7 +189,7 @@ Two independent clocks must be distinguished:
 | Nominal wall-clock update rate | 500 updates/s | Reciprocal of the scheduled period, not a measured rate |
 | Nominal model-time progression | 50 ms of model time per wall-clock second | Default ratio, assuming every scheduled step executes |
 
-The host `DT` command changes the **wall-clock interval**, not the integration interval. At this checkout the V3 parser accepts integer values from 500 to 1,000,000 µs; use the actual source of your build for the supported range, which may change. Smaller requested intervals do not guarantee sustained sampling rates or loss-free transport.
+The host `DT` command changes the **wall-clock interval**, not the integration interval. At this checkout the V3 parser accepts integer values from 500 to 1,000,000 µs; use the actual source of your build for the supported range, which may change. Smaller requested intervals do not guarantee sustained sampling rates or loss-free transport. The GUI speed model currently declares a 200 µs minimum, whereas this firmware accepts no period below 500 µs. Its configured board-speed ceiling is ×0.2 (500 µs nominal). Reconcile these constants before exposing faster board settings; do not assume a requested interval has been applied merely because the GUI permits it.
 
 Current clamp retains its scheduled cadence, whereas voltage clamp re-anchors overdue periods rather than replaying bursts of delayed input samples. `Timing_functions.h` scales selected filter coefficients with the relevant wall-clock or model-time interval to preserve nominal time constants. Measure realised update rate, scheduling overruns and transport behaviour when assessing timing-sensitive experiments.
 
