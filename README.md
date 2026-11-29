@@ -1,11 +1,13 @@
-<p align="center">
-  <img src="Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="180">
-</p>
-
-<h1 align="center">Spikeling</h1>
-
-<p align="center"><strong>An open-source experimental platform for neuroscience education</strong></p>
-<p align="center">Stimulate a neuron. Observe its activity. Connect a circuit. Record and interpret the data.</p>
+<table>
+  <tr>
+    <td width="180" align="left" valign="middle"><img src="Documentation/Images/SpikyLogo.png" alt="Spikeling logo" width="160"></td>
+    <td valign="middle">
+      <h1>Spikeling</h1>
+      <strong>An open-source experimental platform for neuroscience education</strong>
+      <p>Stimulate a neuron. Observe its activity. Connect a circuit. Record and interpret the data.</p>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <a href="https://github.com/OpenSourceNeuro/Spikeling/releases/latest"><img src="https://img.shields.io/github/v/release/OpenSourceNeuro/Spikeling?label=Desktop%20GUI" alt="Latest GUI release"></a>
@@ -13,6 +15,26 @@
   <a href="LICENSES/GPL-3.0-or-later.txt"><img src="https://img.shields.io/badge/software%20%26%20firmware-GPL--3.0--or--later-586E75" alt="Software and firmware licence GPL-3.0-or-later"></a>
   <a href="https://spdx.org/licenses/CERN-OHL-S-2.0.html"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
 </p>
+
+<!-- Shared GUI above; board-specific hardware and firmware below. -->
+<p align="center">
+  <strong>Spikeling V2</strong> · ESP32 · Mini-USB<br>
+  <a href="Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a>
+  <a href="Firmware/Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a>
+</p>
+<p align="center">
+  <strong>Spikeling V3</strong> · ESP32-S3 · USB-C<br>
+  <a href="Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a>
+  <a href="Firmware/Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a>
+</p>
+<p align="center">
+  <strong>Spikeling V4</strong> · Future generation<br>
+  <img src="https://img.shields.io/badge/Hardware-not%20yet%20documented-777777" alt="V4 hardware not yet documented">
+  <img src="https://img.shields.io/badge/Firmware-not%20yet%20documented-777777" alt="V4 firmware not yet documented">
+</p>
+
+<p align="center"><img src="Documentation/Images/README/SpikelingGUI.gif" alt="Animated demonstration of the Spikeling graphical interface" width="900"></p>
+<p align="center"><sub>Earlier Spikeling GUI demonstration; the current interface may differ.</sub></p>
 
 <p align="center">
   <strong>Home</strong> · <a href="Software/">Software</a> · <a href="Hardware/">Hardware</a> · <a href="Firmware/">Firmware</a> · <a href="Documentation/">Documentation</a>
@@ -23,6 +45,8 @@ Spikeling brings experimental neuroscience into the classroom through a physical
 It is designed for university teaching, computational neuroscience training, laboratory-methods education and public outreach. Spikeling is an **in silico educational model**, not a biological preparation, a clinical instrument or a research-grade electrophysiology acquisition system.
 
 ## Start here
+
+Identify your board using the generation-specific hardware and firmware links above. The desktop GUI is the shared application, not a separate download for each board generation. Check the [compatibility guidance](#hardware-firmware-and-software-compatibility) before flashing firmware or using generation-specific features.
 
 | I want to… | Go to |
 | --- | --- |
@@ -40,6 +64,9 @@ It is designed for university teaching, computational neuroscience training, lab
 ## What is Spikeling?
 
 A Spikeling unit computes neuronal activity on a microcontroller and exposes that activity through physical controls, analogue signals and digital spike events. Students can change inputs, manipulate neuronal parameters and examine the resulting membrane dynamics in real time.
+
+<p align="center"><img src="Documentation/Images/README/spikeling-v3.2-hero.png" alt="Spikeling v3.2 physical teaching device" width="720"></p>
+<p align="center"><sub>Spikeling v3.2 — physical teaching device.</sub></p>
 
 The desktop GUI extends the board into a wider experimental environment. It supports hardware-based workflows, hardware-free emulation, the simulation of measurement modalities and the analysis of recorded data. The objective is not simply to reproduce a spike trace: it is to practise the reasoning that connects a scientific question to an experimental protocol, a measurement and an interpretation.
 
@@ -65,8 +92,11 @@ The following overview covers the platform and its current development direction
 
 The Izhikevich model offers a compact representation of firing dynamics. It does not, by itself, identify a biological cell type or resolve the full molecular mechanisms of membrane conductances.
 
-<p align="center"><img src="Documentation/Images/SpikelingNetwork.png" alt="Three physically connected Spikeling units illustrating a simple neuronal network" width="640"></p>
-<p align="center"><sub>Physical networking example from an earlier project illustration: two stimulated units provide inputs to a third unit.</sub></p>
+<p align="center"><img src="Documentation/Images/README/neuron-interface.png" alt="Spikeling Desktop GUI Neuron Interface" width="900"></p>
+<p align="center"><sub>Neuron Interface — electrophysiology-style interaction and live signal visualisation.</sub></p>
+
+<p align="center"><img src="Documentation/Images/README/spikeling-v3.2-network.png" alt="Physically connected Spikeling v3.2 units" width="720"></p>
+<p align="center"><sub>Spikeling v3.2 units connected for neuronal network experiments.</sub></p>
 
 ### Calcium imaging simulation
 
@@ -74,15 +104,24 @@ The imaging environment transforms model activity into simulated intracellular c
 
 The corresponding analysis workflow can compare fluorescence-derived quantities and inferred activity with the model signals used to generate the simulated measurements. This is model-generated ground truth, not measured calcium concentration in a living cell.
 
+<p align="center"><img src="Documentation/Images/README/imaging-simulation.png" alt="Spikeling calcium imaging simulation interface" width="900"></p>
+<p align="center"><sub>Imaging Simulation — model-generated calcium and fluorescence signals.</sub></p>
+
 ### Extracellular recording simulation
 
 The current development software contains a dedicated extracellular environment for simulated multichannel acquisition, electrode geometry, recording sessions and offline analysis. It provides a route to introduce extracellular waveform variability, detection, measurement and the limitations of inferring neuronal activity from extracellular signals.
 
 The extracellular signals are simulated, not acquired from a biological electrode. Advanced spatial and biological-reference models require model-specific validation; inclusion in the source does not constitute scientific acceptance.
 
+<p align="center"><img src="Documentation/Images/README/extracellular-scope.png" alt="Spikeling extracellular scope interface" width="900"></p>
+<p align="center"><sub>Extracellular Scope — simulated multichannel acquisition, not a biological recording.</sub></p>
+
 ### Advanced neuronal and synaptic models
 
 The V3 development firmware and GUI source include ongoing work on voltage-clamp modelling, short-term synaptic plasticity and probabilistic release or pharmacology-related models. These extensions provide opportunities to investigate protocol-dependent responses and the assumptions underlying mechanistic interpretations.
+
+<p align="center"><img src="Documentation/Images/README/voltage-clamp.png" alt="Spikeling voltage-clamp interface" width="900"></p>
+<p align="center"><sub>Voltage-clamp workflow in the development GUI; availability and model limitations depend on firmware and software versions.</sub></p>
 
 Their release status, operating constraints and numerical or empirical validation must be assessed for each model before they are used as quantitative reference standards.
 
@@ -124,12 +163,13 @@ Educators are encouraged to adapt activities, document outcomes and share protoc
 
 ## Hardware, firmware and software compatibility
 
-Spikeling has several independent version identifiers. The platform generation, PCB revision, firmware source or release and desktop GUI release are not interchangeable.
+Spikeling has several independent version identifiers. The platform generation, PCB revision, firmware source or release and desktop GUI release are not interchangeable. Read the PCB revision marking where available; the USB connector is an initial identification aid, not proof of the exact board revision. The shared desktop GUI is intended to support the hardware generations, but firmware and feature compatibility must be verified for each board.
 
 | Hardware | Microcontroller and USB | Firmware source |
 | --- | --- | --- |
 | [Spikeling v3.2](Hardware/PCB/Spikeling%203.2/) — current design | ESP32-S3, native USB-C | [V3 firmware](Firmware/Spikeling_V3/) |
-| [Spikeling v2.5](Hardware/PCB/Spikeling%202.5/) — legacy design | ESP32, Mini-USB via USB-to-UART | [V2.5 firmware](Firmware/Spikeling_V2.5/) |
+| [Spikeling v2.5](Hardware/PCB/Spikeling%202.5/) — earlier design | ESP32, Mini-USB via USB-to-UART | [V2.5 firmware](Firmware/Spikeling_V2.5/) |
+| Spikeling V4 — future generation | Not yet documented | Not yet documented |
 
 - **Desktop GUI:** use the [latest stable release](https://github.com/OpenSourceNeuro/Spikeling/releases/latest) for ordinary installation, or the [source version declaration](Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py) when building from source.
 - **Firmware:** use the target matching your hardware and confirm feature and protocol compatibility before updating.
