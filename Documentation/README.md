@@ -125,8 +125,8 @@ Documentation/
 ├── Images/               # Repository illustrations and historical images
 │   └── README/           # Curated images for GitHub README pages
 ├── Archives/             # Historical versions and resources
-├── .venv-docs/           # Existing tracked environment (not a source dependency)
-└── site/                 # Existing tracked generated website output
+├── .venv-docs/           # Optional local environment (ignored by Git)
+└── site/                 # Generated website output (ignored by Git)
 ```
 
 The website is generated from `docs/`, not from this README. Use `docs/assets/` for images that must be served with the website; `Images/README/` is outside the MkDocs source directory and is used by the repository READMEs. Do not assume that an image in `Images/` is automatically published by MkDocs.
@@ -145,7 +145,7 @@ Archives are retained for provenance, reproducibility and older hardware. They a
 
 The website uses [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/), with a custom Solarized light/dark theme, Python API documentation, notebook rendering, Mermaid diagrams, image lightboxes and Git revision dates. Notebook execution is disabled in the current configuration; a successful build does not validate notebook computations.
 
-Use a normal Git checkout with full history, rather than a source ZIP or a shallow clone, for reliable revision-date metadata. Python **3.11** matches the current [documentation workflow](../.github/workflows/docs.yml). The commands below start at the repository root and create a fresh virtual environment outside the checkout. Do not reuse the tracked `.venv-docs/` folder.
+Use a normal Git checkout with full history, rather than a source ZIP or a shallow clone, for reliable revision-date metadata. Python **3.11** matches the current [documentation workflow](../.github/workflows/docs.yml). The commands below start at the repository root and create a fresh virtual environment outside the checkout. Do not reuse an old `.venv-docs/` environment; create a clean environment instead. Local environments and generated site output are excluded from Git.
 
 ### Windows (PowerShell)
 
@@ -187,7 +187,7 @@ From `Documentation/`, using the environment above:
 "$PYTHON" -m mkdocs build --strict --site-dir "${TMPDIR:-/tmp}/spikeling-docs-site"
 ```
 
-Using a separate build destination avoids overwriting the existing tracked `site/` directory. Review warnings, broken internal links, figures, equations, tables, navigation and both theme modes. Check edited pages in a narrow browser window as well. Run `git status --short` and `git diff --check` before committing; no environment or generated output should be included in a documentation-only change.
+The default `site/` output is ignored by Git. Using a separate build destination also preserves any previous local preview or build. Review warnings, broken internal links, figures, equations, tables, navigation and both theme modes. Check edited pages in a narrow browser window as well. Run `git status --short` and `git diff --check` before committing; no environment or generated output should be included in a documentation-only change.
 
 ### Publication and versioning
 

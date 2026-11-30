@@ -8,7 +8,7 @@ theme:
   name: material
   custom_dir: docs/overrides
   logo: assets/images/SpikyLogo.png
-  favicon: assets/favicon.png
+  favicon: assets/images/favicon.png
   features:
     - navigation.instant
     - navigation.tracking

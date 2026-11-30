@@ -10,3 +10,7 @@ build/
 dist/
 # Local PCB design history and backups
 .history/
+
+# MkDocs local environment and generated website
+/Documentation/.venv-docs/
+/Documentation/site/
