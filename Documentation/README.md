@@ -106,6 +106,8 @@ Before running timing-dependent activities, complete the [EPH-04 timing-validati
 Documentation/
 ├── README.md             # GitHub entry point (this file)
 ├── mkdocs.yml            # Site configuration and navigation
+├── requirements.in       # Direct documentation dependencies
+├── requirements.txt      # Pinned Linux reference dependency set
 ├── docs/                 # Editable website source
 │   ├── quickstart/       # Setup and first experiment
 │   ├── user-guide/       # Operation and concepts
@@ -145,15 +147,16 @@ Archives are retained for provenance, reproducibility and older hardware. They a
 
 The website uses [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/), with a custom Solarized light/dark theme, Python API documentation, notebook rendering, Mermaid diagrams, image lightboxes and Git revision dates. Notebook execution is disabled in the current configuration; a successful build does not validate notebook computations.
 
-Use a normal Git checkout with full history, rather than a source ZIP or a shallow clone, for reliable revision-date metadata. Python **3.11** matches the current [documentation workflow](../.github/workflows/docs.yml). The commands below start at the repository root and create a fresh virtual environment outside the checkout. Do not reuse an old `.venv-docs/` environment; create a clean environment instead. Local environments and generated site output are excluded from Git.
+Use a normal Git checkout with full history, rather than a source ZIP or a shallow clone, for reliable revision-date metadata. Python **3.11** matches the current [documentation workflow](../.github/workflows/docs.yml). The commands below start at the repository root and create a fresh virtual environment outside the checkout. Use a new environment directory if the proposed location already exists. Do not reuse an old `.venv-docs/` environment; create a clean environment instead. Local environments and generated site output are excluded from Git.
 
 ### Windows (PowerShell)
 
 ```powershell
-py -3.11 -m venv "$HOME\.venvs\spikeling-docs"
-$python = "$HOME\.venvs\spikeling-docs\Scripts\python.exe"
-& $python -m pip install --upgrade pip
-& $python -m pip install mkdocs-material mkdocs-jupyter 'mkdocstrings[python]' mkdocs-git-revision-date-localized-plugin mkdocs-mermaid2-plugin mkdocs-glightbox
+py -3.11 -m venv "$HOME\.venvs\spikeling-docs-d0c"
+$python = "$HOME\.venvs\spikeling-docs-d0c\Scripts\python.exe"
+& $python -m pip install "pip==26.2.1"
+& $python -m pip install -r Documentation/requirements.txt
+& $python -m pip check
 Set-Location Documentation
 & $python -m mkdocs serve
 ```
@@ -161,15 +164,16 @@ Set-Location Documentation
 ### macOS and Linux (shell)
 
 ```bash
-python3.11 -m venv "$HOME/.venvs/spikeling-docs"
-PYTHON="$HOME/.venvs/spikeling-docs/bin/python"
-"$PYTHON" -m pip install --upgrade pip
-"$PYTHON" -m pip install mkdocs-material mkdocs-jupyter 'mkdocstrings[python]' mkdocs-git-revision-date-localized-plugin mkdocs-mermaid2-plugin mkdocs-glightbox
+python3.11 -m venv "$HOME/.venvs/spikeling-docs-d0c"
+PYTHON="$HOME/.venvs/spikeling-docs-d0c/bin/python"
+"$PYTHON" -m pip install "pip==26.2.1"
+"$PYTHON" -m pip install -r Documentation/requirements.txt
+"$PYTHON" -m pip check
 cd Documentation
 "$PYTHON" -m mkdocs serve
 ```
 
-Open <http://127.0.0.1:8000/> while the local preview is running. Edit Markdown files in `docs/`; the preview normally refreshes as changes are saved. Stop the server with Ctrl+C. These dependencies mirror the workflow's package list, but are not pinned to exact versions; record resolved versions when reproducing a build.
+Open <http://127.0.0.1:8000/> while the local preview is running. Edit Markdown files in `docs/`; the preview normally refreshes as changes are saved. Stop the server with Ctrl+C. The direct dependencies are declared in [`requirements.in`](requirements.in). [`requirements.txt`](requirements.txt) pins the dependency set recovered from [the successful Linux documentation build of 13 October 2026](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/38398290911). This reference uses Python 3.11; Windows and macOS may resolve additional platform-specific dependencies. Record `python -m pip freeze --all` after a successful clean build, and review any additional or different packages before declaring that platform reproducible. The current deployment workflow still installs unpinned dependencies; its migration to the shared requirements file is a separate step.
 
 ### Strict build and visual checks
 
@@ -187,7 +191,7 @@ From `Documentation/`, using the environment above:
 "$PYTHON" -m mkdocs build --strict --site-dir "${TMPDIR:-/tmp}/spikeling-docs-site"
 ```
 
-The default `site/` output is ignored by Git. Using a separate build destination also preserves any previous local preview or build. Review warnings, broken internal links, figures, equations, tables, navigation and both theme modes. Check edited pages in a narrow browser window as well. Run `git status --short` and `git diff --check` before committing; no environment or generated output should be included in a documentation-only change.
+Do not use `--dirty` or suppress warnings for reference acceptance. Record the Python version, `pip check` result, resolved dependency list and strict build output. The default `site/` output is ignored by Git. Using a separate build destination also preserves any previous local preview or build. Review warnings, broken internal links, figures, equations, tables, navigation and both theme modes. Check edited pages in a narrow browser window as well. Run `git status --short` and `git diff --check` before committing; no environment or generated output should be included in a documentation-only change.
 
 ### Publication and versioning
 
