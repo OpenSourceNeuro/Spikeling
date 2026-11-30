@@ -89,6 +89,9 @@ The exact legends and behaviour depend on the board and firmware. The main teach
 <p align="center"><img src="../Documentation/Images/README/spikeling-v3.2-top.png" alt="Top-down photograph of the populated Spikeling v3.2 PCB, showing its controls, components and connectors" width="820"></p>
 <p align="center"><sub>Spikeling v3.2 — top view of the populated physical PCB. Consult the schematic and port-specific documentation for electrical connections.</sub></p>
 
+<p align="center"><img src="../Documentation/Images/README/spikeling-v3.2.png" alt="Annotated top view of Spikeling v3.2 identifying seven physical knobs, the photodiode, reset and indicator controls, and the labelled signal connector positions" width="100%"></p>
+<p align="center"><sub>Spikeling v3.2 — annotated photograph of the assembled board. Connector callouts identify the labelled edge positions; refer to the schematic for pin assignments and electrical limits.</sub></p>
+
 ### TRS signal convention
 
 Spikeling uses 3.5 mm TRS connectors for its inter-unit and stimulus connections. The intended convention is shown below; the actual function and direction are port-specific.
