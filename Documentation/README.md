@@ -161,6 +161,20 @@ Set-Location Documentation
 & $python -m mkdocs serve
 ```
 
+If the Windows Python launcher is unavailable but Anaconda is installed, use a separate Conda environment instead (create it only once):
+
+```powershell
+$conda = "$env:USERPROFILE\anaconda3\Scripts\conda.exe"
+& $conda create --name spikeling-docs python=3.11 pip -y
+& $conda run -n spikeling-docs python -m pip install "pip==26.2.1"
+& $conda run -n spikeling-docs python -m pip install -r Documentation/requirements.txt
+& $conda run -n spikeling-docs python -m pip check
+Set-Location Documentation
+& $conda run --no-capture-output -n spikeling-docs python -m mkdocs serve
+```
+
+For the strict build below, replace `& $python` with `& $conda run --no-capture-output -n spikeling-docs python` when using Conda.
+
 ### macOS and Linux (shell)
 
 ```bash
@@ -173,7 +187,7 @@ cd Documentation
 "$PYTHON" -m mkdocs serve
 ```
 
-Open <http://127.0.0.1:8000/> while the local preview is running. Edit Markdown files in `docs/`; the preview normally refreshes as changes are saved. Stop the server with Ctrl+C. The direct dependencies are declared in [`requirements.in`](requirements.in). [`requirements.txt`](requirements.txt) pins the dependency set recovered from [the successful Linux documentation build of 13 October 2026](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/38398290911). This reference uses Python 3.11; Windows and macOS may resolve additional platform-specific dependencies. Record `python -m pip freeze --all` after a successful clean build, and review any additional or different packages before declaring that platform reproducible. The current deployment workflow still installs unpinned dependencies; its migration to the shared requirements file is a separate step.
+Open <http://127.0.0.1:8000/Spikeling/> while the local preview is running. Edit Markdown files in `docs/`; the preview normally refreshes as changes are saved. Stop the server with Ctrl+C. The direct dependencies are declared in [`requirements.in`](requirements.in). [`requirements.txt`](requirements.txt) pins the dependency set recovered from [the successful Linux documentation build of 13 October 2026](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/38398290911). This reference uses Python 3.11; Windows and macOS may resolve additional platform-specific dependencies. Record `python -m pip freeze --all` after a successful clean build, and review any additional or different packages before declaring that platform reproducible. The documentation workflow installs the same pinned requirements and records the resolved environment in its build log. The Windows-specific `tzdata` dependency was pinned after the successful D0C strict build.
 
 ### Strict build and visual checks
 
@@ -195,9 +209,9 @@ Do not use `--dirty` or suppress warnings for reference acceptance. Record the P
 
 ### Publication and versioning
 
-The [GitHub Actions documentation workflow](../.github/workflows/docs.yml) runs on relevant pushes to `main` and supports manual dispatch. It checks out full Git history, installs the documentation dependencies on Python 3.11, runs `mkdocs build --strict` from `Documentation/`, uploads the generated site and deploys it to GitHub Pages.
+The [GitHub Actions documentation workflow](../.github/workflows/docs.yml) validates relevant pushes and pull requests targeting `main` or `dev_max`, and supports manual dispatch. It checks out full Git history, installs `requirements.txt` on Python 3.11, runs `pip check` and a clean strict MkDocs build, and checks that the homepage and favicon are present.
 
-A normal push to `dev_max` therefore does not automatically publish the website. Review the source or local preview on that branch, then follow the project's normal integration process before publication. A manual dispatch is a deployment action, not merely a preview.
+Development-branch and pull-request builds produce a downloadable `mkdocs-preview-<run ID>` artifact (retained for 14 days). They do not publish a public preview or modify the live website. Only successful pushes to `main` or manual dispatches explicitly selecting `main` can deploy to GitHub Pages, subject to repository environment protection rules. For a manual validation run, select `dev_max`, not `main`.
 
 The MkDocs configuration declares a `mike` version provider, but the inspected workflow builds and deploys a single site; it does not run a `mike` version-publishing command. Do not assume that versioned online documentation is operational solely from the configuration. Archived resources are a separate mechanism.
 

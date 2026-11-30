@@ -5,7 +5,8 @@
 # POSIX terminal dependencies are conditional. Additional platform-specific
 # dependencies may be resolved on Windows/macOS; capture and review those
 # in a clean environment before claiming a fully pinned platform lock.
-# This is a candidate reference for the current source until D0C passes.
+# D0C: clean Windows strict build passed with Python 3.11.18.
+# Linux CI validation of the current source uses this lock in D0D.
 asttokens==3.0.2
 attrs==26.1.0
 babel==2.18.0
