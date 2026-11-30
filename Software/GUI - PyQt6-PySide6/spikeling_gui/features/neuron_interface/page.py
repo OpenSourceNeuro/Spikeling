@@ -21,7 +21,7 @@ from spikeling_gui.appearance.palette import DarkSolarized
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.widgets import menu_animation
 from spikeling_gui.neuron_presets import IzhikevichNeurons
-from spikeling_gui.neuron_csv import read_neuron_csv
+from spikeling_gui.neuron_csv import read_neuron_csv, validate_board_neuron
 from spikeling_gui.hardware.connection_supervisor import ConnectionState
 from spikeling_gui.paths import data_directory
 from spikeling_gui.stimulus_schedule import NO_STEP, VOLTAGE_COLUMN, VOLTAGE_RANGE, read_step_schedule
@@ -501,6 +501,8 @@ class Spikeling():
             if serial_port.is_open:
                 serial_port.write('BZ1' + '\n')
         self.spikeling_graph.refresh_indicator_captions()
+        # Supersede older in-flight status queries after a local button command.
+        self.spikeling_graph.request_indicator_status()
 
     # Control LED light
     def ControlLED(self):
@@ -514,6 +516,8 @@ class Spikeling():
             if serial_port.is_open:
                 serial_port.write('LED1' + '\n')
         self.spikeling_graph.refresh_indicator_captions()
+        # Supersede older in-flight status queries after a local button command.
+        self.spikeling_graph.request_indicator_status()
 
 
 
@@ -847,6 +851,7 @@ class Spikeling():
         serial_port.connection_changed.connect(connection_changed)
 
         # Initialise presentation without sending commands.
+        self._present_reported_clamp_mode = select_mode
         select_mode(mode_toggle.isChecked(), send=False)
 
     def SyncPatchClampState(self):
@@ -894,7 +899,11 @@ class Spikeling():
 
         # Independently select GUI override or physical potentiometer.
         if self.ui.PatchClamp_toggleButton.isChecked():
-            serial_port.write(f"PC1 {binding.value}\n")
+            # An inherited fractional host holding is not a valid integer
+            # slider command. Do not replay its placeholder on restore or
+            # backend selection; explicit release/representable input resolves it.
+            if not binding.has_unrepresented_reported_value:
+                serial_port.write(f"PC1 {binding.value}\n")
         else:
             serial_port.write("PC0\n")
 
@@ -1728,15 +1737,39 @@ class Spikeling():
             self.PGain, self.PDecay, self.PRecovery,
             self.Syn1Gain, self.Syn1Decay, self.Syn2Gain, self.Syn2Decay,
         ) = preset
+        # A custom model must not silently acquire peripheral control ownership.
+        # CSV values use display units; SliderBinding uses integer slider positions.
+        controls = (
+            (self.photo_gain_binding, self.PGain, 1, "PG0", "PG1"),
+            (self.photo_decay_binding, self.PDecay, 100000, "PD0", "PD1"),
+            (self.photo_recovery_binding, self.PRecovery, 1000, "PR0", "PR1"),
+            (self.synapse1_gain_binding, self.Syn1Gain, 1, "SG10", "SG11"),
+            (self.synapse1_decay_binding, self.Syn1Decay, 1000, "SD10", "SD11"),
+            (self.synapse2_gain_binding, self.Syn2Gain, 1, "SG20", "SG21"),
+            (self.synapse2_decay_binding, self.Syn2Decay, 1000, "SD20", "SD21"),
+        )
+        # Validate every enabled override before changing any board or widget state.
+        planned = []
+        for binding, value, scale, release, command in controls:
+            position = None
+            if binding.active:
+                scaled = value * scale
+                if not math.isfinite(scaled) or not binding.slider.minimum() <= scaled <= binding.slider.maximum():
+                    show_popup(self, QCoreApplication.translate("NeuronInterface", "Cannot load neuron"),
+                               QCoreApplication.translate("NeuronInterface", "Custom parameter outside the enabled control range: ") + command)
+                    return
+                position = round(scaled)
+            planned.append((binding, position, release))
+
+        for binding, _, _ in planned:
+            binding.cancel_pending()
         serial_port.write(f"NE {self.a_Izhi} {self.b_Izhi} {self.c_Izhi} {self.d_Izhi}\n")
-        serial_port.write(f"PG1 {self.PGain}\n")
-        serial_port.write(f"PD1 {self.PDecay}\n")
-        serial_port.write(f"PR1 {self.PRecovery}\n")
-        serial_port.write(f"SG11 {self.Syn1Gain}\n")
-        # CSVs store retention coefficients as fractions; the board expects thousandths.
-        serial_port.write(f"SD11 {self.Syn1Decay * 1000}\n")
-        serial_port.write(f"SG21 {self.Syn2Gain}\n")
-        serial_port.write(f"SD21 {self.Syn2Decay * 1000}\n")
+        for binding, position, release in planned:
+            if position is None:
+                serial_port.write(f"{release}\n")
+            else:
+                binding.set_value(position, send=False)
+                binding.apply_current()
 
     def BrowseNeuron(self):
         FileName, _= QFileDialog.getOpenFileName(caption=QCoreApplication.translate("NeuronInterface", "Select Neuron"),
@@ -1746,7 +1779,7 @@ class Spikeling():
         if not FileName:
             return
         try:
-            parameters = read_neuron_csv(FileName)
+            parameters = validate_board_neuron(read_neuron_csv(FileName))
         except (OSError, ValueError) as error:
             show_popup(self, QCoreApplication.translate("NeuronInterface", "Cannot load neuron"), str(error))
             return
@@ -1757,3 +1790,4 @@ class Spikeling():
         index = combo.count() - 1
         combo.setItemData(index, parameters, NEURON_PRESET_ROLE)
         combo.setCurrentIndex(index)
+        Spikeling.SelectNeuronMode(self)

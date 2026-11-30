@@ -223,9 +223,11 @@ def Buttons(self):
     # Load previously conceived neurons
     self.ui.Spikeling_NeuronBrowsePushButton.clicked.connect(lambda: Page_Spikeling_NeuronInterface.Spikeling.BrowseNeuron(self))
 
-    # Bind built-in preset IDs before connecting Apply.
+    # Bind built-in preset IDs before handling user selections.
     Page_Spikeling_NeuronInterface.Spikeling.ConfigureNeuronPresets(self)
-    self.ui.Spikeling_NeuronMode_pushButton.clicked.connect(lambda: Page_Spikeling_NeuronInterface.Spikeling.SelectNeuronMode(self))
+    self.ui.Spikeling_NeuronModeComboBox.activated.connect(
+        lambda _index: Page_Spikeling_NeuronInterface.Spikeling.SelectNeuronMode(self)
+    )
 
     # Deactivate buzzer sound
     self.ui.Sound_pushButton.clicked.connect(lambda: Page_Spikeling_NeuronInterface.Spikeling.ControlBuzzer(self))

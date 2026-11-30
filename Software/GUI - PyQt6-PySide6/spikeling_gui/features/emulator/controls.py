@@ -121,7 +121,7 @@ class EmulatorControls:
         )
         self.configure_clamp_mode(ui.Emulator_PatchClampMode_toggleButton.isChecked())
         ui.Emulator_NeuronBrowsePushButton.clicked.connect(lambda: self.browse_neuron(0))
-        ui.Emulator_NeuronMode_pushButton.clicked.connect(lambda: self.select_neuron(0))
+        main_selector.activated.connect(lambda _index: self.select_neuron(0))
 
         editor = ui.Emulator_CustomStimulus_Loop_lineEdit
         editor.setValidator(QIntValidator(1, 1000000, editor))
@@ -271,6 +271,8 @@ class EmulatorControls:
         selector = self.neuron_selector(channel)
         selector.addItem(Path(path).stem, tuple(map(float, parameters)))
         selector.setCurrentIndex(selector.count() - 1)
+        if channel == 0:
+            self.select_neuron(channel)
 
     def select_neuron(self, channel):
         selected = self.neuron_selector(channel).currentData()

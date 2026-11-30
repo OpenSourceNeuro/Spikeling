@@ -65,9 +65,9 @@ TUTORIALS = (
         steps=(
             TutorialStep(
                 "NI-01-01", QT_TRANSLATE_NOOP("NeuronLesson", "Apply a mode"),
-                QT_TRANSLATE_NOOP("NeuronLesson", "Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters "
-                "for that firing pattern."),
-                target="Spikeling_NeuronMode_pushButton",
+                QT_TRANSLATE_NOOP("NeuronLesson", "Select Tonic Spiking under Neuron Type. The board loads the parameters for that firing pattern "
+                "as soon as you select it."),
+                target="Spikeling_NeuronModeComboBox",
             ),
             TutorialStep(
                 "NI-01-02", QT_TRANSLATE_NOOP("NeuronLesson", "Compare two modes"),
@@ -79,10 +79,8 @@ TUTORIALS = (
             ),
             TutorialStep(
                 "NI-01-03", QT_TRANSLATE_NOOP("NeuronLesson", "Browse for a custom neuron"),
-                QT_TRANSLATE_NOOP("NeuronLesson", "Use Browse to add a compatible neuron CSV to the list. For example, select a "
-                "supplied preset in Data/Neurons. Press Apply to send the selected parameters to "
-                "the board. A custom file can also set photoreceptor and synapse parameters, so "
-                "apply a custom preset when you are ready to change those inputs."),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use Browse to open a compatible neuron CSV, such as a preset in Data/Neurons. The board "
+                "loads it immediately. A custom file can also set photoreceptor and synapse parameters."),
                 target="Spikeling_NeuronBrowsePushButton",
             ),
         ),

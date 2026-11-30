@@ -10,6 +10,10 @@ from PySide6.QtCore import QObject, Signal, QByteArray, QMutex, QMutexLocker
 from collections import deque
 
 import struct
+import math
+
+from .acquisition_diagnostics import (HEADER as DIAGNOSTIC_HEADER,
+                                     FRAME_SIZE as DIAGNOSTIC_SIZE, decode_frame)
 
 from .spikeling_discovery import SpikelingPort, find_port_by_serial_number
 
@@ -26,12 +30,100 @@ DEFAULT_BAUD_RATE = 500_000
 # Binary sample packet from Spikeling firmware
 SPIKELING_HEADER = b'\xAA\x55'
 VC_SAMPLE_HEADER = b'\xAA\x56'
+INDICATOR_STATUS_HEADER = b'\xAA\x57'
+INDICATOR_STATUS_SIZE = 6
+
+
+def indicator_status_crc(data):
+    """CRC-8/ATM, matching firmware: polynomial 0x07, initial value zero."""
+    crc = 0
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = ((crc << 1) ^ (0x07 if crc & 0x80 else 0)) & 0xFF
+    return crc
+
+
+def decode_indicator_status(frame):
+    """Return (request_id, LED enabled, buzzer enabled), or None."""
+    if (len(frame) != INDICATOR_STATUS_SIZE or frame[:2] != INDICATOR_STATUS_HEADER
+            or frame[2] != 1 or frame[4] & 0xFC
+            or indicator_status_crc(frame[2:5]) != frame[5]):
+        return None
+    return frame[3], bool(frame[4] & 1), bool(frame[4] & 2)
+
+
 SPIKELING_HEADER_LEN = len(SPIKELING_HEADER)
 SPIKELING_PACKET_SIZE = 16  # 8 * int16 = 16 bytes
 SPIKELING_FRAME_SIZE = SPIKELING_HEADER_LEN + SPIKELING_PACKET_SIZE
 V_SCALE = 100.0
 I_SCALE = 100.0
 SYN_V_SCALE = 100.0
+
+OWNERSHIP_STATUS_HEADER = b'\xAA\x58'
+OWNERSHIP_STATUS_SIZE = 8
+OWNERSHIP_FIELDS = ('noise', 'photo_gain', 'photo_decay', 'photo_recovery', 'syn1_gain', 'syn1_decay', 'syn2_gain', 'syn2_decay', 'stim_strength', 'stim_frequency', 'cc_patch', 'vc_hold')
+DEFAULT_OWNERSHIP_FIELDS = frozenset(("photo_decay", "photo_recovery", "syn1_decay", "syn2_decay"))
+
+
+def decode_ownership_status(frame):
+    """Return (request ID, host mask, context), or None for an invalid frame."""
+    if (len(frame) != OWNERSHIP_STATUS_SIZE or frame[:2] != OWNERSHIP_STATUS_HEADER
+            or frame[2] != 1 or frame[5] & 0xF0 or frame[6] & 0xE0
+            or ((frame[6] >> 3) & 3) == 3
+            or indicator_status_crc(frame[2:7]) != frame[7]):
+        return None
+    return frame[3], frame[4] | (frame[5] << 8), frame[6]
+
+
+def describe_ownership(mask, context):
+    """Decode the retained configuration; no controls are changed here."""
+    state = {name: ("host" if mask & (1 << index) else
+                    "default" if name in DEFAULT_OWNERSHIP_FIELDS else "physical")
+             for index, name in enumerate(OWNERSHIP_FIELDS)}
+    state.update(clamp="VC" if context & 1 else "CC",
+                 stimulus="custom" if context & 2 else "built-in",
+                 vc_backend="active" if context & 4 else "passive",
+                 vc_pathway=("holding+input", "direct", "step")[(context >> 3) & 3])
+    return state
+
+
+PHARM_STATUS_HEADER = b"\xAA\x59"
+PHARM_STATUS_SIZE = 11
+
+
+def decode_pharm_status(frame):
+    """Decode AA59 PHS v1 payload; legacy AA56 is always a VC sample here."""
+    if (len(frame) != PHARM_STATUS_SIZE or frame[:2] != PHARM_STATUS_HEADER
+            or frame[2] != 1 or frame[3] > 2 or frame[4] > 2):
+        return None
+    checksum = 0
+    for byte in frame[2:10]:
+        checksum ^= byte
+    if checksum != frame[10]:
+        return None
+    gain1, gain2 = struct.unpack_from("<hh", frame, 6)
+    return frame[3], frame[4], frame[5], gain1 / 100.0, gain2 / 100.0
+
+
+NUMERICAL_HEADERS = (b"\xAA\x5A", b"\xAA\x5B")
+NUMERICAL_SIZES = (41, 55)
+NUMERICAL_FIELDS = (('noise_sigma', 'noise_gui_amp', 'photo_gain', 'photo_decay', 'photo_recovery', 'syn1_gain', 'syn1_decay', 'syn2_gain', 'syn2_decay'), ('stim_strength_analog', 'stim_strength_digital', 'stim_period_modifier', 'cc_patch_current', 'vc_hold_mV', 'vc_span_mV', 'a', 'b', 'c', 'd', 'v_rest', 'step_us', 'model_id'))
+
+
+def decode_numerical_status(frame):
+    """Return request, group, independent snapshot; reject invalid records."""
+    group = next((i for i, header in enumerate(NUMERICAL_HEADERS) if frame[:2] == header), None)
+    if (group is None or len(frame) != NUMERICAL_SIZES[group] or frame[2] != 1
+            or indicator_status_crc(frame[2:-1]) != frame[-1]):
+        return None
+    values = struct.unpack_from("<9f" if group == 0 else "<11fIh", frame, 4)
+    if not all(math.isfinite(value) for value in values):
+        return None
+    if group == 1 and (values[-2] == 0 or not -1 <= values[-1] < 20):
+        return None
+    return frame[3], group, dict(zip(NUMERICAL_FIELDS[group], values))
+
 
 class SerialPortManager(QObject):
     """
@@ -45,6 +137,11 @@ class SerialPortManager(QObject):
     # Signals
     error_occurred = Signal(str)
     connection_changed = Signal(bool)
+    acquisition_diagnostics_received = Signal(object)  # CRC-validated snapshot
+    numerical_status_received = Signal(int, int, object)  # request, group, values
+    pharm_status_received = Signal(int, int, int, float, float)  # receptors, flags, gains
+    ownership_status_received = Signal(int, int, int)  # request, host mask, context
+    indicator_status_received = Signal(int, bool, bool)  # request ID, LED enabled, buzzer enabled
     data_received = Signal(list)  # Eight channels for the live views.
     sample_received = Signal(list, object)  # Same channels and optional command voltage for recording.
     device_lost = Signal(str)   # emitted once when the link dies unexpectedly
@@ -73,6 +170,8 @@ class SerialPortManager(QObject):
         self._data_buffer = deque(maxlen=1000)  # Buffer for storing processed data
         self._mutex = QMutex()  # Mutex for thread-safe access to the data buffer
         self._last_valid_data = None
+        self.control_write_revision = 0
+        self.noise_amplitude_known = False
         self._initialized = True
 
         # Connect the readyRead signal to the data handler
@@ -169,6 +268,8 @@ class SerialPortManager(QObject):
             self._serial_port.clear(QSerialPort.AllDirections)
             self._buffer.clear()
 
+            self.control_write_revision += 1
+            self.noise_amplitude_known = False
             self.connection_changed.emit(True)
             return True
 
@@ -196,8 +297,27 @@ class SerialPortManager(QObject):
             return False
 
         try:
-            # Convert string to bytes and write to port
-            bytes_written = self._serial_port.write(data.encode('utf-8'))
+            # A status query is observational. All other writes invalidate
+            # outstanding reconciliation snapshots, even if enqueue fails.
+            tokens = data.split()
+            read_only = (len(data.splitlines()) == 1 and (
+                (len(tokens) == 2 and tokens[0] in ("BST", "BOW", "PHS2", "BDG"))
+                or (len(tokens) == 3 and tokens[0] == "BNV")))
+            if not read_only:
+                self.control_write_revision += 1
+                if any(token in ("NO0", "NO1", "NOA") for token in tokens):
+                    self.noise_amplitude_known = False
+            encoded = data.encode('utf-8')
+            bytes_written = self._serial_port.write(encoded)
+            if (len(data.splitlines()) == 1 and len(tokens) == 2 and tokens[0] == "NOA"
+                    and bytes_written == len(encoded)):
+                try:
+                    amplitude = float(tokens[1])
+                    self.noise_amplitude_known = math.isfinite(amplitude) and 0 <= amplitude <= 100
+                except ValueError:
+                    pass
+            if len(tokens) == 2 and tokens[0] == "BDG":
+                return bytes_written == len(encoded)
             return bytes_written > 0
 
         except Exception as e:
@@ -269,6 +389,9 @@ class SerialPortManager(QObject):
         Frame format on the wire:
           [0xAA][0x55][16-byte SamplePacket payload]
           [0xAA][0x56][same payload][command voltage int16, 0.01 mV]
+          [0xAA][0x57][version][request ID][enable flags][CRC-8]
+          [0xAA][0x58][version][request ID][host mask LE16][context][CRC-8]
+          [0xAA][0x59][PHS version][receptor IDs][flags][two signed gains][XOR]
 
         SamplePacket payload (little-endian int16_t):
           v_q, stim_state, Itot_q, syn1_vm_q, Isyn1_q, syn2_vm_q, Isyn2_q, trigger_q
@@ -282,13 +405,19 @@ class SerialPortManager(QObject):
             while True:
                 buf_len = len(self._buffer)
 
-                # Not enough for even a header + payload
-                if buf_len < SPIKELING_FRAME_SIZE:
+                # A status frame is shorter than either scientific sample.
+                if buf_len < 2:
                     break
 
                 legacy = self._buffer.find(SPIKELING_HEADER)
                 extended = self._buffer.find(VC_SAMPLE_HEADER)
-                headers = [index for index in (legacy, extended) if index >= 0]
+                status = self._buffer.find(INDICATOR_STATUS_HEADER)
+                ownership = self._buffer.find(OWNERSHIP_STATUS_HEADER)
+                pharm = self._buffer.find(PHARM_STATUS_HEADER)
+                numerical0 = self._buffer.find(NUMERICAL_HEADERS[0])
+                numerical1 = self._buffer.find(NUMERICAL_HEADERS[1])
+                diagnostic = self._buffer.find(DIAGNOSTIC_HEADER)
+                headers = [index for index in (legacy, extended, status, ownership, pharm, numerical0, numerical1, diagnostic) if index >= 0]
                 if not headers:
                     del self._buffer[:-1]
                     break
@@ -296,6 +425,59 @@ class SerialPortManager(QObject):
                 idx = min(headers)
                 if idx:
                     del self._buffer[:idx]
+                if idx == diagnostic:
+                    if len(self._buffer) < DIAGNOSTIC_SIZE:
+                        break
+                    snapshot = decode_frame(bytes(self._buffer[:DIAGNOSTIC_SIZE]))
+                    if snapshot is None:
+                        del self._buffer[0]
+                        continue
+                    del self._buffer[:DIAGNOSTIC_SIZE]
+                    self.acquisition_diagnostics_received.emit(snapshot)
+                    continue
+                if idx in (numerical0, numerical1):
+                    group = 0 if idx == numerical0 else 1
+                    size = NUMERICAL_SIZES[group]
+                    if len(self._buffer) < size:
+                        break
+                    report = decode_numerical_status(bytes(self._buffer[:size]))
+                    if report is None:
+                        del self._buffer[0]
+                        continue
+                    del self._buffer[:size]
+                    self.numerical_status_received.emit(*report)
+                    continue
+                if idx == pharm:
+                    if len(self._buffer) < PHARM_STATUS_SIZE:
+                        break
+                    report = decode_pharm_status(bytes(self._buffer[:PHARM_STATUS_SIZE]))
+                    if report is None:
+                        del self._buffer[0]
+                        continue
+                    del self._buffer[:PHARM_STATUS_SIZE]
+                    self.pharm_status_received.emit(*report)
+                    continue
+                if idx == ownership:
+                    if len(self._buffer) < OWNERSHIP_STATUS_SIZE:
+                        break
+                    report = decode_ownership_status(bytes(self._buffer[:OWNERSHIP_STATUS_SIZE]))
+                    if report is None:
+                        del self._buffer[0]
+                        continue
+                    del self._buffer[:OWNERSHIP_STATUS_SIZE]
+                    self.ownership_status_received.emit(*report)
+                    continue
+                if idx == status:
+                    if len(self._buffer) < INDICATOR_STATUS_SIZE:
+                        break
+                    report = decode_indicator_status(bytes(self._buffer[:INDICATOR_STATUS_SIZE]))
+                    if report is None:
+                        # Resynchronise rather than swallowing a following sample.
+                        del self._buffer[0]
+                        continue
+                    del self._buffer[:INDICATOR_STATUS_SIZE]
+                    self.indicator_status_received.emit(*report)
+                    continue
                 has_command = idx == extended
                 frame_size = SPIKELING_FRAME_SIZE + (2 if has_command else 0)
                 if len(self._buffer) < frame_size:

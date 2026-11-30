@@ -17,13 +17,15 @@ import numpy as np
 
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.appearance.palette import DarkSolarized
-from spikeling_gui.hardware.serial_manager import serial_manager
+import os
+from spikeling_gui.hardware.serial_manager import serial_manager, describe_ownership
 from spikeling_gui.plotting.graph_core import RingBuffer, configure_scope, safe_reconnect
 
 from spikeling_gui.stimulus_schedule import NO_STEP, VOLTAGE_LOOP_COLUMN, save_step_channels
 from spikeling_gui.recording_metadata import RecordingMetadata, drug_setting, write_recording
 from spikeling_gui.hardware.connection_supervisor import ConnectionState, SpikelingConnectionSupervisor
 from spikeling_gui.hardware.spikeling_discovery import discover_spikeling_ports
+from .acquisition_monitor import AcquisitionMonitor, recording_integrity, unavailable
 
 serial_port = serial_manager
 
@@ -74,6 +76,7 @@ class SpikelingGraph(QObject):
         self._voltage_loop_starts = []
         self._voltage_step_channels = [[], [], []]
         self._recording_save_pending = False
+        self._diagnostic_stop_pending = False
         self._current_save_path = None
         self._recording_error = ""
         self._recording_stop_reason = ""
@@ -108,6 +111,7 @@ class SpikelingGraph(QObject):
         serial_manager.connection_changed.connect(self.on_connection_changed)
         serial_manager.error_occurred.connect(self.on_error)
         self.setup_auto_connection()
+        self.acquisition_monitor = AcquisitionMonitor(self, serial_manager)
         self._refresh_connection_caption()
 
     # -------------------------------------------------------------------------
@@ -135,7 +139,7 @@ class SpikelingGraph(QObject):
     def disconnect_device(self):
         """Called when connect button is unchecked."""
         # user-initiated disconnect must not trigger auto-reconnect
-        if self.record_flag:
+        if self.record_flag or self._diagnostic_stop_pending:
             self.stop_recording(reason="Disconnected")
 
         controller = getattr(self.parent, "custom_stimulus_controller", None)
@@ -184,7 +188,7 @@ class SpikelingGraph(QObject):
         button.blockSignals(was_blocked)
 
         if not is_connected:
-            if self.record_flag:
+            if self.record_flag or self._diagnostic_stop_pending:
                 self.stop_recording(reason="Connection lost")
             if self.timer.isActive():
                 self.timer.stop()
@@ -313,6 +317,185 @@ class SpikelingGraph(QObject):
             caption = self.tr("Connect Spikeling Screen")
         self.ui.Spikeling_ConnectButton.setText(caption)
 
+    def _trace_pharm_status(self, receptor1, receptor2, flags, gain1, gain2):
+        """Optional read-only diagnostic. Gain values are effective model units."""
+        if self.supervisor.state is not ConnectionState.CONNECTED:
+            return
+        state = (receptor1, receptor2, flags, gain1, gain2)
+        if state != self._last_pharm_trace:
+            self._last_pharm_trace = state
+            names = ("Legacy", "AMPA", "GABAA")
+            print(f"[PHS] syn1={names[receptor1]} gain1={gain1:.2f} "
+                  f"syn2={names[receptor2]} gain2={gain2:.2f} flags=0x{flags:02X}", flush=True)
+
+    def _clear_reconcile_group(self, group):
+        if group == 1:
+            self._operating_candidates.clear()
+        from .override_reconciliation import FIELDS
+        for name, *_ in FIELDS[group]:
+            self._reconcile_candidates.pop(name, None)
+
+    def _present_physical_readouts(self, group, values=None, ownership=None):
+        from .physical_readouts import present_physical_readouts
+        present_physical_readouts(self.parent, group, values, ownership)
+
+    def _reset_numerical_status(self):
+        self._readout_owner_request = {0: None, 1: None}
+        self._readout_poll = None
+        self._reconcile_revision = None
+        self._reconcile_candidates = {}
+        self._operating_candidates = {}
+        self.numerical_status = {0: None, 1: None}
+        self._numerical_pending = {0: None, 1: None}
+        self._numerical_misses = {0: 0, 1: 0}
+        self._numerical_group = 0
+
+    def request_numerical_status(self):
+        if self.supervisor.state is not ConnectionState.CONNECTED or not serial_manager.is_open:
+            return
+        group = self._numerical_group
+        self._numerical_group = 1 - group
+        if self._numerical_pending[group] is not None:
+            self._numerical_misses[group] += 1
+            self._clear_reconcile_group(group)
+        if self._numerical_misses[group] >= 3:
+            if self.numerical_status[group] is not None and self._numerical_trace:
+                print(f"[numerical:{group}] unavailable", flush=True)
+            self.numerical_status[group] = None
+            self._clear_reconcile_group(group)
+            self._present_physical_readouts(group)
+        self._numerical_request_id = (self._numerical_request_id + 1) & 0xFF
+        self._numerical_pending[group] = self._numerical_request_id
+        self._readout_owner_request[group] = self._ownership_request_id
+        serial_manager.write(f"BNV {self._numerical_request_id} {group}\n")
+
+    def _apply_numerical_status(self, request_id, group, state):
+        if (self.supervisor.state is not ConnectionState.CONNECTED or group not in (0, 1)
+                or request_id != self._numerical_pending[group]):
+            return
+        self._numerical_pending[group] = None
+        self._numerical_misses[group] = 0
+        changed = state != self.numerical_status[group]
+        self.numerical_status[group] = state
+        # Display only if the ownership response for the same polling round arrived.
+        # BOW and BNV are separate observations, not an atomic board snapshot.
+        if (self._readout_poll is not None and
+                self._readout_poll == self._readout_owner_request[group] == self._ownership_request_id):
+            # BOW and BNV share a poll, but not an atomic snapshot. Any
+            # intervening mutating write invalidates the pair for reconciliation.
+            if self._reconcile_revision == serial_manager.control_write_revision:
+                from .override_reconciliation import reconcile_group
+                if group == 1:
+                    from .operating_reconciliation import reconcile_operating_state
+                    if reconcile_operating_state(self, state, self.ownership_status,
+                                                 self._operating_candidates, self._reconcile_revision):
+                        self._reconcile_candidates.pop("patch_clamp_binding", None)
+                reconcile_group(self.parent, group, state, self.ownership_status,
+                                self._reconcile_candidates, self._reconcile_revision,
+                                noise_amplitude_known=serial_manager.noise_amplitude_known)
+            else:
+                self._clear_reconcile_group(group)
+            self._present_physical_readouts(group, state, self.ownership_status)
+        else:
+            self._clear_reconcile_group(group)
+            self._present_physical_readouts(group)
+        if changed and self._numerical_trace:
+            print(f"[numerical:{group}] " + " ".join(
+                f"{key}={value:.7g}" if isinstance(value, float) else f"{key}={value}"
+                for key, value in state.items()), flush=True)
+
+    def _sync_ownership_polling(self):
+        """Begin polling only on a validated connection; discard stale state on loss."""
+        self._reset_numerical_status()
+        for group in (0, 1):
+            self._present_physical_readouts(group)
+        self.ownership_status = None
+        self._last_pharm_trace = None
+        self._pending_ownership_request = None
+        self._ownership_misses = 0
+        if self.supervisor.state is ConnectionState.CONNECTED:
+            self._ownership_timer.start()
+            self.request_ownership_status()
+        else:
+            self._ownership_timer.stop()
+
+    def request_ownership_status(self):
+        if self.supervisor.state is not ConnectionState.CONNECTED or not serial_manager.is_open:
+            return
+        if self._pending_ownership_request is not None:
+            self._ownership_misses += 1
+        if self._ownership_misses >= 3:
+            if self.ownership_status is not None and self._ownership_trace:
+                print("[ownership] unavailable", flush=True)
+            self.ownership_status = None
+            for group in (0, 1):
+                self._present_physical_readouts(group)
+        self._readout_poll = None
+        self._ownership_request_id = (self._ownership_request_id + 1) & 0xFF
+        self._pending_ownership_request = self._ownership_request_id
+        # A failed enqueue is counted as a missed response on the next poll.
+        self._reconcile_revision = serial_manager.control_write_revision
+        serial_manager.write(f"BOW {self._ownership_request_id}\n")
+        self.request_numerical_status()
+        if self._pharm_trace:
+            serial_manager.write("PHS2 ?\n")
+
+    def _apply_ownership_status(self, request_id, mask, context):
+        if (self.supervisor.state is not ConnectionState.CONNECTED
+                or request_id != self._pending_ownership_request):
+            return
+        self._pending_ownership_request = None
+        self._ownership_misses = 0
+        state = describe_ownership(mask, context)
+        changed = state != self.ownership_status
+        self.ownership_status = state
+        self._readout_poll = request_id
+        if changed:
+            self._reconcile_candidates.clear()
+            self._operating_candidates.clear()
+            # A context or ownership transition invalidates earlier passive readouts.
+            for group in (0, 1):
+                self._present_physical_readouts(group)
+        # No parameter writes, no toggle changes, no recording modifications.
+        if changed and self._ownership_trace:
+            print("[ownership] " + " ".join(f"{key}={value}" for key, value in state.items()), flush=True)
+
+    def _sync_indicator_polling(self):
+        """Poll only after a successful board handshake; stop on disconnect."""
+        if self.supervisor.state is ConnectionState.CONNECTED:
+            self._indicator_timer.start()
+            self.request_indicator_status()
+        else:
+            self._indicator_timer.stop()
+            self._pending_indicator_request = None
+
+    def request_indicator_status(self):
+        """Ask for the actual board state, without blocking the GUI or model."""
+        if self.supervisor.state is not ConnectionState.CONNECTED or not serial_manager.is_open:
+            return
+        self._indicator_request_id = (self._indicator_request_id + 1) & 0xFF
+        self._pending_indicator_request = None
+        if serial_manager.write(f"BST {self._indicator_request_id}\n"):
+            self._pending_indicator_request = self._indicator_request_id
+
+    def _apply_indicator_status(self, request_id, led_enabled, buzzer_enabled):
+        """Render a confirmed response without sending LED/BZ commands back."""
+        if (self.supervisor.state is not ConnectionState.CONNECTED
+                or request_id != self._pending_indicator_request):
+            return
+        self._pending_indicator_request = None
+        led = self.ui.LED_pushButton
+        buzzer = self.ui.Sound_pushButton
+        # These checkable buttons use checked = OFF, not checked = enabled.
+        for button, enabled, artwork in (
+                (led, led_enabled, "LEDON.png" if led_enabled else "LEDOFF.png"),
+                (buzzer, buzzer_enabled, "SoundON.png" if buzzer_enabled else "SoundOFF.png")):
+            if button.isChecked() != (not enabled):
+                with QSignalBlocker(button):
+                    button.setChecked(not enabled)
+                theme_manager.set_widget_artwork(button, artwork)
+        self.refresh_indicator_captions()
+
     def refresh_indicator_captions(self):
         led = self.ui.LED_pushButton
         buzzer = self.ui.Sound_pushButton
@@ -350,6 +533,7 @@ class SpikelingGraph(QObject):
                 self.retranslate_stimulus_preview(controller.voltage)
         self.ui.Spikeling_DataRecording_File_lineEdit.setPlaceholderText(self.tr("Enter a file name"))
         self._refresh_recording_button_caption()
+        self.acquisition_monitor.retranslate()
         if self.record_flag:
             self._render_recording_details()
         else:
@@ -363,6 +547,31 @@ class SpikelingGraph(QObject):
         self.supervisor = SpikelingConnectionSupervisor(serial_manager, parent=self)
         self.supervisor.register_state_restorer(self.restore_device_state)
         self.supervisor.state_changed.connect(self._refresh_connection_caption)
+        self._indicator_request_id = 0
+        self._pending_indicator_request = None
+        self._indicator_timer = QTimer(self)
+        self._indicator_timer.setInterval(200)
+        self._indicator_timer.timeout.connect(self.request_indicator_status)
+        serial_manager.indicator_status_received.connect(self._apply_indicator_status)
+        self.supervisor.state_changed.connect(self._sync_indicator_polling)
+        self.ownership_status = None
+        self._ownership_request_id = 0
+        self._pending_ownership_request = None
+        self._ownership_misses = 0
+        self._ownership_trace = os.environ.get("SPIKELING_OWNERSHIP_TRACE") == "1"
+        self._pharm_trace = os.environ.get("SPIKELING_PHS_TRACE") == "1"
+        self._last_pharm_trace = None
+        if self._pharm_trace:
+            serial_manager.pharm_status_received.connect(self._trace_pharm_status)
+        self._ownership_timer = QTimer(self)
+        self._ownership_timer.setInterval(500)
+        self._ownership_timer.timeout.connect(self.request_ownership_status)
+        serial_manager.ownership_status_received.connect(self._apply_ownership_status)
+        self._numerical_request_id = 0
+        self._numerical_trace = os.environ.get("SPIKELING_NUMERICAL_TRACE") == "1"
+        self._reset_numerical_status()
+        serial_manager.numerical_status_received.connect(self._apply_numerical_status)
+        self.supervisor.state_changed.connect(self._sync_ownership_polling)
         self.supervisor.connected.connect(self.on_device_connected)
         self.supervisor.reconnected.connect(self.on_device_reconnected)
         self.supervisor.disconnected.connect(self.on_device_disconnected)
@@ -482,7 +691,7 @@ class SpikelingGraph(QObject):
         pump timers, but it would also trap the user if the board is replugged
         while the dialog is up.
         """
-        if self.record_flag:
+        if self.record_flag or self._diagnostic_stop_pending:
             self.stop_recording(reason="Connection lost")
 
         self.parent.SerialFlag = False
@@ -837,8 +1046,10 @@ class SpikelingGraph(QObject):
 
     def handle_record_button(self, checked=False):
         """Choose the action from recording state."""
+        if self._diagnostic_stop_pending:
+            return
         if self.record_flag:
-            self.stop_recording()
+            self._stop_with_diagnostics()
 
         elif self._recording_save_pending:
             try:
@@ -861,6 +1072,8 @@ class SpikelingGraph(QObject):
             self.start_recording()
 
     def start_recording(self):
+        if self.record_flag or self._recording_save_pending or self._diagnostic_stop_pending:
+            return
         if not (
             serial_manager.is_open
             and self.supervisor.state == ConnectionState.CONNECTED
@@ -914,7 +1127,16 @@ class SpikelingGraph(QObject):
         self._recording_save_pending = False
 
         self.record_flag = True
+        metadata = self._recording_metadata
+        metadata.acquisition_integrity = recording_integrity(unavailable("pending"), unavailable("not_requested"))
+        self.acquisition_monitor.request(
+            lambda result: self._diagnostic_boundary(metadata, "start", result),
+            lambda: len(self.spikeling_data[1]),
+        )
 
+        # A failed write can synchronously close the serial connection.
+        if not self.record_flag:
+            return
         self.recording_status_timer.start()
         self._set_recording_ui()
         self.update_recording_details()
@@ -927,6 +1149,8 @@ class SpikelingGraph(QObject):
             button.setChecked(self.record_flag)
 
         self._refresh_recording_button_caption()
+        button.setEnabled(not self._diagnostic_stop_pending)
+        self.acquisition_monitor.refresh()
 
         # Preserve the existing red idle / green recording convention.
         palette = theme_manager.palette()
@@ -943,10 +1167,12 @@ class SpikelingGraph(QObject):
         )
 
         for widget in (self.ui.Spikeling_DataRecording_Folder_pushButton, self.ui.Spikeling_DataRecording_File_lineEdit,):
-            widget.setEnabled(not self.record_flag)
+            widget.setEnabled(not self.record_flag and not self._diagnostic_stop_pending)
 
     def _refresh_recording_button_caption(self):
-        if self.record_flag:
+        if self._diagnostic_stop_pending:
+            caption = self.tr("Saving…")
+        elif self.record_flag:
             caption = self.tr("Stop recording")
         elif self._recording_save_pending:
             caption = self.tr("Retry save")
@@ -964,7 +1190,8 @@ class SpikelingGraph(QObject):
             binding = getattr(host, f"{key}_binding", None)
             if binding is not None:
                 controls[key] = {"gui_override": bool(binding.active),
-                                 "slider_position": int(binding.value) if binding.active else None}
+                                 "slider_position": (int(binding.value) if binding.active
+                                                     and not binding.has_unrepresented_reported_value else None)}
         if custom:
             source = {"kind": "custom", "name": stimulus.filename,
                       "samples_per_loop": len(stimulus.samples), "loops": stimulus.requested_loops,
@@ -1034,7 +1261,9 @@ class SpikelingGraph(QObject):
     def _render_recording_result(self):
         label = self.ui.Spikeling_DataRecording_Record_label
         label.setToolTip("")
-        if self._recording_result is None:
+        if self._diagnostic_stop_pending:
+            text = self.tr("Stopped • Requesting diagnostics before save")
+        elif self._recording_result is None:
             text = self.tr("Ready to record")
         elif self._recording_result == 0:
             text = self.tr("Stopped • No samples received")
@@ -1061,6 +1290,40 @@ class SpikelingGraph(QObject):
         """Whether the current recording completed a successful non-empty save."""
         return not self.record_flag and not self._recording_save_pending and bool(self._recording_result)
 
+    def _diagnostic_boundary(self, metadata, boundary, result):
+        if metadata is not self._recording_metadata:
+            return
+        integrity = metadata.acquisition_integrity
+        start = result if boundary == "start" else integrity["start_snapshot"]
+        stop = result if boundary == "stop" else integrity["stop_snapshot"]
+        metadata.acquisition_integrity = recording_integrity(start, stop)
+        if boundary == "stop" and self._diagnostic_stop_pending:
+            # Never save or enter a modal error dialog inside the serial parser.
+            QTimer.singleShot(0, lambda: self._finish_diagnostic_stop(metadata))
+
+    def _finish_diagnostic_stop(self, metadata):
+        if self._diagnostic_stop_pending and metadata is self._recording_metadata:
+            self.stop_recording()
+
+    def _stop_with_diagnostics(self):
+        """Freeze capture immediately; wait asynchronously for the stop snapshot."""
+        if not self.spikeling_data[1] or not self.acquisition_monitor.ready():
+            return self.stop_recording()
+        self._recording_stop_reason = "Stopped"
+        self.record_flag = False
+        self.recording_status_timer.stop()
+        self._recording_result = len(self.spikeling_data[1])
+        self._recording_save_pending = True
+        self._diagnostic_stop_pending = True
+        self._set_recording_ui()
+        self._render_recording_result()
+        metadata = self._recording_metadata
+        self.acquisition_monitor.request(
+            lambda result: self._diagnostic_boundary(metadata, "stop", result),
+            lambda: len(self.spikeling_data[1]),
+        )
+        return False  # Save is pending, not completed.
+
     def stop_recording(self, reason="Stopped"):
         """Stop capture, save, and retain samples if saving fails."""
         if not self.record_flag and not self._recording_save_pending:
@@ -1068,7 +1331,16 @@ class SpikelingGraph(QObject):
 
         if self.record_flag:
             self._recording_stop_reason = reason
-
+            # Forced stops must save immediately, including when a port has gone.
+            self.acquisition_monitor.cancel("recording_stopped")
+            integrity = self._recording_metadata.acquisition_integrity
+            self._recording_metadata.acquisition_integrity = recording_integrity(
+                integrity["start_snapshot"], unavailable("forced_stop"),
+            )
+        elif self._diagnostic_stop_pending:
+            self._diagnostic_stop_pending = False
+            # Cancel an outstanding stop request before saving on close/loss.
+            self.acquisition_monitor.cancel("recording_finalised")
         self.record_flag = False
         self.recording_status_timer.stop()
 
@@ -1189,7 +1461,7 @@ class SpikelingGraph(QObject):
 
     def cleanup(self):
         """Release resources."""
-        if self.record_flag:
+        if self.record_flag or self._diagnostic_stop_pending:
             self.stop_recording(reason="Disconnected")
 
         if self.timer.isActive():

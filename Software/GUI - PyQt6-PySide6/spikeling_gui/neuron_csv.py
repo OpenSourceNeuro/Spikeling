@@ -50,3 +50,28 @@ def _read_neuron_csv(path):
         if not all(isfinite(value) for value in parameters):
             raise NeuronCsvError("Neuron parameters must be finite numbers.")
         return parameters
+
+
+# Hardware command domains (Firmware/Spikeling_V3/Serial_validation.h).
+# CSV decay coefficients are fractions, not the thousandths sent by SD11/SD21.
+_BOARD_LIMITS = (
+    (0, 1), (-2, 2), (-100, 29), (-100, 100),
+    (-100, 100), (0, 1), (0, 1),
+    (-100, 100), (0, 1), (-100, 100), (0, 1),
+)
+
+
+def validate_board_neuron(parameters):
+    """Preflight the entire board preset before any serial command can be sent.
+
+    Leave generic CSV reading and emulator imports backward compatible.
+    """
+    if len(parameters) != len(NEURON_COLUMNS):
+        raise NeuronCsvError("Neuron parameters must be numeric and complete.")
+    for name, value, (lower, upper) in zip(NEURON_COLUMNS, parameters, _BOARD_LIMITS):
+        if not isfinite(value) or not lower <= value <= upper:
+            raise NeuronCsvError(
+                "{name}: board requires a finite value between {lower:g} and {upper:g}.",
+                name=name, lower=lower, upper=upper,
+            )
+    return parameters

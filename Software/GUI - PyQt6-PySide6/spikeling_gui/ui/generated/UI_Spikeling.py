@@ -1602,18 +1602,6 @@ class Ui_Spikeling(object):
 
         self.horizontalLayout_58.addWidget(self.Spikeling_NeuronBrowsePushButton)
 
-        self.Spikeling_NeuronMode_pushButton = QPushButton(self.Spikeling_top_subframe2)
-        self.Spikeling_NeuronMode_pushButton.setObjectName(u"Spikeling_NeuronMode_pushButton")
-        self.Spikeling_NeuronMode_pushButton.setStyleSheet(u"QPushButton {\n"
-"    background-color: rgb(7, 54, 66);\n"
-"    padding: 2px 10px;\n"
-"    border-radius: 10px;\n"
-"}\n"
-"QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }\n"
-"QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
-
-        self.horizontalLayout_58.addWidget(self.Spikeling_NeuronMode_pushButton)
-
 
         self.verticalLayout_29.addWidget(self.Spikeling_top_subframe2, 0, Qt.AlignmentFlag.AlignHCenter|Qt.AlignmentFlag.AlignTop)
 
@@ -5800,18 +5788,6 @@ class Ui_Spikeling(object):
 "QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
 
         self.Emulator_horizontalLayout_58.addWidget(self.Emulator_NeuronBrowsePushButton)
-
-        self.Emulator_NeuronMode_pushButton = QPushButton(self.Emulator_top_subframe2)
-        self.Emulator_NeuronMode_pushButton.setObjectName(u"Emulator_NeuronMode_pushButton")
-        self.Emulator_NeuronMode_pushButton.setStyleSheet(u"QPushButton {\n"
-"    background-color: rgb(7, 54, 66);\n"
-"    padding: 2px 10px;\n"
-"    border-radius: 10px;\n"
-"}\n"
-"QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }\n"
-"QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }")
-
-        self.Emulator_horizontalLayout_58.addWidget(self.Emulator_NeuronMode_pushButton)
 
 
         self.Emulator_verticalLayout_29.addWidget(self.Emulator_top_subframe2, 0, Qt.AlignmentFlag.AlignHCenter|Qt.AlignmentFlag.AlignTop)
@@ -27788,16 +27764,12 @@ class Ui_Spikeling(object):
         self.Spikeling_NeuronModeComboBox.setItemText(19, QCoreApplication.translate("Spikeling", u"Inhibition induced Bursting", u"Neuron firing pattern"))
 
 #if QT_CONFIG(tooltip)
-        self.Spikeling_NeuronModeComboBox.setToolTip(QCoreApplication.translate("Spikeling", u"Choose a firing pattern or imported neuron, then click Apply.", None))
+        self.Spikeling_NeuronModeComboBox.setToolTip(QCoreApplication.translate("Spikeling", u"Choose a firing pattern or imported neuron.", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.Spikeling_NeuronBrowsePushButton.setToolTip(QCoreApplication.translate("Spikeling", u"Load a custom neuron CSV into the selection list.", None))
 #endif // QT_CONFIG(tooltip)
         self.Spikeling_NeuronBrowsePushButton.setText(QCoreApplication.translate("Spikeling", u"Browse", None))
-#if QT_CONFIG(tooltip)
-        self.Spikeling_NeuronMode_pushButton.setToolTip(QCoreApplication.translate("Spikeling", u"Apply the selected neuron parameters to the board.", None))
-#endif // QT_CONFIG(tooltip)
-        self.Spikeling_NeuronMode_pushButton.setText(QCoreApplication.translate("Spikeling", u"Apply", None))
 #if QT_CONFIG(tooltip)
         self.Spikeling_VmCheckbox.setToolTip(QCoreApplication.translate("Spikeling", u"Show or hide Vm, the neuron's membrane voltage.", None))
 #endif // QT_CONFIG(tooltip)
@@ -28209,16 +28181,12 @@ class Ui_Spikeling(object):
         self.Emulator_NeuronModeComboBox.setItemText(19, QCoreApplication.translate("Spikeling", u"Inhibition induced Bursting", u"Neuron firing pattern"))
 
 #if QT_CONFIG(tooltip)
-        self.Emulator_NeuronModeComboBox.setToolTip(QCoreApplication.translate("Spikeling", u"Choose a firing pattern or imported neuron, then click Apply.", None))
+        self.Emulator_NeuronModeComboBox.setToolTip(QCoreApplication.translate("Spikeling", u"Choose a firing pattern or imported neuron.", None))
 #endif // QT_CONFIG(tooltip)
 #if QT_CONFIG(tooltip)
         self.Emulator_NeuronBrowsePushButton.setToolTip(QCoreApplication.translate("Spikeling", u"Load a custom neuron CSV into the selection list.", None))
 #endif // QT_CONFIG(tooltip)
         self.Emulator_NeuronBrowsePushButton.setText(QCoreApplication.translate("Spikeling", u"Browse", None))
-#if QT_CONFIG(tooltip)
-        self.Emulator_NeuronMode_pushButton.setToolTip(QCoreApplication.translate("Spikeling", u"Apply the selected neuron parameters to the simulation.", None))
-#endif // QT_CONFIG(tooltip)
-        self.Emulator_NeuronMode_pushButton.setText(QCoreApplication.translate("Spikeling", u"Apply", None))
 #if QT_CONFIG(tooltip)
         self.Emulator_VmCheckbox.setToolTip(QCoreApplication.translate("Spikeling", u"Show or hide Vm, the neuron's membrane voltage.", None))
 #endif // QT_CONFIG(tooltip)

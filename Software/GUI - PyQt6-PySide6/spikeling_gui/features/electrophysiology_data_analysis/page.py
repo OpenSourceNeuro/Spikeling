@@ -501,6 +501,22 @@ class Spikeling103:
             kind = metadata["timebase"]["kind"]
             detail = {"nominal_sample_index": tr("Nominal model time"),
                       "emulator_integration_step": tr("Emulator integration time")}.get(kind, kind)
+            if metadata["source"] == "board":
+                from spikeling_gui.hardware.acquisition_diagnostics import FIELDS
+                summary += " · " + tr("Continuity unverified")
+                integrity = metadata.get("acquisition_integrity")
+                delta = integrity.get("counter_delta") if isinstance(integrity, dict) else None
+                if (isinstance(delta, dict) and all(type(delta.get(key)) is int and delta[key] >= 0
+                                                    for key in FIELDS)):
+                    scientific = ("sample_zero_return", "sample_short_return", "solver_omitted",
+                                  "vc_periods_skipped", "syn1_counter_overflow", "syn2_counter_overflow")
+                    if any(delta[key] for key in scientific):
+                        summary += " · " + tr("Reported acquisition issues")
+                    detail += "\n" + tr("Approximate boundary counter differences assume the same board boot. "
+                                         "See recording metadata for details.")
+                else:
+                    detail += "\n" + tr("Comparable acquisition diagnostic snapshots unavailable.")
+                detail += "\n" + tr("Counters cannot locate missing samples or verify recording continuity.")
         elif recording.acquisition_warning:
             summary += " · " + tr("Metadata ignored")
         ui.Spikeling_DataAnalysis_LoadData_label.setText(summary)

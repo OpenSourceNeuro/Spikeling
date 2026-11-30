@@ -51,9 +51,9 @@ TUTORIALS = (
         steps=(
             TutorialStep(
                 "EM-02-01", QT_TRANSLATE_NOOP("NeuronLesson", "Apply a built-in mode"),
-                QT_TRANSLATE_NOOP("NeuronLesson", "Choose Tonic Spiking and press Apply. The mode sets model parameters that shape "
-                "the timing of spikes."),
-                target="Emulator_NeuronMode_pushButton",
+                QT_TRANSLATE_NOOP("NeuronLesson", "Choose Tonic Spiking. The emulator immediately loads the parameters that shape "
+                "the timing of its spikes."),
+                target="Emulator_NeuronModeComboBox",
             ),
             TutorialStep(
                 "EM-02-02", QT_TRANSLATE_NOOP("NeuronLesson", "Compare firing patterns"),
@@ -65,9 +65,8 @@ TUTORIALS = (
             ),
             TutorialStep(
                 "EM-02-03", QT_TRANSLATE_NOOP("NeuronLesson", "Load a custom mode"),
-                QT_TRANSLATE_NOOP("NeuronLesson", "Use Browse to add a compatible neuron CSV to the list. Select the new entry and "
-                "press Apply to use its parameters. A custom file can also change the configured "
-                "defaults for the photoreceptor and synapses."),
+                QT_TRANSLATE_NOOP("NeuronLesson", "Use Browse to open a compatible neuron CSV. The emulator loads it immediately. "
+                "A custom file can also change the defaults for the photoreceptor and synapses."),
                 target="Emulator_NeuronBrowsePushButton",
             ),
         ),

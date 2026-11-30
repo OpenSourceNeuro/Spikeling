@@ -45,6 +45,7 @@ class RecordingMetadata:
         self.settings_provenance = settings_provenance
         self.started_at = datetime.now(timezone.utc).isoformat()
         self.changes = []
+        self.acquisition_integrity = None
 
     def observe(self, index, settings):
         if self.changes and self.changes[-1]["settings"] == settings:
@@ -56,7 +57,7 @@ class RecordingMetadata:
             self.changes.append(entry)
 
     def document(self, checksum, sample_count, channels):
-        return {
+        document = {
             "schema_version": SCHEMA_VERSION, "csv_sha256": checksum, "sample_count": sample_count,
             "source": self.source, "recording_started_utc": self.started_at, "clamp_mode": self.clamp_mode,
             "timebase": {"kind": self.timebase, "sample_interval_ms": self.step_ms},
@@ -64,6 +65,10 @@ class RecordingMetadata:
             "channels": channels,
             "settings_at_sample": [entry for entry in self.changes if entry["sample_index"] < sample_count],
         }
+
+        if self.acquisition_integrity is not None:
+            document["acquisition_integrity"] = self.acquisition_integrity
+        return document
 
 
 def write_recording(path, frame, metadata, channels=None):

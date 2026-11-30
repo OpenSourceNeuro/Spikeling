@@ -2944,7 +2944,7 @@ border-radius:10px;</string>
                              <item>
                               <widget class="QComboBox" name="Spikeling_NeuronModeComboBox">
                                <property name="toolTip">
-                                <string>Choose a firing pattern or imported neuron, then click Apply.</string>
+                                <string>Choose a firing pattern or imported neuron.</string>
                                </property>
                                <property name="styleSheet">
                                 <string notr="true">font: 12pt &quot;Segoe UI&quot;;</string>
@@ -3067,25 +3067,6 @@ QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
                                </property>
                                <property name="text">
                                 <string>Browse</string>
-                               </property>
-                              </widget>
-                             </item>
-                             <item>
-                              <widget class="QPushButton" name="Spikeling_NeuronMode_pushButton">
-                               <property name="toolTip">
-                                <string>Apply the selected neuron parameters to the board.</string>
-                               </property>
-                               <property name="styleSheet">
-                                <string notr="true">QPushButton {
-    background-color: rgb(7, 54, 66);
-    padding: 2px 10px;
-    border-radius: 10px;
-}
-QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }
-QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
-                               </property>
-                               <property name="text">
-                                <string>Apply</string>
                                </property>
                               </widget>
                              </item>
@@ -13019,7 +13000,7 @@ background-color: rgb(220, 50, 47);</string>
                              <item>
                               <widget class="QComboBox" name="Emulator_NeuronModeComboBox">
                                <property name="toolTip">
-                                <string>Choose a firing pattern or imported neuron, then click Apply.</string>
+                                <string>Choose a firing pattern or imported neuron.</string>
                                </property>
                                <property name="styleSheet">
                                 <string notr="true">font: 12pt &quot;Segoe UI&quot;;</string>
@@ -13142,25 +13123,6 @@ QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
                                </property>
                                <property name="text">
                                 <string>Browse</string>
-                               </property>
-                              </widget>
-                             </item>
-                             <item>
-                              <widget class="QPushButton" name="Emulator_NeuronMode_pushButton">
-                               <property name="toolTip">
-                                <string>Apply the selected neuron parameters to the simulation.</string>
-                               </property>
-                               <property name="styleSheet">
-                                <string notr="true">QPushButton {
-    background-color: rgb(7, 54, 66);
-    padding: 2px 10px;
-    border-radius: 10px;
-}
-QPushButton:enabled:hover { background-color: rgb(0, 43, 54); }
-QPushButton:enabled:pressed { background-color: rgb(88, 110, 117); }</string>
-                               </property>
-                               <property name="text">
-                                <string>Apply</string>
                                </property>
                               </widget>
                              </item>

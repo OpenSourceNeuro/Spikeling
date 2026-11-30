@@ -301,6 +301,8 @@ class SliderBinding(QObject):
         )
 
         self._disabled_text = disabled_text
+        self._reported_text = None
+        self._unrepresented_reported_value = None
 
         self._active_editor_style = (
             editor.styleSheet()
@@ -386,12 +388,83 @@ class SliderBinding(QObject):
         if not self._active and callable(self._disabled_text):
             self._refresh_editor()
 
+    def reported_state_busy(self):
+        """Never replace a pending command, slider drag or focused editor."""
+        return (self._pending or self.slider.isSliderDown()
+                or self.editor.hasFocus() or self.editor.isModified())
+
+    @property
+    def has_unrepresented_reported_value(self):
+        """Host ownership with no safe integer command to replay."""
+        return self._unrepresented_reported_value is not None
+
+    def reconcile_unrepresented_value(self, value):
+        """Display a finite host value read-only, without issuing a command.
+
+        The override toggle remains available for explicit release. The slider
+        retains an internal position, which must never be replayed as a command.
+        """
+        if self.reported_state_busy() or not math.isfinite(value):
+            return False
+        if self._active and self._unrepresented_reported_value == value:
+            return True
+        self.cancel_pending()
+        self._active = True
+        self._reported_text = None
+        self._unrepresented_reported_value = float(value)
+        with QSignalBlocker(self.slider), QSignalBlocker(self.editor):
+            self.slider.setEnabled(False)
+            self.editor.setEnabled(False)
+            self._refresh_editor()
+        return True
+
+    def reconcile_reported_state(self, active, position=None):
+        """Adopt a representable board command without apply/disable signals.
+
+        valueChanged still updates existing local value attributes. Do not use
+        set_active(), which intentionally sends commands for user interaction.
+        """
+        if self.reported_state_busy():
+            return False
+        active = bool(active)
+        if active:
+            position = self._validate_position(position, self.slider.minimum(), self.slider.maximum())
+        elif not self._active:
+            return True  # Preserve an existing passive reading and local state.
+        else:
+            position = self._default_position
+        if (self._active == active and self._value == position
+                and not self.has_unrepresented_reported_value):
+            return True
+        self.cancel_pending()
+        self._unrepresented_reported_value = None
+        self._active = active
+        self._reported_text = None
+        with QSignalBlocker(self.editor):
+            self.set_value(position, send=False)
+            self.slider.setEnabled(active)
+            self.editor.setEnabled(active)
+            self._refresh_editor()
+        return True
+
+    def set_reported_text(self, text):
+        """Display a read-only board value without touching slider state or signals."""
+        if self._active:
+            return
+        if text != self._reported_text:
+            self._reported_text = text
+            self._refresh_editor()
+
     def _refresh_editor(self):
         """Display the accepted value or hardware-control text."""
-        if self._active or self._disabled_text is None:
+        if self._unrepresented_reported_value is not None:
+            text = f"{self._unrepresented_reported_value:.7g}"
+        elif self._active or self._disabled_text is None:
             text = self._format_value(
                 self._to_display(self._value)
             )
+        elif self._reported_text is not None:
+            text = self._reported_text
         elif callable(self._disabled_text):
             text = self._disabled_text()
         else:
@@ -445,7 +518,7 @@ class SliderBinding(QObject):
         if changed:
             self.valueChanged.emit(position)
 
-        if send and self._active:
+        if send and self._active and not self.has_unrepresented_reported_value:
             if changed:
                 self._pending = True
 
@@ -472,6 +545,7 @@ class SliderBinding(QObject):
 
         valueChanged still informs application code of a changed value.
         """
+        self._reported_text = None
         # QSlider uses signed 32-bit integer limits.
         integer_minimum = -2147483648
         integer_maximum = 2147483647
@@ -501,8 +575,13 @@ class SliderBinding(QObject):
 
         # Validate everything before changing existing widget state.
         self.cancel_pending()
+        was_unrepresented = self.has_unrepresented_reported_value
+        self._unrepresented_reported_value = None
 
         with QSignalBlocker(self.slider), QSignalBlocker(self.editor):
+            if was_unrepresented:
+                self.slider.setEnabled(self._active)
+                self.editor.setEnabled(self._active)
             self.slider.setRange(minimum, maximum)
             self._default_position = default_position
 
@@ -584,6 +663,8 @@ class SliderBinding(QObject):
 
         # Change state before disabling widgets can trigger focus events.
         self._active = active
+        self._reported_text = None
+        self._unrepresented_reported_value = None
         self.cancel_pending()
 
         with QSignalBlocker(self.editor):
@@ -608,7 +689,7 @@ class SliderBinding(QObject):
         """Request application of the latest pending value once."""
         self._timer.stop()
 
-        if not self._active or not self._pending:
+        if not self._active or not self._pending or self.has_unrepresented_reported_value:
             return
 
         self._pending = False
@@ -625,7 +706,7 @@ class SliderBinding(QObject):
         """Explicitly apply the current value, even if unchanged."""
         self.cancel_pending()
 
-        if self._active:
+        if self._active and not self.has_unrepresented_reported_value:
             self.applyRequested.emit(self._value)
 
 def configure_sliders(self):
