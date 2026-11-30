@@ -1,22 +1,56 @@
 #pragma once
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Spikeling V3 - combined passive/active voltage clamp, HH table and timing.
-   Validated mathematical implementations preserved in their original ordering.
-   Gate table is generated numerical data; regenerate with tools/generate_vc_gate_table.py.
-   Commands and argument parsing are registered in Serial_functions.h. */
+/** @file VoltageClamp_functions.h
+ * @brief Passive and active teaching-cell solvers, generated HH lookup table,
+ *        VC command runtime and guarded USB startup configuration.
+ * @details Portable numerical sections are independent of Arduino hardware and
+ *          operate on mV, model ms, nA, pF, MOhm and uS. Clamp_functions.h adapts
+ *          shared model currents and receptor state; Serial_functions.h validates
+ *          and routes host commands. The generated numerical table must not be
+ *          edited by hand (Firmware/tools/generate_vc_gate_table.py).
+ *          USB startup is isolated under the Arduino/test preprocessor guard.
+ */
 
 /* ================= Original validated module: VoltageClamp_passive.h ================= */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Portable passive VC prototype. Units: mV, ms, nA, pF, MOhm, uS.
-// No Arduino, IO, random sampling or pharmacology state belongs in this file.
+// Portable passive VC equivalent circuit. Units: mV, ms, nA, pF, MOhm, uS.
+// Numerical solver sections do not read hardware, sample random numbers or
+// own pharmacology state; inputs are supplied by the caller.
 #include <cmath>
 #include <cstdint>
+#include <limits>
 
 namespace vc {
 constexpr float command_min = -110.0f;
 constexpr float command_max = 80.0f;
+inline bool validCommand(float value) {
+  return std::isfinite(value) && value >= command_min && value <= command_max;
+}
+/** @brief Convert a nonnegative model-time duration in ms to whole ticks.
+ * @param ms Requested delay/duration in [0, 60000] ms.
+ * @param interval_us Exact model tick in microseconds (not wall-clock interval).
+ * @param ticks Output count; unchanged if validation fails.
+ * @return True if duration is finite and aligned within 0.0001 ms of a tick.
+ * @note Zero is permitted here for delays; scheduleStep rejects zero duration.
+ */
+inline bool durationTicks(double ms, uint32_t interval_us, uint64_t& ticks) {
+  if (!std::isfinite(ms) || ms < 0 || ms > 60000 || interval_us == 0) return false;
+  const double raw = ms * 1000.0 / interval_us;
+  const auto rounded = static_cast<uint64_t>(std::llround(raw));
+  if (std::fabs(double(rounded) * interval_us / 1000.0 - ms) > 1e-4) return false;
+  ticks = rounded;
+  return true;
+}
+// Access: finite series resistance and clipped clamp current. Ideal: force Vm
+// to the command and report required mean current without access/current limits.
 enum class Mode : uint8_t { Access = 0, Ideal = 1 };
 
+/** @brief Equivalent-circuit parameters, with explicit physical teaching units.
+ * @details Defaults: 20 pF capacitance, 500 MOhm membrane resistance,
+ *          5 MOhm access resistance, -70 mV leak reversal and +/-20 nA limits.
+ *          valid() bounds inputs before configure() accepts them.
+ *          Limits apply only to the access-resistance solver.
+ */
 struct Parameters {
   float capacitance_pF = 20.0f;
   float membrane_MOhm = 500.0f;
@@ -36,14 +70,21 @@ struct Parameters {
 
 struct Inputs {
   float inward_nA = 0;          // Positive depolarising current; sampled once per model tick.
-  float conductance_uS = 0;     // Future receptor interface: positive sum(g).
-  float conductance_E_nA = 0;   // Future receptor interface: sum(g*E), never another injected current.
+  float conductance_uS = 0;     // Nonnegative sum(g), in uS, held during the step.
+  float conductance_E_nA = 0;   // Sum(g*E), in nA, not a second injected current.
   bool valid() const {
     return std::isfinite(inward_nA) && std::isfinite(conductance_uS) &&
            conductance_uS >= 0 && std::isfinite(conductance_E_nA);
   }
 };
 
+/** @brief Last accepted endpoint voltage and interval-mean current components.
+ * @details Positive ionic/leak/receptor current is outward; input_nA is inward
+ *          positive, and positive clamp_nA is supplied inward by the clamp.
+ *          Capacitive current is C*dV/dt averaged over the output interval.
+ *          saturated_fraction measures the time fraction at a current limit in
+ *          access mode (zero in ideal mode). ActiveCell also reports Na/K terms.
+ */
 struct Sample {
   float voltage_mV = -70;
   float clamp_nA = 0;
@@ -55,21 +96,40 @@ struct Sample {
   float saturated_fraction = 0;
 };
 
+/** @brief Passive RC cell with ideal or finite-access-resistance clamp.
+ * @details With C = capacitance_pF/1000, G = 1/Rm + sum(g), and
+ *          B = E_leak/Rm + sum(gE) + I_in, solve C*dV/dt = I_clamp+B-G*V.
+ *          Access mode clips (Vcmd-V)/Ra at the configured current limits.
+ *          Within each clipping region the ODE is linear and integrated exactly;
+ *          split at region crossings and integrate Vm for mean current reporting.
+ *          Ideal mode sets Vm=Vcmd and reports the step charge divided by bin duration.
+ */
 class Cell {
  public:
   const Parameters& parameters() const { return parameters_; }
   const Sample& sample() const { return sample_; }
+  /// Accept validated parameters without changing stored voltage or sample.
   bool configure(const Parameters& p) {
     if (!p.valid()) return false;
-    parameters_ = p;            // Atomic: parameter changes never reset membrane charge.
+    parameters_ = p;            // Replace parameters only; stored Vm is unchanged.
     return true;
   }
+  /// Reset voltage and clear reported current components; reject nonfinite Vm.
   bool reset(float voltage) {
     if (!std::isfinite(voltage)) return false;
     sample_ = Sample{};
     sample_.voltage_mV = voltage;
     return true;
   }
+  /** @brief Integrate one model interval with constant command and inputs.
+   * @param command Voltage command (mV), within command_min/max.
+   * @param dt_ms Positive finite model interval in ms.
+   * @param input Inward injected current and frozen conductance sums.
+   * @param mode Ideal or access-resistance clamp.
+   * @return True on successful sample commit; false leaves previous sample intact.
+   * @note Access integration permits at most six linear segments; a remaining
+   *       unresolved duration or nonfinite endpoint/clamp current rejects the step.
+   */
   bool step(float command, float dt_ms, const Inputs& input, Mode mode) {
     if (!std::isfinite(command) || command < command_min || command > command_max ||
         !std::isfinite(dt_ms) || dt_ms <= 0 || !input.valid()) return false;
@@ -117,6 +177,8 @@ class Cell {
     next.leak_nA = static_cast<float>(gl*(mean-p.reversal_mV));
     next.receptor_nA = static_cast<float>(input.conductance_uS*mean-input.conductance_E_nA);
     next.input_nA = input.inward_nA;
+    // Current balance: inward clamp supplies capacitive and outward ionic
+    // currents, minus the independently supplied inward injection.
     next.clamp_nA = next.capacitive_nA + next.leak_nA + next.receptor_nA - next.input_nA;
     next.saturated_fraction = static_cast<float>(saturated/dt_ms);
     if (!std::isfinite(next.voltage_mV) || !std::isfinite(next.clamp_nA)) return false;
@@ -129,6 +191,8 @@ class Cell {
   static double clip(double value, double minimum, double maximum) {
     return value < minimum ? minimum : value > maximum ? maximum : value;
   }
+  // Exact endpoint and interval mean for C*dV/dt = b-a*V, a>0.
+  // Here a and b are circuit coefficients, not Izhikevich parameters.
   static void linear(double v, double a, double b, double dt, double cm,
                      double& end, double& mean) {
     const double equilibrium = b/a;
@@ -148,6 +212,10 @@ class Cell {
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 // Generated by Firmware/tools/generate_vc_gate_table.py; do not edit.
 // Canonical HH at 6.3 C; -250..250 mV in 0.25 mV increments.
+// Each row stores m/h/n steady-state values and the exact fixed-voltage update
+// fractions 1-exp(-0.0125 ms * rate) for the production gate half-step.
+// Runtime interpolation approximates the analytic kinetics; table values are
+// generated data, not a fit to experimental recordings.
 namespace vc {
 struct GateTableEntry { float infinity[3]; float fraction[3]; };
 inline constexpr unsigned gate_table_size = 2001;
@@ -2163,7 +2231,12 @@ inline constexpr GateTableEntry gate_table[gate_table_size] = {
 // Maximal conductances are deliberately reduced to 240/72 nS for clear currents
 // in a 20 pF teaching cell. This is not a fitted squid or mammalian preparation.
 namespace vc {
+// Dimensionless sodium activation/inactivation (m,h) and potassium activation (n).
 struct Gates { double m = 0, h = 1, n = 0; };
+/** @brief Analytic HH steady states and total transition rates (per ms).
+ * @details trap() handles removable singularities with a local series; advance()
+ *          performs an exact exponential gate update at a fixed voltage.
+ */
 struct Kinetics {
   Gates infinity, rate;
   static double trap(double x, double scale) {
@@ -2183,6 +2256,9 @@ struct Kinetics {
   }
 };
 
+/** @brief Interpolated steady states and update fractions for 0.0125 ms.
+ * @pre Voltage must be finite and in the table domain [-250,250] mV.
+ */
 struct FastKinetics {
   Gates infinity, fraction;
   // Caller validates finite -250..250 mV. Endpoint selection stays in bounds.
@@ -2207,6 +2283,8 @@ struct FastKinetics {
   }
 };
 
+// Use the generated table only for its intended half-step duration; use analytic
+// HH kinetics at other durations or when the host regression switch is enabled.
 inline void advanceGates(Gates& gates,double voltage,double half_step_ms) {
 #ifndef VC_ANALYTIC_GATES
   if (std::fabs(half_step_ms-.0125) < 1e-9) {
@@ -2219,6 +2297,15 @@ inline void advanceGates(Gates& gates,double voltage,double half_step_ms) {
   Kinetics::at(voltage).advance(gates,half_step_ms);
 }
 
+/** @brief HH-like sodium/potassium conductances coupled to the passive circuit.
+ * @details The production 0.1 ms tick is split into four 0.025 ms substeps.
+ *          Each substep advances gates for half its interval, freezes Na/K
+ *          conductances for the circuit solve, then advances the remaining gate
+ *          half-step. This is a split approximation to the coupled HH equations,
+ *          not an exact solution of the full nonlinear system.
+ *          All current components are interval means; state is committed only
+ *          after every substep succeeds. No Izhikevich spike resets occur here.
+ */
 class ActiveCell {
  public:
   static constexpr double sodium_uS = .240, potassium_uS = .072;
@@ -2231,6 +2318,15 @@ class ActiveCell {
     membrane_.reset(v); sample_ = membrane_.sample(); gates_ = Kinetics::at(v).infinity;
     return true;
   }
+  /** @brief Advance active VC over a finite model interval (0 < dt <= 1 ms).
+   * @param cmd Command voltage in mV (validated by the underlying Cell).
+   * @param dt Model interval in ms.
+   * @param input Frozen external currents and receptor conductance sums.
+   * @param mode Access or ideal clamp.
+   * @param sodium_reserve Fraction of maximal Na conductance remaining [0,1].
+   * @param potassium_reserve Fraction of maximal K conductance remaining [0,1].
+   * @return True only after every substep succeeds and the sample is committed.
+   */
   bool step(float cmd, float dt, const Inputs& input, Mode mode,
             float sodium_reserve = 1, float potassium_reserve = 1) {
     if (!std::isfinite(dt) || dt <= 0 || dt > 1 || !input.valid() ||
@@ -2281,130 +2377,94 @@ class ActiveCell {
 } // namespace vc
 
 
-/* ================= Original validated module: VoltageClamp_trace.h ================= */
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-#include <cstdint>
-
-namespace vc {
-// Optional, fixed-size instrumentation. No allocation, serial IO or model state.
-enum class TraceStage : unsigned { Command, Input, Release, Stimulus, Membrane,
-                                  Output, Format, Write, Count };
-constexpr unsigned trace_stage_count = unsigned(TraceStage::Count);
-struct TraceRecord {
-  uint32_t sequence = 0, elapsed_us = 0, total_us = 0;
-  uint32_t stage_us[trace_stage_count]{};
-  uint32_t expected_bytes = 0, written_bytes = 0, solve_us = 0, reason = 0;
-};
-struct TimingTrace {
-  static constexpr unsigned capacity = 16;
-  bool enabled = false, capturing = false;
-  uint32_t ticks = 0, overruns = 0, late_starts = 0, short_writes = 0;
-  uint32_t format_errors = 0, overflow = 0, capacity_skips = 0;
-  unsigned count = 0;
-  uint32_t maximum_stage_us[trace_stage_count]{};
-  TraceRecord records[capacity]{};
-  TraceRecord current;
-  uint32_t started_us = 0, marked_us = 0;
-  void start() { *this = TimingTrace{}; enabled = true; }
-  void stop() { enabled = capturing = false; }
-  void begin(uint32_t now, uint32_t elapsed) {
-    capturing = enabled;
-    if (!capturing) return;
-    current = TraceRecord{};
-    current.elapsed_us = elapsed;
-    started_us = marked_us = now;
-  }
-  void mark(TraceStage stage, uint32_t now) {
-    if (!capturing) return;
-    current.stage_us[unsigned(stage)] += now - marked_us;
-    marked_us = now;
-  }
-  void transmitted(uint32_t expected, uint32_t written, bool format_error = false) {
-    if (!capturing) return;
-    current.expected_bytes = expected;
-    current.written_bytes = written;
-    if (format_error) current.reason |= 8;
-    else if (written != expected) current.reason |= 4;
-  }
-  void capacitySkipped(uint32_t expected) {
-    if (!capturing) return;
-    current.expected_bytes = expected;
-    current.written_bytes = 0;
-    current.reason |= 16;  // No Serial.write call was made; whole record skipped.
-  }
-  void finish(uint32_t sequence, uint32_t solve, uint32_t now, uint32_t period) {
-    if (!capturing) return;
-    capturing = false;
-    current.sequence = sequence;
-    current.solve_us = solve;
-    current.total_us = now - started_us;
-    ++ticks;
-    if (current.total_us >= period) { ++overruns; current.reason |= 1; }
-    if (uint64_t(current.elapsed_us) >= 2ULL * period) {
-      ++late_starts; current.reason |= 2;
-    }
-    if (current.reason & 4) ++short_writes;
-    if (current.reason & 8) ++format_errors;
-    if (current.reason & 16) ++capacity_skips;
-    for (unsigned i = 0; i < trace_stage_count; ++i)
-      if (current.stage_us[i] > maximum_stage_us[i])
-        maximum_stage_us[i] = current.stage_us[i];
-    if (current.reason) {
-      if (count < capacity) records[count++] = current;
-      else ++overflow;
-    }
-  }
-};
-} // namespace vc
-
-
 /* ================= Original validated module: VoltageClamp.h ================= */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 namespace vc {
-enum class Source : uint8_t { Hardware = 0, Direct = 1, Step = 2 };
-enum Flag : uint16_t {
-  Compliance = 1, RejectedCommand = 2, SolverFault = 4,
-  DisplayRange = 8, PacketRange = 16, UnsupportedPharmacology = 32, LoopDeadline = 64,
-  TransportFault = 128
-};
+// Command source is independent of holding-potential ownership and solver mode.
+// Hardware is a compatibility alias for HoldingPlusInput.
+enum class Source : uint8_t { HoldingPlusInput = 0, Hardware = HoldingPlusInput, Direct = 1, Step = 2 };
 
+/** @brief VC backend selection, command protocol, model-tick clock and diagnostics.
+ * @details cell holds the canonical circuit parameters. ActiveCell receives them
+ *          before each active update; selecting a backend preserves the current
+ *          membrane voltage and initialises its own state (active gates at steady
+ *          state). Rejected updates retain the last solver sample; runtime tick
+ *          still advances. The scheduler accounts for missed wall periods separately.
+ */
 struct Runtime {
   Cell cell;
   ActiveCell active_cell;
   bool active = false;
   const Sample& sample() const { return active ? active_cell.sample() : cell.sample(); }
+  // Reset both backends transactionally; leave tick and cumulative rejections
+  // unchanged. The caller decides when to restart the command protocol clock.
   bool reset(float v) {
-    return cell.reset(v) && active_cell.reset(v);
+    Cell next_cell = cell;
+    ActiveCell next_active = active_cell;
+    if (!next_cell.reset(v) || !next_active.reset(v)) return false;
+    cell = next_cell;
+    active_cell = next_active;
+    last_step_ok = true;
+    return true;
   }
+  // Switch backend only on a real selection change; reset at current solved Vm.
   bool selectActive(bool enabled) {
     if (active == enabled) return true;
     const float v = sample().voltage_mV;
-    if (enabled && !active_cell.configure(cell.parameters())) return false;
-    if (!(enabled ? active_cell.reset(v) : cell.reset(v))) return false;
+    if (enabled) {
+      ActiveCell next = active_cell;
+      if (!next.configure(cell.parameters()) || !next.reset(v)) return false;
+      active_cell = next;
+    } else if (!cell.reset(v)) return false;
     active = enabled;
     return true;
   }
   Mode mode = Mode::Access;
-  Source source = Source::Hardware;
-  bool diagnostic = false;
-  TimingTrace trace;
-  bool cc_pot_enabled = true;
-  bool rearm_spike_output = false;
-  bool command_ok = true;
-  uint64_t tick = 0;
-  uint32_t solve_us = 0;
-  uint32_t previous_loop_us = 0;
-  bool missed_wall_period = false;
-  uint16_t flags = 0;
+  Source source = Source::HoldingPlusInput;
+  bool command_ok = true;  // Most recent VC command acceptance; not solver success.
+  uint64_t tick = 0;  // Model ticks, not elapsed wall-clock periods.
+  bool last_step_ok = true;
+  uint32_t rejected_steps = 0;  // Saturating, since boot; not part of the USB protocol.
   // Explicit teaching conversion, not a measurement of biological current.
   static constexpr float nA_per_legacy_unit = 0.01f;
   float step_hold_mV = -70, step_target_mV = -60;
   uint64_t step_start = 0, step_end = 0;
-  float command(float hardware, float holding) const {
+  /** @brief Schedule a bounded voltage step in model ticks relative to tick.
+   * @details Holding and target are mV; duration must be nonzero. Reject invalid
+   *          commands or tick arithmetic overflow without modifying the protocol.
+   *          Active window is [step_start, step_end); holding applies outside it.
+   */
+  bool scheduleStep(float holding, float target, uint64_t delay, uint64_t duration) {
+    const auto max_tick = (std::numeric_limits<uint64_t>::max)();
+    if (!validCommand(holding) || !validCommand(target) || !duration ||
+        delay > max_tick - tick || duration > max_tick - tick - delay) return false;
+    step_hold_mV = holding;
+    step_target_mV = target;
+    step_start = tick + delay;
+    step_end = step_start + duration;
+    source = Source::Step;
+    return true;
+  }
+  // Dispatch one solver update, count rejection with saturation, and increment
+  // protocol time even if no valid new sample is produced.
+  bool advance(float cmd, float dt, const Inputs& input,
+               float sodium_reserve = 1, float potassium_reserve = 1) {
+    last_step_ok = active
+      ? active_cell.configure(cell.parameters()) &&
+        active_cell.step(cmd, dt, input, mode, sodium_reserve, potassium_reserve)
+      : cell.step(cmd, dt, input, mode);
+    if (!last_step_ok && rejected_steps != (std::numeric_limits<uint32_t>::max)())
+      ++rejected_steps;
+    ++tick;  // Protocol time continues even when a numerical sample is rejected.
+    return last_step_ok;
+  }
+  // Resolve the command for the current tick. Direct and Step deliberately
+  // override the external Current-In increment; neither changes physical ownership.
+  float command(float holding_plus_input, float holding) const {
     if (source == Source::Direct) return holding;
     if (source == Source::Step)
       return tick >= step_start && tick < step_end ? step_target_mV : step_hold_mV;
-    return hardware;
+    return holding_plus_input;
   }
 };
 } // namespace vc
@@ -2415,13 +2475,13 @@ struct Runtime {
 
 /* ================= Original validated module: VoltageClamp_usb.h ================= */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Included after Arduino.h. Only active diagnostic VC2 uses guarded writes.
+// Included after Arduino.h. Guarded HWCDC transport for normal binary telemetry.
 // HWCDC 3.3.12 bounds its zero-timeout retry loop; older implementations may
-// spin indefinitely with timeout=0. Pin the audited core for this experiment.
+// spin indefinitely with timeout=0. Retain the validated core version.
 #if defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
 #include <esp_arduino_version.h>
 #if ESP_ARDUINO_VERSION != ESP_ARDUINO_VERSION_VAL(3,3,12)
-#error "Guarded VC USB prototype requires ESP32 Arduino core 3.3.12"
+#error "Guarded USB transport requires ESP32 Arduino core 3.3.12"
 #endif
 #define VC_GUARDED_HWCDC 1
 #elif defined(VC_PROTOTYPE_TEST)
@@ -2431,41 +2491,14 @@ struct Runtime {
 #endif
 
 namespace vc {
-constexpr unsigned diagnostic_tx_buffer_bytes = 4096;
-inline bool usb_tx_ready = false, usb_tx_guarded = false, usb_tx_fault = false;
+constexpr unsigned usb_tx_buffer_bytes = 4096;
 
-inline void prepareDiagnosticUsb() {
+inline void prepareUsbTransport() {
 #if VC_GUARDED_HWCDC
-  // Hardware CDC is not auto-begun by core main.cpp. Allocate once BEFORE
-  // Serial.begin(), never resize a live ISR-owned ring buffer.
-  usb_tx_ready = Serial.setTxBufferSize(diagnostic_tx_buffer_bytes) == diagnostic_tx_buffer_bytes;
-  Serial.setTxTimeoutMs(0);    // Never block model execution when the GUI closes or stops draining normal telemetry.
+  // Allocate before Serial.begin(); never resize a live ISR-owned ring buffer.
+  Serial.setTxBufferSize(usb_tx_buffer_bytes);
+  Serial.setTxTimeoutMs(0);  // Normal binary telemetry must remain non-blocking.
 #endif
-}
-
-inline void diagnosticUsbMode(bool enabled) {
-  const bool guarded = enabled && usb_tx_ready;
-  if (guarded && !usb_tx_guarded) usb_tx_fault = false;
-  usb_tx_guarded = guarded;
-#if VC_GUARDED_HWCDC
-  Serial.setTxTimeoutMs(0);    // Both diagnostic and normal 18-byte streams must remain non-blocking.
-#endif
-}
-
-inline size_t writeDiagnosticUsb(const uint8_t* bytes, size_t count, bool& capacity_skip) {
-  capacity_skip = true;
-#if VC_GUARDED_HWCDC
-  // Single sketch-side producer. The ISR only frees ring space. No wait for
-  // room, retry in the model loop or hidden partial-frame retry is permitted.
-  if (usb_tx_guarded && Serial.availableForWrite() >= int(count)) {
-    capacity_skip = false;
-    const size_t accepted = Serial.write(bytes,count);
-    if (accepted != count) usb_tx_fault = true;
-    return accepted;
-  }
-#endif
-  usb_tx_fault = true;
-  return 0;
 }
 } // namespace vc
 

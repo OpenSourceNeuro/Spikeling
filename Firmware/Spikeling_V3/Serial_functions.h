@@ -1,6 +1,18 @@
+/** @file Serial_functions.h
+ * @brief USB ASCII command dispatcher and solicited binary status responses.
+ * Commands are serviced synchronously within a scheduled model update, before
+ * physical inputs and the solver. Parameter ownership and values are separate;
+ * releasing an override does not itself sample the physical control.
+ * Malformed/unknown commands are silent. VC rejection may update command_ok;
+ * read-only queries may update transport counters but not scientific state.
+ * There is no general command acknowledgement or transaction spanning commands.
+ */
 #pragma once     
 
 #include "General_settings.h"                              // Shared runtime and protocol state.
+#include "Serial_validation.h"  // Supported command argument domains.
+#include "Telemetry_transport.h"
+#include "SpikeIO_functions.h"
 #include "Telemetry_protocol.h"  // Shared telemetry scales and protocol state.
 #include "Indicator_functions.h"                           // LED and buzzer serial controls.
 #include "Clamp_functions.h"                               // Current/voltage clamp mode transitions.
@@ -13,7 +25,7 @@
 
 inline SerialCommand SCmd;
 
-// All PH and VC handlers are defined below and registered by SerialFunctions().
+// The PH and VC command families are integrated here; SerialFunctions() registers all handlers.
 
 
 
@@ -26,7 +38,7 @@ static inline bool parseFloatToken(const char *arg, float &out) {
   if (!arg || !*arg) return false;                     // Missing and empty arguments are invalid.
   errno = 0;                                          // Clear the previous numeric conversion status.
   char *end = nullptr;                                // Capture any unconsumed suffix.
-  const float parsed = strtof(arg, &end);              // Convert only a valid finite decimal number.
+  const float parsed = strtof(arg, &end);              // Convert a complete finite token using strtof syntax.
   if (errno == ERANGE || end == arg || *end || !isfinite(parsed)) return false; // Reject overflow, suffixes and NaN/Inf.
   out = parsed;                                       // Commit the checked result only after validation.
   return true;
@@ -60,7 +72,7 @@ static inline bool readNextInt(int &out) {
 /* ========================================================================================================
   Spikeling V3 - Validated optional pharmacology serial commands
   ---------------------------------------------------------------------------------------------------------
-  Include AFTER Serial_functions.h, General_settings.h and pharmacology model headers.
+  Integrated into this header after SCmd and the shared runtime declarations.
   All PH commands are silent: no diagnostic text is interleaved with binary samples.
   Only valid complete argument lists can change live settings; invalid commands do nothing.
   Syntax is documented in docs/SERIAL_COMMANDS.md; this module never changes legacy commands.
@@ -69,7 +81,7 @@ static inline bool readNextInt(int &out) {
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-/* Parse one strict decimal argument, rejecting NaN, infinity, suffixes and missing arguments.
+/* Parse one complete strtof argument, rejecting NaN, infinity, suffixes and missing arguments.
    Input/output: float result; output: success. Called only inside the PH command dispatcher. */
 inline bool pharmNextFloat(float &v) {
   char *arg = SCmd.next();
@@ -133,7 +145,7 @@ inline void PharmSerialCommand() {
       if (!pharmNextInt(a) || (a != 0 && a != 1) || !pharmNoMoreArgs()) return;
       if (a && !pharmacology.enabled) {
         pharmResetIntrinsic(neuron.v);                             // Initialise auxiliary states at current voltage.
-        pharmAdoptLegacyCurrents(syn1.current, syn2.current);     // Preserve ongoing current when enabling optional mode.
+        pharmAdoptLegacyCurrents(syn1.current, syn2.current);     // Adopt legacy tails in current mode; conductance mode starts at zero.
       }
       pharmacology.enabled = a == 1;
       return;
@@ -215,74 +227,23 @@ inline void PharmSerialCommand() {
 
 
 /* Return an on-demand binary receptor-status frame without corrupting normal AA 55 packets.
-   Command: PHS ? (no other operands). Status is unavailable during VC1/VC2 ASCII streaming.
+   Command: PHS ? or PHS2 ? (no other operands). AA 59 v1 uses XOR, no request ID.
+   Status is interleaved with binary scientific samples.
    Hardware CDC writes are bounded by output capacity; failed requests may be retried by GUI.
    This is read-only and does not change receptor configuration, membrane or drug state. */
 inline void PharmStatusSerialCommand() {
   char *operation = SCmd.next();                           // Read the single diagnostic operation token.
   if (!operation || strcmp(operation, "?") != 0 || SCmd.next() != nullptr) return; // Reject malformed, missing and extra arguments.
-  if (clampMode == ClampMode::VoltageClamp && voltageClamp.diagnostic) return; // Never intermix a binary response with the VC1/VC2 CSV stream.
   uint8_t frame[11];                                        // Allocate one small fixed-size status record on the stack.
-  pharmEncodeReceptorStatus(frame, syn1.gain, syn2.gain, syn1.use_syn_pot, syn2.use_syn_pot); // Encode the last completed effective-gain sample.
-#if VC_GUARDED_HWCDC
-  if (Serial.availableForWrite() < int(sizeof(frame))) return; // Never block a real-time model step on a slow or absent host.
-  if (Serial.write(frame, sizeof(frame)) != sizeof(frame)) vc::usb_tx_fault = true; // Record unexpected partial USB writes without retrying fragments.
-#else
-  Serial.write(frame, sizeof(frame));                       // Preserve Arduino Serial semantics for non-validated transports.
-#endif
+  pharmEncodeReceptorStatus(frame, syn1.gain, syn2.gain, syn1.gain_source == ControlSource::Physical, syn2.gain_source == ControlSource::Physical); // Encode the last completed effective-gain sample.
+  telemetry_transport::submitStatus(Serial, frame, VC_GUARDED_HWCDC != 0);
 }
 
-/* Opt-in quantal-release audit. All commands are silent except explicit frozen queries.
-   PHQ 1 resets/arms, PHQ 0 freezes, PHQ ? reports the summary, PHQ P offset reads 12 records.
-   The host MUST stop VC2 streaming and freeze logging before querying any page. */
-inline void PharmAuditSerialCommand() {
-  char *operation = SCmd.next();                                     // Read sub-command within the existing 32-byte serial buffer.
-  if (!operation || !*operation) return;                             // Ignore empty requests without affecting ordinary telemetry.
-  if (strcmp(operation,"1") == 0 && pharmNoMoreArgs()) {             // Start a fresh experiment without touching the RNG.
-    pharmAuditSet(true);                                            // Clear old records and capture incoming TTL rising edges.
-    return;
-  }
-  if (strcmp(operation,"0") == 0 && pharmNoMoreArgs()) {             // Freeze the captured events for a consistent query.
-    pharmAuditSet(false);                                           // Retain counters and event array unchanged.
-    return;
-  }
-  if (pharmReleaseAudit.armed) return;                               // Never perform serial dumps during real-time recording.
-  char line[200];                                                   // Bounded serial response buffer on stack.
-  if (strcmp(operation,"?") == 0 && pharmNoMoreArgs()) {
-    int n=snprintf(line,sizeof(line),"PHQS1,%u,%u,%lu,%lu,%lu,%lu,%lu,%u\n",
-      unsigned(PharmReleaseAudit::capacity),unsigned(pharmReleaseAudit.count),
-      (unsigned long)pharmReleaseAudit.overflow,
-      (unsigned long)pharmReleaseAudit.received[0],(unsigned long)pharmReleaseAudit.received[1],
-      (unsigned long)pharmReleaseAudit.failures[0],(unsigned long)pharmReleaseAudit.failures[1],
-      unsigned(pharmReleaseAudit.armed));
-    if (n>0 && size_t(n)<sizeof(line)) Serial.write(reinterpret_cast<const uint8_t*>(line),size_t(n));
-    Serial.print("PHQEND,S\n");                                    // Explicit LF terminator for bounded host reads.
-    return;
-  }
-  if (strcmp(operation,"P") == 0) {
-    long start;                                                     // Index within the frozen event array.
-    if (!pharmNextInt(start) || start<0 || start>PharmReleaseAudit::capacity || !pharmNoMoreArgs()) return;
-    const uint16_t first=uint16_t(start);                           // The bounded index cannot overflow uint16_t.
-    const uint16_t final=uint16_t(first+12)<pharmReleaseAudit.count ? uint16_t(first+12) : pharmReleaseAudit.count;
-    int n=snprintf(line,sizeof(line),"PHQP1,%u,%u\n",unsigned(first),unsigned(final));
-    if (n>0 && size_t(n)<sizeof(line)) Serial.write(reinterpret_cast<const uint8_t*>(line),size_t(n));
-    for (uint16_t k=first;k<final;++k) {
-      const auto &e=pharmReleaseAudit.events[k];                     // Read only a fully frozen event.
-      n=snprintf(line,sizeof(line),"PHQE1,%u,%u,%lu,%u,%u,%.8f,%.8f,%.8f\n",
-        unsigned(k),unsigned(e.synapse),(unsigned long)e.tick,unsigned(e.quanta),unsigned(e.sites),
-        double(e.calcium_efficiency),double(e.stp_multiplier),double(e.release_multiplier));
-      if (n>0 && size_t(n)<sizeof(line)) Serial.write(reinterpret_cast<const uint8_t*>(line),size_t(n));
-    }
-    n=snprintf(line,sizeof(line),"PHQEND,%u\n",unsigned(first));
-    if (n>0 && size_t(n)<sizeof(line)) Serial.write(reinterpret_cast<const uint8_t*>(line),size_t(n));
-    return;
-  }
-}
 
 /* ================= Original validated module: VoltageClamp_commands.h ================= */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Included after SCmd and General_settings.h. Commands are short enough for the
-// existing 32-byte SerialCommand buffer; no unsolicited text enters binary mode.
+// Integrated VC handlers use the same SCmd token stream. Keep command lengths
+// compatible with the configured SerialCommand library buffer; no text replies.
 #include <cstdlib>
 
 inline bool vcReadFloat(float& value) {
@@ -295,144 +256,102 @@ inline bool vcReadFloat(float& value) {
   value = candidate;                                   // Commit only a complete finite value.
   return true;
 }
-inline void VCInfo() {
-  // Explicit query only. Do not send while the desktop GUI owns the binary stream.
-  if (voltageClamp.active)
-    Serial.println(vc::usb_tx_ready ?
-      "VC-ACTIVE-1,mV,ms,nA,pF,MOhm,clock=2,gates=2,voltage=2,trace=2,tx=guarded4096" :
-      "VC-ACTIVE-1,mV,ms,nA,pF,MOhm,clock=2,gates=2,voltage=2,trace=2,tx=unavailable");
-  else Serial.println("VC-PASSIVE-1,mV,ms,nA,pF,MOhm,clock=2");
-}
 inline bool vcNoMoreArguments() { return SCmd.next() == nullptr; }
-inline void VCProfile() {
-  char* token = SCmd.next();
-  auto& t = voltageClamp.trace;
-  if (!token || !vcNoMoreArguments()) { voltageClamp.command_ok = false; return; }
-  if (strcmp(token,"1") == 0 && clampMode == ClampMode::VoltageClamp && voltageClamp.active) {
-    t.start();
-  } else if (strcmp(token,"0") == 0) {
-    t.stop();
-  } else if (strcmp(token,"?") == 0) {
-    // Explicit query freezes collection before any potentially blocking output.
-    t.stop();
-    char line[320];
-    int n = snprintf(line,sizeof(line),"VCPR2,%lu,%u,%lu,%lu,%lu,%lu,%lu,%lu\n",
-      (unsigned long)t.ticks,t.count,(unsigned long)t.overruns,
-      (unsigned long)t.late_starts,(unsigned long)t.short_writes,
-      (unsigned long)t.format_errors,(unsigned long)t.overflow,(unsigned long)t.capacity_skips);
-    Serial.write(reinterpret_cast<const uint8_t*>(line),n);
-    for (unsigned i=0;i<t.count;++i) {
-      const auto& r=t.records[i];
-      n=snprintf(line,sizeof(line),
-        "VCE1,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
-        (unsigned long)r.sequence,(unsigned long)r.elapsed_us,(unsigned long)r.total_us,
-        (unsigned long)r.stage_us[0],(unsigned long)r.stage_us[1],
-        (unsigned long)r.stage_us[2],(unsigned long)r.stage_us[3],
-        (unsigned long)r.stage_us[4],(unsigned long)r.stage_us[5],
-        (unsigned long)r.stage_us[6],(unsigned long)r.stage_us[7],
-        (unsigned long)r.expected_bytes,(unsigned long)r.written_bytes,
-        (unsigned long)r.solve_us,(unsigned long)r.reason);
-      Serial.write(reinterpret_cast<const uint8_t*>(line),n);
-    }
-    Serial.print("VCPMAX");
-    for (unsigned i=0;i<vc::trace_stage_count;++i) {
-      Serial.print(','); Serial.print(t.maximum_stage_us[i]);
-    }
-    Serial.println();
-    Serial.print("VCPREND,"); Serial.println(t.count);
-  } else { voltageClamp.command_ok = false; return; }
-  voltageClamp.command_ok = true;
-}
 inline bool vcValidCommand(float value) {
-  return std::isfinite(value) && value >= vc::command_min && value <= vc::command_max;
+  return vc::validCommand(value);
 }
+/**
+ * @brief VCA 0|1 selects passive or active VC backend.
+ * Selection success is reported internally through command_ok, not a text ACK.
+ */
 inline void VCActive() {
   float value;
   voltageClamp.command_ok = vcReadFloat(value) && (value == 0 || value == 1) &&
     vcNoMoreArguments() && voltageClamp.selectActive(value != 0);
-  vc::diagnosticUsbMode(clampMode == ClampMode::VoltageClamp && voltageClamp.diagnostic);
 }
+/**
+ * @brief Accept an absolute voltage in the supported VC command range (mV).
+ * @param source Select direct or holding-plus-input command interpretation.
+ * @return False on invalid voltage; otherwise commits host holding ownership.
+ */
 inline bool vcSetHolding(float value, vc::Source source) {
   if (!vcValidCommand(value)) return voltageClamp.command_ok = false;
-  pot.use_patch_pot = false;
+  patch.vc_hold_source = ControlSource::Host;
   patch.v_hold = value;
   patch.v_cmd = value;
   patch.v_step = 0;
   voltageClamp.source = source;
   return voltageClamp.command_ok = true;
 }
+/**
+ * @brief VCMD voltage: direct absolute VC command, valid only in VC.
+ * The Current-In voltage increment is bypassed on this command path.
+ */
 inline void VCommand() {
   float value;
   voltageClamp.command_ok = clampMode == ClampMode::VoltageClamp && vcReadFloat(value) &&
                             vcNoMoreArguments() && vcSetHolding(value, vc::Source::Direct);
 }
+/**
+ * @brief VCP Cm Rm Ra EL: capacitance (pF), resistances (MOhm), reversal (mV).
+ * Validate a candidate parameter set before configuring the cell.
+ */
 inline void VCParameters() {
   auto p = voltageClamp.cell.parameters();
   voltageClamp.command_ok = vcReadFloat(p.capacitance_pF) && vcReadFloat(p.membrane_MOhm) &&
     vcReadFloat(p.access_MOhm) && vcReadFloat(p.reversal_mV) && vcNoMoreArguments() &&
     voltageClamp.cell.configure(p);
 }
+/**
+ * @brief VCL Imin Imax: configure clamp-current limits in nA.
+ */
 inline void VCLimits() {
   auto p = voltageClamp.cell.parameters();
   voltageClamp.command_ok = vcReadFloat(p.minimum_nA) && vcReadFloat(p.maximum_nA) &&
                             vcNoMoreArguments() && voltageClamp.cell.configure(p);
 }
+/**
+ * @brief VCI 0|1 selects finite-access or ideal clamp, respectively.
+ */
 inline void VCIdeal() {
   float value;
   voltageClamp.command_ok = vcReadFloat(value) && (value == 0 || value == 1) && vcNoMoreArguments();
   if (voltageClamp.command_ok) voltageClamp.mode = value ? vc::Mode::Ideal : vc::Mode::Access;
 }
-inline void VCDiagnostics() {
-  float value;
-  voltageClamp.command_ok = vcReadFloat(value) && (value == 0 || value == 1) && vcNoMoreArguments();
-  if (voltageClamp.command_ok) voltageClamp.diagnostic = value != 0;
-  vc::diagnosticUsbMode(clampMode == ClampMode::VoltageClamp && voltageClamp.diagnostic);
+// Parse model-time durations in binary64 to preserve 0.1 ms alignment at long durations.
+inline bool vcReadDuration(double& value) {
+  const char* token = SCmd.next();
+  if (!token) return false;
+  errno = 0;
+  char* end = nullptr;
+  const double candidate = strtod(token, &end);
+  if (errno == ERANGE || end == token || *end != '\0' || !std::isfinite(candidate)) return false;
+  value = candidate;
+  return true;
 }
+/**
+ * @brief VSTEP target delay duration: target mV and model-time milliseconds.
+ * Durations must align to integer model ticks; schedule relative to holding voltage.
+ * Accepted only in VC; host holding ownership changes only on success.
+ */
 inline void VCStep() {
-  float target, delay_ms, duration_ms;
-  if (clampMode != ClampMode::VoltageClamp || !vcReadFloat(target) || !vcReadFloat(delay_ms) ||
-      !vcReadFloat(duration_ms) || !vcNoMoreArguments() || !vcValidCommand(target) ||
-      delay_ms < 0 || duration_ms <= 0 || delay_ms > 60000 || duration_ms > 60000 ||
-      !std::isfinite(neuron_config::dt_ms) || neuron_config::dt_ms <= 0) {
-    voltageClamp.command_ok = false;
-    return;
-  }
-  const uint64_t delay_ticks = static_cast<uint64_t>(llround(delay_ms/neuron_config::dt_ms));
-  const uint64_t duration_ticks = static_cast<uint64_t>(llround(duration_ms/neuron_config::dt_ms));
-  if (!duration_ticks || std::fabs(delay_ticks*double(neuron_config::dt_ms)-delay_ms) > 1e-4 ||
-      std::fabs(duration_ticks*double(neuron_config::dt_ms)-duration_ms) > 1e-4) {
-    voltageClamp.command_ok = false;
-    return;
-  }
-  voltageClamp.step_hold_mV = patch.v_hold;
-  voltageClamp.step_target_mV = target;
-  voltageClamp.step_start = voltageClamp.tick + delay_ticks;
-  voltageClamp.step_end = voltageClamp.step_start + duration_ticks;
-  voltageClamp.source = vc::Source::Step;
-  pot.use_patch_pot = false;
-  voltageClamp.command_ok = true;
+  float target;
+  double delay_ms, duration_ms;
+  uint64_t delay_ticks, duration_ticks;
+  voltageClamp.command_ok = clampMode == ClampMode::VoltageClamp &&
+    vcReadFloat(target) && vcReadDuration(delay_ms) && vcReadDuration(duration_ms) &&
+    vcNoMoreArguments() &&
+    vc::durationTicks(delay_ms, neuron_config::dt_us, delay_ticks) &&
+    vc::durationTicks(duration_ms, neuron_config::dt_us, duration_ticks) &&
+    voltageClamp.scheduleStep(patch.v_hold, target, delay_ticks, duration_ticks);
+  if (voltageClamp.command_ok) patch.vc_hold_source = ControlSource::Host;
 }
 
 
-/* Override a pot-controlled floating parameter only after validating its complete command.
-   Input: override flag, destination variable and legacy GUI scaling; leaves both unchanged on errors. */
-static inline void setFloatParam(bool &usePotFlag, float &param, float scale = 1.0f) {
-  float val;                                           // Hold the candidate until every argument is checked.
-  if (!readNextFloat(val) || SCmd.next() != nullptr || !isfinite(val * scale)) return; // Reject malformed, extra or overflowing values.
-  param = val * scale;                                 // Apply the existing GUI-to-firmware unit conversion.
-  usePotFlag = false;                                 // Disable the hardware potentiometer only after acceptance.
-}
-
-/* Override a pot-controlled integer without inadvertently disabling the hardware knob. */
-static inline void setIntParam(bool &usePotFlag, int &param) {
-  int val;                                             // Keep a temporary until command parsing succeeds.
-  if (!readNextInt(val) || SCmd.next() != nullptr) return; // Missing/extra/invalid arguments change nothing.
-  param = val;                                         // Apply the accepted legacy integer value.
-  usePotFlag = false;                                 // GUI acquires control only after acceptance.
-}
-
-
-
+/**
+ * @brief DT period_us: set nominal wall scheduling interval, 200..1000000 us.
+ * Does not change neuron_config::dt_ms or directly reset the scheduler clock.
+ */
 inline void SetRefreshRate(){
   int val_us;
   if (readNextInt(val_us) && SCmd.next() == nullptr && val_us >= 200 && val_us <= 1000000) {
@@ -441,12 +360,19 @@ inline void SetRefreshRate(){
 }
 
 
-inline void applyNeuronParameters(float a, float b, float c, float d, float v_rest) {
+// Commit validated model parameters and identity through one path.
+inline void applyNeuronParameters(float a, float b, float c, float d, float v_rest,
+                                  int16_t model_id) {
+  if (clampMode == ClampMode::VoltageClamp && !voltageClamp.reset(v_rest)) {
+    voltageClamp.command_ok = false;
+    return;
+  }
   neuron.a = a;
   neuron.b = b;
   neuron.c = c;
   neuron.d = d;
   neuron.v_rest = v_rest;
+  neuron.selected_model = model_id;
 
   // Reset dynamic state cleanly
   neuron.v = neuron.v_rest;
@@ -461,13 +387,15 @@ inline void applyNeuronParameters(float a, float b, float c, float d, float v_re
 
   if (clampMode == ClampMode::VoltageClamp) {
     patch.v_hold = constrain(neuron.v_rest, vc::command_min, vc::command_max);
-    voltageClamp.reset(neuron.v);
-    voltageClamp.source = vc::Source::Hardware;
+    voltageClamp.source = vc::Source::HoldingPlusInput;
     patch.v_cmd  = patch.v_hold;
     patch.v_step = 0.0f;
   }
 }
 
+/**
+ * @brief NEU index: select a validated built-in preset and reset model state.
+ */
 inline void NeuronPreset() {
   int idx;
   // Read preset index from command:
@@ -482,12 +410,13 @@ inline void NeuronPreset() {
   const IzhikevichParams &p =
     getIzhikevichParams(static_cast<IzhikevichModel>(idx));
 
-  applyNeuronParameters(p.a, p.b, p.c, p.d, p.v_rest);
-
-  neuron.selected_model = idx;
-  neuron.custom_model = false;
+  applyNeuronParameters(p.a, p.b, p.c, p.d, p.v_rest, static_cast<int16_t>(idx));
 }
 
+/**
+ * @brief NE a b c d: validated custom CC parameters, retaining reference voltage.
+ * Uses model identity -1; does not encode peripheral settings in this command.
+ */
 inline void NeuronCustom() {
   float a, b, c, d; 
   // Read required parameters
@@ -495,161 +424,208 @@ inline void NeuronCustom() {
   if (!readNextFloat(b)) return;
   if (!readNextFloat(c)) return;
   if (!readNextFloat(d) || SCmd.next() != nullptr) return;  // Reject partial and trailing parameters atomically.
-  // Imported/custom neurons currently provide only a,b,c,d.
-  // Keep the existing v_rest unless you later add v_rest to the CSV.
-  applyNeuronParameters(a, b, c, d, neuron.v_rest);
+  if (!serial_validation::neuron(a, b, c, d)) return;
+  // Legacy NE carries four parameters only. Retain the current reference voltage.
+  applyNeuronParameters(a, b, c, d, neuron.v_rest, custom_model_id);
 
-  neuron.selected_model = -1;
-  neuron.custom_model = true;
-
-  // // Reset neuron state to a consistent initial condition
-  // neuron.v = neuron.v_rest;
-  // neuron.u = neuron.b * neuron.v;              
 }
 
 
 
+/**
+ * @brief FR1 modifier: signed period modifier -100..100, not frequency in Hz.
+ */
 inline void StimFre_on(){
-  setIntParam(pot.use_stimfrequency_pot, stim.freq);
+  int val;
+  if (!readNextInt(val) || SCmd.next() != nullptr ||
+      !serial_validation::stimulus(val)) return;
+  stim.freq = val;
+  stim.frequency_source = ControlSource::Host;
 }
 inline void StimFre_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  pot.use_stimfrequency_pot = true;
+  stim.frequency_source = ControlSource::Physical;
 }
 
 
 
+/**
+ * @brief ST1 amplitude: signed percentage -100..100 for both built-in outputs.
+ */
 inline void StimStr_on(){
   int val;                                             // Parse before taking control from the hardware knob.
-  if (readNextInt(val) && SCmd.next() == nullptr) {
+  if (readNextInt(val) && SCmd.next() == nullptr &&
+      serial_validation::stimulus(val)) {
     stim.str_digital = val;                           // Preserve original digital stimulus command semantics.
     stim.str_analog = val;                            // Match the original analogue command value.
-    pot.use_stimstrength_pot = false;                // Rejecting malformed commands preserves the knob.
+    stim.strength_source = ControlSource::Host;
   }
 }
 inline void StimStr_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  pot.use_stimstrength_pot = true;
+  stim.strength_source = ControlSource::Physical;
 }
 
 
 
+/**
+ * @brief SC1 amplitude: select custom mode and set its signed percent command.
+ * Repeated commands in custom mode preserve waveform filter history.
+ */
 inline void StimCus_on(){
-  setIntParam(stim.custom_disable, stim.value_custom);
+  int val;
+  if (!readNextInt(val) || SCmd.next() != nullptr ||
+      !serial_validation::stimulus(val)) return;
+  setStimulusMode(StimulusMode::Custom);
+  stim.value_custom = val;
 }
 inline void StimCus_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  stim.custom_disable = true; // Exit custom mode -> return to pot/square mode
+  setStimulusMode(StimulusMode::BuiltIn);
 }
 
 
 
+/**
+ * @brief TR: request one marker on the next custom waveform update.
+ * Multiple pending requests can coalesce; ignored in built-in mode.
+ */
 inline void Serial_Trigger(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  stim.serialTrigger_enable = true;
+  if (stim.mode == StimulusMode::Custom) stim.serialTrigger_enable = true;
 }
 
 
 
+/**
+ * @brief PG1 gain: wire range -100..100, effective gain = 0.1 times argument.
+ */
 inline void PDGain_on(){
-  setFloatParam(pot.use_photodiode_pot, PD.gain, 0.1f);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::gain(value)) return;
+  const float scaled = value * (0.1f);
+  if (!isfinite(scaled)) return;
+  PD.gain = scaled;
+  PD.gain_source = ControlSource::Host;
 }
 inline void PDGain_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  pot.use_photodiode_pot = true;
+  PD.gain_source = ControlSource::Physical;
 }
 
 
 
+/**
+ * @brief PD1 coefficient: direct adaptation coefficient in [0,1].
+ */
 inline void PDDecay_on(){
-  setFloatParam(PD.decay_enable, PD.decay);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::unitCoefficient(value)) return;
+  const float scaled = value * (1.0f);
+  if (!isfinite(scaled)) return;
+  PD.decay = scaled;
+  PD.decay_source = ParameterSource::Host;
 }
 inline void PDDecay_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  PD.decay_enable = true;
+  PD.decay_source = ParameterSource::Default;
 }
 
 
 
+/**
+ * @brief PR1 increment: direct recovery coefficient in [0,1].
+ */
 inline void PDRecovery_on(){
-  setFloatParam(PD.recovery_enable, PD.recovery);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::unitCoefficient(value)) return;
+  const float scaled = value * (1.0f);
+  if (!isfinite(scaled)) return;
+  PD.recovery = scaled;
+  PD.recovery_source = ParameterSource::Host;
 }
 inline void PDRecovery_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  PD.recovery_enable = true;
+  PD.recovery_source = ParameterSource::Default;
 }
 
 
 
+/**
+ * @brief PC1 value: host CC current (-100..100 legacy units) or VC holding mV.
+ * VC uses HoldingPlusInput, unlike the direct VCMD command.
+ */
 inline void patch_on() {
   float val;
   if (clampMode == ClampMode::VoltageClamp) {
     voltageClamp.command_ok = vcReadFloat(val) && vcNoMoreArguments() &&
-                              vcSetHolding(val, vc::Source::Hardware);
+                              vcSetHolding(val, vc::Source::HoldingPlusInput);
     return;
   }
-  // Preserve the original current-clamp command and parsing behaviour.
-  if (!readNextFloat(val) || SCmd.next() != nullptr) return; // Reject missing/extra arguments without touching the override.
-  pot.use_patch_pot = false;
+  // CC uses validated legacy current units; VC uses a holding voltage in mV.
+  if (!readNextFloat(val) || SCmd.next() != nullptr ||
+      !serial_validation::ccCurrent(val)) return; // Validate before taking ownership.
+  patch.cc_source = ControlSource::Host;
   patch.current_clamp = val;
 }
+/**
+ * @brief PC0: restore the physical owner for the active clamp mode.
+ * In VC also restore the holding-plus-input command path.
+ */
 inline void patch_off() {
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  pot.use_patch_pot = true;
-  if (clampMode == ClampMode::VoltageClamp) voltageClamp.source = vc::Source::Hardware;
+  if (clampMode == ClampMode::VoltageClamp) {
+    patch.vc_hold_source = ControlSource::Physical;
+    voltageClamp.source = vc::Source::HoldingPlusInput;
+  } else {
+    patch.cc_source = ControlSource::Physical;
+  }
 }
 inline void VClampMode() {
   float value;
   voltageClamp.command_ok = vcReadFloat(value) && (value == 0 || value == 1) && vcNoMoreArguments();
   if (voltageClamp.command_ok)
-    setClampMode(value ? ClampMode::VoltageClamp : ClampMode::CurrentClamp);
+    voltageClamp.command_ok = setClampMode(value ? ClampMode::VoltageClamp : ClampMode::CurrentClamp);
 }
 inline void VPID_set() {
-  // The passive equivalent circuit has no PI gains. Flag the obsolete command.
+  // Neither VC backend uses PI gains. Flag the obsolete command as rejected.
   voltageClamp.command_ok = false;
 }
 inline void VILIM_set() { VCLimits(); }  // VC current limits now have explicit nA units.
+/**
+ * @brief VSP span: physical VC command span in mV, greater than 0 through 190.
+ */
 inline void VSpan_set() {
   float value;
   voltageClamp.command_ok = vcReadFloat(value) && value > 0 && value <= 190 && vcNoMoreArguments();
   if (voltageClamp.command_ok) patch.v_cmd_span = value;
 }
+/**
+ * @brief VRS: reset VC numerical state at the current internal voltage.
+ * On success clear reported clamp current and select HoldingPlusInput.
+ */
 inline void VClampReset() {
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
+  voltageClamp.command_ok = voltageClamp.reset(neuron.v);
+  if (!voltageClamp.command_ok) return;
   patch.I_clamp = 0;
-  voltageClamp.reset(neuron.v);
-  voltageClamp.source = vc::Source::Hardware;
-  voltageClamp.command_ok = true;
+  voltageClamp.source = vc::Source::HoldingPlusInput;
 }
 
-/* Set a directly specified noise-current sample.
-   Preserves NO1 compatibility and stops GUI-amplitude generation.
-   Invalid commands leave the current control state unchanged. */
-inline void Noise_on() {
-  float value;                                      // Receive the requested instantaneous current.
-
-  if (!readNextFloat(value)) return;                 // Reject missing, malformed or non-finite values.
-  if (SCmd.next() != nullptr) return;                // Reject unexpected additional arguments.
-
-  pot.use_noise_pot = false;                        // Stop reading the physical noise knob.
-  noise.gui_amplitude_enabled = false;              // Hold a direct sample instead of generating noise.
-  noise.current = value;                            // Apply the specified current until another command.
-}
 
 
 /* Set a GUI noise level while generating samples on the ESP32.
    NOA accepts levels from 0 to 100, matching the current GUI slider.
-   Standard deviation remains level / 2 with the existing scaling. */
+   Preserve the existing amplitude-to-standard-deviation scaling. */
 inline void NoiseAmplitude_on() {
   float level;                                      // Receive the requested noise level.
 
   if (!readNextFloat(level)) return;                 // Reject missing, malformed or non-finite values.
   if (SCmd.next() != nullptr) return;                // Reject unexpected additional arguments.
-  if (level < 0.0f || level > 100.0f) return;         // Reject values outside the supported GUI range.
-
-  noise.gui_amp = level;                            // Store the level used by subsequent model loops.
-  noise.gui_amplitude_enabled = true;               // Enable continuous ESP32 noise generation.
-  pot.use_noise_pot = false;                        // Ignore the physical knob while GUI control is active.
+  setNoiseHostAmplitude(level);                     // Validate range, then select onboard host-amplitude generation.
 }
 
 
@@ -657,48 +633,82 @@ inline void NoiseAmplitude_on() {
 inline void Noise_off() {
   if (SCmd.next() != nullptr) return;                // This command takes no arguments.
 
-  noise.gui_amplitude_enabled = false;              // Stop using the GUI amplitude.
-  noise.gui_amp = 0.0f;                             // Clear the previous GUI setting.
-  pot.use_noise_pot = true;                         // Read the physical noise knob again.
+  selectPhysicalNoise();                            // Clear host amplitude and restore the physical knob.
 }
 
 
+/**
+ * @brief SG11 gain: wire range -100..100, effective gain = 0.25 times argument.
+ */
 inline void Syn1Gain_on(){
-  setFloatParam(syn1.use_syn_pot, syn1.gain, 0.25f);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::gain(value)) return;
+  const float scaled = value * (0.25f);
+  if (!isfinite(scaled)) return;
+  syn1.gain = scaled;
+  syn1.gain_source = ControlSource::Host;
 }
 inline void Syn1Gain_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  syn1.use_syn_pot = true;
+  syn1.gain_source = ControlSource::Physical;
 }
 
 
 
+/**
+ * @brief SD11 retention: wire range 0..1000, divided by 1000 per model tick.
+ */
 inline void Syn1Decay_on(){
-  setFloatParam(syn1.decay_enable, syn1.decay, 1.0f / 1000.0f);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::retentionArgument(value)) return;
+  const float scaled = value * (1.0f / 1000.0f);
+  if (!isfinite(scaled)) return;
+  syn1.decay = scaled;
+  syn1.decay_source = ParameterSource::Host;
 }
 inline void Syn1Decay_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  syn1.decay_enable = true;
+  syn1.decay_source = ParameterSource::Default;
 }
 
 
 
+/**
+ * @brief SG21 gain: same scaling as SG11, independent channel.
+ */
 inline void Syn2Gain_on(){
-  setFloatParam(syn2.use_syn_pot, syn2.gain, 0.25f);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::gain(value)) return;
+  const float scaled = value * (0.25f);
+  if (!isfinite(scaled)) return;
+  syn2.gain = scaled;
+  syn2.gain_source = ControlSource::Host;
 }
 inline void Syn2Gain_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  syn2.use_syn_pot = true;
+  syn2.gain_source = ControlSource::Physical;
 }
 
 
 
+/**
+ * @brief SD21 retention: same scaling as SD11, independent channel.
+ */
 inline void Syn2Decay_on(){
-  setFloatParam(syn2.decay_enable, syn2.decay, 1.0f / 1000.0f);
+  float value;
+  if (!readNextFloat(value) || SCmd.next() != nullptr ||
+      !serial_validation::retentionArgument(value)) return;
+  const float scaled = value * (1.0f / 1000.0f);
+  if (!isfinite(scaled)) return;
+  syn2.decay = scaled;
+  syn2.decay_source = ParameterSource::Host;
 }
 inline void Syn2Decay_off(){
   if (SCmd.next() != nullptr) return;                  // No-argument command: reject unexpected data without changing state.
-  syn2.decay_enable = true;
+  syn2.decay_source = ParameterSource::Default;
 }
 
 
@@ -757,12 +767,13 @@ inline void LED_off(){
 
 
 
+/**
+ * @brief CON: initialise stream format negotiation, not a board/model reset.
+ */
 inline void Connected() {
   if (SCmd.next() != nullptr) return;                       // Reject unexpected command arguments.
 
-  voltageClamp.diagnostic = false;                          // Restore standard binary telemetry for the desktop GUI.
-  vc::diagnosticUsbMode(false);                             // Leave the voltage-clamp diagnostic USB mode.
-  stream_voltage_command = false;                          // Initialise the connection using the standard sample format.
+  stream_voltage_command = false;                          // Reset VC stream negotiation only; model, owners and counters are preserved.
 }
 
 
@@ -778,6 +789,117 @@ inline void StreamVoltageCommand(){
   stream_voltage_command = true;                     // Include the applied setpoint in normal VC samples.
 }
 
+// Read-only USB indicator status. No unsolicited frames are sent to older clients.
+inline void IndicatorStatusCommand() {
+  int request;
+  if (!readNextInt(request) || request < 0 || request > 255 || SCmd.next() != nullptr) return;
+  uint8_t frame[6];
+  encodeIndicatorStatus(frame, static_cast<uint8_t>(request), spike.LED_enable, spike.Buzzer_enable);
+  // Normal binary streaming has a zero TX timeout on guarded HWCDC builds.
+  // Skip the entire optional response if the queue has insufficient space.
+  telemetry_transport::submitStatus(Serial, frame);
+}
+
+// Read-only USB ownership snapshot. No changes to controls or scientific state.
+inline void OwnershipStatusCommand() {
+  int request;
+  if (!readNextInt(request) || request < 0 || request > 255 || SCmd.next() != nullptr) return;
+  uint16_t mask = 0;
+  if (noise.source == ControlSource::Host) mask |= (1U << 0);  // noise
+  if (PD.gain_source == ControlSource::Host) mask |= (1U << 1);  // photo_gain
+  if (PD.decay_source == ParameterSource::Host) mask |= (1U << 2);  // photo_decay
+  if (PD.recovery_source == ParameterSource::Host) mask |= (1U << 3);  // photo_recovery
+  if (syn1.gain_source == ControlSource::Host) mask |= (1U << 4);  // syn1_gain
+  if (syn1.decay_source == ParameterSource::Host) mask |= (1U << 5);  // syn1_decay
+  if (syn2.gain_source == ControlSource::Host) mask |= (1U << 6);  // syn2_gain
+  if (syn2.decay_source == ParameterSource::Host) mask |= (1U << 7);  // syn2_decay
+  if (stim.strength_source == ControlSource::Host) mask |= (1U << 8);  // stim_strength
+  if (stim.frequency_source == ControlSource::Host) mask |= (1U << 9);  // stim_frequency
+  if (patch.cc_source == ControlSource::Host) mask |= (1U << 10);  // cc_patch
+  if (patch.vc_hold_source == ControlSource::Host) mask |= (1U << 11);  // vc_hold
+  uint8_t context = 0;
+  if (clampMode == ClampMode::VoltageClamp) context |= 1U;
+  if (stim.mode == StimulusMode::Custom) context |= 2U;
+  if (voltageClamp.active) context |= 4U;
+  if (voltageClamp.source == vc::Source::Direct) context |= 8U;
+  else if (voltageClamp.source == vc::Source::Step) context |= 16U;
+  uint8_t frame[8];
+  encodeOwnershipStatus(frame, static_cast<uint8_t>(request), mask, context);
+  telemetry_transport::submitStatus(Serial, frame);
+}
+
+// Read-only numerical status. BNV <id> <group> returns one independent snapshot.
+// These are stored runtime values, not a simultaneous physical ADC acquisition.
+// Nonfinite fields or invalid model identity suppress the entire response.
+inline void NumericalStatusCommand() {
+  int request, group;
+  if (!readNextInt(request) || request < 0 || request > 255 ||
+      !readNextInt(group) || group < 0 || group > 1 || SCmd.next() != nullptr) return;
+  if (group == 0) {
+    uint8_t frame[41];
+    const float values[9] = {
+      noise.sigma, // noise_sigma
+      noise.gui_amp, // noise_gui_amp
+      PD.gain, // photo_gain
+      PD.decay, // photo_decay
+      PD.recovery, // photo_recovery
+      syn1.gain, // syn1_gain
+      syn1.decay, // syn1_decay
+      syn2.gain, // syn2_gain
+      syn2.decay, // syn2_decay
+    };
+    if (!encodePeripheralNumerical(frame, static_cast<uint8_t>(request), values)) return;
+    telemetry_transport::submitStatus(Serial, frame);
+  } else {
+    uint8_t frame[55];
+    const float values[11] = {
+      static_cast<float>(stim.str_analog), // stim_strength_analog
+      static_cast<float>(stim.str_digital), // stim_strength_digital
+      static_cast<float>(stim.freq), // stim_period_modifier
+      static_cast<float>(patch.current_clamp), // cc_patch_current
+      static_cast<float>(patch.v_hold), // vc_hold_mV
+      static_cast<float>(patch.v_cmd_span), // vc_span_mV
+      static_cast<float>(neuron.a), // a
+      static_cast<float>(neuron.b), // b
+      static_cast<float>(neuron.c), // c
+      static_cast<float>(neuron.d), // d
+      static_cast<float>(neuron.v_rest), // v_rest
+    };
+    if (!timing.step_us || neuron.selected_model < -1 ||
+        neuron.selected_model >= static_cast<int>(IzhikevichModelCount)) return;
+    if (!encodeModelNumerical(frame, static_cast<uint8_t>(request), values,
+                              timing.step_us, neuron.selected_model)) return;
+    telemetry_transport::submitStatus(Serial, frame);
+  }
+}
+
+// BDG <id>: opt-in cumulative acquisition diagnostics, not a sample sequence.
+// Transport counts are read on the model loop; both ISR overflow counts are
+// captured under their shared lock. Snapshot precedes submission of this reply.
+// A missing response does not imply a failed numerical sample. Counters survive
+// CON and saturate; neither equal nor monotonic values prove continuity or same boot.
+inline void AcquisitionStatusCommand() {
+  int request;
+  if (!readNextInt(request) || request < 0 || request > 255 || SCmd.next() != nullptr) return;
+  const auto& c = telemetry_transport::counters;
+  const auto dropped = spike_io::droppedEvents();
+  const uint64_t values[acquisition_counter_count] = {
+    c.samples.full_return, c.samples.zero_return, c.samples.short_return,
+    c.status.full_return, c.status.zero_return, c.status.short_return,
+    c.status.capacity_skipped, c.solver_omitted, c.vc_periods_skipped,
+    dropped.syn1, dropped.syn2
+  };
+  uint8_t frame[acquisition_frame_size];
+  encodeAcquisitionStatus(frame, static_cast<uint8_t>(request), values);
+  telemetry_transport::submitStatus(Serial, frame);
+}
+
+/**
+ * @brief Register the case-sensitive command vocabulary once during setup.
+ * Keep identifiers and argument semantics compatible with the GUI.
+ * Suffix 0 restores physical/default ownership for paired overrides;
+ * not every command ending in 0 or 1 is an ownership command.
+ */
 inline void SerialFunctions(){
   SCmd.addCommand("DT",SetRefreshRate);
   SCmd.addCommand("NEU", NeuronPreset); 
@@ -799,22 +921,18 @@ inline void SerialFunctions(){
   SCmd.addCommand("PC0",patch_off);
   SCmd.addCommand("VCMD",VCommand);        // Absolute Vcmd; ignores Current-In voltage steps.
   SCmd.addCommand("VCA",VCActive);
-  SCmd.addCommand("VCINFO",VCInfo);        // Explicit prototype/version/units query.
-  SCmd.addCommand("VCPR",VCProfile);       // Opt-in timing trace; explicit frozen query only.
   SCmd.addCommand("VCP",VCParameters);     // Cm[pF] Rm[MOhm] Rs[MOhm] EL[mV]
   SCmd.addCommand("VCL",VCLimits);         // Imin[nA] Imax[nA]
   SCmd.addCommand("VCI",VCIdeal);          // 0=finite access (default), 1=ideal
-  SCmd.addCommand("VCT",VCDiagnostics);    // 1=CSV diagnostic stream, 0=legacy frames
   SCmd.addCommand("VSTEP",VCStep);        // absolute target[mV] delay[ms] duration[ms]
   SCmd.addCommand("VCM",VClampMode);        // 0=current clamp, 1=voltage clamp
   SCmd.addCommand("PH",PharmSerialCommand);
   SCmd.addCommand("PHS",PharmStatusSerialCommand); // Read-only 11-byte framed receptor/gain status query for GUI target availability.
-  SCmd.addCommand("PHQ",PharmAuditSerialCommand); // Optional frozen incoming-spike/vesicle audit; disabled by default.
+  SCmd.addCommand("PHS2",PharmStatusSerialCommand); // Alias for the same AA 59 response; older firmware may ignore it.
   SCmd.addCommand("VPID",VPID_set);         
   SCmd.addCommand("VIL",VILIM_set);        
   SCmd.addCommand("VSP",VSpan_set);         
   SCmd.addCommand("VRS",VClampReset);       
-  SCmd.addCommand("NO1", Noise_on);            // Legacy instantaneous-current override.
   SCmd.addCommand("NOA", NoiseAmplitude_on);   // GUI level; generate samples on the ESP32.
   SCmd.addCommand("NO0", Noise_off);           // Return to physical-knob control.
   SCmd.addCommand("STP1",Syn1STPMode);                                                       // Per-channel STP mode, valid in CC and VC
@@ -832,6 +950,10 @@ inline void SerialFunctions(){
   SCmd.addCommand("LED1",LED_on);
   SCmd.addCommand("LED0",LED_off);
   SCmd.addCommand("CON",Connected);
+  SCmd.addCommand("BST",IndicatorStatusCommand);
+  SCmd.addCommand("BOW",OwnershipStatusCommand);
+  SCmd.addCommand("BNV",NumericalStatusCommand);
+  SCmd.addCommand("BDG",AcquisitionStatusCommand); // Optional read-only diagnostics.
   SCmd.addCommand("VCSTRM",StreamVoltageCommand); // Opt in to the extended voltage-clamp sample frame.
   SCmd.setDefaultHandler(Unrecognized);
 }

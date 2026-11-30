@@ -35,18 +35,23 @@
 #include "Pharmacology_functions.h"                                                 // Intrinsic and synaptic pharmacology, including probabilistic release.
 #include "STP_functions.h"                                                          // Independent event-driven short-term plasticity state and functions.
 #include "Izhikevich_parameters.h"                                                  // Built-in neuronal presets and their model parameters.
-#include <Gaussian.h>                                                               // Gaussian random-number library by Ivan Seidel (https://github.com/ivanseidel/Gaussian).
+#include "Noise_functions.h"                                                        // Self-contained Gaussian noise sampler.
 #include "Hardware_settings.h"                                                      // ADC/DAC configuration and physical pin/channel assignments.
 #include "Potentiometer_functions.h"                                                // Physical knob filters and shared control-selection settings.
+#include "Control_settings.h"                                                      // Explicit control ownership types.
 
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                             Model timing                                             */
 
-// Wall-clock scheduling uses microseconds; numerical integration uses neuron.dt_ms in milliseconds.
+// Wall-clock scheduling uses microseconds; integration uses neuron_config::dt_ms in milliseconds.
 // The default 2,000 us wall-clock period targets 500 updates/s, while each update advances model time by 0.1 ms.
 
+/** @brief Main-loop scheduling state, separate from model and protocol time.
+ * @note The requested wall interval controls simulation speed, not the numerical
+ *       integration interval. Actual execution can be slower under load.
+ */
 struct Timing {
   uint32_t    lastStep_us;                                                          // Wall-clock scheduling anchor for the model loop (us).
   uint32_t    step_us;                                                              // Requested wall-clock interval between model steps (us).
@@ -74,8 +79,20 @@ constexpr unsigned long BaudRate   = 500000;                                    
 /*                                          Neuron parameters                                           */
 
 // The Izhikevich state and parameters are shared by the main model loop and the control handlers.
-// The actual membrane state v, displayed v_out, spike-indication threshold and numerical reset peak are distinct.
+// The internal state v and rendered v_out are distinct. A mathematical CC reset
+// or verified pharmacological event renders Vm_peak for one model step; Vm_spike
+// is only a brightness-mapping endpoint. VC publishes its solved membrane state.
 
+// Stable model identity: built-in firmware IDs or a single custom sentinel.
+inline constexpr int16_t custom_model_id = -1;
+static_assert(IzhikevichModelCount <= 32768u, "Preset IDs must fit int16_t");
+
+/** @brief Live Izhikevich parameters, membrane/recovery state and output state.
+ * @details Startup and preset application initialise v = v_rest, u = b*v and
+ *          v_out = v. This makes the initial recovery derivative zero; it does
+ *          not guarantee a stationary voltage for every preset or input.
+ *          Current in this structure is expressed in legacy model units.
+ */
 struct NeuronModel {
 
   // --- Dynamical state ---
@@ -87,17 +104,17 @@ struct NeuronModel {
   float       b;                                                                    // Sensitivity of the recovery variable to membrane voltage.
   float       c;                                                                    // Membrane potential after an Izhikevich spike reset (mV).
   float       d;                                                                    // Increment applied to the recovery variable after a spike (model units).
-  float       v_rest;                                                               // Preset resting/reference voltage (mV); also used as the physical VC knob reference.
+  float       v_rest;                                                               // Preset initial/reference voltage (mV); also used as the physical VC knob reference.
 
   // --- Output state ---
   float       v_out;                                                                // Output/display voltage (mV); may differ from v during spike indication.
 
-  // --- Accumulated input and spike state ---
+  // --- Accumulated input (event flag is local to the main loop) ---
   float       total_current;                                                        // Sum of selected current inputs in legacy model units; VC solves its clamp current separately.
 
   // --- Selected neuronal preset ---
-  int16_t     selected_model;                                                       // Built-in preset index (0 to 19), or -1 for a custom model.
-  bool        custom_model;                                                         // True when a custom Izhikevich parameter set is selected.
+  int16_t selected_model;  // Built-in firmware ID, or custom_model_id.
+  bool isCustomModel() const { return selected_model == custom_model_id; }
 };
 
 constexpr IzhikevichModel  defaultModel  = IzhikevichModel::TonicSpiking;           // Select the built-in tonic-spiking preset at startup.
@@ -105,16 +122,15 @@ constexpr IzhikevichParams defaultParams = getIzhikevichParams(defaultModel);   
 
 inline NeuronModel neuron = {
   .v                           = defaultParams.v_rest,                              // Initialise Vm at the selected preset reference voltage.
-  .u                           = 0.0f,                                              // Initial recovery state; preserve the existing zero initialisation.
+  .u                           = defaultParams.b * defaultParams.v_rest,             // Match the recovery state used when applying a preset.
   .a                           = defaultParams.a,                                   // Recovery-variable rate coefficient; smaller values give slower recovery.
   .b                           = defaultParams.b,                                   // Sensitivity of the recovery variable to membrane voltage.
   .c                           = defaultParams.c,                                   // Membrane potential after an Izhikevich spike reset (mV).
   .d                           = defaultParams.d,                                   // Increment applied to the recovery variable after a spike (model units).
-  .v_rest                      = defaultParams.v_rest,                              // Preset resting/reference voltage (mV); also used as the physical VC knob reference.
-  .v_out                       = 0.0f,                                              // Initial output value; updated by the output routine.
+  .v_rest                      = defaultParams.v_rest,                              // Preset initial/reference voltage (mV); also used as the physical VC knob reference.
+  .v_out                       = defaultParams.v_rest,                              // Initialise rendered Vm to the same reference voltage.
   .total_current               = 0.0f,                                              // Sum of selected current inputs in legacy model units; VC solves its clamp current separately.
-  .selected_model              = static_cast<int16_t>(defaultModel),                // Track the selected built-in preset.
-  .custom_model                = false                                              // True when a custom Izhikevich parameter set is selected.
+  .selected_model              = static_cast<int16_t>(defaultModel)  // Startup built-in preset identity.
 };
 
 
@@ -129,7 +145,17 @@ inline NeuronModel neuron = {
 enum class ClampMode : uint8_t { CurrentClamp = 0, VoltageClamp = 1 };              // Protocol-compatible clamp-mode identifiers (VCM 0 / VCM 1).
 inline ClampMode clampMode = ClampMode::CurrentClamp;                               // Start in current-clamp mode.
 
+/** @brief Shared physical patch control, external input and clamp output state.
+ * @details CC and VC retain separate commands and owners; entering VC explicitly
+ *          copies CC ownership into the holding-potential owner. The external
+ *          jack has one learned ADC zero, independent of the patch potentiometer.
+ *          Its decoded signal is a CC current OR a VC voltage increment.
+ *          I_clamp is the solver's interval-mean current in nA, not the legacy
+ *          CC current command. Runtime solver and step-protocol state live in vc::Runtime.
+ */
 struct PatchClamp{
+  ControlSource cc_source;       // Physical knob or host CC current command.
+  ControlSource vc_hold_source;  // Physical knob or host VC holding voltage.
 
   // --- External Current-In jack acquisition ---
   uint16_t    input_value;                                                          // Rounded IIR-filtered Current-In ADC reading (counts).
@@ -145,7 +171,7 @@ struct PatchClamp{
   bool        current_in_ready;                                                     // True once a valid near-midscale Current-In zero has been acquired.
   uint16_t    current_in_stable_count;                                              // Number of consecutive qualifying samples during Current-In arming.
   uint16_t    current_in_prev_value;                                                // Previous rounded filtered Current-In sample (counts), used to detect stability.
-  float       current_in_candidate_zero;                                            // Candidate Current-In baseline during autozero acquisition (counts).
+  float       current_in_candidate_zero;                                            // Candidate Current-In baseline during zero acquisition (counts).
 
   // --- Voltage clamp command and current summation ---
   float       v_hold;                                                               // Baseline holding-potential command (mV).
@@ -159,6 +185,8 @@ struct PatchClamp{
 };
 
 inline PatchClamp patch{
+  .cc_source = ControlSource::Physical,
+  .vc_hold_source = ControlSource::Physical,
   .input_value                 = 0,                                                 // Rounded IIR-filtered Current-In ADC reading (counts).
   .input_value_f               = 0.0f,                                              // Floating-point IIR accumulator for Current-In (counts).
   .current_input               = 0.0f,                                              // External Current-In contribution in CC (model current units); zero in VC.
@@ -167,7 +195,7 @@ inline PatchClamp patch{
   .current_in_ready            = false,                                             // Keep external Current-In neutral until valid zero acquisition.
   .current_in_stable_count     = 0,                                                 // Number of consecutive qualifying samples during Current-In arming.
   .current_in_prev_value       = 0,                                                 // Previous rounded filtered Current-In sample (counts), used to detect stability.
-  .current_in_candidate_zero   = 0.0f,                                              // Candidate Current-In baseline during autozero acquisition (counts).
+  .current_in_candidate_zero   = 0.0f,                                              // Candidate Current-In baseline during zero acquisition (counts).
   .v_hold                      = -70.0f,                                            // Initial holding voltage; VC entry reinitialises the command.
   .v_cmd                       = defaultParams.v_rest,                              // Initial command from the default neuronal preset.
   .v_cmd_span                  = 70.0f,                                             // Physical VC knob half-span around neuron.v_rest (mV).
@@ -177,6 +205,8 @@ inline PatchClamp patch{
 
 
 
+// Owns both VC backends, command-source selection and model-tick protocol time.
+// A rejected solver update is counted but does not publish a new scientific sample.
 inline vc::Runtime voltageClamp;                                                    // Runtime for passive/active VC, commands, solver samples, limits and diagnostics.
 
 
@@ -185,24 +215,36 @@ inline vc::Runtime voltageClamp;                                                
 /*                                           Noise parameters                                           */
 
 // The physical noise knob or GUI amplitude control sets the standard deviation of a Gaussian current source.
-// The legacy direct-sample serial command can instead hold a specified current value.
 
 struct NoiseGenerator {
   PotFilter   pot_filt;                                                             // Independent median/IIR/deadband filter for the noise knob.
-  bool        gui_amplitude_enabled;                                                // Select GUI amplitude generation when physical knob control is disabled.
+  ControlSource source;                                                            // Physical knob or host amplitude.
   float       gui_amp;                                                              // GUI amplitude as a percentage of the physical knob's maximum amplitude (0 to 100).
-  float       current;                                                              // Generated Gaussian current sample, or held legacy direct sample (model units).
+  float       current;                                                              // Generated Gaussian current sample (model units).
   float       sigma;                                                                // Accepted Gaussian standard deviation (model current units).
-  Gaussian    dist;                                                                 // Gaussian distribution/random-number generator object (mean and variance).
+  spikeling_noise::GaussianSampler sampler;                                         // Independent pseudorandom stream for Gaussian current.
 };
 
 inline NoiseGenerator noise{
-  .gui_amplitude_enabled       = false,                                             // Start with physical control selected by pot.use_noise_pot.
+  .source                      = ControlSource::Physical,                            // Start in physical knob control.
   .gui_amp                     = 0.0f,                                              // GUI amplitude as a percentage of the physical knob's maximum amplitude (0 to 100).
-  .current                     = 0.0f,                                              // Generated Gaussian current sample, or held legacy direct sample (model units).
+  .current                     = 0.0f,                                              // Generated Gaussian current sample (model units).
   .sigma                       = 0.0f,                                              // Accepted Gaussian standard deviation (model current units).
-  .dist                        = Gaussian(0.0f, 0.0f)                               // Initial zero-mean, zero-variance distribution; zero amplitude bypasses random draws.
+  .sampler                     = {}                                                   // Seeded from the ESP32 hardware RNG during setup.
 };
+
+// Shared noise ownership transitions; validate before changing any state.
+inline bool setNoiseHostAmplitude(float level) {
+  if (!std::isfinite(level) || level < 0.0f || level > 100.0f) return false;
+  noise.gui_amp = level;
+  noise.source = ControlSource::Host;
+  return true;
+}
+
+inline void selectPhysicalNoise() {
+  noise.gui_amp = 0.0f;
+  noise.source = ControlSource::Physical;
+}
 
 
 
@@ -214,6 +256,7 @@ inline NoiseGenerator noise{
 // The physical gain knob has its own filter, separate from the photodiode sensor moving average.
 
 struct Photodiode {
+  ControlSource gain_source;  // Physical gain knob or host override.
 
   // --- Hardware and gain control ---
   PotFilter   pot_filt;                                                             // Independent filter for the physical gain knob (not the light sensor).
@@ -232,11 +275,12 @@ struct Photodiode {
   // --- Adaptation dynamics and control selection ---
   float       decay;                                                                // Per-update coefficient for current-dependent reduction of the adaptation multiplier.
   float       recovery;                                                             // Per-update increment towards the reference adaptation multiplier of 1.
-  bool        decay_enable;                                                         // True selects the default decay coefficient; false retains the host override.
-  bool        recovery_enable;                                                      // True selects the default recovery increment; false retains the host override.
+  ParameterSource decay_source;  // Firmware default or host decay override.
+  ParameterSource recovery_source;  // Firmware default or host recovery override.
 };
 
 inline Photodiode PD = {
+  .gain_source = ControlSource::Physical,
   .gain                        = 0.0f,                                              // Signed photodiode gain; positive/negative values produce opposite current polarities.
   .amp                         = 1.0f,                                              // Start with unadapted sensitivity (multiplier 1).
   .counter                     = 0,                                                 // Index of the next light-sensor ring-buffer entry to replace.
@@ -245,8 +289,8 @@ inline Photodiode PD = {
   .current                     = 0.0f,                                              // Photodiode-driven current (legacy model units), before any mode-specific conversion.
   .decay                       = photodiode_config::default_decay,                                            // Per-update coefficient for current-dependent reduction of the adaptation multiplier.
   .recovery                    = photodiode_config::default_recovery,                                            // Per-update increment towards the reference adaptation multiplier of 1.
-  .decay_enable                = true,                                              // Use default adaptation decay; does not switch adaptation off.
-  .recovery_enable             = true                                               // Use default recovery; does not switch recovery off.
+  .decay_source = ParameterSource::Default,  // Use configured default decay.
+  .recovery_source = ParameterSource::Default  // Use configured default recovery.
 };
 
 
@@ -265,41 +309,34 @@ struct Synapse {
 
   // --- Synaptic weight and short-term plasticity ---
   float       gain;                                                                 // Signed baseline synaptic event increment (legacy model current units).
-  float       event_gain;                                                           // Signed gain after one STP event update, before optional pharmacological release; zero otherwise.
   STPState    stp;                                                                  // Independent short-term plasticity state retained across clamp modes.
 
   // --- Digital event detection and current tail ---
-  uint8_t     lastSpikeState;                                                       // Previous sampled digital level, used for rising-edge detection.
-  bool        risingEdge;                                                           // True for the model tick that detects a LOW-to-HIGH transition.
   float       current;                                                              // Legacy signed synaptic current tail (model units; not a calibrated uA measurement).
   float       decay;                                                                // Per-tick multiplicative tail decay factor; closer to 1 gives slower decay.
   float       Vm;                                                                   // Mapped presynaptic membrane potential for monitoring (mV).
 
   // --- Control selection ---
-  bool        use_syn_pot;                                                          // True selects the physical gain knob; false retains the host-controlled gain.
-  bool        decay_enable;                                                         // True selects the default decay factor; false retains the host override.
+  ControlSource gain_source;  // Physical gain knob or host override.
+  ParameterSource decay_source;  // Firmware default or host decay override.
 };
 
 inline Synapse syn1 = {
   .gain                        = 0,                                                 // Signed baseline synaptic event increment (legacy model current units).
-  .event_gain                  = 0.0f,                                              // No event pending at startup.
-  .lastSpikeState              = LOW,                                               // Previous sampled digital level, used for rising-edge detection.
-  .risingEdge                  = false,                                             // True for the model tick that detects a LOW-to-HIGH transition.
   .current                     = 0.0f,                                              // Legacy signed synaptic current tail (model units; not a calibrated uA measurement).
   .decay                       = syn1_config.defaultdecay,                                            // Synapse 1 retains 99.5% of its current tail per tick by default.
   .Vm                          = 0.0f,                                              // Mapped presynaptic membrane potential for monitoring (mV).
-  .use_syn_pot                 = true,                                              // True selects the physical gain knob; false retains the host-controlled gain.
-  .decay_enable                = true                                               // True selects the default decay factor; false retains the host override.
+  .gain_source = ControlSource::Physical,  // Physical gain knob at startup.
+  .decay_source = ParameterSource::Default  // Use configured default decay.
 };
 
 inline Synapse syn2 = {
   .gain                        = 0,                                                 // Signed baseline synaptic event increment (legacy model current units).
-  .event_gain                  = 0.0f,                                              // No event pending at startup.
   .current                     = 0.0f,                                              // Legacy signed synaptic current tail (model units; not a calibrated uA measurement).
   .decay                       = syn2_config.defaultdecay,                                            // Synapse 2 retains 99.0% of its current tail per tick by default.
   .Vm                          = 0.0f,                                              // Mapped presynaptic membrane potential for monitoring (mV).
-  .use_syn_pot                 = true,                                              // True selects the physical gain knob; false retains the host-controlled gain.
-  .decay_enable                = true                                               // True selects the default decay factor; false retains the host override.
+  .gain_source = ControlSource::Physical,  // Physical gain knob at startup.
+  .decay_source = ParameterSource::Default  // Use configured default decay.
 };
 
 
@@ -312,6 +349,8 @@ inline Synapse syn2 = {
 // The stimulus-status indicator uses the signed outgoing state, while the actual light PWM is unipolar.
 
 struct Stimulus {
+  ControlSource strength_source;  // Physical knob or host strength.
+  ControlSource frequency_source; // Physical knob or host period modifier.
 
   // --- Hardware and independent physical knob filters ---
   PotFilter   strPot_filt;                                                          // Independent median/IIR/deadband filter for the strength knob.
@@ -338,12 +377,13 @@ struct Stimulus {
   int         trigger;                                                              // Single-tick stimulus marker (0/1) for telemetry and recording.
 
   // --- Control and trigger flags ---
-  bool        custom_disable;                                                       // True selects the built-in square-wave generator; false selects host custom mode.
-  bool        trigger_enable;                                                       // Pending built-in trigger flag, consumed on the next update after period wrap.
+  StimulusMode mode;  // Built-in square wave or host-provided waveform.
   bool        serialTrigger_enable;                                                 // Pending host-requested trigger, consumed in custom mode.
 };
 
 inline Stimulus stim{
+  .strength_source = ControlSource::Physical,
+  .frequency_source = ControlSource::Physical,
   .str_digital                 = 0,                                                 // Signed light-strength command; only positive values produce light PWM.
   .str_analog                  = 0,                                                 // Signed analogue stimulus strength (nominally -100 to +100 percent).
   .freq                        = 0,                                                 // Signed period modifier (nominally -100 to +100 percent; not a frequency in Hz).
@@ -351,13 +391,28 @@ inline Stimulus stim{
   .cmd_f                       = 0.0f,                                              // Floating-point IIR accumulator for custom commands.
   .value_custom                = 0,                                                 // Host-provided signed custom stimulus command.
   .counter                     = 0,                                                 // Tick counter within the current built-in stimulus period.
-  .steps                       = 0,                                                 // Initial period placeholder; generator enforces at least two ticks.
+  .steps                       = 0,                                                 // Period is latched at the start of each built-in cycle.
   .state                       = 0.0f,                                              // Signed outgoing stimulus state for telemetry and the RGB status indicator; zero when inactive.
   .trigger                     = 0,                                                 // Single-tick stimulus marker (0/1) for telemetry and recording.
-  .custom_disable              = true,                                              // Start with built-in stimulus generation rather than host custom mode.
-  .trigger_enable              = false,                                             // Pending built-in trigger flag, consumed on the next update after period wrap.
+  .mode = StimulusMode::BuiltIn,  // Start with the built-in square wave.
   .serialTrigger_enable        = false,                                             // Pending host-requested trigger, consumed in custom mode.
 };
+
+// Reset waveform-local history only on an actual mode transition. Physical
+// filters, strength/frequency commands and their ownership are retained.
+inline void setStimulusMode(StimulusMode mode) {
+  if (stim.mode == mode) return;
+  stim.mode = mode;
+  stim.counter = 0;
+  stim.steps = 0;
+  stim.cmd_hold = 0;
+  stim.cmd_f = 0.0f;
+  stim.value_custom = 0;
+  stim.state = 0.0f;
+  stim.trigger = 0;
+  stim.serialTrigger_enable = false;
+}
+
 
 
 

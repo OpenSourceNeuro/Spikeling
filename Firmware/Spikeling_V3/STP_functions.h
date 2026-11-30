@@ -1,3 +1,11 @@
+/** @file STP_functions.h
+ * @brief Event-driven, normalised short-term plasticity for two independent inputs.
+ * @details Simplified Tsodyks-Markram-inspired utilisation/resource dynamics.
+ *          Recovery is evaluated lazily at each incoming event in receiver
+ *          model time. Multiple captured edges in one tick have zero elapsed
+ *          model time between them. The multiplier acts on signed event gain,
+ *          not on the current tail retention or stochastic release probability.
+ */
 #pragma once
 
 // // // // // // // // // // // // // // // // // // // // // // // //
@@ -33,7 +41,15 @@ inline STPPreset STP_preset(uint8_t mode) {
   return {1.0f, 0.0f, 0.0f};                             // Off: original gain, no additional plasticity
 }
 
-// Apply a complete configuration and reset the transient state together.
+/** @brief Validate a complete mode configuration before resetting STP state.
+ * @param state Target synapse's independent state.
+ * @param mode 0 off, 1 facilitation, 2 depression, 3 combined.
+ * @param parameters Utilisation U in [0.001,1]; active time constants 1..60000
+ *                   model ms; inactive processes must use zero.
+ * @note Invalid configurations leave state unchanged. Valid calls, including
+ *       reapplying the same mode, restore full resources and baseline utilisation.
+ *       Does not clear the synaptic current tail or the release RNG.
+ */
 inline void STP_setMode(STPState &state, uint8_t mode, const STPPreset &parameters) {
   if (mode > 3) return;                                   // Reject undefined modes
   const STPPreset defaults = STP_preset(mode);            // The mode determines which processes are active
@@ -55,11 +71,24 @@ inline void STP_setMode(STPState &state, uint8_t mode) {
   STP_setMode(state, mode, STP_preset(mode));                // Keep the original mode-only interface
 }
 
+/** @brief Advance STP for exactly one presynaptic event and return its gain scale.
+ * @param state Mutable configuration and post-event utilisation/resources.
+ * @param step Receiver's unsigned model-step index; subtraction handles one wrap.
+ * @param dt_ms Fixed integration interval in model milliseconds.
+ * @return (u/U)*x after recovery and before this event's depletion/facilitation;
+ *         unity for the first event following reset or when disabled.
+ * @details Recover u toward U and x toward one using exponential relaxation.
+ *          Evaluate the response, then deplete x by u and increase u by
+ *          U*(1-u) if the corresponding processes are enabled. These changes
+ *          occur for every captured event, even if stochastic release fails.
+ *          Off mode bypasses state advancement. Timing is ambiguous if more
+ *          than a full uint32 step-counter cycle passes between events.
+ */
 inline float STP_spikeMultiplier(STPState &state, uint32_t step, float dt_ms) {
   if (state.mode == 0) return 1.0f;                       // Disabled mode is exactly equivalent to the original firmware
 
   const STPPreset &preset = state.parameters;              // Use this synapse's current configuration
-  if (state.hasEvent) {                                   // Recover transient state only between distinct spike events
+  if (state.hasEvent) {                                   // Evaluate recovery since previous event (zero elapsed time within a batch).
     const uint32_t elapsedSteps = step - state.lastEventStep; // Unsigned subtraction also handles counter rollover
     const float elapsed_ms = (float)elapsedSteps * dt_ms;  // Use simulated model time, not the adjustable real-time loop delay
     if (preset.tauFac_ms > 0.0f) {                         // When facilitation is enabled:

@@ -1,10 +1,18 @@
 #pragma once
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Spikeling V3 - single optional pharmacology model module.
-   Concentration-response, intrinsic excitability, synaptic kinetics and
-   probabilistic release are retained from the tested PR19 implementation.
-   Serial handlers are centralised in Serial_functions.h; physical TTL/LED/DAC
-   driving remains in Core_functions.h, as for the original hardware. */
+/** @file Pharmacology_functions.h
+ * @brief Optional concentration-response, intrinsic excitability and synaptic models.
+ * @details Combines the historically separate settings, release, synaptic and
+ *          intrinsic modules from PR19. Serial_functions.h validates host
+ *          configuration. Core_functions.h resolves gain, processes individual
+ *          captured events, advances receptor tails once per model tick and
+ *          renders verified CC spikes. Clamp_functions.h connects the separate
+ *          VC circuit solvers to the shared pharmacology configuration.
+ *          This is an illustrative teaching model, not preparation-specific
+ *          channel kinetics, pharmacokinetics or an experimentally fitted dose
+ *          prediction. Current and conductance scales are legacy model units;
+ *          concentration and reversal voltage units are documented separately.
+ */
 
 /* ================= Original validated module: Pharmacology_settings.h ================= */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
@@ -14,7 +22,7 @@
   Independent of hardware pin definitions. All parameters are phenomenological Izhikevich-model units.
   Concentrations use the units encoded in their variable names, never SI base units implicitly.
   This educational model is not a preparation-specific pharmacokinetic or ion-channel model.
-  Include from the main sketch AFTER General_settings.h, and before the pharmacology function headers.
+  Included by General_settings.h; the module owns its independent configuration and states.
   (c) 2026 Open Source Neuro contributors. GPL-3.0-or-later.
   ====================================================================================================== */
 #include <stdint.h>
@@ -41,7 +49,7 @@ struct PharmSynapseState {
   float conductance = 0.0f;                                             // Released nonnegative AMPA or GABA conductance.
   float nmda_rise = 0.0f;                                               // NMDA rise state (pre-normalisation).
   float nmda_decay = 0.0f;                                              // NMDA decay state (pre-normalisation).
-  float effective_current = 0.0f;                                       // Total current consumed by the neuron THIS step.
+  float effective_current = 0.0f;                                       // Inward-positive effective current evaluated at pre-integration Vm; VC conductance path replaces it.
   float last_release_multiplier = 1.0f;                                 // Last incoming AP's quantal event scale.
   uint8_t last_quanta = 0;                                              // Number of release quanta at last incoming AP.
 };
@@ -58,7 +66,7 @@ struct PharmIntrinsicState {
 };
 
 struct PharmacologySettings {
-  bool enabled = false;                                                 // Master switch OFF by default (bitwise legacy path).
+  bool enabled = false;                                                 // Master switch OFF by default; main loop selects conventional CC and legacy synaptic currents.
   PharmSynapseMode mode = PharmSynapseMode::Current;                     // Original current-based input model.
   bool nmda_enabled = false;                                            // Optional only in glutamatergic conductance mode.
   bool presyn_enabled = false;                                          // Optional event-time CaV2.2/GVIA model.
@@ -72,73 +80,12 @@ struct PharmacologySettings {
   float nmda_rise_ms = 4.0f;                                            // Numerical model milliseconds.
   float nmda_decay_ms = 100.0f;                                         // Numerical model milliseconds.
   float e_reference = -70.0f;                                           // Conductance calibrated at this model voltage.
-  float gvia_cooperativity = 3.0f;                                      // Illustrative release cooperativity exponent.
   uint32_t seed = 20261028UL;                                          // Reproducible base seed, independent streams.
   PharmIntrinsicState intrinsic;                                        // Mutable neuron pharmacology state.
   PharmSynapseState syn[2];                                             // Independent presynaptic/postsynaptic states.
 };
 
 inline PharmacologySettings pharmacology;                               // Single shared firmware configuration/state.
-
-/*                              Optional presynaptic event audit                                       */
-/* A bounded observational record is filled only on received TTL rising edges while armed.
-   It never consumes random numbers, changes release probability, or enters the VC2 stream.
-   Each record is for one incoming AP, including K=0 (a failed vesicle release). */
-struct PharmReleaseAuditEvent {
-  uint32_t tick = 0;                                               // VC2 sequence in voltage clamp; shared STP model-step sequence in current clamp.
-  float stp_multiplier = 1.0f;                                     // Normalised presynaptic STP weight before quantal sampling.
-  float release_multiplier = 1.0f;                                 // Quantal amplitude multiplier K / (N*p0).
-  float calcium_efficiency = 1.0f;                                 // GVIA-dependent release efficacy before Bernoulli sampling.
-  uint8_t synapse = 0;                                             // Synapse number 1 or 2.
-  uint8_t quanta = 0;                                              // Actual released quanta, including zero.
-  uint8_t sites = 0;                                               // Site count when this AP arrived.
-  uint8_t reserved = 0;                                            // Explicit padding for stable fixed-size records.
-};
-struct PharmReleaseAudit {
-  static constexpr uint16_t capacity = 256;                       // Maximum stored incoming spikes per capture (both synapses total).
-  bool armed = false;                                              // Default disabled: original firmware behaviour is unchanged.
-  uint16_t count = 0;                                              // Number of complete stored event records.
-  uint32_t overflow = 0;                                           // Incoming spikes not stored when the fixed array fills.
-  uint32_t received[2] = {0,0};                                   // Observed TTL edges, independent of release success.
-  uint32_t failures[2] = {0,0};                                   // TTL edges with K=0 in probabilistic mode.
-  PharmReleaseAuditEvent events[capacity];                         // No heap, allocation, queue or per-tick transport.
-};
-inline PharmReleaseAudit pharmReleaseAudit;                         // One inactive audit shared by both synapses.
-
-/* Reset and arm or disarm the optional audit; configuration and RNG are untouched. */
-inline void pharmAuditSet(bool active) {
-  pharmReleaseAudit.armed = false;                                 // Never collect half-reset records.
-  if (active) {
-    pharmReleaseAudit.count = 0;                                   // Discard records from previous experimental conditions.
-    pharmReleaseAudit.overflow = 0;                                // Clear loss counter for this complete capture.
-    for (unsigned i=0;i<2;++i) {
-      pharmReleaseAudit.received[i] = 0;                            // Clear incoming edge count for each channel.
-      pharmReleaseAudit.failures[i] = 0;                            // Clear failed-release count for each channel.
-    }
-  }
-  pharmReleaseAudit.armed = active;                                // Enable audit only after reset is complete.
-}
-
-/* Log one *actual* TTL edge, after the existing pharmacology function samples K.
-   'tick' is a VC2 sample sequence in VC or a model-step sequence in CC.
-   The call is observational; it does not alter the sampled quanta or RNG. */
-inline void pharmAuditEvent(uint8_t channel, uint32_t tick, float stp_multiplier, float calcium_efficiency, const PharmSynapseState &state) {
-  if (!pharmReleaseAudit.armed || channel > 1) return;               // Disabled fast path costs only one check per incoming AP.
-  ++pharmReleaseAudit.received[channel];                           // Count even zero-quanta presynaptic events.
-  if (state.release_mode == PharmReleaseMode::Probabilistic && state.last_quanta == 0) ++pharmReleaseAudit.failures[channel];
-  if (pharmReleaseAudit.count >= PharmReleaseAudit::capacity) {
-    ++pharmReleaseAudit.overflow;                                  // Explicitly refuse to overwrite or silently lose events.
-    return;
-  }
-  auto &event = pharmReleaseAudit.events[pharmReleaseAudit.count++]; // Reserve one fixed, preallocated event slot.
-  event.tick = tick;                                               // Correlate this edge with VC2 samples using tick identity.
-  event.stp_multiplier = stp_multiplier;                           // Preserve pre-release plasticity state per spike.
-  event.release_multiplier = state.last_release_multiplier;        // Record scale applied to synaptic transmission.
-  event.calcium_efficiency = calcium_efficiency;                    // Record GVIA attenuation at the time of this spike.
-  event.synapse = uint8_t(channel+1);                              // Present serial channel as 1 or 2.
-  event.quanta = state.last_quanta;                                 // Zero quanta is a meaningful observed outcome.
-  event.sites = state.sites;                                       // Retain sampling site count to check statistics.
-}
 
 /*                                Accepted half-block values                                            */
 static constexpr float pharm_ic50[8] = {9.2f, 0.5f, 2.3f, 0.88f, 0.30f, 0.90f, 3.7f, 10.0f};
@@ -181,14 +128,15 @@ inline float pharmGVBlock() {
 /* ========================================================================================================
   Spikeling V3 - Presynaptic release and deterministic event-driven binomial sampler
   ---------------------------------------------------------------------------------------------------------
-  This header depends on Pharmacology_settings.h. Called ONLY on digital rising edges.
+  Uses the configuration and state above. The release sampler runs once per captured
+  TTL edge while pharmacology is enabled, not once per ADC observation or model tick.
   The presynaptic analogue membrane potential is deliberately not a calcium input.
   xorshift32 streams are reproducible, not cryptographic, and need not match NumPy PCG64 samples.
   (c) 2026 Open Source Neuro contributors. GPL-3.0-or-later.
   ====================================================================================================== */
-/* Mix a seed with a per-synapse stream identifier so identical seeds cannot couple both synapses.
+/* Mix a base seed with a per-synapse identifier to obtain separately seeded streams.
    Inputs: global seed and stream index; output: nonzero xorshift32 state.
-   Called at boot, explicit reseeding, or a complete pharmacology default/reset. */
+   Called via pharmSeed() at boot, explicit reseeding (PH Z) or state reset (PH X). */
 inline uint32_t pharmMixSeed(uint32_t seed, uint32_t stream) {
   uint32_t x = seed ^ (0x9E3779B9UL * (stream + 1UL));       // Distinct per-channel source words.
   x ^= x >> 16; x *= 0x7FEB352DUL;                         // Avalanche input bits to avoid correlated nearby seeds.
@@ -198,7 +146,7 @@ inline uint32_t pharmMixSeed(uint32_t seed, uint32_t stream) {
 }
 
 /* Restart both independent deterministic streams without changing any receptor state.
-   Input: integer base seed; called only by initialisation or explicit PH SEED command.
+   Input: integer base seed; called at initialisation, PH Z and PH X.
    The next event on each synapse will consume the first draw from the newly seeded stream. */
 inline void pharmSeed(uint32_t seed) {
   pharmacology.seed = seed;
@@ -252,9 +200,12 @@ inline float pharmReleaseEvent(PharmSynapseState &state, float calcium_efficienc
 /* ========================================================================================================
   Spikeling V3 - Optional synaptic currents, receptor conductances and NMDA/APV dynamics
   ---------------------------------------------------------------------------------------------------------
-  Called AFTER original update_Synapse(), BEFORE original update_AllCurrent(). The existing
-  Synapse.current, gain, edge detection and analogue Vm monitoring are never overwritten.
-  The per-channel effective_current replaces its raw current only in the optional simulation path.
+  update_Synapse() resolves the receptor, accumulates each captured event and advances the
+  optional receptor tails once per model tick. The parallel legacy tail continues to evolve.
+  update_AllCurrent() selects the effective_current instead of the legacy current when enabled;
+  update_VoltageClamp() replaces it with conductance terms in conductance mode. The presynaptic
+  analogue Vm monitor does not contribute to release. Optional kinetic states do not advance
+  while the master switch is off; enabling resets them and may adopt the legacy current tail.
   (c) 2026 Open Source Neuro contributors. GPL-3.0-or-later.
   ====================================================================================================== */
 /* Reset one receptor's numerical states without changing the physical input, gain or RNG.
@@ -282,7 +233,7 @@ inline PharmReceptor pharmReceptorFromGain(float gain) {
    Input: zero-based synapse index and its effective physical/GUI gain.
    Output: true only when receptor identity changes; existing receptor tails are then cleared.
    Zero gain retains the previous identity while producing no NEW synaptic activation.
-   Manual PH R 0/1/2 overrides bypass this function; PH R synapse 3 re-enables it.
+   Manual PH R synapse 0/1/2 overrides bypass this function; PH R synapse 3 re-enables it.
    This function never modifies STP, RNG, drugs, the other synapse or the membrane state. */
 inline bool pharmSyncReceptorFromGain(uint8_t i, float gain) {
   if (i > 1 || !pharmacology.syn[i].auto_receptor) return false;   // Respect manual overrides and reject invalid channel indices.
@@ -296,7 +247,8 @@ inline bool pharmSyncReceptorFromGain(uint8_t i, float gain) {
 }
 
 /* Reset both synaptic receptor activations, preserving the user-defined configuration and RNG.
-   Called on explicit PH RESET, not on every exposure change (which would erase ongoing PSCs). */
+   Called on explicit PH X, master enable (via legacy-tail adoption) and global synaptic mode
+   changes, not on every drug concentration change (which would erase ongoing PSCs). */
 inline void pharmResetSynapses() {
   pharmResetSynapse(0);
   pharmResetSynapse(1);
@@ -314,13 +266,13 @@ inline int16_t pharmGainStatusQ(float gain) {
 }
 
 /* Construct an 11-byte read-only receptor status response; no ASCII is mixed into binary telemetry.
-   Format: AA 56 | version | receptor1 | receptor2 | flags | gain1_le_i16 | gain2_le_i16 | XOR.
+   Format: AA 59 | version | receptor1 | receptor2 | flags | gain1_le_i16 | gain2_le_i16 | XOR.
    Flags: bit0 PH enabled, bit1 conductance, bit2 NMDA, bit3 CaV, bits4/5 auto receptor,
           bit6 Syn1 pot-owned, bit7 Syn2 pot-owned; gains have model units times 100.
    Input: complete fixed-size output buffer, two effective gains and physical ownership flags; returns no value and never writes to Serial. */
 inline void pharmEncodeReceptorStatus(uint8_t (&frame)[11], float gain1, float gain2, bool syn1_pot, bool syn2_pot) {
   frame[0] = 0xAA;                                          // Unique first framing byte shared with regular binary samples.
-  frame[1] = 0x56;                                          // Distinct second framing byte (regular samples use 0x55).
+  frame[1] = 0x59;                                          // Dedicated PHS header; AA56 is reserved for extended VC samples.
   frame[2] = 1;                                             // Fixed receptor-status protocol version.
   frame[3] = static_cast<uint8_t>(pharmacology.syn[0].receptor); // Synapse 1 resolved receptor identity.
   frame[4] = static_cast<uint8_t>(pharmacology.syn[1].receptor); // Synapse 2 resolved receptor identity.
@@ -346,7 +298,10 @@ inline void pharmEncodeReceptorStatus(uint8_t (&frame)[11], float gain1, float g
 /* Seed a newly enabled current-mode simulation with the existing legacy synaptic tail.
    Inputs: signed legacy current states BEFORE the next event; called on enabling pharmacology.
    Used only in current mode to prevent a discontinuity in already-active current-based inputs.
-   Conductance mode instead starts from zero because raw current cannot be converted unambiguously. */
+   Conductance mode instead starts from zero because raw current cannot be converted unambiguously.
+   This is a teaching-model transition, not reconstruction of stochastic or receptor history:
+   the adopted legacy tail has not undergone stochastic release or receptor blockade. Disabling
+   pharmacology selects that parallel legacy tail again; seamless current continuity is not guaranteed. */
 inline void pharmAdoptLegacyCurrents(float syn1_current, float syn2_current) {
   pharmResetSynapses();
   if (pharmacology.mode == PharmSynapseMode::Current) {
@@ -355,14 +310,16 @@ inline void pharmAdoptLegacyCurrents(float syn1_current, float syn2_current) {
   }
 }
 
-/* Cached coefficients: recompute only when numerical dt or NMDA parameters change.
-   Unlike the membrane-voltage-dependent Mg factor, these terms are constants per configuration. */
+/* Cached coefficients: recompute on numerical dt change or explicit cache invalidation.
+   Unlike the membrane-voltage-dependent Mg factor, these terms are constants per configuration.
+   If future code makes rise/decay parameters mutable, it must invalidate pharmNMDA_Dt. */
 inline float pharmNMDA_R = 0.0f;
 inline float pharmNMDA_D = 0.0f;
 inline float pharmNMDA_Norm = 1.0f;
 inline float pharmNMDA_Dt = -1.0f;
 
-/* Return a finite nonnegative conductance increment calibrated at -70 model mV.
+/* Return a nonnegative model conductance increment for valid configured reversal/reference values,
+   calibrated at the default -70 mV reference (not a measured conductance).
    Inputs: signed event gain after one STP update, explicit receptor classification.
    AMPA requires a positive gain; GABA-A requires a negative gain. Opposite-sign hardware
    inputs produce zero NEW receptor activation, not an invented negative conductance.
@@ -387,7 +344,7 @@ inline float pharmNMDANormalisation() {
   return 1.0f / (expf(-tp/td) - expf(-tp/tr));
 }
 
-/* Update cached NMDA coefficients once per changed dt or explicit parameter reset.
+/* Update cached NMDA coefficients on changed dt or explicit cache invalidation.
    Input: model dt; called each step but normally returns immediately. */
 inline void pharmPrepareNMDA(float dt_ms) {
   if (dt_ms == pharmNMDA_Dt) return;
@@ -404,18 +361,12 @@ inline float pharmNMDAUnblocked(float v) {
   return 1.0f / (1.0f + (pharmacology.extracellular_mg_mM / 3.57f) * expf(-0.062f*v));
 }
 
-/* Advance ONE synapse with the original digital edge/gain/decay and optional receptor states.
-   Inputs: channel index 0/1, rising-edge flag read by hardware code, signed gain from knob/GUI,
-   original per-update decay factor, current postsynaptic Vm and model dt in ms.
-   Output: syn[i].effective_current, subsequently replacing raw syn.current in update_AllCurrent.
-   A new presynaptic AP samples release ONCE, then receptor states decay in the Python order.
-   NBQX, gabazine and APV apply to current outputs, not stored activations. GVIA applies at events.
-   STP is advanced ONCE upstream by update_Synapse() and arrives here as event_gain.
-   Its normalised multiplier scales the signed event amplitude; it does not modify
-   the release probability p0, vesicle count K, receptor blockers, or stored tails.
-   For classroom use this is phenomenological amplitude STP: resource depletion
-   advances on each presynaptic AP even if probabilistic release fails. */
-inline void pharmStepSynapse(uint8_t i, bool rising_edge, float event_gain, float decay, float vm, float dt_ms, uint32_t audit_tick=0, float audit_stp_multiplier=1.0f) {
+/* Accumulate one presynaptic event after its individual STP update.
+   Release is sampled once per event, including multiple edges in one model tick.
+   STP scales signed amplitude only, not p0 or the number of release sites;
+   resource depletion advances even when stochastic release fails. GVIA acts
+   on new release only. NBQX, gabazine and APV act on the resulting currents. */
+inline void pharmAccumulateSynapticEvent(uint8_t i, float event_gain) {
   if (i > 1) return;
   PharmSynapseState &s = pharmacology.syn[i];
   const PharmReceptor receptor = s.receptor;
@@ -424,21 +375,43 @@ inline void pharmStepSynapse(uint8_t i, bool rising_edge, float event_gain, floa
   const bool gabaa = receptor == PharmReceptor::GABAA;
   const bool valid_gain = receptor == PharmReceptor::Legacy ||
                            (ampa && event_gain >= 0.0f) || (gabaa && event_gain <= 0.0f);
-  if (rising_edge) {                                               // Do not consume RNG on ordinary simulation ticks.
-    const float gv = pharmGVRelease(s);                             // Applied to newly released transmitter only.
-    const float release_multiplier = pharmReleaseEvent(s, gv);      // Deterministic or K/(N*p0), never multiplied by gv again.
-    pharmAuditEvent(i, audit_tick, audit_stp_multiplier, gv, s);       // Log the incoming AP even when no vesicles were released.
-    if (valid_gain) {
-      s.released_current += event_gain * release_multiplier;        // One STP multiplier times one release multiplier; never apply either twice.
-      const float conductance_event = pharmEventConductance(event_gain, receptor) * release_multiplier;
-      s.conductance += conductance_event;                           // Positive receptor conductance, in model units.
-      if (ampa && conductance_mode && pharmacology.nmda_enabled) {
-        const float nmda_event = conductance_event * pharmacology.nmda_peak_ratio;
-        s.nmda_rise += nmda_event;                                  // Same release event activates both AMPA and NMDA.
-        s.nmda_decay += nmda_event;
-      }
+  const float gv = pharmGVRelease(s);                             // Applied to newly released transmitter only.
+  const float release_multiplier = pharmReleaseEvent(s, gv);      // Deterministic or K/(N*p0), never multiplied by gv again.
+  if (valid_gain) {
+    s.released_current += event_gain * release_multiplier;        // One STP multiplier times one release multiplier; never apply either twice.
+    const float conductance_event = pharmEventConductance(event_gain, receptor) * release_multiplier;
+    s.conductance += conductance_event;                           // Positive receptor conductance, in model units.
+    if (ampa && conductance_mode && pharmacology.nmda_enabled) {
+      const float nmda_event = conductance_event * pharmacology.nmda_peak_ratio;
+      s.nmda_rise += nmda_event;                                  // Same release event activates both AMPA and NMDA.
+      s.nmda_decay += nmda_event;
     }
   }
+}
+
+/** @brief Advance one channel's receptor kinetics and evaluate its inward current.
+ * @param i Zero-based channel, 0 or 1; other indices are ignored.
+ * @param decay Dimensionless per-tick fast-tail retention coefficient.
+ * @param vm Internal membrane voltage before membrane integration, mV.
+ * @param dt_ms Model-time interval for NMDA exponential kinetics, ms.
+ * @details Fast current/AMPA/GABA tails share the legacy retention coefficient.
+ *          NMDA rise and decay states use separate exponential factors and a
+ *          normalised difference; the magnesium factor depends on Vm. Apply
+ *          postsynaptic Hill blockade at current evaluation, not accumulation.
+ *          In current mode the sign follows event gain; in conductance mode
+ *          the driving force E_rev - Vm can reverse the current, including GABA.
+ *          Legacy receptor has no conductance branch. Old NMDA state decays
+ *          even while NMDA is disabled if the master switch remains enabled.
+ *          CC consumes the resulting effective_current; the VC conductance
+ *          solver instead receives the corresponding conductance terms.
+ */
+inline void pharmAdvanceSynapse(uint8_t i, float decay, float vm, float dt_ms) {
+  if (i > 1) return;
+  PharmSynapseState &s = pharmacology.syn[i];
+  const PharmReceptor receptor = s.receptor;
+  const bool conductance_mode = pharmacology.mode == PharmSynapseMode::Conductance;
+  const bool ampa = receptor == PharmReceptor::AMPA;
+  const bool gabaa = receptor == PharmReceptor::GABAA;
   s.released_current *= decay;                                      // Exactly the firmware's per-update current decay.
   s.conductance *= decay;                                          // Same decay for fast AMPA/GABA conductance states.
   float nmda_current = 0.0f;
@@ -471,17 +444,26 @@ inline void pharmStepSynapse(uint8_t i, bool rising_edge, float event_gain, floa
 }
 
 
+// Retain the single-event interface for existing numerical tests and callers.
+inline void pharmStepSynapse(uint8_t i, bool rising_edge, float event_gain, float decay, float vm, float dt_ms) {
+  if (rising_edge) pharmAccumulateSynapticEvent(i, event_gain);
+  pharmAdvanceSynapse(i, decay, vm, dt_ms);
+}
+
+
 /* ================= Original validated module: Pharmacology_intrinsic.h ================= */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* ========================================================================================================
   Spikeling V3 - Optional phenomenological intrinsic pharmacology (frozen Python integrated v2)
   ---------------------------------------------------------------------------------------------------------
-  Depends on Pharmacology_settings.h. Euler state order follows the frozen Python numerical reference.
-  This is a demonstration of excitability and drug interactions, not explicit Na/K membrane currents.
+  Uses the intrinsic state and cached blockade above. Euler state order follows the frozen
+  Python numerical reference. This is a demonstration of excitability and drug interactions,
+  not explicit Na/K membrane currents; active VC has a separate Hodgkin-Huxley-like solver.
   (c) 2026 Open Source Neuro contributors. GPL-3.0-or-later.
   ====================================================================================================== */
 /* Numerically stable logistic sigmoid 1/(1+exp(-x)); avoids exp overflow at large |x|.
-   Input: finite dimensionless x. Output: activation in (0,1). Called for voltage-dependent states. */
+   Input: finite dimensionless x. Output: activation in [0,1] after floating-point rounding.
+   Called for voltage-dependent states. */
 inline float pharmSigmoid(float x) {
   if (x >= 0.0f) return 1.0f / (1.0f + expf(-x));
   const float e = expf(x); return e / (1.0f + e);
@@ -505,7 +487,8 @@ inline float pharmSoftmin(float r1, float r2) {
 }
 
 /* Initialise Na/A availability and SK state at the model's initial voltage.
-   Input: resting Vm in model mV. Called on boot, neuron preset change, and explicit state reset.
+   Input: initial/reference or current Vm in mV. Called on boot, neuron preset change,
+   pharmacology enable and explicit state reset.
    Concentration settings and synaptic states are NOT modified here. */
 inline void pharmResetIntrinsic(float v_rest) {
   PharmIntrinsicState &s = pharmacology.intrinsic;
@@ -521,7 +504,10 @@ inline void pharmResetIntrinsic(float v_rest) {
    calculate fields and Euler v, update Euler u using UPDATED v, detect/verify AP, apply reset.
    The original a,b,c,d remain untouched. On zero intrinsic blockade, use the original
    Izhikevich voltage expression (same operation order), even if receptor drugs are enabled.
-   The VC PI controller and numeric voltage bounds remain in the original sketch. */
+   The voltage_clamp argument is retained for compatibility; normal firmware dispatch
+   uses the separate VC solver and does not call this function during VC. The CC lower
+   voltage bound is applied by the caller. The phenomenological reserve and corrections
+   do not represent separately measured ion-channel currents. */
 inline void pharmStepIntrinsic(float &v, float &u, float a, float b, float c, float d,
                               float dt, float total_current, bool voltage_clamp,
                               float v_peak = 30.0f) {
@@ -563,16 +549,16 @@ inline void pharmStepIntrinsic(float &v, float &u, float a, float b, float c, fl
     v = v + dt*dv_dt;                                         // Pharmacology-corrected active/passive field.
   }
   u = u + dt*(a*(b*v-u));                                    // ORIGINAL update order: recovery uses new voltage.
-  if (voltage_clamp) {                                       // Controller remains in original code; never generate VC events.
+  if (voltage_clamp) {                                       // Compatibility path: suppress AP detection/reset, not a VC circuit solve.
     s.committed = false; s.armed = true; s.failed_passive = false;
     return;
   }
   bool verified = false;
   if (bt <= 0.0f) {
-    verified = v >= v_peak;                                  // Frozen Python's drug-free peak check.
+    verified = v >= v_peak;                                  // Peak criterion when TTX is absent, even with other intrinsic blockers.
   } else {
     if (s.armed && !s.committed && v_before < -30.0f && v >= -30.0f) {
-      if (r_t > 0.12f) { s.committed = true; s.armed = false; } // Accepted onset threshold; NO timeout/onset gate.
+      if (r_t > 0.12f) { s.committed = true; s.armed = false; } // Commit only if TTX reserve exceeds 0.12; no extra elapsed-time gate.
       else { ++s.rejected_attempts; s.armed = false; s.failed_passive = true; }
     }
     if (s.committed) {

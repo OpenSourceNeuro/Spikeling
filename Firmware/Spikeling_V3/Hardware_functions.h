@@ -17,9 +17,11 @@
     the external ADC and DAC devices. Seeds the seven potentiometer filters using actual ADC readings.
 
   Note         :
-    Hardware pin assignments are defined in Hardware_settings.h. Potentiometer filter algorithms and
-    default filtering parameters are defined in Potentiometer_functions.h. The photodiode and Current-In
-    calibrations are performed separately by setup() after HardwareSettings() returns.
+    Hardware pin assignments are defined in Hardware_settings.h. PotFilter is implemented in
+    Potentiometer_functions.h; its default parameters are in Model_settings.h (pot_config).
+    setup() subsequently calibrates the photodiode and Current-In, registers serial commands,
+    seeds/resets pharmacology, publishes initial Vm, starts digital edge acquisition and synchronises
+    the model clock. Those operations are intentionally outside HardwareSettings().
 
   ---------------------------------------------------------------------------------------------------------
   Existing implementation and contributor attribution retained from the source firmware.
@@ -39,52 +41,59 @@
 #include <SPI.h>                                                                      // Provides the Serial Peripheral Interface used by the external ADC and DAC devices.
 #include "General_settings.h"                                                         // Provides shared model state, physical input state and serial configuration.
 #include "Hardware_settings.h"                                                        // Provides the GPIO assignments, SPI converter instances and DAC constants.
-#include "Indicator_functions.h"                                                      // Provides the PWM settings and the state of the two physical button debouncers.
+#include "Indicator_functions.h"                                                      // Provides indicator state, PWM settings, cached output clearing and button debounce state.
 
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                Potentiometer filter initialisation                                 */
 
-// Each physical knob has an independent median, IIR low-pass and deadband filter.
-// Initialise all seven filters after the SPI converters have been started.
-// Seeding the filter history from a real ADC sample avoids an artificial ramp from zero at startup.
-// This is not a zero-offset calibration: the physical knob position remains meaningful.
-
-inline void init_PotFilters() {                                                       // Configure and seed the seven physical potentiometer filters.
+/**
+ * @brief Configure and seed the seven physical potentiometer filters at startup.
+ * @pre ADC1 and ADC2 are initialised on the shared SPI bus.
+ * @details Each control has independent median, IIR low-pass and deadband history.
+ *          The reference smoothing coefficient is 0.20; deadbands are in raw ADC counts
+ *          (6 for centre-detent knobs, 2 for the smooth noise knob).
+ *          A single real reading seeds each filter, avoiding a ramp from code zero.
+ *          This does not calibrate electrical zero or select the control owner.
+ *          Later host-to-physical handovers use samplePhysicalPot() to refresh stale
+ *          filters from three new ADC samples (see Potentiometer_functions.h).
+ * @note Runs once during startup; no model-time steps are advanced.
+ */
+inline void init_PotFilters() {
 
   // --- Patch command potentiometer (bipolar, centre-detent) ---
-  patch.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  patch.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   patch.pot_filt.deadband     = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
   patch.pot_filt.reset(ADC1.read(pins.adc1.current_in_pot));                                     // Seed the patch command filter with its current raw 12-bit ADC reading.
 
   // --- Noise amplitude potentiometer (unipolar, smooth) ---
-  noise.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  noise.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   noise.pot_filt.deadband     = pot_config::deadband_smooth;                                  // Apply the smooth-knob deadband (2 ADC counts by default).
   noise.pot_filt.reset(ADC2.read(pins.adc2.noise_pot));                                     // Seed the noise amplitude filter with its current raw 12-bit ADC reading.
 
   // --- Photodiode gain potentiometer (bipolar, centre-detent) ---
-  PD.pot_filt.alpha           = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  PD.pot_filt.alpha           = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   PD.pot_filt.deadband        = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
   PD.pot_filt.reset(ADC1.read(pins.adc1.pd_pot));                                           // Seed the photodiode gain filter with its current raw 12-bit ADC reading.
 
   // --- Synapse 1 gain potentiometer (bipolar, centre-detent) ---
-  syn1.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  syn1.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   syn1.pot_filt.deadband      = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
   syn1.pot_filt.reset(ADC1.read(syn1_config.pot_pin));                                       // Seed the synapse 1 gain filter with its current raw 12-bit ADC reading.
 
   // --- Synapse 2 gain potentiometer (bipolar, centre-detent) ---
-  syn2.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  syn2.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   syn2.pot_filt.deadband      = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
   syn2.pot_filt.reset(ADC1.read(syn2_config.pot_pin));                                       // Seed the synapse 2 gain filter with its current raw 12-bit ADC reading.
 
   // --- Stimulus strength potentiometer (bipolar, centre-detent) ---
-  stim.strPot_filt.alpha      = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  stim.strPot_filt.alpha      = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   stim.strPot_filt.deadband   = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
   stim.strPot_filt.reset(ADC2.read(static_cast<int>(pins.adc2.stim_str_pot)));                                 // Seed the stimulus strength filter with its current raw 12-bit ADC reading.
 
   // --- Stimulus frequency potentiometer (centre-detent) ---
-  stim.freqPot_filt.alpha     = pot_config::alpha_pot;                                        // Apply the shared IIR smoothing coefficient (dimensionless, 0 to 1).
+  stim.freqPot_filt.alpha     = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   stim.freqPot_filt.deadband  = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
   stim.freqPot_filt.reset(ADC2.read(static_cast<int>(pins.adc2.stim_freq_pot)));                               // Seed the stimulus frequency filter with its current raw 12-bit ADC reading.
 }
@@ -94,8 +103,10 @@ inline void init_PotFilters() {                                                 
 /*                                      Hardware initialisation                                       */
 
 // PWM startup diagnostics: one bit per physical output, independent of GPIO numbering.
-// These masks are latched for the current boot and are not part of the serial protocol.
-// A successful API call does not independently prove the electrical output voltage.
+// HardwareSettings() clears both masks before attempting attachment and zero writes.
+// A set bit records a failed startup operation; these masks are not part of the USB protocol.
+// API success (including a confirmed cached duty) does not verify physical light or voltage output.
+// The masks describe startup attempts, not the success of all later runtime writes.
 namespace hardware_pwm {
   enum Channel : uint8_t {
     VmRed = 1U << 0, VmGreen = 1U << 1, VmBlue = 1U << 2,
@@ -105,15 +116,18 @@ namespace hardware_pwm {
   inline volatile uint8_t attach_fault_mask = 0;
   inline volatile uint8_t zero_fault_mask = 0;
 
+  /// Latch a failure bit without clearing earlier failures. Called during startup.
   inline void recordResult(volatile uint8_t &mask, Channel channel, bool success) {
     if (!success) mask = uint8_t(mask | uint8_t(channel));
   }
 
+  /// Attach a GPIO to LEDC using the shared carrier frequency (Hz) and resolution (bits).
   inline void attach(uint8_t pin, Channel channel) {
     recordResult(attach_fault_mask, channel,
                  ledcAttach(pin, spike.ledc_Freq, spike.ledc_Resolution));
   }
 
+  /// Record a successful startup zero only if attachment also succeeded.
   inline void recordZero(Channel channel, bool confirmed) {
     // An unsuccessful attachment cannot establish a valid PWM zero.
     recordResult(zero_fault_mask, channel,
@@ -121,13 +135,24 @@ namespace hardware_pwm {
   }
 }
 
-inline void HardwareSettings(){                                                       // Initialise physical hardware and communication before the model loop starts.
+/**
+ * @brief Initialise board peripherals before scientific acquisition starts.
+ * @details Order matters: configure USB before opening Serial; configure GPIO and PWM,
+ *          request inactive outputs, seed button state and the independent noise PRNG,
+ *          then initialise SPI/converters and physical knob filters.
+ * @note Uses wall-clock startup operations only. The analogue stimulus DAC is set to
+ *       its nominal neutral code; the initial analogue Vm is published later by setup().
+ *       Digital synaptic interrupts are registered by setup() after calibration, not here.
+ * @warning Do not resize a live USB TX buffer or initialise converters before SPI is ready.
+ *          GPIO/LEDC success is not a measurement of the electrical output.
+ */
+inline void HardwareSettings(){
 
 /*====================================================================================================*/
 /*                                  Native USB serial communication                                   */
 
-  vc::prepareDiagnosticUsb();                                                         // On guarded HWCDC builds, preallocate the TX buffer and set a zero TX timeout before Serial.begin().
-  Serial.begin(BaudRate);                                                             // Start native USB serial for incoming commands and outgoing samples (500000 nominal baud).
+  vc::prepareUsbTransport();                                                         // On guarded HWCDC builds, set the 4096-byte TX buffer and zero TX timeout before Serial.begin().
+  Serial.begin(BaudRate);                                                             // Start native USB for commands and samples (500000 nominal baud; not a USB throughput limit).
 
 /*====================================================================================================*/
 /*                                GPIO direction and physical buttons                                 */
@@ -144,14 +169,17 @@ inline void HardwareSettings(){                                                 
   pinMode(pins.gpio.led_stim_g,     OUTPUT);                                          // Configure the green channel of the stimulus-status RGB indicator.
   pinMode(pins.gpio.led_stim_b,     OUTPUT);                                          // Configure the blue channel of the stimulus-status RGB indicator.
 
-  pinMode(pins.gpio.syn1_d,         INPUT);                                           // Configure the digital presynaptic event input for synapse 1.
-  pinMode(pins.gpio.syn2_d,         INPUT);                                           // Configure the digital presynaptic event input for synapse 2.
+  pinMode(pins.gpio.syn1_d,         INPUT);                                           // Configure input direction only; rising-edge ISR registration follows calibration in setup().
+  pinMode(pins.gpio.syn2_d,         INPUT);                                           // Configure input direction only; rising-edge ISR registration follows calibration in setup().
 
   pinMode(pins.gpio.buzzer_button,  INPUT_PULLDOWN);                                  // Configure the buzzer toggle button with internal pull-down (released LOW, pressed HIGH).
   pinMode(pins.gpio.led_button,     INPUT_PULLDOWN);                                  // Configure the LED toggle button with internal pull-down (released LOW, pressed HIGH).
 
 /*====================================================================================================*/
 /*                                     Hardware PWM configuration                                     */
+
+  // Seven LEDC outputs use the shared 20 kHz carrier and 10-bit duty resolution by default.
+  // The carrier is independent of the model integration interval and stimulus waveform period.
 
   hardware_pwm::attach_fault_mask = 0;
   hardware_pwm::zero_fault_mask = 0;
@@ -194,7 +222,7 @@ inline void HardwareSettings(){                                                 
 /*====================================================================================================*/
 /*                               Random-number generator initialisation                               */
 
-  randomSeed(esp_random());                                                           // Seed Arduino pseudo-random generation from the ESP32 hardware RNG; pharmacology is seeded separately in setup().
+  noise.sampler.seed(esp_random());                                                  // Seed the independent Gaussian noise PRNG; pharmacology is seeded separately in setup().
 
 /*====================================================================================================*/
 /*                           SPI bus and external converter initialisation                            */
@@ -216,5 +244,5 @@ inline void HardwareSettings(){                                                 
 /*====================================================================================================*/
 /*                                   Seed physical control filters                                    */
 
-  init_PotFilters();                                                                  // Read all seven potentiometers now that SPI and the ADCs are ready; seed their filter histories.
+  init_PotFilters();                                                                  // Seed the physical knob filters after converter startup; no ownership changes.
 }

@@ -1,7 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Spikeling V3 - Fixed numerical configuration.
-   Hardware pin assignments and converter definitions remain in Hardware_settings.h.
-   Mutable runtime state and control ownership remain in their existing modules. */
+/** @file Model_settings.h
+ * @brief Fixed numerical defaults and model-to-hardware conversion constants.
+ * @details Hardware pins and converter resolution belong to Hardware_settings.h;
+ *          live values and their owners belong to General_settings.h. These
+ *          constants are teaching-model configuration, not measured cell properties.
+ *          Model-time quantities use the fixed 0.1 ms integration interval;
+ *          physical knob filtering is referenced to wall-clock time instead.
+ */
 #pragma once
 
 #include <cstdint>
@@ -25,11 +30,14 @@ static_assert(deadzone_counts >= 0 && deadzone_counts < half_range,
 namespace neuron_config {
 // Model-time interval, independent of the adjustable wall-clock interval.
 // Keep the reference interval in Timing_functions.h independently defined.
-inline constexpr float dt_ms = 0.1f;
-// Existing model limits, output mapping endpoints and spike thresholds (mV).
+inline constexpr uint32_t dt_us = 100;  // Exact model-time tick, independent of wall-clock scheduling.
+inline constexpr float dt_ms = dt_us / 1000.0f;
+// Shared voltage constants (mV) with distinct roles: Vm_min floors CC state and
+// bounds DAC mapping; Vm_max is the upper DAC mapping endpoint, not a CC reset
+// or a VC command limit. Vm_peak is the conventional CC reset/rendered peak.
 inline constexpr float Vm_min = -110.0f;
 inline constexpr float Vm_max = 100.0f;
-inline constexpr float Vm_spike = -30.0f;
+inline constexpr float Vm_spike = -30.0f;  // Upper endpoint of Vm LED brightness; not a CC event threshold.
 inline constexpr float Vm_peak = 30.0f;
 static_assert(dt_ms > 0.0f, "Invalid model integration interval");
 static_assert(Vm_min < Vm_max, "Invalid analogue voltage span");
@@ -41,15 +49,17 @@ inline constexpr float Vm_range = 1.0f / (neuron_config::Vm_max - neuron_config:
 } // namespace axon_config
 
 namespace noise_config {
-// Fixed physical amplitude mapping and Gaussian distribution configuration.
+// Raw knob displacement to legacy noise amplitude; sigma_per_amp converts the
+// effective amplitude to the Gaussian standard deviation in model current units.
 inline constexpr float pot_scaling = 1.0f / (bits12/25.0f);
 inline constexpr float mean = 0.0f;
 inline constexpr float sigma_per_amp = 0.5f;
-inline constexpr float kSigmaUpdateEps = 1e-3f;
 } // namespace noise_config
 
 namespace photodiode_config {
-// Independent optical gain mapping, not a measured dark baseline.
+// Optical gain mapping is independent of the measured dark baseline.
+// window_size is in model samples; full_counts is the rectified signal scale
+// in ADC counts, and I_full is the corresponding legacy current scale.
 inline constexpr float pot_scaling = 1 / (bits12/25.0f);
 inline constexpr uint8_t window_size = 10;
 static_assert(window_size > 0, "Invalid photodiode moving-average window");
@@ -57,12 +67,17 @@ inline constexpr float inv_window_size = 1.0f / window_size;
 inline constexpr float full_counts = 400.0f;
 inline constexpr float I_full = 10.0f;
 inline constexpr float ampMin = 0.0f;
-// Effective coefficients remain mutable for experimental GUI overrides.
+// Per-model-step adaptation and recovery defaults; live coefficients can be
+// overridden independently of the physical/host optical gain owner.
 inline constexpr float default_decay = 0.001f;
 inline constexpr float default_recovery = 0.025f;
 } // namespace photodiode_config
 
-// Immutable channel-specific configuration. Hardware pins remain owned by Hardware_settings.h.
+/** @brief Immutable wiring and numerical defaults for one synaptic input.
+ * @details pin_digital is an ESP32 GPIO; pin_analog and pot_pin are ADC channel
+ *          indices, not GPIOs. defaultdecay is a dimensionless per-model-step
+ *          retention factor. Analogue voltage offsets are calibration terms.
+ */
 struct SynapseConfig {
   uint8_t pin_digital;
   uint8_t pin_analog;
@@ -95,12 +110,14 @@ inline const SynapseConfig syn2_config = {
 };
 
 namespace clamp_config {
-// External Current-In IIR coefficient and CC conversion (legacy units/count).
+// External Current-In reference IIR coefficient per model tick (also reused
+// by the independent unarmed calibration poll) and legacy current units/count.
 inline constexpr float alpha_in = 0.25f;
 inline constexpr float input_scaling = 0.1f;
 // Independent of the physical potentiometer dead zone.
 inline constexpr int current_in_deadzone_counts = bits12 / 15;
-// Physical CC patch knob mapping and maximum external VC step (mV).
+// CC physical knob scaling in legacy current units/count; v_step_max is the
+// cap on the signed external Current-In voltage increment, not a command limit.
 inline constexpr float pot_scaling = 1.0f / (bits12/200.0f);
 inline constexpr float v_step_max = 70.0f;
 } // namespace clamp_config

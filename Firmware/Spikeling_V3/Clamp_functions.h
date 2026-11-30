@@ -46,53 +46,56 @@
 constexpr uint16_t current_in_nominal_zero  = (bits12 + 1) / 2;                       // Nominal zero: ADC code 2048 for the 12-bit converter.
 constexpr uint16_t current_in_stable_delta  = 8;                                      // Maximum absolute change between successive filtered samples (ADC counts).
 constexpr uint32_t current_in_arm_us = 100000U;  // Require 100 ms of qualifying observations.
-constexpr uint32_t current_in_max_gap_us = 20000U;  // Reject long gaps without ADC observations.
+constexpr uint32_t current_in_poll_us = 2000U;  // Runtime zero acquisition uses wall time, independent of model speed.
+constexpr uint32_t current_in_max_gap_us = 4000U;  // Reject blind gaps exceeding two acquisition periods.
 
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                        Clamp-mode transitions                                        */
 
-// CC controls injected model current; VC controls an absolute voltage and measures the clamp current.
-// Preserve continuity of Vm across the handover and prevent a pending spike or timing backlog from
-// being carried into the newly selected mode. This function does not reset the full neuronal state.
-inline void setClampMode(ClampMode m) {
-  if (clampMode == m) return;                                                         // Ignore a request for the already selected mode.
+/** @brief Switch between legacy-current CC and equivalent-circuit VC.
+ * @param m Requested clamp mode.
+ * @return True for an accepted transition (including an unchanged mode);
+ *         false if initialising the VC backends fails.
+ * @details Preserve internal Vm across the handover. On VC entry initialise
+ *          both backends, inherit CC ownership for holding voltage and restart
+ *          protocol time; on exit retain the independent CC current and owner.
+ *          Clear transient spike-detector flags and reanchor the wall clock,
+ *          without resetting the entire neuronal or synaptic history.
+ *          A bounded initial command may differ from the actual initial Vm.
+ */
+inline bool setClampMode(ClampMode m) {
+  if (clampMode == m) return true;  // Ignore a request for the already selected mode.
+  // Reject an invalid initial Vm before changing clamp mode or shared state.
+  if (m == ClampMode::VoltageClamp && !voltageClamp.reset(neuron.v)) return false;
   clampMode = m;                                                                      // Select the new membrane model before its next update.
 
   // Re-anchor the wall-clock scheduler; elapsed setup, diagnostic or USB time is not model time.
   synchroniseModelClock();                                                            // Prevent catch-up iterations caused by the handover.
-  voltageClamp.missed_wall_period = false;                                            // Clear the previous scheduling-overrun indication.
 
   // Clear transient pharmacological spike-detection state, not the entire channel or synaptic history.
   pharmacology.intrinsic.committed = false;                                           // Cancel an unfinished action-potential commitment.
   pharmacology.intrinsic.verified_event = false;                                      // Discard a previously latched verified spike event.
-  pharmacology.intrinsic.armed = true;                                                // Allow subsequent valid spike detection, subject to output rearming.
+  pharmacology.intrinsic.armed = true;                                                // Allow subsequent verified spike detection.
   pharmacology.intrinsic.failed_passive = false;                                      // Clear the failed-upstroke/passive-event flag.
   patch.I_clamp = 0.0f;                                                               // Clear the previously reported clamp current (nA).
 
   // --- Enter voltage clamp ---
   if (clampMode == ClampMode::VoltageClamp) {
-    voltageClamp.cc_pot_enabled = pot.use_patch_pot;                                  // Remember whether CC used the physical knob or a host override.
-    voltageClamp.source = vc::Source::Hardware;                                       // Select the hardware command source on entry to VC.
+    patch.vc_hold_source = patch.cc_source;  // Preserve the existing CC-to-VC entry ownership policy.
+    voltageClamp.source = vc::Source::HoldingPlusInput;                                       // Select the hardware command source on entry to VC.
     voltageClamp.tick = 0;                                                            // Restart the VC model-step counter.
-    voltageClamp.flags = 0;                                                           // Clear previous VC diagnostic flags.
-    vc::usb_tx_fault = false;                                                         // Clear the latched USB transmission fault.
-    voltageClamp.previous_loop_us = 0;                                                // Clear the preceding VC loop-duration measurement.
-    voltageClamp.reset(neuron.v);                                                     // Initialise VC solver state from the current simulated Vm (mV).
     patch.v_step = 0.0f;                                                              // Remove any previously applied external voltage increment.
     patch.v_hold = constrain(neuron.v, vc::command_min, vc::command_max);             // Start near the current Vm, within the permitted VC command range.
     patch.v_cmd  = patch.v_hold;                                                      // Initially command the holding voltage; subsequent inputs may change it.
   } else {
     // --- Return to current clamp ---
-    vc::diagnosticUsbMode(false);                                                     // Leave guarded diagnostic streaming mode.
-    voltageClamp.trace.stop();                                                        // Stop any ongoing VC timing trace.
     neuron.v = voltageClamp.sample().voltage_mV;                                      // Continue CC from the latest simulated VC voltage, not a pre-clamp value.
-    voltageClamp.rearm_spike_output = neuron.v >= neuron_config::Vm_spike;                    // Suppress inherited spike indications until Vm falls below the output threshold, if needed.
-    voltageClamp.diagnostic = false;                                                  // Disable the VC diagnostic telemetry format.
-    pot.use_patch_pot = voltageClamp.cc_pot_enabled;                                  // Restore the physical/GUI control selection saved when entering VC.
+    // CC ownership and current command were retained independently during VC.
     patch.v_step = 0.0f;                                                              // Prevent the last voltage step from being retained for the next VC session.
   }
+  return true;
 }
 
 
@@ -100,17 +103,23 @@ inline void setClampMode(ClampMode m) {
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                   Physical patch potentiometer                                      */
 
-// The same centre-detent potentiometer has two interpretations: a signed CC injection command or
-// a VC holding potential relative to v_rest. When host control is selected, preserve its command.
-// The external Current-In connector is acquired and decoded separately below.
+/** @brief Update the physical patch command for the active clamp mode.
+ * @details The same centre-detent knob maps to signed CC current (legacy units)
+ *          or a VC holding potential around v_rest (mV), bounded to command limits.
+ *          Host ownership preserves the host value and invalidates knob history;
+ *          the next physical sample refreshes the filter with three ADC readings.
+ *          External Current-In is decoded independently; it is not this knob.
+ */
 inline void update_PatchInput() {
 
   // --- Voltage clamp: physical knob to holding potential ---
   if (clampMode == ClampMode::VoltageClamp) {                                         // Select the voltage-command interpretation.
-    if (!pot.use_patch_pot) return;                                                   // Do not overwrite a GUI-controlled holding command.
+    if (patch.vc_hold_source != ControlSource::Physical) {
+      patch.pot_filt.invalidate();
+      return;  // Preserve host command.
+    }
 
-    const uint16_t pot_raw = ADC1.read(pins.adc1.current_in_pot);                                // Acquire the raw 12-bit patch knob sample (0 to 4095 counts).
-    const uint16_t pot_adc = patch.pot_filt.update(pot_raw, timing.step_us);                          // Apply median, IIR low-pass and temporal deadband filtering.
+    const uint16_t pot_adc = samplePhysicalPot(ADC1, pins.adc1.current_in_pot, patch.pot_filt, timing.step_us);
     float pot_value = float((int32_t)pot_adc - (int32_t)pot_config::half_range);              // Centre the ADC code around 2048 (-2048 to +2047 counts).
 
     // Remove the central mapping dead zone, maintaining continuity at both boundaries.
@@ -126,16 +135,19 @@ inline void update_PatchInput() {
     float frac = (denom > 1.0f) ? (pot_value / denom) : 0.0f;       // Normalise the displacement; avoid dividing by an invalid or tiny span.
     frac = constrain(frac, -1.0f, 1.0f);                                  // Bound the dimensionless knob position to [-1, +1].
 
-    patch.v_hold = neuron.v_rest + frac * patch.v_cmd_span;                     // Map the knob to a holding voltage around the preset resting potential (mV).
-    patch.v_cmd = constrain(patch.v_hold, vc::command_min, vc::command_max);          // Limit the command independently of the neuronal display/spike thresholds.
+    patch.v_hold = constrain(neuron.v_rest + frac * patch.v_cmd_span,
+                             vc::command_min, vc::command_max);
+    patch.v_cmd = patch.v_hold;
   }
 
   // --- Current clamp: physical knob to injected model current ---
   else{
-    if (!pot.use_patch_pot) return;                                                   // Preserve the host's current command when the physical knob is disabled.
+    if (patch.cc_source != ControlSource::Physical) {
+      patch.pot_filt.invalidate();
+      return;  // Preserve host command.
+    }
 
-    const uint16_t pot_raw = ADC1.read(pins.adc1.current_in_pot);                                // Acquire the raw 12-bit patch knob sample.
-    const uint16_t pot_adc = patch.pot_filt.update(pot_raw, timing.step_us);                          // Apply the same independent physical-knob filter.
+    const uint16_t pot_adc = samplePhysicalPot(ADC1, pins.adc1.current_in_pot, patch.pot_filt, timing.step_us);
     float pot_value = float((int32_t)pot_adc - (int32_t)pot_config::half_range);              // Centre the filtered reading around the nominal midpoint (counts).
 
     if (pot_value >= pot_config::deadzone_counts) {                                              // Positive displacement beyond the dead zone.
@@ -153,13 +165,21 @@ inline void update_PatchInput() {
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                 External Current-In zero calibration                                 */
 
+/** @brief Test whether an ADC code lies strictly inside the nominal zero window.
+ * @param counts Raw or filtered ADC code, not a voltage or current.
+ * @return True inside the nominal midscale window; not proof of electrical idle.
+ */
 inline bool isNearNominalCurrentInZero(float counts) {
   return fabsf(counts - current_in_nominal_zero) < clamp_config::current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal midscale dead zone.
 }
 
-// Perform a startup zero measurement with the stimulus output idle. Do not adopt a large external
-// command or out-of-range disconnected input as zero. Near-midscale values alone do not establish
-// that an external source is absent; the measurement assumes a genuinely neutral input.
+/** @brief Attempt a startup Current-In zero measurement (256 ADC observations).
+ * @pre ADC initialised; stimulus idle; external input genuinely neutral.
+ * @details Reject the entire attempt if any observation is outside the nominal
+ *          midscale window. On success seed the model input filter and arm the
+ *          input. On failure leave runtime calibration to the independent poll.
+ *          Near-midscale values alone cannot establish electrical neutrality.
+ */
 inline void calibrate_CurrentInZero() {
 
   const int n = 256;                                                                  // Number of ADC samples in the startup zero estimate.
@@ -179,7 +199,11 @@ inline void calibrate_CurrentInZero() {
   patch.current_in_ready = true;                                                      // Permit normal bipolar decoding of the external input.
 }
 
-// While no valid external-input zero exists, suppress its effect in either clamp mode.
+/** @brief Suppress external input until its electrical zero has been acquired.
+ * @details Does not clear the independent host/physical patch command. In VC,
+ *          reset the external increment and retain the bounded holding voltage;
+ *          the selected protocol command is resolved later by update_VoltageClamp().
+ */
 inline void neutralise_CurrentIn() {
 
   patch.current_input = 0.0f;                                                         // Suppress the external CC current contribution.
@@ -195,82 +219,75 @@ inline void neutralise_CurrentIn() {
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                External Current-In runtime processing                                */
 
-// Current-In is the analogue input connector; a physical loopback from Stimulus-Out is one possible
-// source. In CC its decoded value is an injected current, whereas in VC it adds a voltage step to
-// the holding command. It must not be counted as both a voltage step and an injected current.
-inline void update_CurrentIn() {
-
-  // --- Acquire and filter the external analogue input ---
-  const uint16_t input_value_raw = ADC1.read(pins.adc1.current_in);                                       // Acquire a raw 12-bit ADC sample from Current-In.
-
-  static spikeling_timing::StepAlpha input_alpha;
-
-  const float effective_alpha = input_alpha.get(clamp_config::alpha_in, spikeling_timing::modelStepRatio(neuron_config::dt_ms));
-
-  patch.input_value_f += effective_alpha * (float(input_value_raw) - patch.input_value_f);
-  patch.input_value = (uint16_t)lroundf(patch.input_value_f);                         // Round the smoothed signal to integer ADC counts.
-
-  const int32_t input_delta =                                                         // Measure signed sample-to-sample change using a sufficiently wide integer type.
-    (int32_t)patch.input_value - (int32_t)patch.current_in_prev_value;
-
-  const bool input_stable =                                                           // Stability here concerns the filtered sample change, not absolute voltage or raw noise.
-    (input_delta >= -(int32_t)current_in_stable_delta) &&                             // No more than 8 ADC counts of negative movement by default.
-    (input_delta <=  (int32_t)current_in_stable_delta);                               // No more than 8 ADC counts of positive movement by default.
-
-  patch.current_in_prev_value = patch.input_value;                                    // Save this filtered sample for the next update's stability test.
-
-  // --- Acquire a valid zero after unsuccessful startup calibration ---
-  // Require stable observations spanning 100 ms, with raw and filtered values near nominal midscale.
-  // Checking the raw value as well reduces false arming while the IIR passes through midscale.
-  // This is an acquisition gate, not a general cable-disconnect detector once the input is armed.
-  if (!patch.current_in_ready) {
-    // Keep the Phase 1 PatchClamp layout and use the existing count as a sequence marker.
-    static uint32_t started_us = 0U;
-    static uint32_t last_us = 0U;
-    static uint32_t acquisition_step_us = 0U;
-
-    if (input_stable && isNearNominalCurrentInZero(input_value_raw) &&          // Require bounded filtered movement and a raw near-zero reading.
-        isNearNominalCurrentInZero(patch.input_value)) {                              // The filtered signal must also be within the nominal dead zone.
-
-      const uint32_t now_us = micros();  // Timestamp only an eligible observation.
-      const uint32_t step_us = timing.step_us;
-      // Bound before doubling, to avoid overflow. Allow jitter but not long blind gaps.
-      const uint32_t gap_limit_us = step_us >= current_in_max_gap_us / 2U
-          ? current_in_max_gap_us : (step_us <= 2000U ? 4000U : 2U * step_us);
-      if (patch.current_in_stable_count == 0 ||
-          acquisition_step_us != step_us || uint32_t(now_us - last_us) > gap_limit_us) {
-        patch.current_in_stable_count = 0;
-        started_us = now_us;
-        acquisition_step_us = step_us;
-        patch.current_in_candidate_zero = (float)patch.input_value;                   // Seed the provisional zero directly from the filtered reading.
-      } else {
-        // Cache against the configured cadence, NOT the jittering measured interval.
-        // At the reference 2 ms cadence the original 0.05 coefficient is retained.
-        static spikeling_timing::StepAlpha candidate_alpha;
-        const float weight = candidate_alpha.get(0.05f, spikeling_timing::wallStepRatio(step_us));
-        patch.current_in_candidate_zero = (1.0f - weight) * patch.current_in_candidate_zero +
-                                           weight * float(patch.input_value);
-      }
-
-      last_us = now_us;  // Update after every qualifying observation.
-      if (patch.current_in_stable_count < UINT16_MAX) ++patch.current_in_stable_count;
-
-      if (patch.current_in_stable_count >= 2U && uint32_t(now_us - started_us) >= current_in_arm_us) {
-        patch.current_in_zero = patch.current_in_candidate_zero;                      // Commit the provisional zero as the electrical reference.
-        patch.input_value_f   = patch.current_in_zero;                                // Re-anchor the IIR accumulator to the accepted zero.
-        patch.input_value     = (uint16_t)lroundf(patch.current_in_zero);             // Seed the rounded filtered ADC code at the new baseline.
-
-        patch.current_in_ready = true;                                                // Enable normal decoding on subsequent model updates.
-      }
-
-    } else {
-      patch.current_in_stable_count   = 0;                                            // Break the consecutive-sample requirement on any failure.
-      patch.current_in_candidate_zero = (float)patch.input_value;                     // Reset the provisional estimate while waiting for the next qualifying sample.
-    }
-
-    neutralise_CurrentIn();                                                   // Keep Current-In neutral even on the update that first arms the input.
-    return;                                                                           // Begin normal decoding only on a later update.
+/** @brief Attempt runtime zero acquisition at a wall-clock cadence of 2 ms.
+ * @details Called even between model steps, but returns without ADC access once
+ *          armed. Raw and filtered codes must be near nominal midscale, with
+ *          successive rounded filtered values within 8 counts. Require >=100 ms
+ *          of qualifying observations and restart after gaps exceeding 4 ms.
+ *          Unsigned microsecond differences tolerate clock rollover. Candidate
+ *          baseline smoothing is per qualifying observation, not model time.
+ * @warning A genuinely neutral external input is assumed. The algorithm cannot
+ *          distinguish a small stable external command from a baseline offset.
+ */
+inline void poll_CurrentInCalibration() {
+  if (patch.current_in_ready) return;
+  static bool polled = false;
+  static uint32_t last_poll_us = 0;
+  static uint32_t started_us = 0;
+  static uint32_t last_good_us = 0;
+  const uint32_t now = micros();
+  if (polled && uint32_t(now - last_poll_us) < current_in_poll_us) return;
+  polled = true;
+  last_poll_us = now;
+  const uint16_t raw = ADC1.read(pins.adc1.current_in);
+  // This is a wall-clock acquisition filter, not an extra model-time update.
+  patch.input_value_f += clamp_config::alpha_in * (float(raw) - patch.input_value_f);
+  patch.input_value = (uint16_t)lroundf(patch.input_value_f);
+  const int32_t delta = int32_t(patch.input_value) - int32_t(patch.current_in_prev_value);
+  patch.current_in_prev_value = patch.input_value;
+  if (delta < -int32_t(current_in_stable_delta) || delta > int32_t(current_in_stable_delta) ||
+      !isNearNominalCurrentInZero(raw) || !isNearNominalCurrentInZero(patch.input_value)) {
+    patch.current_in_stable_count = 0;
+    return;
   }
+  if (!patch.current_in_stable_count || uint32_t(now - last_good_us) > current_in_max_gap_us) {
+    started_us = now;
+    patch.current_in_stable_count = 0;
+    patch.current_in_candidate_zero = float(patch.input_value);
+  } else {
+    patch.current_in_candidate_zero += 0.05f * (float(patch.input_value) - patch.current_in_candidate_zero);
+  }
+  last_good_us = now;
+  if (patch.current_in_stable_count < UINT16_MAX) ++patch.current_in_stable_count;
+  if (patch.current_in_stable_count >= 2U && uint32_t(now - started_us) >= current_in_arm_us) {
+    patch.current_in_zero = patch.current_in_candidate_zero;
+    patch.input_value_f = patch.current_in_zero;
+    patch.input_value = (uint16_t)lroundf(patch.current_in_zero);
+    patch.current_in_prev_value = patch.input_value;
+    patch.current_in_ready = true;
+  }
+}
+
+/** @brief Decode the armed external Current-In signal once per model tick.
+ * @details Filter the ADC code in model time and remove the dead zone about the
+ *          fixed learned zero. In CC, publish a signed current in legacy units.
+ *          In VC, publish a signed voltage increment (mV) and clear the direct
+ *          current path to avoid counting the input twice. Before arming, publish
+ *          neutral external input. The final VC command source is resolved later.
+ */
+inline void update_CurrentIn() {
+  if (!patch.current_in_ready) {
+    neutralise_CurrentIn();
+    return;
+  }
+  // Once armed, the normal input signal is sampled and filtered only on model steps.
+  const uint16_t input_value_raw = ADC1.read(pins.adc1.current_in);
+  static spikeling_timing::StepAlpha input_alpha;
+  const float effective_alpha = input_alpha.get(clamp_config::alpha_in,
+      spikeling_timing::modelStepRatio(neuron_config::dt_ms));
+  patch.input_value_f += effective_alpha * (float(input_value_raw) - patch.input_value_f);
+  patch.input_value = (uint16_t)lroundf(patch.input_value_f);
+  patch.current_in_prev_value = patch.input_value;
 
   // --- Normal bipolar decoding using the acquired electrical zero ---
   // Keep the accepted zero fixed while armed. A stable external DC command is
@@ -337,16 +354,22 @@ inline void update_CurrentIn() {
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                 Voltage-clamp solver integration                                    */
 
-// update_VoltageClamp() dispatches both passive and active VC.
-// The model loop prepares the shared input currents before calling this function. The selected solver
-// integrates one numerical interval and returns membrane voltage and interval-averaged clamp current.
-// No Izhikevich action potential is generated here; recovery and selected pharmacology states evolve
-// so that a later return to CC does not simply restore their pre-clamp values.
-inline void update_VoltageClamp() {
+/** @brief Resolve the command and advance the selected passive/active VC solver.
+ * @pre The model loop has prepared total_current and receptor state for this tick.
+ * @return True when a new solver sample is available; false on rejected integration.
+ * @details Convert legacy current using the explicit teaching scale (0.01 nA/unit).
+ *          In conductance mode replace pre-evaluated receptor current by sum(g)
+ *          and sum(gE); NMDA magnesium unblock is evaluated at the prior Vm and
+ *          held for this interval. On success publish internal membrane voltage
+ *          and mean clamp current, relax recovery and selected CC pharmacology
+ *          states, but do not generate a CC reset/spike. On failure retain the
+ *          last published membrane/recovery state; the protocol tick still advances
+ *          and the caller omits scientific telemetry for this iteration.
+ */
+inline bool update_VoltageClamp() {
   patch.v_cmd = voltageClamp.command(patch.v_cmd, patch.v_hold);                      // Resolve the runtime command source/protocol for this model interval.
   vc::Inputs input;                                                                   // Prepare the equivalent-circuit solver input bundle.
   input.inward_nA = neuron.total_current * vc::Runtime::nA_per_legacy_unit;           // Convert summed legacy input current to the VC inward-current convention (nA).
-  const uint32_t started = micros();                                                  // Begin timing the input preparation and solver call (wall-clock microseconds).
 
   // --- Pharmacological conductance-mode synaptic input ---
   // Remove the receptor currents evaluated at the previous Vm from the summed legacy current.
@@ -373,34 +396,16 @@ inline void update_VoltageClamp() {
     }
   }
 
-  // --- Advance the selected equivalent-circuit solver ---
-  bool ok;                                                                            // Capture the solver's success/failure result for diagnostics.
-  if (voltageClamp.active) {                                                          // Use the active Na/K membrane backend when selected.
-    voltageClamp.active_cell.configure(voltageClamp.cell.parameters());               // Keep the active backend configured from the shared circuit parameters.
-    ok = voltageClamp.active_cell.step(patch.v_cmd, neuron_config::dt_ms, input, voltageClamp.mode,  // Integrate one model step with the selected access/ideal clamp mode.
-      pharmacology.enabled ? 1-pharmacology.block[0] : 1,                             // Sodium channel availability: unblocked fraction, or full availability without pharmacology.
-      pharmacology.enabled ? 1-pharmacology.block[1] : 1);                            // Potassium channel availability: unblocked fraction, or full availability without pharmacology.
-  } else ok = voltageClamp.cell.step(patch.v_cmd, neuron_config::dt_ms, input, voltageClamp.mode);  // Advance the passive circuit with the same command, input and model dt.
-  voltageClamp.solve_us = micros() - started;                                         // Measure input preparation plus solver time, not the complete firmware iteration.
+  // Failed solver steps preserve the last valid membrane state. Do not publish it as a new sample.
+  if (!voltageClamp.advance(patch.v_cmd, neuron_config::dt_ms, input,
+      pharmacology.enabled ? 1-pharmacology.block[0] : 1,
+      pharmacology.enabled ? 1-pharmacology.block[1] : 1)) return false;
 
-  // --- Publish solver state and diagnostic flags ---
-  voltageClamp.flags = voltageClamp.command_ok ? 0 : vc::RejectedCommand;             // Rebuild per-step flags, starting with the last command's validity.
-  if (vc::usb_tx_fault) voltageClamp.flags |= vc::TransportFault;                     // Report a latched USB transport fault without changing membrane state.
-  if (!ok) voltageClamp.flags |= vc::SolverFault;                                     // Report a solver failure; the runtime sample is still obtained below.
+  // --- Publish solver state ---
   const auto& sample = voltageClamp.sample();                                         // Read the selected solver's sample without copying its structure.
   neuron.v = sample.voltage_mV;                                                       // Transfer the simulated membrane voltage (mV), not merely the command voltage.
   neuron.u += neuron_config::dt_ms * neuron.a * (neuron.b * neuron.v - neuron.u);             // Relax Izhikevich recovery towards b*Vm over one model step without generating a CC spike.
   patch.I_clamp = sample.clamp_nA;                                                    // Publish interval-averaged clamp current in nA for output and telemetry.
-  if (sample.saturated_fraction > 0) voltageClamp.flags |= vc::Compliance;            // Flag any portion of the interval limited by current compliance.
-  if (neuron.v < neuron_config::Vm_min || neuron.v > neuron_config::Vm_max) voltageClamp.flags |= vc::DisplayRange;  // Report Vm beyond the normal analogue/display mapping range.
-  if (sample.clamp_nA*I_SCALE > 32767 || sample.clamp_nA*I_SCALE < -32768)            // Test the scaled clamp current against signed 16-bit packet bounds before quantisation.
-    voltageClamp.flags |= vc::PacketRange;                                            // Flag a value outside the legacy binary current-field representation.
-
-  // Passive VC does not model intrinsic channel blockade; the active VC backend supports Na and K,
-  // not the additional SK and A-type channels used by the pharmacological CC model.
-  if (pharmacology.enabled && (!voltageClamp.active ||                                // Pharmacology enabled with passive VC is flagged as unsupported by this check.
-      pharmacology.block[2] > 0 || pharmacology.block[3] > 0))                        // Also flag non-zero SK or A-type blockade in active VC.
-    voltageClamp.flags |= vc::UnsupportedPharmacology;                                // Report the limitation without altering the configured drug settings.
 
   // --- Maintain selected intrinsic pharmacology states for the return to CC ---
   if (pharmacology.enabled) {
@@ -411,7 +416,5 @@ inline void update_VoltageClamp() {
     state.h_a += (pharmSigmoid(-(neuron.v+78)/6)-state.h_a)*                          // Relax A-type channel availability towards its Vm-dependent sigmoid target.
                  (-expm1f(-neuron_config::dt_ms/(neuron.v>=-78?35:80)));                      // Use the exact exponential update fraction with a 35 or 80 ms time constant.
   }
-  if (voltageClamp.previous_loop_us >= timing.step_us || voltageClamp.missed_wall_period)  // Check previous full-loop execution time or a missed wall-clock scheduling period.
-    voltageClamp.flags |= vc::LoopDeadline;                                           // Mark a timing overrun in the diagnostic flags.
-  ++voltageClamp.tick;                                                                // Advance the VC interval counter once per solver update, including flagged updates.
+  return true;
 }

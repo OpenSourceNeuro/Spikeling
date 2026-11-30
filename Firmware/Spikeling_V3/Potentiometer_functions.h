@@ -12,7 +12,7 @@
     License      : GPL-3.0-or-later
 
   Description  :
-    Defines the filtering algorithm, shared settings and control-selection flags for the physical
+    Defines the filtering algorithm and ADC sampling helper for the physical
     potentiometers. Each knob has independent filter state, combining median-of-three filtering,
     first-order IIR low-pass smoothing and an output deadband to reduce fluctuations in ADC readings.
     The resulting stable ADC count is converted into a physical control value by the calling module.
@@ -21,7 +21,9 @@
     Filter initialisation is performed in Hardware_functions.h. A filter reset seeds its history from
     the present ADC reading; it does not redefine the electrical midpoint or calibrate a zero offset.
     The physical mapping dead zone (pot_config::deadzone_counts) is separate from the filter deadband and is applied by the
-    calling modules. GUI overrides select the command source without changing the filter algorithm.
+    calling modules. Ownership lives in the runtime structures, not this
+    module. GUI overrides stop physical sampling and invalidate the affected
+    filter. The next physical update seeds it from a fresh median of three.
 
   ---------------------------------------------------------------------------------------------------------
   Existing implementation and contributor attribution retained from the source firmware.
@@ -53,6 +55,13 @@
 //   3. Output deadband: retain the last accepted value until the change reaches the threshold.
 // All sample values and deadband thresholds are expressed in ADC counts (nominally 0 to 4095).
 
+/** @brief Independent median, IIR and stable-output state for one knob.
+ * @details All values are raw ADC counts, not currents, voltages or percent.
+ *          The reference alpha applies at a nominal 2 ms wall-clock interval.
+ *          Only the IIR coefficient is cadence compensated; median history
+ *          and the output deadband remain sample-based. Actual scheduler
+ *          jitter, skipped steps and catch-up are not measured by this filter.
+ */
 struct PotFilter {                                                                    // Independent filter configuration and state for one physical potentiometer.
   float    alpha        = 0.20f;                                                        // IIR smoothing coefficient (0 to 1); larger values follow changes more rapidly.
   uint16_t deadband     = 6;                                                            // Minimum change in ADC counts required to update the stable output.
@@ -86,7 +95,23 @@ struct PotFilter {                                                              
     stable_u    = raw;                                                                  // Set the initial stable output without waiting for a deadband crossing.
   }
 
+  /** @brief Mark history stale when physical sampling is suspended.
+   * @note Does not alter the stored output, ownership or applied host value;
+   *       samplePhysicalPot() replaces all stages on the next physical read.
+   */
+  inline void invalidate() { initialized = false; }
+
   // --- Filter update ---
+  /** @brief Update the three filter stages with one ADC observation.
+   * @param raw New raw ADC code (0..4095 for the external ADCs).
+   * @param step_us Nominal wall-clock scheduling period in microseconds.
+   * @return Stable output code, held if the rounded change is too small.
+   * @details alpha_eff = 1 - (1 - alpha)^(step_us / 2000).
+   *          This preserves the nominal IIR time constant, not the delay
+   *          of the complete nonlinear median/deadband cascade.
+   * @note Direct uninitialised use seeds from raw; use samplePhysicalPot()
+   *       for the median-of-three ownership handover policy.
+   */
   inline uint16_t update(uint16_t raw, uint32_t step_us = spikeling_timing::reference_wall_step_us) {                                                // Process one new ADC sample and return the stable filtered count.
     if (!initialized) {                                                                   // Handle the first sample if the filter has not already been seeded.
       reset(raw);                                                                           // Initialise all filter stages to the measured value.
@@ -117,6 +142,32 @@ struct PotFilter {                                                              
   }
 };
 
+/** @brief Sample an active physical knob and refresh stale filter history.
+ * @tparam ADC Converter type exposing read(channel).
+ * @param adc Initialised external ADC on the shared SPI bus.
+ * @param channel External ADC channel index (not an ESP32 GPIO number).
+ * @param filter Independent state belonging to this control.
+ * @param step_us Nominal wall-clock model scheduling period, in microseconds.
+ * @return Stable raw ADC count for conversion by the caller.
+ * @details Ordinary updates read once. An invalidated filter reads three
+ *          times in succession and seeds every stage from their median,
+ *          bypassing the normal smoothing and deadband for that update.
+ *          These are not three separate model ticks. No sampling occurs here
+ *          unless the caller invokes the helper; ownership is checked outside.
+ */
+template <typename ADC>
+inline uint16_t samplePhysicalPot(ADC& adc, int channel, PotFilter& filter, uint32_t step_us) {
+  const uint16_t raw = adc.read(channel);
+  if (!filter.initialized) {
+    const uint16_t second = adc.read(channel);
+    const uint16_t third = adc.read(channel);
+    filter.reset(PotFilter::median3(raw, second, third));
+    return filter.stable_u;
+  }
+  return filter.update(raw, step_us);
+}
+
+
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
@@ -127,23 +178,4 @@ struct PotFilter {                                                              
 // unipolar mapping with a dead zone at the bottom of the range. Current-In has its own independent dead-zone threshold.
 // Neither threshold is a measured startup zero correction.
 
-struct Potentiometer {                                                                // Mutable physical-control selection flags.
-
-  // True selects the physical potentiometer; false allows the corresponding serial override.
-  bool     use_patch_pot;                                                               // Select physical control of injected current (CC) or voltage command (VC).
-  bool     use_noise_pot;                                                               // Select physical control of noise amplitude.
-  bool     use_photodiode_pot;                                                          // Select physical control of photodiode gain.
-  bool     use_stimfrequency_pot;                                                       // Select physical control of stimulus frequency.
-  bool     use_stimstrength_pot;                                                        // Select physical control of stimulus strength.
-};
-
-// --- Default settings at firmware startup ---
-// Synapse gain control-selection flags are stored separately in the individual synapse states.
-
-inline Potentiometer pot = {                                                          // Shared control-selection state used by the firmware.
-  .use_patch_pot         = true,                                                        // Enable the physical patch command knob at startup.
-  .use_noise_pot         = true,                                                        // Enable the physical noise-amplitude knob at startup.
-  .use_photodiode_pot    = true,                                                        // Enable the physical photodiode gain knob at startup.
-  .use_stimfrequency_pot = true,                                                        // Enable the physical stimulus frequency knob at startup.
-  .use_stimstrength_pot  = true                                                         // Enable the physical stimulus strength knob at startup.
-};
+// Physical control ownership is stored in each functional module.

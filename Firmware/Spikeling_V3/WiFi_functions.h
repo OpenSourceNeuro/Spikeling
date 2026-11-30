@@ -1,10 +1,23 @@
+/** @file WiFi_functions.h
+ * @brief Dormant experimental Wi-Fi/WebSocket transport, not the supported USB path.
+ * The main sketch does not initialise or service this module and sample broadcast
+ * is disabled. Do not enable without a dedicated compatibility and timing review.
+ * This dispatcher duplicates only a subset of USB commands; it does not share
+ * strict argument parsing or all range checks. Its DT minimum is 1000 us versus
+ * USB 200 us. PC1 in VC selects host holding ownership without assigning v_hold.
+ * Some indicator/CON calls reuse handlers that consult the USB SCmd token state.
+ * Plain-text toFloat and JSON numeric coercion are not equivalent to USB parsing.
+ * WebSocket sends are not included in USB acquisition counters. There is no
+ * extended VC command field or status-query parity in this experimental path.
+ * Review AP credentials/access controls and network send latency before use.
+ */
 #pragma once
 
 #include <WiFi.h>
 #include <WebSocketsServer.h> // (by Markus Sattler / Links2004)
 #include <ArduinoJson.h>  //(by Benoit Blanchon)
 
-// Pulls in: timing, stim, IC, noise, syn1, syn2, PD, pkt, scaling constants, etc.
+// Shared timing, stimulus, patch, noise, synapses, PD and USB command handlers.
 #include "Serial_functions.h"   // includes General_settings.h
 #include "Telemetry_protocol.h"  // SamplePacket wire layout; optional Wi-Fi path remains disabled.
 
@@ -32,20 +45,7 @@ struct WifiStreamCtrl {
 inline WifiStreamCtrl wifiStream;
 inline WebSocketsServer ws(WS_PORT);
 
-// -----------------------------
-// Helpers (mirror your Serial handlers’ semantics)
-// -----------------------------
-static inline void applyFloat(bool &enableFlag, float &param, float v, float scale = 1.0f) {
-  enableFlag = false;          // manual override active
-  param = v * scale;
-}
-
-static inline void applyInt(bool &enableFlag, int &param, int v) {
-  enableFlag = false;          // manual override active
-  param = v;
-}
-
-// Route a “SerialCommand-like token” coming from WiFi
+// Route one optional float argument; not equivalent to validated USB dispatch.
 static inline void dispatchToken(const String& cmd, bool hasVal, float v) {
 
   // --- Timing / model
@@ -58,53 +58,104 @@ static inline void dispatchToken(const String& cmd, bool hasVal, float v) {
   }
 
   // --- Stimulus
-  if (cmd == "FR1" && hasVal) { applyInt(pot.use_stimfrequency_pot, stim.freq, (int)v); return; }
-  if (cmd == "FR0")           { pot.use_stimfrequency_pot = true; return; }
-
-  if (cmd == "ST1" && hasVal) {
-    pot.use_stimstrength_pot = false;
-    int val = (int)v;
-    stim.str_digital = val;
-    stim.str_analog  = val;
+  if (cmd == "FR1" && hasVal) {
+    if (isfinite(v) && v >= -2147483648.0f && v < 2147483648.0f) {
+      stim.freq = (int)v;
+      stim.frequency_source = ControlSource::Host;
+    }
     return;
   }
-  if (cmd == "ST0") { pot.use_stimstrength_pot = true; return; }
+  if (cmd == "FR0" && !hasVal) { stim.frequency_source = ControlSource::Physical; return; }
 
-  if (cmd == "SC1" && hasVal) { applyInt(stim.custom_disable, stim.value_custom, (int)v); return; }
-  if (cmd == "SC0")           { stim.custom_disable = false; return; }
+  if (cmd == "ST1" && hasVal) {
+    if (isfinite(v) && v >= -2147483648.0f && v < 2147483648.0f) {
+      const int val = (int)v;
+      stim.str_digital = val;
+      stim.str_analog = val;
+      stim.strength_source = ControlSource::Host;
+    }
+    return;
+  }
+  if (cmd == "ST0" && !hasVal) { stim.strength_source = ControlSource::Physical; return; }
 
-  if (cmd == "TR")            { stim.serialTrigger_enable = true; return; }
+  if (cmd == "SC1" && hasVal) {
+    if (isfinite(v) && v >= -2147483648.0f && v < 2147483648.0f) {
+      setStimulusMode(StimulusMode::Custom);
+      stim.value_custom = (int)v;
+    }
+    return;
+  }
+  if (cmd == "SC0" && !hasVal) { setStimulusMode(StimulusMode::BuiltIn); return; }
+
+  if (cmd == "TR")            { if (!hasVal && stim.mode == StimulusMode::Custom) stim.serialTrigger_enable = true; return; }
 
   // --- Photodiode
-  if (cmd == "PG1" && hasVal) { applyFloat(pot.use_photodiode_pot, PD.gain, v, 0.1f); return; }
-  if (cmd == "PG0")           { pot.use_photodiode_pot = true; return; }
+  if (cmd == "PG1" && hasVal) {
+    const float scaled = v * (0.1f);
+    if (isfinite(scaled)) { PD.gain = scaled; PD.gain_source = ControlSource::Host; }
+    return;
+  }
+  if (cmd == "PG0" && !hasVal) { PD.gain_source = ControlSource::Physical; return; }
 
-  if (cmd == "PD1" && hasVal) { applyFloat(PD.decay_enable, PD.decay, v); return; }
-  if (cmd == "PD0")           { PD.decay_enable = true; return; }
+  if (cmd == "PD1" && hasVal) {
+    const float scaled = v * (1.0f);
+    if (isfinite(scaled)) { PD.decay = scaled; PD.decay_source = ParameterSource::Host; }
+    return;
+  }
+  if (cmd == "PD0" && !hasVal) { PD.decay_source = ParameterSource::Default; return; }
 
-  if (cmd == "PR1" && hasVal) { applyFloat(PD.recovery_enable, PD.recovery, v); return; }
-  if (cmd == "PR0")           { PD.recovery_enable = true; return; }
+  if (cmd == "PR1" && hasVal) {
+    const float scaled = v * (1.0f);
+    if (isfinite(scaled)) { PD.recovery = scaled; PD.recovery_source = ParameterSource::Host; }
+    return;
+  }
+  if (cmd == "PR0" && !hasVal) { PD.recovery_source = ParameterSource::Default; return; }
 
   // --- Current clamp
-  if (cmd == "PC1" && hasVal) { applyFloat(pot.use_patch_pot, patch.current_clamp, v); return; }
-  if (cmd == "PC0")           { pot.use_patch_pot = true; return; }
+  if (cmd == "PC1" && hasVal) {
+    patch.current_clamp = v;  // Retain legacy Wi-Fi command behaviour.
+    if (clampMode == ClampMode::VoltageClamp) patch.vc_hold_source = ControlSource::Host;
+    else patch.cc_source = ControlSource::Host;
+    return;
+  }
+  if (cmd == "PC0") {
+    if (clampMode == ClampMode::VoltageClamp) patch.vc_hold_source = ControlSource::Physical;
+    else patch.cc_source = ControlSource::Physical;
+    return;
+  }
 
   // --- Noise
-  if (cmd == "NO1" && hasVal) { applyFloat(pot.use_noise_pot, noise.current, v); return; }
-  if (cmd == "NO0")           { pot.use_noise_pot = true; return; }
+  if (cmd == "NOA" && hasVal) { setNoiseHostAmplitude(v); return; }
+  if (cmd == "NO0" && !hasVal) { selectPhysicalNoise(); return; }
 
   // --- Synapses
-  if (cmd == "SG11" && hasVal){ applyFloat(syn1.use_syn_pot,  syn1.gain,  v, 0.25f); return; }
-  if (cmd == "SG10")          { syn1.use_syn_pot = true; return; }
+  if (cmd == "SG11" && hasVal) {
+    const float scaled = v * (0.25f);
+    if (isfinite(scaled)) { syn1.gain = scaled; syn1.gain_source = ControlSource::Host; }
+    return;
+  }
+  if (cmd == "SG10" && !hasVal) { syn1.gain_source = ControlSource::Physical; return; }
 
-  if (cmd == "SD11" && hasVal){ applyFloat(syn1.decay_enable, syn1.decay, v, 1.0f/1000.0f); return; }
-  if (cmd == "SD10")          { syn1.decay_enable = true; return; }
+  if (cmd == "SD11" && hasVal) {
+    const float scaled = v * (1.0f / 1000.0f);
+    if (isfinite(scaled)) { syn1.decay = scaled; syn1.decay_source = ParameterSource::Host; }
+    return;
+  }
+  if (cmd == "SD10" && !hasVal) { syn1.decay_source = ParameterSource::Default; return; }
 
-  if (cmd == "SG21" && hasVal){ applyFloat(syn2.use_syn_pot,  syn2.gain,  v, 0.25f); return; }
-  if (cmd == "SG20")          { syn2.use_syn_pot = true; return; }
+  if (cmd == "SG21" && hasVal) {
+    const float scaled = v * (0.25f);
+    if (isfinite(scaled)) { syn2.gain = scaled; syn2.gain_source = ControlSource::Host; }
+    return;
+  }
+  if (cmd == "SG20" && !hasVal) { syn2.gain_source = ControlSource::Physical; return; }
 
-  if (cmd == "SD21" && hasVal){ applyFloat(syn2.decay_enable, syn2.decay, v, 1.0f/1000.0f); return; }
-  if (cmd == "SD20")          { syn2.decay_enable = true; return; }
+  if (cmd == "SD21" && hasVal) {
+    const float scaled = v * (1.0f / 1000.0f);
+    if (isfinite(scaled)) { syn2.decay = scaled; syn2.decay_source = ParameterSource::Host; }
+    return;
+  }
+  if (cmd == "SD20" && !hasVal) { syn2.decay_source = ParameterSource::Default; return; }
 
   // --- UI / indicators
   if (cmd == "BZ1") { Buzzer_on();  return; }
@@ -118,6 +169,10 @@ static inline void dispatchToken(const String& cmd, bool hasVal, float v) {
   // ws.broadcastTXT("{\"type\":\"err\",\"msg\":\"Unknown cmd\"}");
 }
 
+/**
+ * @brief Decode stream configuration, a single token command, or ping.
+ * Decimation is limited to 1..500 submitted samples; not a wall-clock interval.
+ */
 static inline void handleCommandJson(const String& s) {
   StaticJsonDocument<256> doc;
   auto err = deserializeJson(doc, s);
@@ -137,7 +192,7 @@ static inline void handleCommandJson(const String& s) {
     return;
   }
 
-  // {"type":"scmd","cmd":"IC1","v":120.0}
+  // {"type":"scmd","cmd":"ST1","v":50}
   // {"type":"scmd","cmd":"TR"}        (no value)
   if (!strcmp(type, "scmd")) {
     const char* c = doc["cmd"];
@@ -176,7 +231,7 @@ static inline void onWsEvent(uint8_t num, WStype_t type, uint8_t * payload, size
       if (msg.length() && msg[0] == '{') {
         handleCommandJson(msg);
       } else {
-        // minimal plain-text support: "IC1 120.0"
+        // Minimal plain-text support: "ST1 50"; conversion is not strict.
         int sp = msg.indexOf(' ');
         String c = (sp >= 0) ? msg.substring(0, sp) : msg;
         String rest = (sp >= 0) ? msg.substring(sp + 1) : "";
@@ -192,6 +247,10 @@ static inline void onWsEvent(uint8_t num, WStype_t type, uint8_t * payload, size
   }
 }
 
+/**
+ * @brief Start the experimental access point and WebSocket listener.
+ * Not called by the current sketch; network startup is not hardware acceptance.
+ */
 static inline void setupWifiAP() {
   WiFi.mode(WIFI_AP);
   WiFi.setSleep(false); // lower latency for streaming
@@ -204,10 +263,18 @@ static inline void setupWifiAP() {
   // ws.enableHeartbeat(15000, 3000, 2);
 }
 
+/**
+ * @brief Service WebSocket callbacks; execution time is not guaranteed by the model scheduler.
+ */
 static inline void wifiLoop() {
   ws.loop();
 }
 
+/**
+ * @brief Broadcast every Nth supplied legacy sample when streaming is enabled.
+ * Uses 16-byte payload or optional 18-byte AA 55 frame, not AA 56.
+ * No host acknowledgement or USB transport accounting is provided.
+ */
 static inline void wifiSendSamplePacket(const SamplePacket& p) {
   if (!wifiStream.enabled) return;
   if (++wifiStream.cnt < wifiStream.decim) return;

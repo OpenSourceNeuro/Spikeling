@@ -14,7 +14,9 @@
     Converts membrane voltage into perceptually adjusted RGB brightness, renders white spike indications,
     controls the buzzer and displays the signed stimulus amplitude on the separate stimulus RGB LED.
     Hardware initialisation is performed in Hardware_functions.h; neuronal spike detection is performed
-    by the model/output routines in Core_functions.h.
+    by the current-clamp backends; Core_functions.h routes the resulting event.
+    The two RGB indicators and buzzer are optional feedback only. Their enable
+    flags do not gate analogue Vm, axonal TTL or the experimental optical LED.
   ---------------------------------------------------------------------------------------------------------
   Existing implementation and contributor attribution retained from the source firmware.
   ====================================================================================================== */
@@ -41,6 +43,9 @@
 // Both physical buttons are active HIGH and use internal pull-down resistors.
 // A raw transition must remain stable for the debounce interval before being accepted.
 // Only an accepted LOW-to-HIGH transition is treated as a button press; holding the button does not repeat it.
+// Polling occurs at model updates, but debounce timestamps are wall-clock ms.
+// Short presses or intervening bounce can be missed between polls, especially
+// at unusually slow board speeds; this is not interrupt-driven edge capture.
 
 struct ButtonDebounce {
   uint8_t  lastStable;                                                                  // Last accepted (debounced) logic level.
@@ -192,6 +197,13 @@ static_assert(
 
 // --- Cached PWM output ---
 
+/** @brief Request a PWM duty unless it matches the last successful API write.
+ * @param pin GPIO attached to LEDC, not a PWM channel number.
+ * @param value Unsigned duty code within the configured resolution.
+ * @param last Cache belonging exclusively to this GPIO.
+ * @note A failed write invalidates the cache for a subsequent retry. API
+ *       success is not electrical feedback or photometric confirmation.
+ */
 inline void setLedc(uint8_t pin, uint16_t value, uint32_t &last) {
   if (value == last) return;  // Confirmed unchanged duty: no peripheral call.
   // A failed write leaves the hardware state uncertain. Retry the next request,
@@ -205,7 +217,11 @@ inline void setStimulusRgbLed(uint16_t r, uint16_t g, uint16_t b) {
   setLedc(pins.gpio.led_stim_b, b, spike.led_stim_b_last);
 }
 
-// Shared startup and disable path. A failed off-write remains eligible for retry.
+/** @brief Request zero PWM duty on both RGB indicators (six channels).
+ * @note Shared startup and disable path; failed off-writes are retried by
+ *       subsequent requests. Does not touch the separate optical stimulus,
+ *       axonal TTL, analogue DAC outputs or buzzer.
+ */
 inline void clearIndicatorOutputs() {
   setLedc(pins.gpio.led_r, 0, spike.led_r_last);
   setLedc(pins.gpio.led_g, 0, spike.led_g_last);
@@ -214,13 +230,20 @@ inline void clearIndicatorOutputs() {
 }
 
 // --- Perceptual membrane-voltage brightness mapping ---
-// Vm is first normalised between the live Vm_min and Vm_spike endpoints (mV).
+// Vm is first normalised between the fixed Vm_min and Vm_spike endpoints (mV).
 // The normalised voltage represents a target CIE L* lightness from 0 to 100.
 // Invert the CIE L* relation to obtain relative luminance, then convert it to a PWM duty code.
 // This approximates a linear change in perceived lightness if emitted luminance is proportional to PWM duty.
 // Actual perception depends on LED efficiency, colour, optics and ambient illumination; this is not photometric calibration.
 // The mapping does not change the neuronal model, the analogue Vm output or spike detection.
 
+/** @brief Approximate a perceptually linear voltage-to-brightness mapping.
+ * @param vm Rendered membrane voltage in mV.
+ * @return Rounded PWM duty (0..ledc_Max), or zero for invalid inputs.
+ * @details -110 mV maps to darkness, -30 mV to full brightness; the latter
+ *          is an indicator endpoint, not a mathematical spike criterion.
+ *          A white spike is rendered separately from this graded mapping.
+ */
 inline uint16_t vmLedDuty(float vm) {                                                   // Convert membrane voltage (mV) to a perceptually adjusted PWM duty code.
   const float minimum = neuron_config::Vm_min;                                                    // Lower voltage endpoint: LED off (mV).
   const float threshold = neuron_config::Vm_spike;                                                // Upper voltage endpoint: maximum duty (mV), not the model reset peak.
@@ -265,6 +288,8 @@ inline void setVmRgbLed(uint16_t vmDuty) {                                      
 // --- White spike indication ---
 // The calling model/output routine decides when a spike is displayed and checks LED_enable.
 // White indication bypasses both the colour palette and the graded Vm transfer function.
+// Core_functions.h requests it on the mathematical CC event tick, not on
+// crossing -30 mV. No independent visual pulse stretcher is implemented.
 
 inline void setSpikeRgbLedWhite() {                                                     // Request full duty on all three Vm RGB channels during a spike.
   setLedc(pins.gpio.led_r, spike.ledc_Max, spike.led_r_last);                             // Drive the red channel at maximum duty.
@@ -277,6 +302,10 @@ inline void setSpikeRgbLedWhite() {                                             
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                      Buzzer and LED enable helpers                                   */
 
+/** @brief Update the shared audible feedback enable flag.
+ * @note Disabling drives the buzzer LOW immediately. Enabling does not
+ *       generate an artificial spike; the model renderer drives the GPIO.
+ */
 inline void setBuzzerEnabled(bool enable) {                                             // Set the buzzer enable flag and enforce the disabled hardware state.
   spike.Buzzer_enable = enable;                                                           // Store the requested enable state.
   if (!spike.Buzzer_enable) {                                                             // If the buzzer has been disabled:
@@ -288,6 +317,10 @@ inline void toggleBuzzerEnabled() {                                             
   setBuzzerEnabled(!spike.Buzzer_enable);                                                 // Apply the new state through the shared enable helper.
 }
 
+/** @brief Update the shared enable flag for the two RGB indicators.
+ * @note Disabling requests zero duty immediately. This is separate from the
+ *       experimental optical PWM output, which continues its waveform.
+ */
 inline void setLedEnabled(bool enable) {
   spike.LED_enable = enable;
   if (!enable) clearIndicatorOutputs();  // Immediately request darkness on both RGB LEDs.
@@ -317,6 +350,12 @@ inline void poll_ToggleButtons() {                                              
 // Restart the timer on every observed raw transition. Accept the new state only after it remains stable.
 // Unsigned timestamp subtraction handles millis() wraparound for the short debounce interval.
 
+/** @brief Consume the latest polled level and recognise one stable press.
+ * @param btn Per-button sampled level, wall timestamp and debounce history.
+ * @return True only for a newly accepted rising edge after 30 ms by default.
+ * @note No delay or busy wait; a stable release rearms the next press.
+ *       Stability is inferred from sampled levels, not continuous monitoring.
+ */
 inline bool debouncedRisingEdge(ButtonDebounce &btn) {                                  // Return true only for a newly accepted button press.
 
   if (btn.raw != btn.lastRaw) {                                                         // Detect any observed raw transition, including contact bounce.
@@ -368,6 +407,14 @@ inline uint32_t ledcMaxDuty() {                                                 
 // Unlike the Vm LED, this indicator does not use the perceptual lightness mapping or the user colour palette.
 // The positive red channel uses STIM_LED_RED_DIVISOR; the negative blue channel is unscaled.
 
+/** @brief Render the signed active stimulus as a separate status RGB LED.
+ * @pre update_StimulusOutput() has set stim.state for the current tick.
+ * @details Linear magnitude mapping, with positive red attenuated by an
+ *          integer divisor of 10 and negative blue unattenuated. Unlike the
+ *          optical stimulus this is bipolar feedback, not an optical command.
+ *          Non-finite or near-zero display values request darkness.
+ * @note When disabled, retry off-writes on both RGB indicators.
+ */
 inline void update_StimulusStatusLED() {
   if (!spike.LED_enable) {
     // Retry any failed off-write, including Vm channels whose renderer is disabled.

@@ -1,9 +1,19 @@
 #pragma once
 #include <stdint.h>
 
-// Choose the membrane-voltage LED colour. Spike flashes remain white. The stimulus LED is unaffected.
-// Change only the colour name after VmLedColour::
+/**
+ * @file User_settings.h
+ * @brief Compile-time user preference for the membrane-voltage RGB indicator.
+ *
+ * Choose a named palette entry in VM_LED_COLOUR below, then rebuild and upload
+ * the firmware. Indicator_functions.h resolves it to relative 8-bit RGB weights
+ * at compile time and applies membrane-voltage-dependent PWM brightness.
+ * The hexadecimal labels describe relative RGB weights, not calibrated emitted colours.
+ * White spike flashes, the stimulus RGB indicator, optical stimulus, Vm DAC output
+ * and numerical neuronal model are independent of this preference.
+ */
 
+/// Named palette entries; keep the mapping in Indicator_functions.h consistent.
 enum class VmLedColour : uint8_t {
 
   // Red, orange and yellow
@@ -23,7 +33,7 @@ enum class VmLedColour : uint8_t {
   Mint,                 // #64FF96
   Teal,                 // #00FF96
   Turquoise,            // #00FFDC
- 
+
   // Blue and violet
   Cyan,                 // #00B4FF
   IceBlue,              // #7DDCFF
@@ -45,5 +55,5 @@ enum class VmLedColour : uint8_t {
   CoolWhite             // #AAD7FF
 };
 
-// Select the membrane voltage LED colour. Choose any colour from the enumeration above.
+// User-editable compile-time selection (default: Red). Change only the name after VmLedColour::.
 inline constexpr VmLedColour VM_LED_COLOUR = VmLedColour::Red;

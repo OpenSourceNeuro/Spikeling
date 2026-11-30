@@ -12,10 +12,18 @@
     License      : GPL-3.0-or-later
 
   Description
-    Defines the board-specific hardware configuration, including the digital resolution of the signals,
-    the external analogue-to-digital (ADC) and digital-to-analogue (DAC) converters, the SPI bus and the
-    correspondence between firmware signal names and physical GPIO pins or converter channels.
-    Hardware initialisation is performed separately in Hardware_functions.h.
+    Defines the board-specific GPIO assignments, shared SPI bus, external converter objects and
+    converter code limits. ADC1 and ADC2 are external MCP3208 devices, not the ESP32 internal ADCs.
+    DAC is an external MCP4922. HardwareSettings() in Hardware_functions.h starts these peripherals;
+    numerical scaling and scientific parameter ranges belong to the model and signal-processing modules.
+
+    Signal paths:
+      - Synapse input: analogue presynaptic Vm (ADC1) for display, digital rising edges (GPIO)
+        for synaptic event acquisition in SpikeIO_functions.h.
+      - Axonal output: rendered Vm (DAC channel 0) and a separate digital spike-event output (GPIO).
+      - Stimulus output: bipolar analogue command (DAC channel 1) and independent unipolar light PWM.
+      - Current-In: external analogue patch-clamp input, distinct from the physical patch potentiometer.
+    Raw converter codes are dimensionless integers, not physical voltages or model current units.
 
   Note
     These assignments describe the current firmware hardware mapping. They should only be changed when
@@ -48,13 +56,10 @@
 /*====================================================================================================*/
 /*                              Digital resolution and converter limits                               */
 
-constexpr int bits8      = 255;                                                       // Maximum unsigned 8-bit code (2^8 - 1); 256 possible levels including zero.
-constexpr int bits10     = 1023;                                                      // Maximum unsigned 10-bit code (2^10 - 1); 1024 possible levels including zero.
-constexpr int bits12     = 4095;                                                      // Maximum unsigned 12-bit code (2^12 - 1); 4096 possible levels including zero.
-constexpr int dac_bits   = 12;                                                        // Resolution of the MCP4922 digital-to-analogue converter, in bits.
+constexpr int bits12     = 4095;                                                      // Maximum unsigned 12-bit code (2^12 - 1); 4096 possible codes including zero.
 constexpr uint16_t  dac_max    = 4095;                                                // Maximum MCP4922 output code (12-bit full scale).
-constexpr uint16_t stim_dac_zero = (dac_max + 1) / 2;                                 // Midscale DAC code (2048), representing nominal zero injected stimulus current.
-constexpr uint16_t stim_dac_span = dac_max - stim_dac_zero;                           // Symmetric stimulus amplitude limit of 2047 counts on either side of midscale.
+constexpr uint16_t stim_dac_zero = (dac_max + 1) / 2;                                 // Nominal neutral analogue stimulus code (2048); not a measured electrical zero.
+constexpr uint16_t stim_dac_span = dac_max - stim_dac_zero;                           // Symmetric span about 2048: codes 1 to 4095 at -100% and +100%; code 0 is unused by this mapping.
 
 
 /*====================================================================================================*/
@@ -70,6 +75,8 @@ inline MCP4922 DAC;                                                             
 /*                                           Pin definition                                           */
 
 // The structures below identify signals by function. The numerical assignments are defined in pins.
+// GPIO identifiers, ADC channel indices and DAC channel indices are separate numbering domains.
+// Cross-check pin assignments against the target PCB schematic before porting to another revision.
 
 /*====================================================================================================*/
 /*                                              SPI bus                                               */
@@ -86,7 +93,7 @@ struct SPI_pins {                                                               
 /*====================================================================================================*/
 /*                            Analogue-to-digital converter (ADC) channels                            */
 
-struct MCP3208_pins {                                                                 // Logical analogue input channels; each ADC has its own channel numbers (0 to 7).
+struct MCP3208_pins {                                                                 // Logical single-ended analogue input channels; indices 0 to 7 are local to each external ADC.
   uint8_t syn1_a;                                                                       // Analogue membrane-voltage input from presynaptic neuron 1 (ADC1).
   uint8_t syn1_pot;                                                                     // Synapse 1 gain potentiometer input (ADC1).
   uint8_t syn2_a;                                                                       // Analogue membrane-voltage input from presynaptic neuron 2 (ADC1).
@@ -112,8 +119,8 @@ struct MCP4922_pins {                                                           
 /*                              General-purpose input/output (GPIO) pins                              */
 
 struct GPIO_pins {                                                                    // Direct ESP32-S3 GPIO signal assignments, independent of the external ADC/DAC.
-  uint8_t syn1_d;                                                                       // Digital input for presynaptic spike events on synapse 1.
-  uint8_t syn2_d;                                                                       // Digital input for presynaptic spike events on synapse 2.
+  uint8_t syn1_d;                                                                       // Rising-edge input for presynaptic spike events on synapse 1.
+  uint8_t syn2_d;                                                                       // Rising-edge input for presynaptic spike events on synapse 2.
   uint8_t axon_d;                                                                       // Digital axonal spike output for connected instruments or Spikeling boards.
   uint8_t stim_d;                                                                       // PWM output for the light stimulus LED (not the RGB stimulus-status indicator).
   uint8_t spike;                                                                        // Digital output driving the spike buzzer.
