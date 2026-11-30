@@ -228,13 +228,14 @@ Keep event handling and scientific processing in the relevant feature or shared 
 
 ## Data and resources
 
-Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Future release archives are intended to contain the executable alone rather than bundled example recordings or stimuli. The GUI creates the recording directory when needed. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
+Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Development and release archives produced by the build workflow include the committed contents of `Data/` beside the executable. The workflow also creates the standard `Neurons`, `Stimuli`, `Recordings` and `Tutorials` directories when empty. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
 
 | Directory or format | Use |
 | --- | --- |
-| `Data/Neurons/` | Optional location for user-created neuron parameter sets; not populated in the current source tree |
+| `Data/Neurons/` | Neuron parameter sets; initially empty unless presets are committed |
 | `Data/Recordings/` | Default recording location; choose a writable destination for experiments |
-| `Data/Tutorials/` | Tutorial resources in the source checkout; do not assume these are shipped in every release |
+| `Data/Stimuli/` | Stimulus protocols; initially empty unless examples are committed |
+| `Data/Tutorials/` | Committed tutorial resources, including provenance-labelled synthetic demonstration data |
 | `resources/` and `resources.qrc` | Application assets and Qt resources |
 | CSV recordings | Portable time-series data for external analysis |
 | `.spikeling` sessions | Development extracellular recording format with acquisition and event context; retain the complete session |
@@ -273,7 +274,7 @@ python -m PyInstaller --clean Spikeling-mac.spec   # macOS
 python -m PyInstaller --clean Spikeling-linux.spec # Linux
 ```
 
-Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The intended distribution is an executable-only archive for each platform. No separate example recordings, stimuli or neuron presets are staged alongside the executable. Internal resources required by the application remain bundled. Test the extracted archive in a writable directory before tagging a new release.
+Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The workflow archives the executable together with the portable `Data/` directory, exporting only files committed to Git and excluding `Data/.gitignore`. Ignored or uncommitted personal recordings are not shipped. To distribute new teaching files, explicitly allow them in `Data/.gitignore` and commit them after reviewing their provenance and contents. PyInstaller alone builds the executable; the workflow performs the separate archive assembly. Internal application resources remain bundled. The updater preserves existing files in `Data/Recordings/`, `Data/Neurons/` and `Data/Stimuli/`; distributed tutorial files may be refreshed. Test the extracted archive in a writable directory before tagging a new release.
 
 The workflow is configured to build Windows, macOS and Linux archives and publish releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
 

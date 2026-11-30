@@ -142,11 +142,18 @@ jobs:
           version="${RELEASE_VERSION}"
           zipName="Spikeling-${version}-macOS.zip"
 
-          mkdir -p release
+          set -euo pipefail
+          mkdir -p release/Data
           cp "${{ env.GUI_DIR }}/dist/Spikeling" release/
           chmod +x release/Spikeling
 
-          zip "$zipName" release/Spikeling
+          # Export only committed data, never private or ignored local recordings.
+          git archive --format=tar "HEAD:${GUI_DIR}/Data" | tar -xf - -C release/Data
+          rm -f release/Data/.gitignore
+          mkdir -p release/Data/{Neurons,Stimuli,Recordings,Tutorials}
+
+          zip -r "$zipName" release/Spikeling release/Data
+          python -c "import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit('Corrupt archive member: ' + bad if bad else 0)" "$zipName"
           mkdir -p "${{ env.GUI_DIR }}/macOS"
           mv "$zipName" "${{ env.GUI_DIR }}/macOS/"
           rm -rf release
@@ -244,11 +251,18 @@ jobs:
           version="${RELEASE_VERSION}"
           zipName="Spikeling-${version}-Linux.zip"
 
-          mkdir -p release
+          set -euo pipefail
+          mkdir -p release/Data
           cp "${{ env.GUI_DIR }}/dist/Spikeling" release/
           chmod +x release/Spikeling
 
-          zip "$zipName" release/Spikeling
+          # Export only committed data, never private or ignored local recordings.
+          git archive --format=tar "HEAD:${GUI_DIR}/Data" | tar -xf - -C release/Data
+          rm -f release/Data/.gitignore
+          mkdir -p release/Data/{Neurons,Stimuli,Recordings,Tutorials}
+
+          zip -r "$zipName" release/Spikeling release/Data
+          python -c "import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit('Corrupt archive member: ' + bad if bad else 0)" "$zipName"
           mkdir -p "${{ env.GUI_DIR }}/Linux"
           mv "$zipName" "${{ env.GUI_DIR }}/Linux/"
           rm -rf release
@@ -347,11 +361,28 @@ jobs:
           $version = "${{ env.RELEASE_VERSION }}"
           $zipName = "Spikeling-$version-Windows.zip"
 
-          New-Item -ItemType Directory -Force -Path release | Out-Null
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path release/Data | Out-Null
           Copy-Item -Path "${{ env.GUI_DIR }}/dist/Spikeling.exe" -Destination release/
 
+          # Export only committed data; use a temporary tar to avoid binary PowerShell pipes.
+          git archive --format=tar --output=release-data.tar "HEAD:${env:GUI_DIR}/Data"
+          if ($LASTEXITCODE -ne 0) { throw "Data export failed" }
+          tar -xf release-data.tar -C release/Data
+          if ($LASTEXITCODE -ne 0) { throw "Data extraction failed" }
+          Remove-Item release-data.tar
+          if (Test-Path release/Data/.gitignore) { Remove-Item release/Data/.gitignore -Force }
+          foreach ($folder in @("Neurons", "Stimuli", "Recordings", "Tutorials")) {
+              New-Item -ItemType Directory -Force -Path "release/Data/$folder" | Out-Null
+          }
+
           New-Item -ItemType Directory -Force -Path "${{ env.GUI_DIR }}/Windows" | Out-Null
-          Compress-Archive -LiteralPath "release\Spikeling.exe" -DestinationPath "${{ env.GUI_DIR }}/Windows/$zipName" -Force
+          $archive = "${{ env.GUI_DIR }}/Windows/$zipName"
+          # zipfile preserves empty directories and the existing root-level archive layout.
+          python -m zipfile -c "$archive" release/Spikeling.exe release/Data
+          if ($LASTEXITCODE -ne 0) { throw "ZIP creation failed" }
+          python -c "import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit('Corrupt archive member: ' + bad if bad else 0)" "$archive"
+          if ($LASTEXITCODE -ne 0) { throw "ZIP verification failed" }
 
           Remove-Item -Recurse -Force release
 
