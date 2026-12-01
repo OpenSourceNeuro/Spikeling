@@ -1,6 +1,6 @@
 # Spikeling_V2 — PCB V2.0–V2.4
 
-> **Development only (V2-M1A). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. All inherited V3 pin mappings, USB setup and output drivers are still placeholders for migration, not the target configuration.
+> **Development only (V2-M1B). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. Hardware_settings.h now defines the correct target mappings; inherited ADC/DAC consumers, indicators, startup and USB transport still require adaptation.
 
 ## Provenance
 
@@ -9,7 +9,7 @@
 - Scientific modules and protocol copied unchanged. The V3 entry point is retained with a blocking preprocessor guard and target-specific filename. V3's native USB branding `build_opt.h` is intentionally omitted. See the [V3 architecture reference](../Spikeling_V3/README.md) for inherited code; it is not a V2 hardware specification.
 - Original V2.5 firmware: [archived sketch](../../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/).
 
-## Intended hardware target (not yet implemented)
+## Hardware target (definitions implemented; drivers pending)
 
 | Item | Specification |
 | --- | --- |
@@ -32,4 +32,14 @@ The common implementation will be propagated from V2.5 with board-specific setti
 
 ## Migration status
 
-M1A: source initialisation only. M1B–M1F: GPIO and hardware settings, ADC/DAC and calibration, peripheral initialisation, UART transport. M1G: compile both targets. Subsequent phases cover hardware bring-up, indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific changes or GUI changes in M1A. No measured analogue calibration or RGB electrical validation is claimed.
+M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: migrate every inherited ADC consumer to the actual U2/U3 signal mapping. M1D: internal DAC abstraction and provisional electrical calibration. M1E: peripheral initialisation and minimum safe indicator integration; remove inherited references to absent peripherals. M1F: UART transport. M1G: compile both targets only after all blocking dependencies are resolved. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
+
+### M1B board definitions
+
+- Mapping source: V2.2c netlist (representative of v2.0–v2.4, as confirmed by the maintainer); RGB operation follows the archived legacy driver and maintainer observations.
+- ADC1 (U2) CH0–6: patch, Syn1 gain, Syn2 gain, photodiode gain, stimulus strength, stimulus frequency, noise.
+- ADC2 (U3) CH0–3: Syn1 Vm, Syn2 Vm, photodiode signal, Current-In. Unused channels are deliberately not exposed.
+- Native DAC GPIO25/26, nominal code range 0–255, stimulus neutral 128, symmetric span 127. Actual voltage transfer remains unmeasured.
+- The twelve Charlieplexing entries specify source/sink indices into GPIO2, 5, 19, 21. The driver is not implemented yet.
+- `enablePhysicalBuzzerButton` is false by default; the legacy mode and buzzer input voltage limitations are not repaired by firmware. GPIO34/35 inputs may float when disconnected.
+- No dummy GPIOs are assigned to absent V3 hardware. Inherited references to the external DAC, V3 colour palette, stimulus RGB and LED button are intentionally unresolved until their respective adaptation phases. The build guard remains active; do not treat these expected intermediate source incompatibilities as a build failure to work around.

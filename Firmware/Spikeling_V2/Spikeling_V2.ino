@@ -1,52 +1,40 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Spikeling_V2: PCB V2.0–V2.4 — V2-M1A development skeleton.
+// Spikeling_V2: PCB V2.0–V2.4 — V2-M1B board definitions; drivers pending.
 // Derived from Firmware/Spikeling_V3 at d0414d929ed159027a60d3016fe23f8c4a1a94f5.
-// The inherited V3 hardware and USB code below is NOT adapted to the ESP32-WROOM-32.
+// Board mappings are defined; inherited V3 drivers and USB code are NOT yet adapted.
 // Do not remove this build guard until the hardware and UART adaptation phases are complete.
 #error "Spikeling_V2: V2-M1A development skeleton; do not compile or upload until hardware adaptation is complete."
 
 /* ========================================================================================================
 
-  Spikeling V3.0 – Main Firmware
+  Spikeling_V2 — Main firmware (PCB v2.0–v2.4)
   ---------------------------------------------------------------------------------------------------------
 
-  Open-source, spiking neuron simulator running an Izhikevich-style model.
+  Open-source spiking neuron simulator derived from the modern V3 firmware.
     Project      : Spikeling
     Repository   : https://github.com/OpenSourceNeuro/Spikeling
     Website      : https://www.opensourceneuro.com/index.php/education/spikeling/
-    File         : Spikeling_V3.ino
-    Board        : ESP32-S3-WROOM-1
+    File         : Spikeling_V2.ino
+    Target board : ESP32-WROOM-32 / ESP32 Dev Module
     Author       : Maxime Zimmermann
     License      : GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html)
 
-  Libraries :
-    - Arduino core for ESP32
-    - MCP_ADC
-    - MCP_DAC
-    - SerialCommand
+  V2-M1B development status:
+    Hardware_settings.h defines the board mapping. The inherited execution code
+    below still contains V3 ADC/DAC consumers, indicators, startup and native
+    USB checks. These are deliberately retained for the following migration
+    phases; they are not valid settings or instructions for an ESP32 V2 upload.
 
-  Description  :
-    This sketch configures Spikeling hardware and schedules a fixed 0.1 ms model tick independently
-    of the requested wall-clock update period. Conventional CC uses the Izhikevich model; optional
-    pharmacological CC and passive/active equivalent-circuit VC use separate numerical backends.
-    Physical controls, electrical and optical input, asynchronous TTL events and stimulus outputs
-    are integrated into the scheduled loop. USB carries ASCII commands and binary samples/status.
-    See README.md in this directory for the module inventory, units and limitations.
+  Scientific implementation:
+    The V3 fixed 0.1 ms model tick, CC, pharmacology and VC solver logic,
+    event processing and protocol are inherited unchanged. UART transport,
+    converter drivers, calibration and indicator handling must be adapted.
+    See README.md for the intended hardware target and outstanding work.
 
-  Arduino IDE — Tools menu settings used for this build :
-    Core / Board --------------------------------------------------------------
-      ESP32 Arduino core:              3.3.12 (enforced by the guarded HWCDC path)
-      Tools > Arduino Runs On:        Core 1 (dual-core required)
-      Tools > Board:                 ESP32S3 Dev Module
-      Tools > USB Mode:              Hardware CDC and JTAG (wording may vary)
-      Tools > USB CDC On Boot:       Enabled
-
-    CPU / Flash / PSRAM ------------------------------------------------------
-      Tools > CPU Frequency:         240MHz
-      Tools > Flash Frequency:       80MHz
-      Tools > Flash Mode:            QIO 80MHz
-      Tools > Flash Size:            4MB
-      Tools > PSRAM:                 Disabled
+  Toolchain:
+    Planned Arduino target: ESP32 Dev Module, not ESP32S3 Dev Module.
+    Core 3.3.12 is the starting candidate, not an accepted V2 build profile.
+    Do not enable native USB CDC or try to bypass the compilation guard.
 
   ---------------------------------------------------------------------------------------------------------
   November 2026
@@ -58,12 +46,9 @@
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                      User configuration                                               */
 
-// To customise the membrane-voltage (Vm) LED colour:
-//    Open the User_settings.h tab in the Arduino IDE.
-//    Replace the colour name after VmLedColour:: with any colour listed in the VmLedColour enumeration.
-//    The selected colour determines the hue of the Vm indicator, while its brightness varies with the membrane voltage.
-//    Action-potential flashes remain white.
-//    The stimulus LED is unaffected by this setting.
+// The sketch selects PCB v2.0–v2.4. User_settings.h only exposes the optional
+// physical buzzer button. Vm colour is fixed; the inherited V3 indicator
+// driver must still be adapted. Do not bypass the M1A compilation guard.
 
   #include "User_settings.h"                                                          // Load user-configurable firmware settings.
 
