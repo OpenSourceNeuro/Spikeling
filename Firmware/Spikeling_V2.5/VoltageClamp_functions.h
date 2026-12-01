@@ -2,13 +2,13 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /** @file VoltageClamp_functions.h
  * @brief Passive and active teaching-cell solvers, generated HH lookup table,
- *        VC command runtime and guarded USB startup configuration.
+ *        VC command runtime.
  * @details Portable numerical sections are independent of Arduino hardware and
  *          operate on mV, model ms, nA, pF, MOhm and uS. Clamp_functions.h adapts
  *          shared model currents and receptor state; Serial_functions.h validates
  *          and routes host commands. The generated numerical table must not be
  *          edited by hand (Firmware/tools/generate_vc_gate_table.py).
- *          USB startup is isolated under the Arduino/test preprocessor guard.
+ *          Board serial transport is handled outside this numerical module.
  */
 
 /* ================= Original validated module: VoltageClamp_passive.h ================= */
@@ -2424,7 +2424,7 @@ struct Runtime {
   bool command_ok = true;  // Most recent VC command acceptance; not solver success.
   uint64_t tick = 0;  // Model ticks, not elapsed wall-clock periods.
   bool last_step_ok = true;
-  uint32_t rejected_steps = 0;  // Saturating, since boot; not part of the USB protocol.
+  uint32_t rejected_steps = 0;  // Saturating, since boot; not part of the wire protocol.
   // Explicit teaching conversion, not a measurement of biological current.
   static constexpr float nA_per_legacy_unit = 0.01f;
   float step_hold_mV = -70, step_target_mV = -60;
@@ -2468,39 +2468,3 @@ struct Runtime {
   }
 };
 } // namespace vc
-
-
-/* USB transport requires Arduino Serial after <Arduino.h> is available. */
-#if defined(ARDUINO) || defined(VC_PROTOTYPE_TEST)
-
-/* ================= Original validated module: VoltageClamp_usb.h ================= */
-/* SPDX-License-Identifier: GPL-3.0-or-later */
-// Included after Arduino.h. Guarded HWCDC transport for normal binary telemetry.
-// HWCDC 3.3.12 bounds its zero-timeout retry loop; older implementations may
-// spin indefinitely with timeout=0. Retain the validated core version.
-#if defined(ARDUINO_USB_MODE) && ARDUINO_USB_MODE && ARDUINO_USB_CDC_ON_BOOT
-#include <esp_arduino_version.h>
-#if ESP_ARDUINO_VERSION != ESP_ARDUINO_VERSION_VAL(3,3,12)
-#error "Guarded USB transport requires ESP32 Arduino core 3.3.12"
-#endif
-#define VC_GUARDED_HWCDC 1
-#elif defined(VC_PROTOTYPE_TEST)
-#define VC_GUARDED_HWCDC 1
-#else
-#define VC_GUARDED_HWCDC 0
-#endif
-
-namespace vc {
-constexpr unsigned usb_tx_buffer_bytes = 4096;
-
-inline void prepareUsbTransport() {
-#if VC_GUARDED_HWCDC
-  // Allocate before Serial.begin(); never resize a live ISR-owned ring buffer.
-  Serial.setTxBufferSize(usb_tx_buffer_bytes);
-  Serial.setTxTimeoutMs(0);  // Normal binary telemetry must remain non-blocking.
-#endif
-}
-} // namespace vc
-
-
-#endif // Arduino USB transport

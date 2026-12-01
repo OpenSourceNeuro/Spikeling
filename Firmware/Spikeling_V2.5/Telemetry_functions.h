@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Spikeling V3.0 - Telemetry_functions.h
+/* Spikeling V2 - Telemetry_functions.h
    Binary scientific sample telemetry (CC and extended VC).
-   One frame is attempted per accepted solver sample; rejected VC ticks are
+   One frame is offered per accepted solver sample; rejected VC ticks are
    counted by the main loop, not encoded as stale or synthetic samples.
    No sequence number, timestamp or sample checksum is included.
    Existing implementation and contributor attribution retained. */
@@ -11,7 +11,13 @@
 #include "General_settings.h"
 #include <string.h>
 #include "Telemetry_transport.h"
+#include "Transport_functions.h"
 #include "Telemetry_protocol.h"  // Binary sample layout and negotiated VC extension.
+
+static_assert(2 + sizeof(SamplePacket) + sizeof(int16_t) == board_transport::longest_sample_bytes,
+              "UART throughput budget must match extended sample size");
+static_assert(acquisition_frame_size == board_transport::longest_status_bytes,
+              "UART admission limit must match acquisition status size");
 
 inline SamplePacket pkt;                                                            // Reusable payload buffer filled before each normal telemetry transmission.
 
@@ -39,7 +45,7 @@ inline int16_t q_round(float x) {
 
 
 /**
- * @brief Encode one accepted model sample and submit it once to USB.
+ * @brief Encode one accepted model sample and submit it once to UART.
  * Vm is rendered voltage, not necessarily the internal reset state.
  * Current channels use legacy units in CC and nA in VC; synaptic currents
  * in VC are scaled effective input values, not separate solver-averaged currents.
@@ -74,10 +80,8 @@ inline void send_SamplePacket() {
     memcpy(frame + frame_size, &command_q, sizeof(command_q));                                // Append in the same byte order as the sample.
     frame_size += sizeof(command_q);                                                         // Send the command with the same sample.
   }
-  // HWCDC 3.3.12 re-arms TX from write(), including when the queue is full.
-  // Checking only queue space can prevent that recovery after the host closes.
-  // Guarded HWCDC builds use zero TX timeout. Write returns are counted as
-  // full, zero or short; even a full return does not establish host delivery.
-  telemetry_transport::submitSample(Serial, frame, frame_size);
+  // Submit only if the UART FIFO can accept the complete frame. A capacity
+  // skip is counted separately internally and folded into BDG sample zero.
+  telemetry_transport::submitSample(board_transport::port, frame, frame_size);
   // wifiSendSamplePacket(pkt);
 }

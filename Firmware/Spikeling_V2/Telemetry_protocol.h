@@ -3,7 +3,7 @@
    Shared wire-format declarations for the existing telemetry protocol.
    Existing implementation and contributor attribution retained.
 
-   USB frame map (total bytes including the two-byte header):
+   UART frame map (total bytes including the two-byte header):
    AA 55: 18, standard sample; AA 56: 20, extended VC sample.
    AA 57:  6, BST request ID and indicator flags.
    AA 58:  8, BOW request ID and ownership/context masks.
@@ -59,7 +59,7 @@ static_assert(offsetof(SamplePacket, trigger_q) == 14, "SamplePacket field offse
 // Host stream-format negotiation state; reset by CON, not by a physical link event.
 inline bool stream_voltage_command = false;                                         // GUI opt-in to the additional voltage-command field in VC telemetry.
 
-// USB indicator-status v1: AA 57 | version | request ID | enable flags | CRC-8.
+// UART indicator-status v1: AA 57 | version | request ID | enable flags | CRC-8.
 // Bit 0: LED enabled; bit 1: buzzer enabled. Other bits must be zero.
 // CRC-8/ATM (polynomial 0x07, initial 0), over version, request ID and flags.
 /**
@@ -86,7 +86,7 @@ inline void encodeIndicatorStatus(uint8_t (&frame)[6], uint8_t request,
   frame[5] = indicatorStatusCRC(frame + 2, 3);
 }
 
-// USB ownership status v1: AA 58 | version | request | host mask LE16 | context | CRC-8.
+// UART ownership status v1: AA 58 | version | request | host mask LE16 | context | CRC-8.
 // Mask: noise, photo gain/decay/recovery, syn1 gain/decay, syn2 gain/decay,
 // stimulus strength/frequency, CC patch, VC hold (bits 0..11). 1 = host.
 // Context: bit0 VC mode, bit1 custom stimulus, bit2 active VC backend,
@@ -153,6 +153,7 @@ inline bool encodeModelNumerical(uint8_t (&frame)[55], uint8_t request,
 // Counter order is fixed by AcquisitionStatusCommand: sample full/zero/short,
 // status full/zero/short/capacity skipped, solver omitted, VC wall periods
 // skipped, syn1 overflow, syn2 overflow. Snapshot precedes its own submission.
+// V2 sample zero includes capacity skips (no bytes admitted); other fields unchanged.
 // TTL counters originate
 // as saturating uint32_t values; they are zero-extended on the wire.
 inline constexpr size_t acquisition_counter_count = 11;

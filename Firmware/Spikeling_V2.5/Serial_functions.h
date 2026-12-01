@@ -1,5 +1,5 @@
 /** @file Serial_functions.h
- * @brief USB ASCII command dispatcher and solicited binary status responses.
+ * @brief UART ASCII command dispatcher and solicited binary status responses.
  * Commands are serviced synchronously within a scheduled model update, before
  * physical inputs and the solver. Parameter ownership and values are separate;
  * releasing an override does not itself sample the physical control.
@@ -12,6 +12,7 @@
 #include "General_settings.h"                              // Shared runtime and protocol state.
 #include "Serial_validation.h"  // Supported command argument domains.
 #include "Telemetry_transport.h"
+#include "Transport_functions.h"
 #include "SpikeIO_functions.h"
 #include "Telemetry_protocol.h"  // Shared telemetry scales and protocol state.
 #include "Indicator_functions.h"                           // LED and buzzer serial controls.
@@ -229,14 +230,14 @@ inline void PharmSerialCommand() {
 /* Return an on-demand binary receptor-status frame without corrupting normal AA 55 packets.
    Command: PHS ? or PHS2 ? (no other operands). AA 59 v1 uses XOR, no request ID.
    Status is interleaved with binary scientific samples.
-   Hardware CDC writes are bounded by output capacity; failed requests may be retried by GUI.
+   UART FIFO admission is capacity-checked; failed requests may be retried by GUI.
    This is read-only and does not change receptor configuration, membrane or drug state. */
 inline void PharmStatusSerialCommand() {
   char *operation = SCmd.next();                           // Read the single diagnostic operation token.
   if (!operation || strcmp(operation, "?") != 0 || SCmd.next() != nullptr) return; // Reject malformed, missing and extra arguments.
   uint8_t frame[11];                                        // Allocate one small fixed-size status record on the stack.
   pharmEncodeReceptorStatus(frame, syn1.gain, syn2.gain, syn1.gain_source == ControlSource::Physical, syn2.gain_source == ControlSource::Physical); // Encode the last completed effective-gain sample.
-  telemetry_transport::submitStatus(Serial, frame, VC_GUARDED_HWCDC != 0);
+  telemetry_transport::submitStatus(board_transport::port, frame);
 }
 
 
@@ -349,12 +350,12 @@ inline void VCStep() {
 
 
 /**
- * @brief DT period_us: set nominal wall scheduling interval, 200..1000000 us.
+ * @brief DT period_us: set nominal wall scheduling interval, 500..1000000 us.
  * Does not change neuron_config::dt_ms or directly reset the scheduler clock.
  */
 inline void SetRefreshRate(){
   int val_us;
-  if (readNextInt(val_us) && SCmd.next() == nullptr && val_us >= 200 && val_us <= 1000000) {
+  if (readNextInt(val_us) && SCmd.next() == nullptr && board_transport::validStepPeriod(val_us)) {
     timing.step_us  = (uint32_t)(val_us);               // Guard against zero/negative periods and scheduler overflow.
   }
 }
@@ -789,18 +790,18 @@ inline void StreamVoltageCommand(){
   stream_voltage_command = true;                     // Include the applied setpoint in normal VC samples.
 }
 
-// Read-only USB indicator status. No unsolicited frames are sent to older clients.
+// Read-only UART indicator status. No unsolicited frames are sent to older clients.
 inline void IndicatorStatusCommand() {
   int request;
   if (!readNextInt(request) || request < 0 || request > 255 || SCmd.next() != nullptr) return;
   uint8_t frame[6];
   encodeIndicatorStatus(frame, static_cast<uint8_t>(request), spike.LED_enable, spike.Buzzer_enable);
-  // Normal binary streaming has a zero TX timeout on guarded HWCDC builds.
+  // All binary status frames use the same capacity-checked UART FIFO.
   // Skip the entire optional response if the queue has insufficient space.
-  telemetry_transport::submitStatus(Serial, frame);
+  telemetry_transport::submitStatus(board_transport::port, frame);
 }
 
-// Read-only USB ownership snapshot. No changes to controls or scientific state.
+// Read-only UART ownership snapshot. No changes to controls or scientific state.
 inline void OwnershipStatusCommand() {
   int request;
   if (!readNextInt(request) || request < 0 || request > 255 || SCmd.next() != nullptr) return;
@@ -825,7 +826,7 @@ inline void OwnershipStatusCommand() {
   else if (voltageClamp.source == vc::Source::Step) context |= 16U;
   uint8_t frame[8];
   encodeOwnershipStatus(frame, static_cast<uint8_t>(request), mask, context);
-  telemetry_transport::submitStatus(Serial, frame);
+  telemetry_transport::submitStatus(board_transport::port, frame);
 }
 
 // Read-only numerical status. BNV <id> <group> returns one independent snapshot.
@@ -849,7 +850,7 @@ inline void NumericalStatusCommand() {
       syn2.decay, // syn2_decay
     };
     if (!encodePeripheralNumerical(frame, static_cast<uint8_t>(request), values)) return;
-    telemetry_transport::submitStatus(Serial, frame);
+    telemetry_transport::submitStatus(board_transport::port, frame);
   } else {
     uint8_t frame[55];
     const float values[11] = {
@@ -869,7 +870,7 @@ inline void NumericalStatusCommand() {
         neuron.selected_model >= static_cast<int>(IzhikevichModelCount)) return;
     if (!encodeModelNumerical(frame, static_cast<uint8_t>(request), values,
                               timing.step_us, neuron.selected_model)) return;
-    telemetry_transport::submitStatus(Serial, frame);
+    telemetry_transport::submitStatus(board_transport::port, frame);
   }
 }
 
@@ -884,14 +885,14 @@ inline void AcquisitionStatusCommand() {
   const auto& c = telemetry_transport::counters;
   const auto dropped = spike_io::droppedEvents();
   const uint64_t values[acquisition_counter_count] = {
-    c.samples.full_return, c.samples.zero_return, c.samples.short_return,
+    c.samples.full_return, telemetry_transport::sampleZeroAdmission(), c.samples.short_return,
     c.status.full_return, c.status.zero_return, c.status.short_return,
     c.status.capacity_skipped, c.solver_omitted, c.vc_periods_skipped,
     dropped.syn1, dropped.syn2
   };
   uint8_t frame[acquisition_frame_size];
   encodeAcquisitionStatus(frame, static_cast<uint8_t>(request), values);
-  telemetry_transport::submitStatus(Serial, frame);
+  telemetry_transport::submitStatus(board_transport::port, frame);
 }
 
 /**

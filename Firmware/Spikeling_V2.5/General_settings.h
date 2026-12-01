@@ -36,6 +36,7 @@
 #include "STP_functions.h"                                                          // Independent event-driven short-term plasticity state and functions.
 #include "Izhikevich_parameters.h"                                                  // Built-in neuronal presets and their model parameters.
 #include "Noise_functions.h"                                                        // Self-contained Gaussian noise sampler.
+#include "Transport_functions.h" // UART and scheduling bounds.
 #include "Hardware_settings.h"                                                      // ADC/DAC configuration and physical pin/channel assignments.
 #include "Potentiometer_functions.h"                                                // Physical knob filters and shared control-selection settings.
 #include "Control_settings.h"                                                      // Explicit control ownership types.
@@ -59,7 +60,7 @@ struct Timing {
 
 inline Timing timing{
   .lastStep_us                 = 0,                                                 // Initial scheduling anchor; synchronised before the main loop.
-  .step_us                     = 2000                                               // Default wall-clock period: 2 ms (target 500 model steps/s).
+  .step_us                     = board_transport::default_step_us                                               // Default wall-clock period: 2 ms (target 500 model steps/s).
 };
 
 inline void synchroniseModelClock() {                                               // Re-anchor scheduling to the present wall-clock time.
@@ -71,7 +72,7 @@ inline void synchroniseModelClock() {                                           
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                          Serial startup configuration                                */
 
-constexpr unsigned long BaudRate   = 500000;                                        // Serial API baud parameter; native USB Serial/JTAG does not use a UART baud rate.
+constexpr unsigned long BaudRate = board_transport::baud; // Physical UART bit rate (8N1).
 
 
 

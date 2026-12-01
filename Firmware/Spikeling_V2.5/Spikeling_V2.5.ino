@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Spikeling_V2.5: PCB V2.5 — V2-M1E hardware initialisation; UART adaptation pending.
+// Spikeling_V2.5: PCB V2.5 — V2-M1F UART adaptation; compilation acceptance pending.
 // Derived from Firmware/Spikeling_V3 at d0414d929ed159027a60d3016fe23f8c4a1a94f5.
-// V2 GPIO, converters and indicator startup are adapted; UART work remains.
+// V2 GPIO, converters, indicator startup and UART are adapted; M1G compile pending.
 // Do not remove this build guard until the hardware and UART adaptation phases are complete.
 #error "Spikeling_V2.5: V2-M1A development skeleton; do not compile or upload until hardware adaptation is complete."
 
@@ -19,15 +19,15 @@
     Author       : Maxime Zimmermann
     License      : GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html)
 
-  V2-M1E development status:
-    V2 GPIO, analogue I/O, provisional calibration and indicator startup are
-    adapted. The native USB checks and transport still require M1F migration.
-    Physical preset cycling and the Charlieplex display driver remain M3 work.
+  V2-M1F development status:
+    V2 GPIO, analogue I/O, provisional calibration, indicators and UART are
+    adapted. Full compilation acceptance is pending M1G. Physical preset
+    cycling and the Charlieplex display driver remain M3 work.
 
   Scientific implementation:
     The V3 fixed 0.1 ms model tick, CC, pharmacology and VC solver logic,
-    event processing and protocol are inherited. UART transport, measured
-    calibration and hardware acceptance remain outstanding.
+    event processing and wire frame layouts are inherited. Measured
+    calibration, compilation and hardware acceptance remain outstanding.
     See README.md for the intended hardware target and outstanding work.
 
   Toolchain:
@@ -64,18 +64,27 @@
   #include "CurrentClamp_functions.h"                                                // Legacy numerical CC step and reset-event detection.
   #include "Core_functions.h"                                                        // Shared input processing and neuronal output rendering; includes telemetry and spike I/O.
   #include "Serial_functions.h"                                                       // ASCII commands, validation and solicited binary status responses.
-  //#include "WiFi_functions.h"                                                         // Dormant experimental Wi-Fi path; not equivalent to USB (see FW-19 in README).
+  //#include "WiFi_functions.h"                                                         // Dormant experimental Wi-Fi path; not equivalent to UART (disabled).
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                  Build configuration checks                                           */
-  #if !ARDUINO_USB_CDC_ON_BOOT                                                        // Reject builds in which native USB CDC is not enabled at boot.
-    #error "Enable USB CDC On Boot"                                                     // Stop compilation and tell the uploader which Arduino IDE setting to enable.
-    #endif
-
-  #if CONFIG_FREERTOS_UNICORE || ARDUINO_RUNNING_CORE != 1                            // Require two CPU cores and the Arduino application running on core 1.
-    #error "Spikeling requires dual-core ESP32-S3 with Arduino running on core 1"       // Stop compilation if the core configuration is incompatible with this firmware.
-    #endif
+  #include <esp_arduino_version.h>
+  #if !defined(CONFIG_IDF_TARGET_ESP32) || !CONFIG_IDF_TARGET_ESP32
+    #error "Select ESP32 Dev Module (original ESP32, not ESP32-S3)"
+  #endif
+  #if defined(ARDUINO_USB_CDC_ON_BOOT) && ARDUINO_USB_CDC_ON_BOOT
+    #error "V2 requires UART0 Serial, not native USB CDC"
+  #endif
+  #if ESP_ARDUINO_VERSION != ESP_ARDUINO_VERSION_VAL(3,3,12)
+    #error "V2 UART transport requires Arduino-ESP32 core 3.3.12 for initial acceptance"
+  #endif
+  #if defined(CORE_DEBUG_LEVEL) && CORE_DEBUG_LEVEL != 0
+    #error "Select Core Debug Level: None to protect UART0 binary telemetry"
+  #endif
+  #if CONFIG_FREERTOS_UNICORE || ARDUINO_RUNNING_CORE != 1
+    #error "Spikeling requires dual-core ESP32 with Arduino running on core 1"
+  #endif
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
@@ -83,7 +92,7 @@
 
 /**
  * @brief Initialise hardware, references and numerical/output state before scheduling.
- * @details USB and converters are configured first; the optical and electrical calibration
+ * @details UART and converters are configured first; the optical and electrical calibration
  *          routines run before edge acquisition. The optical reference assumes
  *          the intended ambient light, and Current-In assumes a neutral input.
  *          Noise and release RNGs have separate seeds. Initial Vm is published
@@ -95,7 +104,7 @@ void setup() {
   HardwareSettings();                                                                 // Initialise the board hardware and firmware settings before taking input measurements.
   calibrate_PhotodiodeBaseline();  // Store the ambient optical reference with local stimulus outputs inactive.
   calibrate_CurrentInZero();                                                  // Measure the external Current-In zero offset while stimulus outputs remain neutral.
-  SerialFunctions();                                                                  // Register supported serial commands; USB is already initialised.
+  SerialFunctions();                                                                  // Register supported serial commands; UART is already initialised.
   pharmSeed(pharmacology.seed);                                                       // Seed the pharmacology random-number generator with the configured seed.
   pharmResetIntrinsic(neuron.v);                                                      // Reset the intrinsic pharmacology model using the initial membrane voltage.
   renderSpikeOutputs(false);                                                         // Publish the initial Vm without a spike after calibration.
@@ -118,7 +127,7 @@ void setup() {
  *          scheduling decision; serial commands may change the backend for the
  *          tick itself. Skipped wall periods do not advance model time.
  * @note The loop is not a hard-real-time scheduler. Commands, ADC/SPI operations,
- *       event batches, numerical work and USB submission affect realised cadence.
+ *       event batches, numerical work and UART submission affect realised cadence.
  */
 void loop() {
 
@@ -213,7 +222,7 @@ void loop() {
     renderSpikeOutputs(spike_event);
 
     // A successful numerical tick attempts one sample submission, not guaranteed
-    // host delivery. Rejected VC ticks count as solver omissions, not USB failures.
+    // host delivery. Rejected VC ticks count as solver omissions, not UART failures.
     if (sample_ok) send_SamplePacket();  // Never transmit stale VC solver output as a new sample.
     else telemetry_transport::noteSolverOmission();
 

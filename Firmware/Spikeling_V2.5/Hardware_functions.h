@@ -12,7 +12,7 @@
     License      : GPL-3.0-or-later
 
   Description  :
-    Initialises the physical Spikeling board at startup: serial setup (UART adaptation in M1F), GPIO directions,
+    Initialises the physical Spikeling board at startup: UART serial setup, GPIO directions,
     hardware PWM outputs, button debounce state, the random-number generator, SPI communication and
     the external ADCs and native ESP32 DAC outputs. Seeds the seven potentiometer filters using actual ADC readings.
 
@@ -41,6 +41,7 @@
 #include <SPI.h>                                                                      // Shared SPI bus for external ADCs only.
 #include "General_settings.h"                                                         // Provides shared model state, physical input state and serial configuration.
 #include "Hardware_settings.h"                                                        // Provides the GPIO assignments, SPI converter instances and DAC constants.
+#include "Transport_functions.h" // Original ESP32 UART0 transport.
 #include "AnalogIO_functions.h" // Logical external ADC acquisition.
 #include "ModeIndicator_functions.h" // Safe inactive mode-selection hardware.
 #include "Indicator_functions.h"                                                      // Provides indicator state, PWM settings, cached output clearing and button debounce state.
@@ -106,7 +107,7 @@ inline void init_PotFilters() {
 
 // PWM startup diagnostics: one bit per physical output, independent of GPIO numbering.
 // HardwareSettings() clears both masks before attempting attachment and zero writes.
-// A set bit records a failed startup operation; these masks are not part of the USB protocol.
+// A set bit records a failed startup operation; these masks are not part of the wire protocol.
 // API success (including a confirmed cached duty) does not verify physical light or voltage output.
 // The masks describe startup attempts, not the success of all later runtime writes.
 namespace hardware_pwm {
@@ -138,22 +139,21 @@ namespace hardware_pwm {
 
 /**
  * @brief Initialise board peripherals before scientific acquisition starts.
- * @details Order matters: prepare serial before opening it (M1F); configure GPIO and PWM,
+ * @details Order matters: prepare UART before opening it; configure GPIO and PWM,
  *          request inactive outputs, seed button state and the independent noise PRNG,
  *          then initialise SPI/converters and physical knob filters.
  * @note Uses wall-clock startup operations only. The analogue stimulus DAC is set to
  *       its nominal neutral code; the initial analogue Vm is published later by setup().
  *       Digital synaptic interrupts are registered by setup() after calibration, not here.
- * @warning Do not initialise converters before SPI is ready. Serial adaptation is pending.
+ * @warning Do not initialise converters before SPI is ready.
  *          GPIO/LEDC success is not a measurement of the electrical output.
  */
 inline void HardwareSettings(){
 
 /*====================================================================================================*/
-/*                                  Native USB serial communication                                   */
+/*                                   UART0 serial communication                                       */
 
-  vc::prepareUsbTransport();                                                         // On guarded HWCDC builds, set the 4096-byte TX buffer and zero TX timeout before Serial.begin().
-  Serial.begin(BaudRate);                                                             // Start native USB for commands and samples (500000 nominal baud; not a USB throughput limit).
+  board_transport::begin(); // UART0, 500000 baud, 8N1, RX ring and TX FIFO only.
 
 /*====================================================================================================*/
 /*                                GPIO direction and physical buttons                                 */
