@@ -50,7 +50,10 @@ inline constexpr float current_in_cc_units_per_count = 0.1f / reference_count_ra
 // Retain increasing-count polarity, baseline subtraction, normalisation
 // cap, gain mapping and the modern adaptation/recovery model. V2.5 and V3
 // are deliberately unchanged pending their own acceptance.
-inline constexpr float photodiode_full_counts = 40.0f;
+// M2.2a: 40-count candidate passed F1-F10 on V2.2. At the maintainer's
+// request, refine to 30 counts (+33.3% unsaturated slope); retest optical
+// response and baseline-noise sensitivity. The saturation cap is unchanged.
+inline constexpr float photodiode_full_counts = 30.0f;
 
 static_assert(synapse_adc_low >= 0.0f && synapse_adc_high <= float(bits12) + 0.001f &&
               synapse_adc_high > synapse_adc_low, "Invalid synapse ADC span");
