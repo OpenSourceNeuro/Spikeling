@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QApplication
 class EmulatorLocalisationTest(TestCase):
     def test_switch_running_emulator_and_retry_in_another_language(self):
         from spikeling_gui.appearance.theme_manager import theme_manager
-        from spikeling_gui.features.emulator import page, scope
+        from spikeling_gui.features.emulator import controls as controls_module, page, scope
         from spikeling_gui.features.settings import page as settings_page
         from spikeling_gui.main_window import MainWindow
         from spikeling_gui.preferences import initialise_language
@@ -29,6 +29,22 @@ class EmulatorLocalisationTest(TestCase):
                 try:
                     ui = window.ui
                     controls = window.emulator_controls
+                    combo = ui.Emulator_NeuronModeComboBox
+                    revision = controls.neuron_revision
+                    combo.setCurrentIndex(1)
+                    combo.activated.emit(1)
+                    self.assertEqual(controls.neuron_revision, revision + 1)
+                    preset = controls_module.IzhikevichNeurons[1]
+                    self.assertEqual((ui.Emulator_a, ui.Emulator_b, ui.Emulator_c, ui.Emulator_d), tuple(preset[:4]))
+                    custom = (0.05, 0.25, -60.0, 4.0, -2.0, 0.7, 0.8, -4.0, 0.5, 5.0, 0.25)
+                    custom_path = root / "Custom neuron.csv"
+                    with (patch.object(controls_module.QFileDialog, "getOpenFileName", return_value=(str(custom_path), "")),
+                          patch.object(controls_module, "read_neuron_csv", return_value=custom)):
+                        ui.Emulator_NeuronBrowsePushButton.click()
+                    self.assertEqual(combo.currentText(), "Custom neuron")
+                    self.assertEqual(controls.neuron_revision, revision + 2)
+                    self.assertEqual((ui.Emulator_a, ui.Emulator_b, ui.Emulator_c, ui.Emulator_d), custom[:4])
+                    neuron_revision = controls.neuron_revision
                     ui.Emulator_PatchClampMode_toggleButton.setChecked(True)
                     membrane = ui.Emulator_PatchClamp_MembraneModel_comboBox
                     membrane.setCurrentIndex(1)
@@ -66,7 +82,9 @@ class EmulatorLocalisationTest(TestCase):
                             ui.Settings_Apply_pushButton.click()
                             app.processEvents()
                             self.assertEqual(ui.Emulator_Connect_pushButton.text(), stop)
-                            self.assertEqual(ui.Emulator_NeuronModeComboBox.itemText(0), preset)
+                            self.assertEqual(combo.itemText(0), preset)
+                            self.assertEqual(combo.currentText(), "Custom neuron")
+                            self.assertEqual(controls.neuron_revision, neuron_revision)
                             self.assertEqual(aux.itemText(1), preset)
                             self.assertEqual(aux.currentText(), "nom-importé.csv")
                             self.assertEqual(ui.Emulator_Oscilloscope_widget.getAxis("right").labelText, axis)

@@ -42,7 +42,6 @@ class Phase1Tests(unittest.TestCase):
         ui.NeuronGenerator_metrics_label = QLabel(self.host)
         ui.LoadNeuron_comboBox = QComboBox(self.host)
         ui.LoadNeuron_comboBox.addItems(("Select a preset", "Tonic Spiking"))
-        ui.ImportNeuron = []
         ui.Spikeling_NeuronModeComboBox = QComboBox(self.host)
         self.temp = TemporaryDirectory()
         self.path = Path(self.temp.name) / "neuron.csv"
@@ -70,15 +69,22 @@ class Phase1Tests(unittest.TestCase):
                 for canonical, old in zip(NEURON_COLUMNS[4:], ("PhotoGain( %)", "PhotoDecay(1 / ms)", "PhotoRecovery(1 / ms)", "Syn1 Gain( %)", "Syn1 Decay(1 / ms)", "Syn2 Gain( %)", "Syn2 Decay(1 / ms)")):
                     text = text.replace(canonical, old)
                 self.path.write_text(text)
-            with patch.object(interface.QFileDialog, "getOpenFileName", return_value=(str(self.path), "")):
+            with (patch.object(interface.QFileDialog, "getOpenFileName", return_value=(str(self.path), "")),
+                  patch.object(interface, "serial_port", is_open=False) as port):
                 interface.Spikeling.BrowseNeuron(self.host)
-            self.assertEqual(tuple(self.host.ui.ImportNeuron[-1]), expected)
+            port.write.assert_not_called()
+            selector = self.host.ui.Spikeling_NeuronModeComboBox
+            self.assertEqual(selector.currentData(interface.NEURON_PRESET_ROLE), expected)
             for channel in (0, 1, 2):
                 selector = QComboBox(self.host)
-                controller = SimpleNamespace(host=self.host, neuron_selector=lambda c: selector)
+                controller = SimpleNamespace(host=self.host, neuron_selector=lambda c: selector, select_neuron=Mock())
                 with patch.object(emulator.QFileDialog, "getOpenFileName", return_value=(str(self.path), "")):
                     emulator.EmulatorControls.browse_neuron(controller, channel)
                 self.assertEqual(selector.currentData(), expected)
+                if channel == 0:
+                    controller.select_neuron.assert_called_once_with(0)
+                else:
+                    controller.select_neuron.assert_not_called()
 
     def test_presets_and_stimulus_boundaries(self):
         for preset in IzhikevichNeurons:
@@ -153,7 +159,7 @@ class Phase1Tests(unittest.TestCase):
             with patch.object(interface.QFileDialog, "getOpenFileName", return_value=(path, "")), patch.object(interface, "show_popup") as popup:
                 interface.Spikeling.BrowseNeuron(self.host)
                 self.assertEqual(popup.call_count, bool(path))
-        self.assertEqual(self.host.ui.ImportNeuron, [])
+        self.assertEqual(self.host.ui.Spikeling_NeuronModeComboBox.count(), 0)
 
     def test_malformed_csv(self):
         cases = ["", ",".join(NEURON_COLUMNS), ",".join(NEURON_COLUMNS) + "\n1,2", ",".join(NEURON_COLUMNS) + "\n" + ",".join(["nan"] * 11)]
@@ -164,10 +170,9 @@ class Phase1Tests(unittest.TestCase):
 
     def test_apply_imported_parameters(self):
         expected = (.02, .2, -65, 2, 25, .001, .025, -30, .985, 40, .995)
-        self.host.ui.ImportNeuron = [list(expected)]
         selector = self.host.ui.Spikeling_NeuronModeComboBox
-        selector.addItems([str(i) for i in range(22)])
-        selector.setCurrentIndex(21)
+        selector.addItem("Imported neuron")
+        selector.setItemData(0, expected, interface.NEURON_PRESET_ROLE)
         with patch.object(interface, "serial_port") as port:
             port.is_open = True
             interface.Spikeling.SelectNeuronMode(self.host)
