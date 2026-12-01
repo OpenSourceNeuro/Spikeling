@@ -15,7 +15,9 @@ import math
 from .acquisition_diagnostics import (HEADER as DIAGNOSTIC_HEADER,
                                      FRAME_SIZE as DIAGNOSTIC_SIZE, decode_frame)
 
-from .spikeling_discovery import SpikelingPort, find_port_by_serial_number
+from .spikeling_discovery import (
+    GENERIC_USB_UART_VENDOR_IDS, SpikelingPort, find_port_by_serial_number,
+)
 
 # Errors that mean "the cable/board went away"; anything else is recoverable.
 FATAL_SERIAL_ERRORS = frozenset((
@@ -228,7 +230,7 @@ class SerialPortManager(QObject):
             self.error_occurred.emit(f"Error configuring port: {str(e)}")
             return False
 
-    def open(self):
+    def open(self, assert_dtr: bool = True):
         """
         Open the configured serial port with the modem lines in a known state.
 
@@ -239,18 +241,12 @@ class SerialPortManager(QObject):
 
         Notes
         -----
-        DTR is asserted here rather than only in :meth:`open_port`, because
-        every open path must leave the line state identical. The ESP32-S3
-        streams over native USB CDC: TinyUSB reports the interface connected,
-        and ``USBCDC::write`` therefore emits bytes, only while the host holds
-        DTR. The Linux tty layer raises it implicitly on ``open()``, so a path
-        that forgets it still works there; Qt on Windows initialises the DCB
-        with ``DTR_CONTROL_DISABLE``, leaving a healthy-looking handle on a
-        board that transmits nothing.
-
-        RTS is held low. On boards routing DTR/RTS to EN/IO0 through an
-        auto-reset circuit, asserting both latches the chip into download
-        mode, and TinyUSB inspects only DTR.
+        Native USB requires DTR for streaming; a USB-UART bridge may use
+        DTR and RTS to drive the ESP32 boot/reset circuit. On Spikeling V2,
+        GPIO0 is also the first MCP3208 chip select. Do not assert DTR on
+        the bridge, even temporarily as part of open_port(). The discovery
+        path supplies the transport-specific policy; the default preserves
+        native-USB compatibility for direct callers.
         """
         if not self._port_name:
             self.error_occurred.emit("No port selected")
@@ -263,8 +259,8 @@ class SerialPortManager(QObject):
                 self.error_occurred.emit(error_msg)
                 return False
 
-            self._serial_port.setDataTerminalReady(True)
             self._serial_port.setRequestToSend(False)
+            self._serial_port.setDataTerminalReady(assert_dtr)
             self._serial_port.clear(QSerialPort.AllDirections)
             self._buffer.clear()
 
@@ -596,7 +592,7 @@ class SerialPortManager(QObject):
         """USB serial number of the board currently or most recently opened."""
         return self._identity
 
-    def open_port(self, port: SpikelingPort, assert_dtr: bool = True) -> bool:
+    def open_port(self, port: SpikelingPort, assert_dtr: bool | None = None) -> bool:
         """
         Configure and open a discovered Spikeling port in one step.
 
@@ -604,24 +600,27 @@ class SerialPortManager(QObject):
         ----------
         port : SpikelingPort
             Descriptor returned by :func:`spikeling_discovery.discover_spikeling_ports`.
-        assert_dtr : bool, optional
-            Raise DTR/RTS after opening. The ESP32-S3 native USB CDC does not
-            reset on DTR, so asserting it is safe and keeps external USB-UART
-            bridges from floating; set ``False`` for bridges wired to EN/BOOT.
+        assert_dtr : bool or None, optional
+            By default leave DTR deasserted for known USB-UART bridges
+            (CP210x, CH34x, FTDI, PL2303) and generic bridge candidates.
+            Retain DTR assertion for native USB candidates. An explicit
+            value overrides this policy. RTS remains deasserted.
 
         Returns
         -------
         bool
             ``True`` when the port is open and the input buffers are clean.
         """
+        if assert_dtr is None:
+            assert_dtr = not (
+                port.vendor_id in GENERIC_USB_UART_VENDOR_IDS or port.confidence == 0
+            )
         if not self.configure_port(port.port_name):
             return False
-        if not self.open():
+        if not self.open(assert_dtr=assert_dtr):
             return False
 
         self._identity = port.serial_number
-        self._serial_port.setDataTerminalReady(assert_dtr)
-        self._serial_port.setRequestToSend(False)
         self._serial_port.clear(QSerialPort.AllDirections)
         self.clear_buffer()
         return True
