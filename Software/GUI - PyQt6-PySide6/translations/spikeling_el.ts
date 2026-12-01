@@ -138,6 +138,22 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
     <context>
         <name>NeuronLesson</name>
         <message>
+            <source>Select Tonic Spiking under Neuron Type. The board loads the parameters for that firing pattern as soon as you select it.</source>
+            <translation>Στον Τύπο νευρώνα, επιλέξτε Τονική εκφόρτιση. Η πλακέτα φορτώνει αμέσως τις παραμέτρους του προτύπου εκφόρτισης.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV, such as a preset in Data/Neurons. The board loads it immediately. A custom file can also set photoreceptor and synapse parameters.</source>
+            <translation>Χρησιμοποιήστε την Αναζήτηση για να ανοίξετε ένα συμβατό αρχείο CSV νευρώνα, για παράδειγμα ένα από τα αρχεία στον φάκελο Data/Neurons. Η πλακέτα το φορτώνει αμέσως. Το αρχείο μπορεί επίσης να ρυθμίζει τον φωτοϋποδοχέα και τις συνάψεις.</translation>
+        </message>
+        <message>
+            <source>Choose Tonic Spiking. The emulator immediately loads the parameters that shape the timing of its spikes.</source>
+            <translation>Επιλέξτε Τονική εκφόρτιση. Ο εξομοιωτής φορτώνει αμέσως τις παραμέτρους που καθορίζουν τον χρονισμό των αιχμών.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV. The emulator loads it immediately. A custom file can also change the defaults for the photoreceptor and synapses.</source>
+            <translation>Χρησιμοποιήστε την Αναζήτηση για να ανοίξετε ένα συμβατό αρχείο CSV νευρώνα. Ο εξομοιωτής το φορτώνει αμέσως. Το αρχείο μπορεί επίσης να αλλάξει τις προεπιλογές του φωτοϋποδοχέα και των συνάψεων.</translation>
+        </message>
+        <message>
             <source>Apply a mode</source>
             <translation>Εφαρμογή προτύπου</translation>
         </message>
@@ -182,10 +198,6 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
             <translation>Σημειώστε την αρχική τιμή. Μετακινήστε προσωρινά τον ολισθητή «Ταχύτητα πλακέτας» και επαναφέρετε την τιμή. Ο πολλαπλασιαστής δείχνει την ταχύτητα του μοντέλου.</translation>
         </message>
         <message>
-            <source>Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters for that firing pattern.</source>
-            <translation>Στο «Τύπος νευρώνα» επιλέξτε «Τονική εκφόρτιση» και πατήστε «Εφαρμογή». Έτσι φορτώνονται οι παράμετροι του προτύπου.</translation>
-        </message>
-        <message>
             <source>Try the board indicators</source>
             <translation>Δοκιμή των ενδείξεων</translation>
         </message>
@@ -196,10 +208,6 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
         <message>
             <source>Turn Vm off and back on. Vm is the model's membrane potential. In CC, show Stimulus and Total current. Each synapse also has separate Vm and current traces.</source>
             <translation>Αποκρύψτε και εμφανίστε ξανά το Vm, το δυναμικό μεμβράνης. Σε CC, εμφανίστε «Ερέθισμα» και «Συνολικό ρεύμα». Κάθε σύναψη έχει χωριστό Vm και ρεύμα.</translation>
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. For example, select a supplied preset in Data/Neurons. Press Apply to send the selected parameters to the board. A custom file can also set photoreceptor and synapse parameters, so apply a custom preset when you are ready to change those inputs.</source>
-            <translation>Πατήστε «Αναζήτηση» και προσθέστε συμβατό CSV, για παράδειγμα από το Data/Neurons. Πατήστε «Εφαρμογή» για αποστολή των παραμέτρων. Το αρχείο μπορεί επίσης να αλλάξει τον φωτοϋποδοχέα και τις συνάψεις.</translation>
         </message>
         <message>
             <source>Use LED and Buzzer to switch the board's visible and audible feedback off and on. Restore the settings you started with.</source>
@@ -220,10 +228,6 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
         <message>
             <source>Apply a built-in mode</source>
             <translation>Εφαρμογή ενσωματωμένου προτύπου</translation>
-        </message>
-        <message>
-            <source>Choose Tonic Spiking and press Apply. The mode sets model parameters that shape the timing of spikes.</source>
-            <translation>Επιλέξτε «Τονική εκφόρτιση» και πατήστε «Εφαρμογή». Οι παράμετροι καθορίζουν τον χρονισμό των δυναμικών ενέργειας.</translation>
         </message>
         <message>
             <source>Choose and load an emulator neuron mode</source>
@@ -276,10 +280,6 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
         <message>
             <source>Try the simulation speed</source>
             <translation>Δοκιμή της ταχύτητας</translation>
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. Select the new entry and press Apply to use its parameters. A custom file can also change the configured defaults for the photoreceptor and synapses.</source>
-            <translation>Πατήστε «Αναζήτηση» και προσθέστε ένα συμβατό CSV. Επιλέξτε τη νέα εγγραφή και πατήστε «Εφαρμογή». Το αρχείο μπορεί να αλλάξει και τις προεπιλογές φωτοϋποδοχέα και συνάψεων.</translation>
         </message>
         <message>
             <source>Neuron Interface</source>
@@ -1580,6 +1580,10 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
     </context>
     <context>
         <name>Spikeling</name>
+        <message>
+            <source>Choose a firing pattern or imported neuron.</source>
+            <translation>Επιλέξτε πρότυπο εκφόρτισης ή εισαγόμενο νευρώνα.</translation>
+        </message>
         <message>
             <source>	AMPA receptor antagonist</source>
             <translation>	Ανταγωνιστής AMPA</translation>

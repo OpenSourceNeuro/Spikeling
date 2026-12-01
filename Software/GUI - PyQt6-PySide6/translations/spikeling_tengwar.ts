@@ -10735,6 +10735,10 @@ What do you want to do?</source>
     <context>
         <name>Spikeling</name>
         <message>
+            <source>Choose a firing pattern or imported neuron.</source>
+            <translation>       </translation>
+        </message>
+        <message>
             <source>	AMPA receptor antagonist</source>
             <translation>	AMPA  </translation>
         </message>

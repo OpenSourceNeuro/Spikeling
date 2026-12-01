@@ -295,6 +295,10 @@ Falls das Fenster nach einigen Sekunden nicht erscheint, starten Sie Spikeling a
     <context>
         <name>Spikeling</name>
         <message>
+            <source>Choose a firing pattern or imported neuron.</source>
+            <translation>Wähle ein Entladungsmuster oder ein importiertes Neuron aus.</translation>
+        </message>
+        <message>
             <source>Open the Spikeling tools for board experiments, simulation, analysis and tutorials.</source>
             <translation>Öffnen Sie die Spikeling-Werkzeuge für Experimente mit dem Board, Simulation, Analyse und Anleitungen.</translation>
         </message>
@@ -1934,6 +1938,22 @@ Time in CSV is reconstructed from sample count. This stream cannot yet detect mi
     <context>
         <name>NeuronLesson</name>
         <message>
+            <source>Select Tonic Spiking under Neuron Type. The board loads the parameters for that firing pattern as soon as you select it.</source>
+            <translation>Wähle unter Neuronentyp die tonische Entladung aus. Die Platine lädt sofort die Parameter für dieses Entladungsmuster.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV, such as a preset in Data/Neurons. The board loads it immediately. A custom file can also set photoreceptor and synapse parameters.</source>
+            <translation>Öffne über Durchsuchen eine kompatible Neuron-CSV-Datei, etwa eine Vorlage aus Data/Neurons. Die Platine lädt die Datei sofort. Die Datei kann auch die Parameter des Fotorezeptors und der Synapsen festlegen.</translation>
+        </message>
+        <message>
+            <source>Choose Tonic Spiking. The emulator immediately loads the parameters that shape the timing of its spikes.</source>
+            <translation>Wähle die tonische Entladung aus. Der Emulator lädt sofort die Parameter, die das zeitliche Muster der Aktionspotenziale bestimmen.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV. The emulator loads it immediately. A custom file can also change the defaults for the photoreceptor and synapses.</source>
+            <translation>Öffne über Durchsuchen eine kompatible Neuron-CSV-Datei. Der Emulator lädt die Datei sofort. Die Datei kann auch die Standardwerte für den Fotorezeptor und die Synapsen ändern.</translation>
+        </message>
+        <message>
             <source>Apply a mode</source>
             <translation type="unfinished" />
         </message>
@@ -1978,10 +1998,6 @@ Time in CSV is reconstructed from sample count. This stream cannot yet detect mi
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters for that firing pattern.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Try the board indicators</source>
             <translation type="unfinished" />
         </message>
@@ -1991,10 +2007,6 @@ Time in CSV is reconstructed from sample count. This stream cannot yet detect mi
         </message>
         <message>
             <source>Turn Vm off and back on. Vm is the model's membrane potential. In CC, show Stimulus and Total current. Each synapse also has separate Vm and current traces.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. For example, select a supplied preset in Data/Neurons. Press Apply to send the selected parameters to the board. A custom file can also set photoreceptor and synapse parameters, so apply a custom preset when you are ready to change those inputs.</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -2015,10 +2027,6 @@ Time in CSV is reconstructed from sample count. This stream cannot yet detect mi
         </message>
         <message>
             <source>Apply a built-in mode</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Choose Tonic Spiking and press Apply. The mode sets model parameters that shape the timing of spikes.</source>
             <translation type="unfinished" />
         </message>
         <message>
@@ -2071,10 +2079,6 @@ Time in CSV is reconstructed from sample count. This stream cannot yet detect mi
         </message>
         <message>
             <source>Try the simulation speed</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. Select the new entry and press Apply to use its parameters. A custom file can also change the configured defaults for the photoreceptor and synapses.</source>
             <translation type="unfinished" />
         </message>
         <message>

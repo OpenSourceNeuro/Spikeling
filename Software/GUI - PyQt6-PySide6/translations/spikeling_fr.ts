@@ -287,6 +287,10 @@ Si la fenêtre ne réapparaît pas après quelques secondes, lancez l’applicat
     <context>
         <name>Spikeling</name>
         <message>
+            <source>Choose a firing pattern or imported neuron.</source>
+            <translation>Choisissez un régime de décharge ou un neurone importé.</translation>
+        </message>
+        <message>
             <source>Open the Spikeling tools for board experiments, simulation, analysis and tutorials.</source>
             <translation>Ouvrir les outils Spikeling pour expérimenter, simuler, analyser et suivre les tutoriels.</translation>
         </message>
@@ -1919,6 +1923,22 @@ Le temps dans le CSV est calculé à partir du nombre d’échantillons. Les éc
     <context>
         <name>NeuronLesson</name>
         <message>
+            <source>Select Tonic Spiking under Neuron Type. The board loads the parameters for that firing pattern as soon as you select it.</source>
+            <translation>Sélectionnez Décharge tonique dans Type de neurone. La carte charge aussitôt les paramètres de ce régime de décharge.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV, such as a preset in Data/Neurons. The board loads it immediately. A custom file can also set photoreceptor and synapse parameters.</source>
+            <translation>Utilisez Parcourir pour ouvrir un CSV de neurone compatible, par exemple un préréglage dans Data/Neurons. La carte le charge aussitôt. Le fichier peut aussi modifier les paramètres du photorécepteur et des synapses.</translation>
+        </message>
+        <message>
+            <source>Choose Tonic Spiking. The emulator immediately loads the parameters that shape the timing of its spikes.</source>
+            <translation>Sélectionnez Décharge tonique. L’émulateur charge aussitôt les paramètres qui déterminent le rythme des décharges.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV. The emulator loads it immediately. A custom file can also change the defaults for the photoreceptor and synapses.</source>
+            <translation>Utilisez Parcourir pour ouvrir un CSV de neurone compatible. L’émulateur le charge aussitôt. Le fichier peut aussi modifier les réglages par défaut du photorécepteur et des synapses.</translation>
+        </message>
+        <message>
             <source>Apply a mode</source>
             <translation>Appliquer un régime</translation>
         </message>
@@ -1963,10 +1983,6 @@ Le temps dans le CSV est calculé à partir du nombre d’échantillons. Les éc
             <translation>Notez la valeur initiale. Déplacez brièvement le curseur « Vitesse de la carte », puis rétablissez la valeur. Le multiplicateur indique la vitesse du modèle.</translation>
         </message>
         <message>
-            <source>Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters for that firing pattern.</source>
-            <translation>Dans « Type de neurone », sélectionnez « Décharge tonique », puis cliquez sur « Appliquer » pour charger les paramètres du régime.</translation>
-        </message>
-        <message>
             <source>Try the board indicators</source>
             <translation>Essayer les indicateurs</translation>
         </message>
@@ -1977,10 +1993,6 @@ Le temps dans le CSV est calculé à partir du nombre d’échantillons. Les éc
         <message>
             <source>Turn Vm off and back on. Vm is the model's membrane potential. In CC, show Stimulus and Total current. Each synapse also has separate Vm and current traces.</source>
             <translation>Décochez puis recochez Vm, le potentiel de membrane. En CC, affichez « Stimulus » et « Courant total ». Chaque synapse a un tracé de Vm et un tracé de courant.</translation>
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. For example, select a supplied preset in Data/Neurons. Press Apply to send the selected parameters to the board. A custom file can also set photoreceptor and synapse parameters, so apply a custom preset when you are ready to change those inputs.</source>
-            <translation>Cliquez sur « Parcourir » et ajoutez un CSV compatible, par exemple dans Data/Neurons. Cliquez sur « Appliquer » pour envoyer les paramètres. Le fichier peut aussi modifier le photorécepteur et les synapses.</translation>
         </message>
         <message>
             <source>Use LED and Buzzer to switch the board's visible and audible feedback off and on. Restore the settings you started with.</source>
@@ -2001,10 +2013,6 @@ Le temps dans le CSV est calculé à partir du nombre d’échantillons. Les éc
         <message>
             <source>Apply a built-in mode</source>
             <translation>Appliquer un régime intégré</translation>
-        </message>
-        <message>
-            <source>Choose Tonic Spiking and press Apply. The mode sets model parameters that shape the timing of spikes.</source>
-            <translation>Sélectionnez « Décharge tonique », puis cliquez sur « Appliquer ». Les paramètres déterminent le moment des potentiels d’action.</translation>
         </message>
         <message>
             <source>Choose and load an emulator neuron mode</source>
@@ -2057,10 +2065,6 @@ Le temps dans le CSV est calculé à partir du nombre d’échantillons. Les éc
         <message>
             <source>Try the simulation speed</source>
             <translation>Essayer la vitesse de simulation</translation>
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. Select the new entry and press Apply to use its parameters. A custom file can also change the configured defaults for the photoreceptor and synapses.</source>
-            <translation>Cliquez sur « Parcourir » et ajoutez un CSV compatible. Sélectionnez la nouvelle entrée, puis cliquez sur « Appliquer ». Le fichier peut aussi modifier les réglages par défaut du photorécepteur et des synapses.</translation>
         </message>
         <message>
             <source>Neuron Interface</source>

@@ -130,6 +130,22 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
     <context>
         <name>NeuronLesson</name>
         <message>
+            <source>Select Tonic Spiking under Neuron Type. The board loads the parameters for that firing pattern as soon as you select it.</source>
+            <translation>In Tipo di neurone, seleziona Scarica tonica. La scheda carica subito i parametri di questo pattern di scarica.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV, such as a preset in Data/Neurons. The board loads it immediately. A custom file can also set photoreceptor and synapse parameters.</source>
+            <translation>Usa Sfoglia per aprire un CSV di neurone compatibile, ad esempio uno dei preset in Data/Neurons. La scheda lo carica subito. Il file può anche impostare i parametri del fotorecettore e delle sinapsi.</translation>
+        </message>
+        <message>
+            <source>Choose Tonic Spiking. The emulator immediately loads the parameters that shape the timing of its spikes.</source>
+            <translation>Seleziona Scarica tonica. L’emulatore carica subito i parametri che determinano il ritmo di scarica.</translation>
+        </message>
+        <message>
+            <source>Use Browse to open a compatible neuron CSV. The emulator loads it immediately. A custom file can also change the defaults for the photoreceptor and synapses.</source>
+            <translation>Usa Sfoglia per aprire un CSV di neurone compatibile. L’emulatore lo carica subito. Il file può anche cambiare le impostazioni predefinite del fotorecettore e delle sinapsi.</translation>
+        </message>
+        <message>
             <source>Apply a mode</source>
             <translation>Applicare un pattern</translation>
         </message>
@@ -174,10 +190,6 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
             <translation>Annota il valore iniziale. Sposta brevemente «Velocità scheda», poi ripristina il valore. Il moltiplicatore indica la velocità del modello.</translation>
         </message>
         <message>
-            <source>Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters for that firing pattern.</source>
-            <translation>In «Tipo di neurone» scegli «Scarica tonica» e premi «Applica» per caricare i parametri del pattern.</translation>
-        </message>
-        <message>
             <source>Try the board indicators</source>
             <translation>Provare gli indicatori</translation>
         </message>
@@ -188,10 +200,6 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
         <message>
             <source>Turn Vm off and back on. Vm is the model's membrane potential. In CC, show Stimulus and Total current. Each synapse also has separate Vm and current traces.</source>
             <translation>Nascondi e ripristina Vm, il potenziale di membrana. In CC mostra «Stimolo» e «Corrente totale». Ogni sinapsi ha una traccia Vm e una di corrente.</translation>
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. For example, select a supplied preset in Data/Neurons. Press Apply to send the selected parameters to the board. A custom file can also set photoreceptor and synapse parameters, so apply a custom preset when you are ready to change those inputs.</source>
-            <translation>Premi «Sfoglia» e aggiungi un CSV compatibile, ad esempio da Data/Neurons. Premi «Applica» per inviare i parametri. Il file può anche cambiare fotorecettore e sinapsi.</translation>
         </message>
         <message>
             <source>Use LED and Buzzer to switch the board's visible and audible feedback off and on. Restore the settings you started with.</source>
@@ -212,10 +220,6 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
         <message>
             <source>Apply a built-in mode</source>
             <translation>Applicare un pattern integrato</translation>
-        </message>
-        <message>
-            <source>Choose Tonic Spiking and press Apply. The mode sets model parameters that shape the timing of spikes.</source>
-            <translation>Scegli «Scarica tonica» e premi «Applica». I parametri determinano la temporizzazione dei potenziali d’azione.</translation>
         </message>
         <message>
             <source>Choose and load an emulator neuron mode</source>
@@ -268,10 +272,6 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
         <message>
             <source>Try the simulation speed</source>
             <translation>Provare la velocità di simulazione</translation>
-        </message>
-        <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. Select the new entry and press Apply to use its parameters. A custom file can also change the configured defaults for the photoreceptor and synapses.</source>
-            <translation>Premi «Sfoglia» e aggiungi un CSV compatibile. Seleziona la nuova voce e premi «Applica». Il file può modificare anche i valori predefiniti di fotorecettore e sinapsi.</translation>
         </message>
         <message>
             <source>Neuron Interface</source>
@@ -1572,6 +1572,10 @@ Se la finestra non ricompare entro pochi secondi, avvia l’applicazione da {fol
     </context>
     <context>
         <name>Spikeling</name>
+        <message>
+            <source>Choose a firing pattern or imported neuron.</source>
+            <translation>Scegli un pattern di scarica o un neurone importato.</translation>
+        </message>
         <message>
             <source>	AMPA receptor antagonist</source>
             <translation>	Antagonista AMPA</translation>
