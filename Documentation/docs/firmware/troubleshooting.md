@@ -4,9 +4,12 @@ Use this page to isolate build, upload, connection, numerical and acquisition fa
 
 The V3 procedures below describe the source at `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. They are not a claim that every published firmware binary includes these features. Match firmware, PCB and GUI revisions before comparing results. See the [V3 developer reference](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/README.md).
 
+!!! warning "V2 modernisation — development only"
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+
 ## Build errors
 
-Select the sketch for the actual hardware: ESP32 Dev Module for V2.5, ESP32S3 Dev Module for V3.2. Keep the `.ino`, accompanying headers and compiler options together. See [getting source and toolchain](getting-source-and-toolchain.md) and [build and flash](build-and-flash.md).
+Select a validated sketch for the actual hardware: ESP32 Dev Module for archived V2.5 recovery, ESP32S3 Dev Module for V3.2. A V2-M1A compile guard is expected; do not bypass it. Keep the `.ino`, accompanying headers and compiler options together. See [getting source and toolchain](getting-source-and-toolchain.md) and [build and flash](build-and-flash.md).
 
 | Symptom | Likely cause or next check |
 | --- | --- |

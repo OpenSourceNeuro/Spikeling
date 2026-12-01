@@ -7,7 +7,7 @@ Firmware runs the neuronal model and controls the physical Spikeling board. This
 
 ## Applicability and prerequisites
 
-This procedure covers Spikeling V2 (PCB v2.5) and Spikeling V3 (PCB v3.2). It describes the firmware source reviewed at [commit `b8657ae`](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware), not a guarantee that all development features are in a stable release.
+This procedure covers the archived V2.5 firmware and Spikeling V3 (PCB v3.2); the new V2 targets are not yet buildable. It describes the firmware source reviewed at [commit `b8657ae`](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware), not a guarantee that all development features are in a stable release.
 
 Flash firmware when commissioning an unprogrammed board, deliberately updating to a compatible firmware revision, or testing a source change. Do not reflash a board simply because its USB cable, driver or serial port is not working.
 
@@ -16,18 +16,21 @@ Before starting, obtain the assembled board, a known-good USB data cable, Arduin
 !!! warning "Use the correct firmware"
     The PCB silkscreen and fitted microcontroller determine which firmware to use. USB connector shape is only a clue. V2 and V3 use different pin mappings and output circuitry. Do not upload a V3 sketch to V2 hardware. Disconnect external signal connections before uploading. Never connect Spikeling to living subjects or biological preparations.
 
+!!! warning "V2 modernisation — development only"
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+
 ## Board families and USB differences
 
-| | Spikeling V2 | Spikeling V3 |
+| | Archived Spikeling V2.5 | Spikeling V3 |
 | --- | --- | --- |
 | PCB revision | v2.5 | v3.2 |
 | Controller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1-N4 |
 | USB connector | Mini-USB | USB-C |
 | Communication | CP210x USB-to-UART bridge | Native USB Serial/JTAG |
 | Arduino target | ESP32 Dev Module | ESP32S3 Dev Module |
-| Sketch | `Spikeling_V2.5.ino` | `Spikeling_V3.ino` |
+| Sketch | Archived `Spikeling_V2.5.ino` | `Spikeling_V3.ino` |
 
-V4 is reserved for future hardware. No V4 firmware target is available in the reviewed source. For earlier revisions, identify the board using the [hardware revision guide](../hardware/revisions.md) and consult the corresponding archived sources rather than assuming compatibility.
+V4 is reserved for future hardware. No V4 firmware target is available in the reviewed source. For earlier revisions, identify the board using the [hardware revision guide](../hardware/revisions.md). The new v2.0–v2.4 target is `Firmware/Spikeling_V2/`, but it is not an uploadable build.
 
 ## Step 1 — Install CP210x driver (v2.x only)
 
@@ -77,7 +80,7 @@ Consult the [official Arduino-ESP32 installation guide](https://docs.espressif.c
 
 Open the appropriate sketch (see Step 6) before finalising the settings, since Arduino IDE may remember board options separately for each sketch.
 
-=== "Spikeling V2 — PCB v2.5"
+=== "Archived V2.5 — PCB v2.5"
 
     Select **Tools → Board → esp32 → ESP32 Dev Module**.
 
@@ -116,10 +119,12 @@ Open the appropriate sketch (see Step 6) before finalising the settings, since A
 
 Use the copies supplied in `Firmware/Librairies/` (the existing repository spelling is intentional). They provide a more reproducible starting point than installing arbitrary latest library versions.
 
-| Library folder | Bundled version | V2.5 | V3 | Purpose |
+The V2.5 column refers only to the archived sketch. Dependencies for the new V2 targets will be finalised during adaptation.
+
+| Library folder | Bundled version | Archived V2.5 | Current V3 | Purpose |
 | --- | --- | --- | --- | --- |
 | `Arduino-SerialCommand` | 1.0.0 | Required | Required | Serial command parsing |
-| `Gaussian` | 1.0.7 | Required | Required | Gaussian noise generation |
+| `Gaussian` | 1.0.7 | Required | Not required | Historical noise generation; current V3 uses its own sampler |
 | `MCP_ADC` | 0.5.1 | Required | Required | MCP3208 ADC communication |
 | `MCP_DAC` | 0.5.3 | Not required | Required | MCP4922 DAC communication |
 
@@ -148,11 +153,13 @@ Do not place all libraries inside one extra `Librairies/` folder. Avoid duplicat
 
 Open the matching `.ino` file inside its original sketch directory:
 
-=== "V2.5"
+=== "Archived V2.5 (recovery only)"
 
     ```text
-    Firmware/Spikeling_V2.5/Spikeling_V2.5.ino
+    Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/Spikeling_V2.5.ino
     ```
+
+    Use only with a verified matching board and known-good build settings. Do not select either new V2 skeleton for upload.
 
 === "V3"
 
@@ -162,7 +169,7 @@ Open the matching `.ino` file inside its original sketch directory:
 
 Keep all accompanying headers and configuration files in place. Do not paste only the `.ino` file into an empty sketch. The firmware uses a modular header-based architecture.
 
-Recheck the board target and settings in Step 4. Click **Verify** to compile before uploading. Resolve compiler errors rather than changing hardware mappings, disabling core checks or deleting dependencies simply to obtain a successful compilation.
+Recheck the board target and settings in Step 4. Click **Verify** to compile before uploading. Resolve compiler errors rather than changing hardware mappings, disabling core checks or deleting dependencies simply to obtain a successful compilation. If a V2-M1A build guard is reported, stop: the target is intentionally blocked.
 
 ## Step 7 — Select the port and upload
 
@@ -218,7 +225,8 @@ Record the following for each newly verified build:
 This page is based on the reviewed source and documented settings; it is not a new compilation or upload acceptance record. The screenshots are retained from the existing documentation and illustrate the menus rather than defining an exact toolchain version.
 
 - [Firmware source and build guidance at the reviewed commit](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/README.md)
-- [V2.5 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V2.5)
+- [Archived V2.5 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5)
+- [V2.0–V2.4 development target](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2) and [V2.5 development target](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2.5) (not uploadable)
 - [V3 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3)
 - [Bundled libraries](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Librairies)
 
@@ -227,22 +235,4 @@ This page is based on the reviewed source and documented settings; it is not a n
 - [First experiment](first-experiment.md): establish a reproducible response to a controlled input.
 - [Troubleshooting](troubleshooting.md): diagnose connection or experimental difficulties.
 - [Firmware reference](../firmware/index.md): technical documentation, developed separately from this operational guide.
-
-## V2 firmware modernisation
-
-The repository contains three firmware targets:
-
-| PCB revision | Firmware directory |
-| --- | --- |
-| V2.0–V2.4 | `Firmware/Spikeling_V2/` |
-| V2.5 | `Firmware/Spikeling_V2.5/` |
-| V3.2 | `Firmware/Spikeling_V3/` |
-
-!!! warning "V2 firmware development"
-    The new V2 and V2.5 firmware targets are currently under development.
-    Compilation is deliberately blocked until the hardware and UART adaptations are complete.
-    Do not upload these development skeletons to physical boards.
-
-The original V2.5 firmware is preserved in
-`Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/`.
 

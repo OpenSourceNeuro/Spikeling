@@ -4,6 +4,9 @@ This page establishes a reproducible build environment for Spikeling firmware. F
 
 The reference for this page is the development source at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. A source requirement is not by itself a complete tested toolchain profile or a released firmware version.
 
+!!! warning "V2 modernisation — development only"
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+
 ## Obtain the source
 
 Clone the [Spikeling repository](https://github.com/OpenSourceNeuro/Spikeling), or download the source archive associated with the desired release or commit. Keep the complete firmware tree together, including the bundled libraries and individual sketch directories.
@@ -19,7 +22,9 @@ For an existing checkout, record the current commit and any local modifications 
 
 | Physical PCB | Sketch directory | Arduino board target |
 | --- | --- | --- |
-| V2.5 | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
+| V2.0–V2.4 (blocked) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2) | ESP32 Dev Module (planned) |
+| V2.5 (blocked) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2.5) | ESP32 Dev Module (planned) |
+| Archived V2.5 | [Original sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | V3.2 | [`Firmware/Spikeling_V3/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) | ESP32S3 Dev Module |
 
 Read the PCB revision marking first; see [Revisions](../hardware/revisions.md). V4 is not a build target in this checkout. Archived revisions may require different source and toolchain versions.
@@ -45,7 +50,7 @@ The supported documentation route uses [Arduino IDE](https://www.arduino.cc/en/s
 
 3. Open Boards Manager and search for `esp32 by Espressif Systems`.
 4. For the documented V3 hardware CDC build, select version **3.3.12** explicitly rather than automatically installing the newest core.
-5. For V2.5, use the core version recorded for your known-good V2.5 build. No separate verified version matrix is established here.
+5. For archived V2.5 recovery, use the core version recorded for your known-good V2.5 build. No separate verified version matrix is established here.
 
 Refer to the [Espressif Arduino installation guide](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) for host-specific installation details.
 
@@ -98,7 +103,9 @@ See [Hardware setup](../quickstart/hardware-setup.md) for identifying ports on W
 
 The repository intentionally uses the existing directory spelling [`Firmware/Librairies/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Librairies). The version labels below were read from each bundled `library.properties` file at the audited commit; the checkout itself identifies the precise library source content.
 
-| Directory | Library | Version | V2.5 | V3 | Purpose |
+The dependency table applies to the archived V2.5 and current V3 implementations. The new V2 targets will receive a separate dependency check after adaptation.
+
+| Directory | Library | Version | Archived V2.5 | V3 | Purpose |
 | --- | --- | --- | --- | --- | --- |
 | `Arduino-SerialCommand` | SerialCommand Advanced | 1.0.0 | Required | Required | Text command parsing |
 | `Gaussian` | Gaussian | 1.0.7 | Required | Not required | Legacy V2.5 noise generation |
@@ -119,7 +126,7 @@ $destination = Join-Path $HOME 'Documents/Arduino/libraries'
 New-Item -ItemType Directory -Force $destination | Out-Null
 # V3.2 (current V3 firmware)
 $required = 'Arduino-SerialCommand', 'MCP_ADC', 'MCP_DAC'
-# For V2.5 instead, use:
+# For archived V2.5 instead, use:
 # $required = 'Arduino-SerialCommand', 'Gaussian', 'MCP_ADC'
 foreach ($name in $required) {
     $target = Join-Path $destination $name
@@ -131,7 +138,7 @@ foreach ($name in $required) {
 }
 ```
 
-Run this from the repository root and adapt the sketchbook path to your actual IDE configuration. The example installs the V3 set; select the alternative list for V2.5 (or install the union if maintaining both targets); existing directories are deliberately not overwritten. Check duplicate library copies under other names as well. Restart the IDE if necessary, open the correct `.ino` from its original directory, and enable verbose compilation output to confirm the actual selected libraries and core paths. A matching version label does not guarantee matching source content.
+Run this from the repository root and adapt the sketchbook path to your actual IDE configuration. The example installs the V3 set; select the alternative list for archived V2.5 (or install the union if maintaining both implementations); existing directories are deliberately not overwritten. Check duplicate library copies under other names as well. Restart the IDE if necessary, open the correct `.ino` from its original directory, and enable verbose compilation output to confirm the actual selected libraries and core paths. A matching version label does not guarantee matching source content.
 
 ### Arduino CLI workflow
 

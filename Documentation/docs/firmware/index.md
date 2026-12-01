@@ -11,17 +11,20 @@ Use this section to build, configure, understand and extend the embedded impleme
 
 ### Choose a firmware target
 
-| Property | V2 — PCB v2.5 | V3 — PCB v3.2 |
-| --- | --- | --- |
-| Microcontroller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1 |
-| Sketch | [Spikeling_V2.5.ino](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Spikeling_V3.ino) |
-| Arduino target | ESP32 Dev Module | ESP32S3 Dev Module |
-| Serial transport | USB-to-UART (CP210x) | Native USB Serial/JTAG (hardware CDC) |
-| Analogue acquisition | Two MCP3208 ADCs | Two MCP3208 ADCs |
-| Analogue output | Internal ESP32 DAC | External MCP4922 DAC |
-| Current clamp (CC) | Legacy Izhikevich | Izhikevich or pharmacology-aware model |
-| Voltage clamp (VC) | Legacy PI implementation | Passive and active equivalent-circuit solvers |
-| Neuron presets | Physical mode button and host interface | Host interface |
+| Property | V2 — PCB v2.0–v2.4 | V2.5 — PCB v2.5 | V3 — PCB v3.2 |
+| --- | --- | --- | --- |
+| Source | [Spikeling_V2](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2) | [Spikeling_V2.5](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2.5) | [Spikeling_V3](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) |
+| Status | M1A skeleton — blocked | M1A skeleton — blocked | Existing V3 source, unchanged |
+| Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
+| Arduino target | ESP32 Dev Module (planned) | ESP32 Dev Module (planned) | ESP32S3 Dev Module |
+| Serial transport | UART (planned) | UART (planned) | Native USB Serial/JTAG (hardware CDC) |
+| Analogue acquisition | Two MCP3208, 5 V reference | Two MCP3208, 3.3 V reference | Two MCP3208 |
+| Analogue output | Internal ESP32 DAC | Internal ESP32 DAC | External MCP4922 DAC |
+| Model and clamp | V3-derived; not validated | V3-derived; not validated | Izhikevich or pharmacology-aware CC; passive and active VC |
+| Neuron presets | 12 physical presets planned; all 20 via host | 12 physical presets planned; all 20 via host | Host interface |
+
+!!! warning "V2 modernisation — development only"
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
 
 V4 is reserved for a future generation; no V4 sketch is present in the audited source. Consult [Revisions](../hardware/revisions.md) before working with an archived or mixed-generation board.
 
@@ -84,7 +87,7 @@ The architecture below was inspected in the V3 development source at [commit d04
 - **Model execution:** distinguish baseline CC, pharmacology-aware CC and the VC backend. Passive and active VC are distinct numerical solvers, not physical clamp amplifiers.
 - **Transport:** keep command handling and sample encoding compatible with the host decoder. Optional diagnostics must not be mistaken for normal acquisition frames.
 
-V2.5 retains its own earlier architecture, including `Mode_LEDs.h` and a PI-based voltage-clamp path. Do not apply V3 file responsibilities or protocol extensions to V2.5 without checking that implementation.
+The archived V2.5 implementation retains its earlier architecture, including `Mode_LEDs.h` and a PI-based voltage-clamp path. The new V2 targets inherit the V3 source architecture but their hardware and transport layers are not yet adapted. Do not infer implemented V2 feature parity from the copied headers.
 
 ## Startup lifecycle
 

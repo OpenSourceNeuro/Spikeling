@@ -4,13 +4,18 @@ This guide covers compilation, upload, recovery and acceptance of Spikeling firm
 
 The V3 procedures refer to the development source audited at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. The source and board actually being tested take precedence over this snapshot. Do not assume V2 and V3 firmware or advanced features are interchangeable.
 
+!!! warning "V2 modernisation — development only"
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+
 ## Build
 
 ### Identify the target and preserve the baseline
 
 | PCB | Sketch directory | Arduino board | Transport |
 | --- | --- | --- | --- |
-| V2.5 | `Firmware/Spikeling_V2.5/` | ESP32 Dev Module | CP210x USB-to-UART |
+| V2.0–V2.4 (blocked) | `Firmware/Spikeling_V2/` | ESP32 Dev Module (planned) | UART (planned) |
+| V2.5 (blocked) | `Firmware/Spikeling_V2.5/` | ESP32 Dev Module (planned) | CP210x USB-to-UART (planned) |
+| Archived V2.5 (known-good recovery only) | `Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/` | ESP32 Dev Module | CP210x USB-to-UART |
 | V3.2 | `Firmware/Spikeling_V3/` | ESP32S3 Dev Module | Native USB Serial/JTAG, hardware CDC |
 
 Check the actual PCB marking (see [Revisions](../hardware/revisions.md)). Keep all sketch headers and the V3 `build_opt.h` in the original directory. For a development build, record the working-tree status and any uncommitted changes, not just the commit hash.
@@ -28,7 +33,7 @@ A clean diff check is not a compilation test. Retain the previous known-good fir
 ### Arduino IDE compilation
 
 1. Install the matching ESP32 board package and the individual bundled libraries as described in the [toolchain guide](getting-source-and-toolchain.md).
-2. Open `Spikeling_V2.5.ino` or `Spikeling_V3.ino` in its original folder.
+2. Open a validated, matching sketch in its original folder: `Spikeling_V3.ino` for V3 or the archived `Spikeling_V2.5.ino` for known-good V2.5 recovery. Do not build the new V2 skeletons.
 3. Select the matching board. For V3.2 use the documented Hardware CDC and JTAG configuration with USB CDC On Boot enabled, 4 MB flash, PSRAM disabled and Arduino running on core 1. The guarded HWCDC configuration requires ESP32 Arduino core **3.3.12** at the audited revision. Record all remaining board menu settings, including the partition scheme.
 4. Enable verbose compilation output in IDE Preferences when investigating dependencies or reproducing a build.
 5. Click **Verify**. Check the first meaningful compiler error, rather than the final generic exit-status message.
@@ -43,7 +48,7 @@ The IDE memory report is not a measurement of runtime stack/heap margin, USB buf
 | `Enable USB CDC On Boot` | `Spikeling_V3.ino` | Enable USB CDC On Boot. |
 | `Spikeling requires dual-core ESP32-S3 with Arduino running on core 1` | `Spikeling_V3.ino` | Select the dual-core S3 target and Arduino Core 1. |
 | `Guarded USB transport requires ESP32 Arduino core 3.3.12` | `VoltageClamp_functions.h` | Use core 3.3.12 for the guarded HWCDC configuration. |
-| Missing `MCP_ADC.h`, `MCP_DAC.h`, `Gaussian.h` or `SerialCommand.h` | Included libraries | Install the matching bundled copies and check the actual include paths. MCP_DAC is required for V3, Gaussian for V2.5; current V3 uses its own noise sampler. |
+| Missing `MCP_ADC.h`, `MCP_DAC.h`, `Gaussian.h` or `SerialCommand.h` | Included libraries | Install the matching bundled copies and check the actual include paths. MCP_DAC is required for V3, Gaussian for the archived V2.5 sketch; current V3 uses its own noise sampler. |
 
 Do not remove the compile-time guards or change USB mode merely to make a build succeed. Any alternative transport or core version requires its own engineering validation, particularly the non-blocking telemetry path.
 
@@ -99,7 +104,7 @@ Open the GUI, choose the actual application port, and explicitly connect. Verify
 | Regression | Applicable tests below passed on the actual PCB and GUI combination. |
 | Scientific validation | Quantitative experimental/model criteria, independent reference or documented expected result. |
 
-A pass at one level does not imply a pass at the next. The following proposed regression matrix is based on the V3 development acceptance workflow; run the applicable tests for each changed build. V2.5 uses its own supported controls, PI voltage clamp and protocol. Mark unsupported features N/A with a reason, not PASS.
+A pass at one level does not imply a pass at the next. The following proposed regression matrix is based on the V3 development acceptance workflow; run the applicable tests for each changed build. The archived V2.5 implementation uses its own supported controls, PI voltage clamp and protocol. The new V2 targets require separate acceptance after adaptation. Mark unsupported features N/A with a reason, not PASS.
 
 ### Functional regression matrix
 

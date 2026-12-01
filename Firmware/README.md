@@ -34,7 +34,7 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 
 ## Firmware targets
 
-> **Development branch — V2 modernisation (M1A):** the two new V2 sketches are source skeletons, deliberately blocked from compilation and upload. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V3 is unchanged.
+> **V2 modernisation (M1A):** the two new V2 sketches are source skeletons, deliberately blocked from compilation and upload. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V3 is unchanged.
 
 <table align="center">
   <thead>
@@ -110,7 +110,7 @@ The V2.5 dependency column below describes the archived legacy sketch, not the M
 | Library | Bundled version | Archived V2.5 | V3 | Purpose |
 | --- | --- | --- | --- | --- |
 | [SerialCommand Advanced](Librairies/Arduino-SerialCommand/) | 1.0.0 | Required | Required | Serial command parsing |
-| [Gaussian](Librairies/Gaussian/) | 1.0.7 | Required | Required | Gaussian noise generation |
+| [Gaussian](Librairies/Gaussian/) | 1.0.7 | Required | Not required | Historical noise generation; current V3 uses its own sampler |
 | [MCP_ADC](Librairies/MCP_ADC/) | 0.5.1 | Required | Required | External ADC access |
 | [MCP_DAC](Librairies/MCP_DAC/) | 0.5.3 | — | Required | External DAC access |
 | [WebSockets](Librairies/WebSockets/) | Optional | Optional | Optional | Experimental Wi-Fi transport |
@@ -211,7 +211,7 @@ Current clamp retains its scheduled cadence, whereas voltage clamp re-anchors ov
 
 ## Serial communication
 
-The normal V3 workflow combines host-to-board text commands and board-to-host framed binary telemetry. `BaudRate = 500000` is the serial API setting; native USB CDC does not use that value as a physical UART line speed. The V2.5 USB-to-UART implementation is a different transport and must be configured according to its own sketch.
+The normal V3 workflow combines host-to-board text commands and board-to-host framed binary telemetry. `BaudRate = 500000` is the serial API setting; native USB CDC does not use that value as a physical UART line speed. The archived V2.5 USB-to-UART implementation is a different transport. The new V2 targets require UART adaptation and independent throughput validation.
 
 ### Command interface
 

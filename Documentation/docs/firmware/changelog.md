@@ -6,6 +6,10 @@ This page tracks firmware source changes and their consequences for experiments 
 
 The current development reference is [`dev_max` at d0414d92](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware), audited on 1 December 2026. The principal V3 firmware redevelopment is recorded in [880a8a5](https://github.com/OpenSourceNeuro/Spikeling/commit/880a8a5ce16cfddee19e04e9d481cd0cc8e24065) (30 November 2026, UTC). The following describes source behaviour, not a released binary or a completed hardware qualification.
 
+### V2 modernisation (M1A)
+
+[Commit `f98a4a0`](https://github.com/OpenSourceNeuro/Spikeling/commit/f98a4a098eeba516d5341a1c98c3f46869088215) archived the original V2.5 sketch byte-for-byte and created separate V3-derived skeletons for PCB v2.0–v2.4 and v2.5. The source headers are inherited; both sketches deliberately reject compilation pending hardware and UART adaptation. V3 and the desktop GUI are unchanged. No new V2 build, electrical calibration or hardware acceptance is claimed. See [Firmware overview](index.md).
+
 ### Added and changed in V3
 
 | Area | Current development behaviour | Consequence for users and maintainers |
@@ -15,7 +19,7 @@ The current development reference is [`dev_max` at d0414d92](https://github.com/
 | Axonal output | Distinct rising edges for consecutive spike events, requested minimum HIGH/LOW dwell of 10 us | Verify physical pulse timing; neither a rendered sample nor a GPIO request is a measurement. |
 | Incoming synapses | Rising-edge interrupt counters, atomically consumed in batches | More than one event can be processed per model tick; events within a batch share model time. |
 | STP and release | Each event advances STP and, when enabled, stochastic release; decay occurs once per tick | Do not assume one event per received sample or infer individual event timestamps. |
-| Gaussian noise | Self-contained Box–Muller sampler with independent RNG and correct sigma scaling | Historical noise recordings and settings may not be quantitatively comparable. Gaussian library remains a V2.5 dependency. |
+| Gaussian noise | Self-contained Box–Muller sampler with independent RNG and correct sigma scaling | Historical noise recordings and settings may not be quantitatively comparable. Gaussian library remains an archived V2.5 dependency. |
 | Current-In | Independent wall-clock zero qualification, fixed learned zero during acquisition | Establish a genuinely neutral input before calibration. |
 | Ownership | Physical/host and default/host sources; stale physical filters refreshed after handover | A host command of zero retains ownership; physical movement does not override it. |
 | Clamp transitions | Independently stored CC command; entering VC inherits CC ownership and initialises holding from Vm | Returning to CC preserves its command; re-entering VC is not a restoration of an earlier holding setting. |
@@ -30,7 +34,7 @@ See [Configuration](configuration.md), [Modes and features](modes-and-features.m
 
 ### Compatibility and migration notes
 
-- V2.5 remains a separate ESP32/CP210x target, with legacy PI voltage clamp and its own signal mappings and command set. Do not flash V3 on V2.5. A future V2 migration requires a revision-specific hardware and firmware audit.
+- At the audited V3 baseline the original V2.5 was a separate ESP32/CP210x implementation with legacy PI voltage clamp. It is now archived. Do not flash V3 or the new blocked V2 skeletons onto V2 hardware.
 - Standard scientific frames remain AA 55 (18 bytes); extended VC frames remain AA 56 (20 bytes). Identical layout does not imply identical current units or scientific meaning across generations.
 - In the historical V3 snapshot `b8657ae6`, pharmacology status also used AA 56. Current V3 uses AA 59 and the matching desktop decoder recognises it separately. The older parser and new firmware must not be presumed interoperable for status queries.
 - `NO1`, `VCINFO`, `VCT`, `VCPR` and `PHQ` are not registered in current V3; the old VC1/VC2 diagnostic streams are retired. `VPID` is rejected and `VIL` is an alias for `VCL`. See the current command registry and [command reference](serial-protocol.md#command-set).
@@ -69,7 +73,7 @@ Priority here is a proposed maintenance order, not an assigned issue tracker sev
 | Medium | Trigger coalescing, bounded GPIO counters and polled buttons | Test relevant event rates and pulse durations; report overflow separately from missed interrupts. |
 | Medium | BDG has no boot nonce, status replies can be omitted, scientific continuity unverified | Preserve conditional counter deltas and explicit unavailable status; do not infer missing data as zero. |
 | Deferred | FW-19: Wi-Fi parity | Keep disabled until command validation, scheduling, VC and telemetry are reviewed. |
-| Deferred | V2.5 migration to current V3 architecture | Separate project with a board/pinout review and its own regression matrix. |
+| In progress (M1A) | V2.0–V2.5 migration to current V3 architecture | Board-specific hardware and transport adaptation plus independent regression and electrical acceptance remain pending. |
 
 Scientific caveats remain: drug concentrations and receptor dynamics are teaching-model parameters; STP and stochastic release are separate phenomenological processes; active VC and pharmacological CC are distinct models; ideal VC is not a physical amplifier. See [Modes and features](modes-and-features.md) and [Hardware calibration](../hardware/calibration.md).
 

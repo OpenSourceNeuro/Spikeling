@@ -2,7 +2,7 @@
 
 Spikeling implements a programmable model neuron with physical input and output pathways. This reference describes the firmware algorithms, their experimental interpretation and their limitations. It is not a description of a biological acquisition amplifier or a validated model of any specific cell type.
 
-The V3 implementation described here is based on the [audited firmware source at `d0414d92`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3). Features in later local development or earlier releases may differ. The V2.5 firmware is a separate implementation; consult [Firmware overview](index.md) and [Hardware revisions](../hardware/revisions.md) before comparing results across generations.
+The V3 implementation described here is based on the [audited firmware source at `d0414d92`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3). Features in later local development or earlier releases may differ. The archived V2.5 firmware is a separate implementation; the new V3-derived V2 targets are blocked development skeletons; consult [Firmware overview](index.md) and [Hardware revisions](../hardware/revisions.md) before comparing results across generations.
 
 ## Izhikevich model
 
@@ -126,7 +126,7 @@ See [Build and flash](build-and-flash.md) for hardware acceptance, [Calibration]
 
 ## Current clamp and passive voltage clamp
 
-V3 provides two distinct experimental modes. Baseline CC advances the Izhikevich equations described above; pharmacology-enabled CC uses its own intrinsic model. VC instead integrates a passive or active equivalent circuit. The passive solver does not implement a feedback controller around the Izhikevich equations. The V2.5 firmware retains a different, PI-based clamp implementation and is not described by the following V3 solver equations.
+V3 provides two distinct experimental modes. Baseline CC advances the Izhikevich equations described above; pharmacology-enabled CC uses its own intrinsic model. VC instead integrates a passive or active equivalent circuit. The passive solver does not implement a feedback controller around the Izhikevich equations. The archived V2.5 firmware retains a different, PI-based clamp implementation and is not described by the following V3 solver equations.
 
 The authoritative V3 implementations are [`VoltageClamp_functions.h`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/VoltageClamp_functions.h), [`Clamp_functions.h`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Clamp_functions.h), [`Core_functions.h`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Core_functions.h) and [`Serial_functions.h`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Serial_functions.h) at the audited revision. These are models for teaching, not specifications for a physical patch-clamp amplifier.
 
@@ -774,7 +774,7 @@ Uniforms are mapped to exactly representable midpoints in (0,1). Zero/nonpositiv
 | 100% | 11.6667 |
 
 !!! note "Historical compatibility"
-    Older V3 at commit `b8657ae6` used the bundled Gaussian library, assigning variance = sigma squared to a sampler whose ideal standard deviation was variance divided by sqrt(2). At 100% that predicted about 96.245 model units rather than 11.667; it also lacked a log-zero guard. Current V3 no longer uses that library. Do not compare old and new noise traces assuming identical amplitude distributions. The old library remains relevant to V2.5; its behaviour must be audited with the matching caller.
+    Older V3 at commit `b8657ae6` used the bundled Gaussian library, assigning variance = sigma squared to a sampler whose ideal standard deviation was variance divided by sqrt(2). At 100% that predicted about 96.245 model units rather than 11.667; it also lacked a log-zero guard. Current V3 no longer uses that library. Do not compare old and new noise traces assuming identical amplitude distributions. The old library remains relevant to the archived V2.5 sketch; its behaviour must be audited with the matching caller.
 
 These are model statistics, not measured electrical noise or a calibrated continuous-time diffusion process. Noise is generated once per executed model step; changing board speed changes nominal wall cadence, not the per-step distribution. In VC the current conversion is 0.01 nA per model unit. Verify mean, standard deviation and finite samples with sufficiently long controlled recordings; do not infer noise statistics from a trace containing other varying inputs.
 

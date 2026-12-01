@@ -4,9 +4,12 @@ This reference describes the device-to-host scientific data stream and the host-
 
 The initial D4F.1 audit used commit `b8657ae6f069321f6cc683c34aa8d6272b151798`. D4F.2 updates the command and frame inventory to published `dev_max` commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. Historical observations are explicitly labelled; D4F.3 specifies the current status interfaces and transport counters; D4F.4 completes the reference with the current GUI decoder, connection lifecycle and regression checklist.
 
+!!! note "Historical V2.5 protocol"
+    Throughout this reference, V2.5 command, timing and frame descriptions refer to the [archived original implementation](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5), not the new V3-derived V2.5 or V2.0–V2.4 targets. Both M1A skeletons are blocked from compilation; their eventual UART protocol and GUI compatibility must be validated independently. The audited V3 protocol remains unchanged.
+
 ## Transport and clocks
 
-| Property | V2.5 | V3.2 |
+| Property | Archived V2.5 | V3.2 |
 | --- | --- | --- |
 | USB interface | USB-to-UART bridge (CP210x) | ESP32-S3 native Hardware CDC and JTAG |
 | Serial API baud argument | 500000 | 500000 (nominal API argument; native USB is not a 500 kbaud UART) |
@@ -231,7 +234,7 @@ Drug indices and units: 0 TTX (nM); 1 TEA (mM); 2 apamin (nM); 3 4-AP (mM); 4 NB
 
 Status responses are solicited, may be skipped or partially transmitted, and do not indicate that a preceding command was accepted. Request IDs are host correlation tokens, not device sample sequences. See [State reporting and diagnostics](#state-reporting-and-diagnostics) and [Desktop decoder and connection lifecycle](#desktop-decoder-and-connection-lifecycle).
 
-### Retired commands and V2.5 compatibility
+### Retired commands and archived V2.5 compatibility
 
 The older V3 snapshot registered `NO1`, `VCINFO`, `VCT`, `VCPR` and `PHQ`. None is registered in the current V3 command dispatcher. The current standard/extended binary sample transmitter has no VC1/VC2 ASCII streaming branch. Do not send the retired commands expecting output. `PHS` remains an alias for the new AA 59 response, not the old AA 56 framing. Do not infer the old format from the spelling alone.
 
