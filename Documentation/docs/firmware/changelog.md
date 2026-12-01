@@ -8,7 +8,11 @@ The current development reference is [`dev_max` at d0414d92](https://github.com/
 
 ### V2 modernisation (M1A)
 
-[Commit `f98a4a0`](https://github.com/OpenSourceNeuro/Spikeling/commit/f98a4a098eeba516d5341a1c98c3f46869088215) archived the original V2.5 sketch byte-for-byte and created separate V3-derived skeletons for PCB v2.0–v2.4 and v2.5. The source headers are inherited; both sketches deliberately reject compilation pending hardware and UART adaptation. V3 and the desktop GUI are unchanged. No new V2 build, electrical calibration or hardware acceptance is claimed. See [Firmware overview](index.md).
+[Commit `f98a4a0`](https://github.com/OpenSourceNeuro/Spikeling/commit/f98a4a098eeba516d5341a1c98c3f46869088215) archived the original V2.5 sketch byte-for-byte and created separate V3-derived skeletons for PCB v2.0–v2.4 and v2.5. At M1A, the source headers were inherited and both sketches deliberately rejected compilation pending hardware and UART adaptation. V3 and the desktop GUI are unchanged. No new V2 build, electrical calibration or hardware acceptance was claimed at M1A. See [Firmware overview](index.md).
+
+### V2 modernisation (M1B–M1G)
+
+Both original-ESP32 targets received board mappings, logical ADC/DAC I/O, provisional calibration, V2 indicator startup and capacity-checked 500000-baud UART. The maintainer's second clean compilation after `83b79eb` succeeded on both targets using Arduino CLI 1.6.0 and Arduino-ESP32 3.3.12, without reported warnings. V2.5 used 386623 bytes flash, V2 used 386635 bytes, both reported 24296 bytes global RAM. The temporary build gate has been retired. Physical acceptance starts with V2.5; older 5 V boards require electrical remediation. See the [M2 checklist](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md).
 
 ### Added and changed in V3
 
@@ -34,7 +38,7 @@ See [Configuration](configuration.md), [Modes and features](modes-and-features.m
 
 ### Compatibility and migration notes
 
-- At the audited V3 baseline the original V2.5 was a separate ESP32/CP210x implementation with legacy PI voltage clamp. It is now archived. Do not flash V3 or the new blocked V2 skeletons onto V2 hardware.
+- At the audited V3 baseline the original V2.5 was a separate ESP32/CP210x implementation with legacy PI voltage clamp. It is now archived. Do not flash V3 onto V2 hardware. Modernised V2 targets remain in development.
 - Standard scientific frames remain AA 55 (18 bytes); extended VC frames remain AA 56 (20 bytes). Identical layout does not imply identical current units or scientific meaning across generations.
 - In the historical V3 snapshot `b8657ae6`, pharmacology status also used AA 56. Current V3 uses AA 59 and the matching desktop decoder recognises it separately. The older parser and new firmware must not be presumed interoperable for status queries.
 - `NO1`, `VCINFO`, `VCT`, `VCPR` and `PHQ` are not registered in current V3; the old VC1/VC2 diagnostic streams are retired. `VPID` is rejected and `VIL` is an alias for `VCL`. See the current command registry and [command reference](serial-protocol.md#command-set).
@@ -73,7 +77,7 @@ Priority here is a proposed maintenance order, not an assigned issue tracker sev
 | Medium | Trigger coalescing, bounded GPIO counters and polled buttons | Test relevant event rates and pulse durations; report overflow separately from missed interrupts. |
 | Medium | BDG has no boot nonce, status replies can be omitted, scientific continuity unverified | Preserve conditional counter deltas and explicit unavailable status; do not infer missing data as zero. |
 | Deferred | FW-19: Wi-Fi parity | Keep disabled until command validation, scheduling, VC and telemetry are reviewed. |
-| In progress (M1A) | V2.0–V2.5 migration to current V3 architecture | Board-specific hardware and transport adaptation plus independent regression and electrical acceptance remain pending. |
+| In progress (M2) | V2.0–V2.5 migration to current V3 architecture | M1G compilation passed; physical bring-up, independent regression and electrical acceptance remain pending. |
 
 Scientific caveats remain: drug concentrations and receptor dynamics are teaching-model parameters; STP and stochastic release are separate phenomenological processes; active VC and pharmacological CC are distinct models; ideal VC is not a physical amplifier. See [Modes and features](modes-and-features.md) and [Hardware calibration](../hardware/calibration.md).
 

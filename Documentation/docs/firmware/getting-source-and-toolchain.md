@@ -5,7 +5,7 @@ This page establishes a reproducible build environment for Spikeling firmware. F
 The reference for this page is the development source at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. A source requirement is not by itself a complete tested toolchain profile or a released firmware version.
 
 !!! warning "V2 modernisation — development only"
-    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) passed M1G compilation against Arduino-ESP32 3.3.12. They are development builds, not released firmware; controlled V2.5 testing requires the [M2 preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md). Do not power original 5 V boards until their electrical interfaces are remediated. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
 
 ## Obtain the source
 
@@ -22,8 +22,8 @@ For an existing checkout, record the current commit and any local modifications 
 
 | Physical PCB | Sketch directory | Arduino board target |
 | --- | --- | --- |
-| V2.0–V2.4 (blocked) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2) | ESP32 Dev Module (planned) |
-| V2.5 (blocked) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2.5) | ESP32 Dev Module (planned) |
+| V2.0–V2.4 (compiled; electrical acceptance blocked) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2) | ESP32 Dev Module |
+| V2.5 (compiled; M2 pending) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | Archived V2.5 | [Original sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | V3.2 | [`Firmware/Spikeling_V3/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) | ESP32S3 Dev Module |
 
@@ -103,7 +103,7 @@ See [Hardware setup](../quickstart/hardware-setup.md) for identifying ports on W
 
 The repository intentionally uses the existing directory spelling [`Firmware/Librairies/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Librairies). The version labels below were read from each bundled `library.properties` file at the audited commit; the checkout itself identifies the precise library source content.
 
-The dependency table applies to the archived V2.5 and current V3 implementations. The new V2 targets will receive a separate dependency check after adaptation.
+The dependency table applies to the archived V2.5 and current V3 implementations. The modernised V2 targets use the bundled MCP_ADC and SerialCommand Advanced libraries; the internal DAC and noise sampler require neither MCP_DAC nor Gaussian.
 
 | Directory | Library | Version | Archived V2.5 | V3 | Purpose |
 | --- | --- | --- | --- | --- | --- |

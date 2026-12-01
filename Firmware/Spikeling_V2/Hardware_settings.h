@@ -5,7 +5,7 @@
  * Repository: https://github.com/OpenSourceNeuro/Spikeling
  * V3 source baseline: d0414d929ed159027a60d3016fe23f8c4a1a94f5
  *
- * V2-M1B: board definitions only. The .ino build guard remains active.
+ * V2-M1G: board definitions compiled; measured electrical acceptance pending.
  * Mapping source: V2.2c netlist (representative of v2.0–v2.4, as confirmed by the maintainer).
  * RGB drive follows the archived working firmware and maintainer observations,
  * not the conflicting RGB symbol pin names. Actual LED wiring remains unverified.

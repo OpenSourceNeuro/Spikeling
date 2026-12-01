@@ -91,7 +91,7 @@ When a supported GUI override is enabled, the corresponding host value takes pre
 
 ## Neuron modes (Izhikevich parameter sets)
 
-A mode changes the model's intrinsic parameter set, affecting excitability, recovery and reset behaviour. V3 provides 20 built-in modes in its audited parameter table. The archived V2.5 firmware uses a parameter-table count for its physical Mode button. The new V2.0–V2.4 and V2.5 firmware targets specify cycling through the first twelve presets (matching the twelve physical LEDs), with all twenty presets and custom models available through the GUI. This is a migration requirement, not yet implemented or validated on the M1A skeletons.
+A mode changes the model's intrinsic parameter set, affecting excitability, recovery and reset behaviour. V3 provides 20 built-in modes in its audited parameter table. The archived V2.5 firmware uses a parameter-table count for its physical Mode button. The new V2.0–V2.4 and V2.5 firmware targets specify cycling through the first twelve presets (matching the twelve physical LEDs), with all twenty presets and custom models available through the GUI. This is a migration requirement, not yet implemented or validated on the modernised V2 builds.
 
 Use the Neuron Type selection in compatible desktop software, and follow the preset application behaviour of that version. Older versions require an Apply button. Compare modes using the same input and document the selected parameters, including the preset resting-voltage reference. See [Concepts](concepts.md).
 

@@ -7,7 +7,7 @@ Firmware runs the neuronal model and controls the physical Spikeling board. This
 
 ## Applicability and prerequisites
 
-This procedure covers the archived V2.5 firmware and Spikeling V3 (PCB v3.2); the new V2 targets are not yet buildable. It describes the firmware source reviewed at [commit `b8657ae`](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware), not a guarantee that all development features are in a stable release.
+This procedure covers the archived V2.5 firmware and Spikeling V3 (PCB v3.2); the new V2 targets are compiled development builds, not covered by this routine upload procedure. It describes the firmware source reviewed at [commit `b8657ae`](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware), not a guarantee that all development features are in a stable release.
 
 Flash firmware when commissioning an unprogrammed board, deliberately updating to a compatible firmware revision, or testing a source change. Do not reflash a board simply because its USB cable, driver or serial port is not working.
 
@@ -17,7 +17,7 @@ Before starting, obtain the assembled board, a known-good USB data cable, Arduin
     The PCB silkscreen and fitted microcontroller determine which firmware to use. USB connector shape is only a clue. V2 and V3 use different pin mappings and output circuitry. Do not upload a V3 sketch to V2 hardware. Disconnect external signal connections before uploading. Never connect Spikeling to living subjects or biological preparations.
 
 !!! warning "V2 modernisation — development only"
-    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) are M1A skeletons. Both intentionally reject compilation; do not remove their build guards or upload them. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) passed M1G compilation against Arduino-ESP32 3.3.12. They are development builds, not released firmware; controlled V2.5 testing requires the [M2 preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md). Do not power original 5 V boards until their electrical interfaces are remediated. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
 
 ## Board families and USB differences
 
@@ -30,7 +30,7 @@ Before starting, obtain the assembled board, a known-good USB data cable, Arduin
 | Arduino target | ESP32 Dev Module | ESP32S3 Dev Module |
 | Sketch | Archived `Spikeling_V2.5.ino` | `Spikeling_V3.ino` |
 
-V4 is reserved for future hardware. No V4 firmware target is available in the reviewed source. For earlier revisions, identify the board using the [hardware revision guide](../hardware/revisions.md). The new v2.0–v2.4 target is `Firmware/Spikeling_V2/`, but it is not an uploadable build.
+V4 is reserved for future hardware. No V4 firmware target is available in the reviewed source. For earlier revisions, identify the board using the [hardware revision guide](../hardware/revisions.md). The new v2.0–v2.4 target is `Firmware/Spikeling_V2/`, but powered acceptance is blocked pending electrical remediation.
 
 ## Step 1 — Install CP210x driver (v2.x only)
 
@@ -159,7 +159,7 @@ Open the matching `.ino` file inside its original sketch directory:
     Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/Spikeling_V2.5.ino
     ```
 
-    Use only with a verified matching board and known-good build settings. Do not select either new V2 skeleton for upload.
+    Use only with a verified matching board and known-good build settings. Do not select the new V2 targets for routine end-user upload.
 
 === "V3"
 
@@ -169,7 +169,7 @@ Open the matching `.ino` file inside its original sketch directory:
 
 Keep all accompanying headers and configuration files in place. Do not paste only the `.ino` file into an empty sketch. The firmware uses a modular header-based architecture.
 
-Recheck the board target and settings in Step 4. Click **Verify** to compile before uploading. Resolve compiler errors rather than changing hardware mappings, disabling core checks or deleting dependencies simply to obtain a successful compilation. If a V2-M1A build guard is reported, stop: the target is intentionally blocked.
+Recheck the board target and settings in Step 4. Click **Verify** to compile before uploading. Resolve compiler errors rather than changing hardware mappings, disabling core checks or deleting dependencies simply to obtain a successful compilation. The historical M1A build guard was retired after M1G; retain the board/core checks.
 
 ## Step 7 — Select the port and upload
 
@@ -226,7 +226,7 @@ This page is based on the reviewed source and documented settings; it is not a n
 
 - [Firmware source and build guidance at the reviewed commit](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/README.md)
 - [Archived V2.5 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5)
-- [V2.0–V2.4 development target](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2) and [V2.5 development target](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Firmware/Spikeling_V2.5) (not uploadable)
+- [V2.0–V2.4 development target](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2) and [V2.5 development target](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2.5) (development builds; hardware acceptance pending)
 - [V3 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3)
 - [Bundled libraries](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Librairies)
 

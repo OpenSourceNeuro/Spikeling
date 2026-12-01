@@ -14,7 +14,8 @@ param(
     [string] $ConfigFile,
     [ValidateSet('Both', 'Spikeling_V2.5', 'Spikeling_V2')]
     [string] $Target = 'Both',
-    [string] $OutputRoot
+    [string] $OutputRoot,
+    [switch] $VerboseCompiler
 )
 
 $ErrorActionPreference = 'Stop'
@@ -84,9 +85,10 @@ foreach ($name in $targets) {
         '--clean', '--build-path', $build,
         '--library', $adcLibrary,
         '--library', $serialLibrary,
-        '--build-property', 'compiler.cpp.extra_flags=-DSPIKELING_V2_COMPILE_CHECK=1',
         $sketch
     )
+    if ($VerboseCompiler) { $compileArgs = @($compileArgs[0], '--verbose') + $compileArgs[1..($compileArgs.Count - 1)] }
+
     Write-Host "`n=== Compile-only check: $name ==="
     # Windows PowerShell may represent native stderr lines as ErrorRecords.
     # Retain them in the log; use the native exit status for acceptance.
@@ -112,4 +114,4 @@ Write-Host "Compiler logs and build outputs: $OutputRoot"
 if ($results | Where-Object { $_.ExitCode -ne 0 }) {
     throw 'One or more firmware compilations failed. Inspect the corresponding logs.'
 }
-Write-Host 'Both requested checks completed. Review warnings and memory usage before accepting M1G. Do not upload.'
+Write-Host 'Requested compile checks completed. Review warnings, library selection and memory usage. No upload was performed.'

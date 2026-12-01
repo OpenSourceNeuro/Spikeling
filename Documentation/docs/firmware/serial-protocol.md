@@ -5,7 +5,7 @@ This reference describes the device-to-host scientific data stream and the host-
 The initial D4F.1 audit used commit `b8657ae6f069321f6cc683c34aa8d6272b151798`. D4F.2 updates the command and frame inventory to published `dev_max` commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. Historical observations are explicitly labelled; D4F.3 specifies the current status interfaces and transport counters; D4F.4 completes the reference with the current GUI decoder, connection lifecycle and regression checklist.
 
 !!! note "Historical V2.5 protocol"
-    Throughout this reference, V2.5 command, timing and frame descriptions refer to the [archived original implementation](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5), not the new V3-derived V2.5 or V2.0–V2.4 targets. Both M1A skeletons are blocked from compilation; their eventual UART protocol and GUI compatibility must be validated independently. The audited V3 protocol remains unchanged.
+    Throughout this reference, V2.5 command, timing and frame descriptions refer to the [archived original implementation](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5), not the new V3-derived V2.5 or V2.0–V2.4 targets. Both targets compiled in M1G with the modern wire layouts and adapted UART0 transport; live UART and GUI compatibility must be validated independently. The audited V3 protocol remains unchanged.
 
 ## Transport and clocks
 

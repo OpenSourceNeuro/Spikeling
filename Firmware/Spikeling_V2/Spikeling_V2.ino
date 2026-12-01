@@ -1,12 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Spikeling_V2: PCB V2.0–V2.4 — V2-M1G compilation candidate; hardware acceptance pending.
+// Spikeling_V2: PCB V2.0–V2.4 — V2-M1G compilation accepted; hardware acceptance pending.
 // Derived from Firmware/Spikeling_V3 at d0414d929ed159027a60d3016fe23f8c4a1a94f5.
 // V2 GPIO, converters, indicator startup and UART are adapted.
-// Ordinary builds stay blocked until both compile checks are reviewed.
-// Firmware/compile-v2.ps1 explicitly enables the compile-only candidate.
-#if !defined(SPIKELING_V2_COMPILE_CHECK) || SPIKELING_V2_COMPILE_CHECK != 1
-#error "Spikeling_V2: M1G compile-check only. Use Firmware/compile-v2.ps1; do not upload."
-#endif
+// Both targets compiled successfully at 83b79eb (Arduino-ESP32 3.3.12).
+// Legacy 5 V board: compilation only; do not power or upload before electrical remediation.
 
 /* ========================================================================================================
 
@@ -24,20 +21,20 @@
 
   V2-M1G development status:
     V2 GPIO, analogue I/O, provisional calibration, indicators and UART are
-    adapted. Full compilation acceptance is pending. Physical preset
+    adapted. M1G compilation accepted; hardware acceptance pending. Physical preset
     cycling and the Charlieplex display driver remain M3 work.
 
   Scientific implementation:
     The V3 fixed 0.1 ms model tick, CC, pharmacology and VC solver logic,
     event processing and wire frame layouts are inherited. Measured
-    calibration, compilation and hardware acceptance remain outstanding.
+    calibration and hardware acceptance remain outstanding.
     See README.md for the intended hardware target and outstanding work.
 
   Toolchain:
-    Planned Arduino target: ESP32 Dev Module, not ESP32S3 Dev Module.
-    Core 3.3.12 is the starting candidate, not an accepted V2 build profile.
-    Do not enable native USB CDC. Use the explicit compile-check procedure;
-    do not upload the candidate.
+    Arduino target: ESP32 Dev Module, not ESP32S3 Dev Module.
+    Core 3.3.12 is the accepted M1G compile profile.
+    Do not enable native USB CDC. Use the compile-check script for regression.
+    Do not power original 5 V interfaces until electrically remediated.
 
   ---------------------------------------------------------------------------------------------------------
   November 2026
@@ -50,7 +47,7 @@
 /*                                      User configuration                                               */
 
 // The sketch selects PCB v2.0–v2.4. User_settings.h only exposes the optional
-// physical buzzer button. Vm colour is fixed. Ordinary builds remain guarded.
+// physical buzzer button. Vm colour is fixed. Hardware acceptance remains pending.
 
   #include "User_settings.h"                                                          // Load user-configurable firmware settings.
 

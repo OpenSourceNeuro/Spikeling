@@ -2,7 +2,7 @@
 
 Spikeling implements a programmable model neuron with physical input and output pathways. This reference describes the firmware algorithms, their experimental interpretation and their limitations. It is not a description of a biological acquisition amplifier or a validated model of any specific cell type.
 
-The V3 implementation described here is based on the [audited firmware source at `d0414d92`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3). Features in later local development or earlier releases may differ. The archived V2.5 firmware is a separate implementation; the new V3-derived V2 targets are blocked development skeletons; consult [Firmware overview](index.md) and [Hardware revisions](../hardware/revisions.md) before comparing results across generations.
+The V3 implementation described here is based on the [audited firmware source at `d0414d92`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3). Features in later local development or earlier releases may differ. The archived V2.5 firmware is a separate implementation; the new V3-derived V2 targets are compiled development builds awaiting functional acceptance; consult [Firmware overview](index.md) and [Hardware revisions](../hardware/revisions.md) before comparing results across generations.
 
 ## Izhikevich model
 

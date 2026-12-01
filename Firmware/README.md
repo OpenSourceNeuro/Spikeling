@@ -34,7 +34,7 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 
 ## Firmware targets
 
-> **V2 modernisation (M1G candidate):** the new V2 sketches have received board and UART adaptation. Ordinary builds remain blocked pending compilation acceptance; use the [compile-only script](compile-v2.ps1) to check both targets. Do not upload candidate binaries. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V3 is unchanged.
+> **V2 modernisation (M1G compilation accepted):** both targets compiled without reported warnings. Ordinary compilation is enabled; use the [compile-only script](compile-v2.ps1) for regression. Controlled V2.5 testing requires the [M2 electrical preflight](V2-M2-bring-up.md); do not power original 5 V boards pending electrical remediation. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V3 is unchanged.
 
 <table align="center">
   <thead>
@@ -57,19 +57,19 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 | --- | --- | --- | --- |
 | Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
 | Sketch | [Spikeling_V2.ino](Spikeling_V2/Spikeling_V2.ino) | [Spikeling_V2.5.ino](Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) |
-| Status | M1G compile candidate — upload not accepted | M1G compile candidate — upload not accepted | Existing source, unchanged |
+| Status | Compiled — electrical acceptance blocked | Compiled — M2 bring-up pending | Existing source, unchanged |
 | Arduino board | ESP32 Dev Module (planned) | ESP32 Dev Module (planned) | ESP32S3 Dev Module |
 | USB transport | USB-to-UART (planned) | USB-to-UART (planned) | Native USB Serial/JTAG (hardware CDC) |
 | Analogue acquisition | MCP3208, 5 V reference | MCP3208, 3.3 V reference | MCP3208 |
 | Analogue output | ESP32 internal DAC | ESP32 internal DAC | External MCP4922 DAC |
 | Neuron and clamp model | V3-derived, not yet validated | V3-derived, not yet validated | Izhikevich current clamp and extended voltage-clamp and pharmacology implementations |
 
-V4 is reserved for future hardware; no V4 firmware target is present here. The V2 entries describe adapted source and intended hardware, not measured electrical behaviour or accepted builds. The original 5 V V2.0–V2.4 interfaces exceed or do not guarantee the relevant ESP32/MCP3208 logic specifications; firmware compatibility does not establish electrical compliance. See the [V2 target notes](Spikeling_V2/README.md). Do not flash either development skeleton or a V3 sketch onto V2 hardware.
+V4 is reserved for future hardware; no V4 firmware target is present here. The V2 entries describe adapted source and intended hardware, not measured electrical behaviour or released builds. The original 5 V V2.0–V2.4 interfaces exceed or do not guarantee the relevant ESP32/MCP3208 logic specifications; firmware compatibility does not establish electrical compliance. See the [V2 target notes](Spikeling_V2/README.md). Do not flash V3 onto V2 hardware. Follow the M2 preflight before any development upload.
 
 
 ## Quickstart
 
-1. Identify the PCB revision and select a validated firmware for that board. The new V2 and V2.5 candidates are not accepted for upload.
+1. Identify the PCB revision and select a validated firmware for that board. The new V2 targets are not released builds; controlled V2.5 testing follows the M2 checklist.
 2. Install Arduino IDE and the Espressif ESP32 board package.
 3. Install the matching bundled libraries (see [Dependencies](#dependencies)).
 4. Open the `.ino` file with all accompanying headers in its original sketch directory.
@@ -105,7 +105,7 @@ For the documented V3 hardware CDC-on-boot configuration, [`VoltageClamp_functio
 
 The repository includes the libraries used by the sketches in [`Librairies/`](Librairies/) (existing directory spelling retained). The versions below are from their bundled `library.properties` files.
 
-The archived V2.5 column describes the legacy implementation. Both modernised V2 candidates require the bundled SerialCommand Advanced 1.0.0 and MCP_ADC 0.5.1 libraries; they use the internal ESP32 DAC and self-contained noise sampler. Wi-Fi remains disabled.
+The archived V2.5 column describes the legacy implementation. Both modernised V2 targets require the bundled SerialCommand Advanced 1.0.0 and MCP_ADC 0.5.1 libraries; they use the internal ESP32 DAC and self-contained noise sampler. Wi-Fi remains disabled.
 
 | Library | Bundled version | Archived V2.5 | V3 | Purpose |
 | --- | --- | --- | --- | --- |
@@ -122,7 +122,7 @@ Wi-Fi includes are commented out in the V3-derived main sketches. The normal des
 
 ## Board configuration
 
-### V2 and V2.5 — ESP32 Dev Module (compile candidate)
+### V2 and V2.5 — ESP32 Dev Module (M1G compiled)
 
 Select **Tools → Board → esp32 → ESP32 Dev Module**. Use the settings appropriate to the installed ESP32 module. The USB-to-UART bridge may require the [Silicon Labs CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers), depending on the host OS. Reconnect the board after installing a driver.
 
@@ -134,7 +134,7 @@ For M1G, use Arduino-ESP32 3.3.12 and FQBN `esp32:esp32:esp32` (Arduino core 1, 
 & .\Firmware\compile-v2.ps1
 ````
 
-The compile-only script checks the installed core, uses the two bundled libraries, enables the guarded candidate with a compiler definition, and collects both builds' logs and memory summaries. No upload is performed. Ordinary IDE builds remain guarded until compilation acceptance. See the [V2.5 notes](Spikeling_V2.5/README.md#m1g-compilation-acceptance-pending) and [V2 notes](Spikeling_V2/README.md#m1g-compilation-acceptance-pending).
+The compile-only script checks the installed core, uses the two bundled libraries and collects both builds' logs and memory summaries. No upload is performed. The temporary compile gate was removed after M1G; use `-VerboseCompiler` to record library resolution. See the [V2.5 notes](Spikeling_V2.5/README.md#m1g-compilation-acceptance) and [V2 notes](Spikeling_V2/README.md#m1g-compilation-acceptance).
 
 ### V3 — ESP32S3 Dev Module
 
@@ -188,7 +188,7 @@ The current V3 firmware is organised into focused headers around the Arduino `se
 
 At each scheduled update, the firmware processes serial commands, reads and conditions physical inputs, updates the two synapses and optional pharmacological state, produces stimulus outputs, resolves the injected currents or clamp command, advances the selected neuronal model, updates output signals and transmits telemetry.
 
-The archived V2.5 sketch has its earlier header organisation and PI-based voltage-clamp implementation. The new V2 and V2.5 source trees inherit the V3 architecture, with adapted GPIO, analogue I/O, indicators and UART. Full compiler and hardware acceptance remain pending.
+The archived V2.5 sketch has its earlier header organisation and PI-based voltage-clamp implementation. The new V2 and V2.5 source trees inherit the V3 architecture, with adapted GPIO, analogue I/O, indicators and UART. Full compilation passed M1G; hardware acceptance remains pending.
 
 ## Neuronal models and experimental capabilities
 
