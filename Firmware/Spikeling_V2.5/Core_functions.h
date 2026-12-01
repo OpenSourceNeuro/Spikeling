@@ -44,6 +44,8 @@ inline void renderSpikeOutputs(bool indicateSpike) {
   if (spike.LED_enable) {
     if (indicateSpike) setSpikeRgbLedWhite();
     else setVmRgbLed(vmLedDuty(neuron.v_out));
+  } else {
+    clearIndicatorOutputs(); // Retry a failed darkness request even while disabled.
   }
   // Explicitly deassert the buzzer whenever it is disabled, even during a spike.
   digitalWrite(pins.gpio.spike, (indicateSpike && spike.Buzzer_enable) ? HIGH : LOW);

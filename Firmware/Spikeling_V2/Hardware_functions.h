@@ -1,18 +1,18 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* ========================================================================================================
 
-  Spikeling V3.0 – Hardware functions
+  Spikeling V2 – Hardware functions
   ---------------------------------------------------------------------------------------------------------
 
     Project      : Spikeling
     Repository   : https://github.com/OpenSourceNeuro/Spikeling
     Website      : https://www.opensourceneuro.com/index.php/education/spikeling/
     File         : Hardware_functions.h
-    Board        : ESP32-S3-WROOM-1
+    Board        : ESP32-WROOM-32
     License      : GPL-3.0-or-later
 
   Description  :
-    Initialises the physical Spikeling board at startup: native USB communication, GPIO directions,
+    Initialises the physical Spikeling board at startup: serial setup (UART adaptation in M1F), GPIO directions,
     hardware PWM outputs, button debounce state, the random-number generator, SPI communication and
     the external ADCs and native ESP32 DAC outputs. Seeds the seven potentiometer filters using actual ADC readings.
 
@@ -38,10 +38,11 @@
 
 #include <Arduino.h>                                                                  // Provides the Arduino GPIO, PWM, timing, serial and random-number functions.
 #include <esp_system.h>                                                               // Provides access to the ESP32 hardware random-number generator (esp_random()).
-#include <SPI.h>                                                                      // Provides the Serial Peripheral Interface used by the external ADCs and native ESP32 DAC outputs.
+#include <SPI.h>                                                                      // Shared SPI bus for external ADCs only.
 #include "General_settings.h"                                                         // Provides shared model state, physical input state and serial configuration.
 #include "Hardware_settings.h"                                                        // Provides the GPIO assignments, SPI converter instances and DAC constants.
 #include "AnalogIO_functions.h" // Logical external ADC acquisition.
+#include "ModeIndicator_functions.h" // Safe inactive mode-selection hardware.
 #include "Indicator_functions.h"                                                      // Provides indicator state, PWM settings, cached output clearing and button debounce state.
 
 
@@ -110,8 +111,7 @@ inline void init_PotFilters() {
 // The masks describe startup attempts, not the success of all later runtime writes.
 namespace hardware_pwm {
   enum Channel : uint8_t {
-    VmRed = 1U << 0, VmGreen = 1U << 1, VmBlue = 1U << 2,
-    StimRed = 1U << 3, StimGreen = 1U << 4, StimBlue = 1U << 5,
+    VmPower = 1U << 0,
     LightStimulus = 1U << 6
   };
   inline volatile uint8_t attach_fault_mask = 0;
@@ -138,13 +138,13 @@ namespace hardware_pwm {
 
 /**
  * @brief Initialise board peripherals before scientific acquisition starts.
- * @details Order matters: configure USB before opening Serial; configure GPIO and PWM,
+ * @details Order matters: prepare serial before opening it (M1F); configure GPIO and PWM,
  *          request inactive outputs, seed button state and the independent noise PRNG,
  *          then initialise SPI/converters and physical knob filters.
  * @note Uses wall-clock startup operations only. The analogue stimulus DAC is set to
  *       its nominal neutral code; the initial analogue Vm is published later by setup().
  *       Digital synaptic interrupts are registered by setup() after calibration, not here.
- * @warning Do not resize a live USB TX buffer or initialise converters before SPI is ready.
+ * @warning Do not initialise converters before SPI is ready. Serial adaptation is pending.
  *          GPIO/LEDC success is not a measurement of the electrical output.
  */
 inline void HardwareSettings(){
@@ -158,67 +158,32 @@ inline void HardwareSettings(){
 /*====================================================================================================*/
 /*                                GPIO direction and physical buttons                                 */
 
-  pinMode(pins.gpio.spike,          OUTPUT);                                          // Configure the digital buzzer output used for action-potential feedback.
-  pinMode(pins.gpio.axon_d,         OUTPUT);                                          // Configure the digital axonal spike output for connected instruments or neurons.
-  pinMode(pins.gpio.stim_d,         OUTPUT);                                          // Configure the light-stimulus output; hardware PWM is attached below.
+  // Establish inactive states as early as possible after boot.
+  pinMode(pins.gpio.spike, OUTPUT);
+  digitalWrite(pins.gpio.spike, LOW);
+  pinMode(pins.gpio.axon_d, OUTPUT);
+  digitalWrite(pins.gpio.axon_d, LOW);
+  pinMode(pins.gpio.stim_d, OUTPUT);
+  digitalWrite(pins.gpio.stim_d, LOW);
+  initVmIndicatorPins();
 
-  pinMode(pins.gpio.led_r,          OUTPUT);                                          // Configure the red channel of the membrane-voltage RGB indicator.
-  pinMode(pins.gpio.led_g,          OUTPUT);                                          // Configure the green channel of the membrane-voltage RGB indicator.
-  pinMode(pins.gpio.led_b,          OUTPUT);                                          // Configure the blue channel of the membrane-voltage RGB indicator.
+  // Original ESP32 GPIO34/35 and GPIO39 are input-only with no internal pulls.
+  // Synaptic TTL inputs may float when disconnected; verify on hardware.
+  pinMode(pins.gpio.syn1_d, INPUT);
+  pinMode(pins.gpio.syn2_d, INPUT);
+  mode_indicator::begin(); // All four Charlieplex lines Hi-Z; mode input only.
+  init_ToggleButtons();    // Optional buzzer switch, external pull-down.
 
-  pinMode(pins.gpio.led_stim_r,     OUTPUT);                                          // Configure the red channel of the stimulus-status RGB indicator.
-  pinMode(pins.gpio.led_stim_g,     OUTPUT);                                          // Configure the green channel of the stimulus-status RGB indicator.
-  pinMode(pins.gpio.led_stim_b,     OUTPUT);                                          // Configure the blue channel of the stimulus-status RGB indicator.
-
-  pinMode(pins.gpio.syn1_d,         INPUT);                                           // Configure input direction only; rising-edge ISR registration follows calibration in setup().
-  pinMode(pins.gpio.syn2_d,         INPUT);                                           // Configure input direction only; rising-edge ISR registration follows calibration in setup().
-
-  pinMode(pins.gpio.buzzer_button,  INPUT_PULLDOWN);                                  // Configure the buzzer toggle button with internal pull-down (released LOW, pressed HIGH).
-  pinMode(pins.gpio.led_button,     INPUT_PULLDOWN);                                  // Configure the LED toggle button with internal pull-down (released LOW, pressed HIGH).
-
-/*====================================================================================================*/
-/*                                     Hardware PWM configuration                                     */
-
-  // Seven LEDC outputs use the shared 20 kHz carrier and 10-bit duty resolution by default.
-  // The carrier is independent of the model integration interval and stimulus waveform period.
-
+  // Two LEDC outputs, same 20 kHz / 10-bit carrier as V3.
+  // Green/blue cathodes are ordinary digital GPIOs, not PWM channels.
   hardware_pwm::attach_fault_mask = 0;
   hardware_pwm::zero_fault_mask = 0;
-  hardware_pwm::attach(pins.gpio.led_r, hardware_pwm::VmRed);
-  hardware_pwm::attach(pins.gpio.led_g, hardware_pwm::VmGreen);
-  hardware_pwm::attach(pins.gpio.led_b, hardware_pwm::VmBlue);
-
-  hardware_pwm::attach(pins.gpio.led_stim_r, hardware_pwm::StimRed);
-  hardware_pwm::attach(pins.gpio.led_stim_g, hardware_pwm::StimGreen);
-  hardware_pwm::attach(pins.gpio.led_stim_b, hardware_pwm::StimBlue);
-
+  hardware_pwm::attach(pins.gpio.led_common_anode, hardware_pwm::VmPower);
   hardware_pwm::attach(pins.gpio.stim_d, hardware_pwm::LightStimulus);
 
-/*====================================================================================================*/
-/*                               Initial digital and PWM output states                                */
-
-  digitalWrite(pins.gpio.spike,      LOW);                                            // Keep the buzzer silent at startup.
-  digitalWrite(pins.gpio.axon_d,     LOW);                                            // Keep the axonal output LOW to avoid reporting an unintended spike.
-
-  clearIndicatorOutputs();  // Request darkness through the shared RGB cache.
-  hardware_pwm::recordZero(hardware_pwm::VmRed, spike.led_r_last == 0U);
-  hardware_pwm::recordZero(hardware_pwm::VmGreen, spike.led_g_last == 0U);
-  hardware_pwm::recordZero(hardware_pwm::VmBlue, spike.led_b_last == 0U);
-  hardware_pwm::recordZero(hardware_pwm::StimRed, spike.led_stim_r_last == 0U);
-  hardware_pwm::recordZero(hardware_pwm::StimGreen, spike.led_stim_g_last == 0U);
-  hardware_pwm::recordZero(hardware_pwm::StimBlue, spike.led_stim_b_last == 0U);
-
-  // The light stimulus is independent of the RGB indicators; keep its original zero write.
+  clearIndicatorOutputs();
+  hardware_pwm::recordZero(hardware_pwm::VmPower, spike.led_power_last == 0U);
   hardware_pwm::recordZero(hardware_pwm::LightStimulus, ledcWrite(pins.gpio.stim_d, 0));
-
-/*====================================================================================================*/
-/*                              Physical button debounce initialisation                               */
-
-  // Initialise the raw and stable states from the actual button levels so startup does not
-  // manufacture a rising-edge event if a button is already held down.
-
-  buzzerButton.lastStable = buzzerButton.lastRaw = digitalRead(pins.gpio.buzzer_button); // Seed both buzzer-button debounce states with the current GPIO level.
-  ledButton.lastStable    = ledButton.lastRaw    = digitalRead(pins.gpio.led_button);    // Seed both LED-button debounce states with the current GPIO level.
 
 /*====================================================================================================*/
 /*                               Random-number generator initialisation                               */

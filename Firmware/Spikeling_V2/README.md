@@ -1,6 +1,6 @@
 # Spikeling_V2 — PCB V2.0–V2.4
 
-> **Development only (V2-M1D). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. Hardware_settings.h now defines the correct target mappings; logical ADC consumers are migrated. native DAC output and provisional calibration are implemented. Indicators, remaining startup and USB transport still require adaptation.
+> **Development only (V2-M1E). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. Hardware_settings.h now defines the correct target mappings; logical ADC consumers are migrated. Native DAC output and provisional calibration are implemented. GPIO, PWM and indicator startup are adapted; UART transport and hardware validation remain pending.
 
 ## Provenance
 
@@ -32,7 +32,7 @@ The common implementation will be propagated from V2.5 with board-specific setti
 
 ## Migration status
 
-M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum safe indicator integration; remove inherited references to absent peripherals. M1F: UART transport. M1G: compile both targets only after all blocking dependencies are resolved. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
+M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport. M1G: compile both targets only after all blocking dependencies are resolved. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
 
 ### M1B board definitions
 
@@ -42,7 +42,7 @@ M1A: source initialisation. M1B: hardware definitions and user settings complete
 - Native DAC GPIO25/26, nominal code range 0–255, stimulus neutral 128, symmetric span 127. Actual voltage transfer remains unmeasured.
 - The twelve Charlieplexing entries specify source/sink indices into GPIO2, 5, 19, 21. The driver is not implemented yet.
 - `enablePhysicalBuzzerButton` is false by default; the legacy mode and buzzer input voltage limitations are not repaired by firmware. GPIO34/35 inputs may float when disconnected.
-- No dummy GPIOs are assigned to absent V3 hardware. Inherited references to the V3 colour palette, stimulus RGB and LED button remain intentionally unresolved until their respective adaptation phases. The build guard remains active; do not treat these expected intermediate source incompatibilities as a build failure to work around.
+- No dummy GPIOs are assigned to absent V3 hardware. V3 colour palette, stimulus RGB and physical LED button dependencies were removed in M1E. The build guard remains active until UART adaptation and compilation acceptance; do not bypass it.
 
 
 ### M1C analogue input abstraction
@@ -58,3 +58,11 @@ M1A: source initialisation. M1B: hardware definitions and user settings complete
 - Current-In zero is derived from the nominal voltage of DAC code 128, and span from 127 DAC codes converted into receiver ADC counts. V3 physical-voltage equivalents of dead zone, stability window and CC gain are retained. The VC denominator is explicitly an ADC span, independent of DAC resolution. Zero learning, filter coefficients, arming and the 70 mV cap are unchanged. Dead-zone subtraction means full nominal input does not necessarily reach the cap.
 - Photodiode normalisation preserves the V3 400-count / 3.3 V equivalent voltage change; the different direct V2 sensor circuit has not been optically characterised. Increasing-count polarity follows the archived firmware. Baseline subtraction, signed gain, adaptation and recovery are preserved, not the old V2 direct-current formula.
 - Nominal transfer constants do not imply measured DAC output voltage, mixed-board compatibility or electrical safety. Verify zero, endpoints, polarity, loading and optical response during M2/M5/M6. The original 5 V boards remain electrically unvalidated. Both sketch guards remain active.
+
+
+### M1E hardware initialisation and indicators
+
+- GPIO startup requests buzzer and axon TTL LOW, optical PWM zero, RGB power zero and cathodes HIGH. The legacy RGB topology is an observed functional mapping, not a verified electrical schematic. Two PWM outputs use the inherited 20 kHz carrier and 10-bit resolution; startup attachment/zero fault masks cover only these outputs (bits 0 and 6). API success does not prove electrical behaviour.
+- Vm brightness retains the V3 inverse CIE L* transfer and fixed red colour; actual CC events request white at full power. LED1/LED0 govern this RGB indicator only. Disabled rendering retries zero-duty requests. Optical stimulus and scientific output are independent. BZ1/BZ0 and the optional externally pulled-down buzzer button share the enable flag. The optional switch is not configured or sampled by default.
+- The four Charlieplex lines start high-impedance and GPIO39 is configured as INPUT, using its external pull-down. Physical preset cycling, display synchronisation and the complete Charlieplex driver are deferred to M3. No mode LEDs are driven in M1E.
+- Existing startup calibration and model scheduling are retained. The inherited serial startup/checks are intentionally still pending M1F. Both build guards remain active. Boot-strap levels, actual RGB wiring/current limiting and legacy 5 V logic interfaces remain unverified; no upload or powered acceptance is claimed.

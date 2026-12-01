@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Spikeling_V2: PCB V2.0–V2.4 — V2-M1B board definitions; drivers pending.
+// Spikeling_V2: PCB V2.0–V2.4 — V2-M1E hardware initialisation; UART adaptation pending.
 // Derived from Firmware/Spikeling_V3 at d0414d929ed159027a60d3016fe23f8c4a1a94f5.
-// Board mappings are defined; inherited V3 drivers and USB code are NOT yet adapted.
+// V2 GPIO, converters and indicator startup are adapted; UART work remains.
 // Do not remove this build guard until the hardware and UART adaptation phases are complete.
 #error "Spikeling_V2: V2-M1A development skeleton; do not compile or upload until hardware adaptation is complete."
 
@@ -19,16 +19,15 @@
     Author       : Maxime Zimmermann
     License      : GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html)
 
-  V2-M1B development status:
-    Hardware_settings.h defines the board mapping. The inherited execution code
-    below still contains V3 ADC/DAC consumers, indicators, startup and native
-    USB checks. These are deliberately retained for the following migration
-    phases; they are not valid settings or instructions for an ESP32 V2 upload.
+  V2-M1E development status:
+    V2 GPIO, analogue I/O, provisional calibration and indicator startup are
+    adapted. The native USB checks and transport still require M1F migration.
+    Physical preset cycling and the Charlieplex display driver remain M3 work.
 
   Scientific implementation:
     The V3 fixed 0.1 ms model tick, CC, pharmacology and VC solver logic,
-    event processing and protocol are inherited unchanged. UART transport,
-    converter drivers, calibration and indicator handling must be adapted.
+    event processing and protocol are inherited. UART transport, measured
+    calibration and hardware acceptance remain outstanding.
     See README.md for the intended hardware target and outstanding work.
 
   Toolchain:
@@ -47,8 +46,7 @@
 /*                                      User configuration                                               */
 
 // The sketch selects PCB v2.0–v2.4. User_settings.h only exposes the optional
-// physical buzzer button. Vm colour is fixed; the inherited V3 indicator
-// driver must still be adapted. Do not bypass the M1A compilation guard.
+// physical buzzer button. Vm colour is fixed; do not bypass the build guard.
 
   #include "User_settings.h"                                                          // Load user-configurable firmware settings.
 
@@ -60,7 +58,7 @@
   #include "General_settings.h"                                                      // Shared neuronal model, timing and input state.
   #include "Hardware_settings.h"                                                     // Physical pin mapping and ADC/DAC configuration.
   #include "Potentiometer_functions.h"                                               // Physical knob filtering and control state.
-  #include "Indicator_functions.h"                                                   // RGB LEDs, buzzer and physical toggle buttons.
+  #include "Indicator_functions.h"                                                   // Vm RGB, buzzer and optional physical buzzer button.
   #include "Hardware_functions.h"                                                    // Board initialisation and filter seeding.
   #include "Clamp_functions.h"                                                       // Current-clamp and voltage-clamp integration.
   #include "CurrentClamp_functions.h"                                                // Legacy numerical CC step and reset-event detection.
@@ -104,7 +102,6 @@ void setup() {
   spike_io::beginInputs(syn1_config.pin_digital, syn2_config.pin_digital);  // Start edge acquisition after calibration.
   synchroniseModelClock();                                                            // Synchronise the model clock after calibration so startup delays do not count as model time.
   //setupWifiAP();                                                                      // Optional Wi-Fi access point initialisation; currently disabled.
-  //Mode_opening();                                                                     // Historical, disabled call; no active implementation in this sketch.
 }
 
 
@@ -154,8 +151,8 @@ void loop() {
     SCmd.readSerial();                                                                // Read incoming serial data and process recognised commands from the host GUI.
 
 
-    poll_ToggleButtons();                                                             // Sample the physical LED and buzzer toggle buttons and their timing state.
-    update_ToggleButtons();                                                           // Update the LED and buzzer enable flags in response to recognised button presses.
+    poll_ToggleButtons();                                                             // Sample optional buzzer button only when enabled.
+    update_ToggleButtons();                                                           // Apply a recognised buzzer-button press.
 
     update_PatchInput();                                                              // Update the patch input as an injected current (CC) or command voltage (VC).
 
@@ -176,7 +173,6 @@ void loop() {
 
     update_CurrentIn();                                                               // Decode the external Current-In signal as CC current or a VC voltage increment.
 
-    update_StimulusStatusLED();                                                       // Update the stimulus RGB LED to reflect stimulus intensity and polarity.
 
     update_AllCurrent();                                                              // Assemble the input current; VC separately resolves its voltage command.
     // Stimulus outputs are physical signals, not an automatic local injection.

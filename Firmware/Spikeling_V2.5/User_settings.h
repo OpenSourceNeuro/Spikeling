@@ -11,5 +11,5 @@ inline constexpr bool enablePhysicalBuzzerButton = false;
 
 // Vm indicator behaviour is fixed: red Vm brightness and white spike flashes.
 // The V3 colour-palette setting is intentionally not exposed on V2.
-// Indicator_functions.h still requires adaptation before the build guard
-// can be removed. GUI LED and buzzer control remain migration requirements.
+// Indicator_functions.h implements the legacy drive. GUI LED and buzzer
+// control are retained; hardware acceptance remains pending.
