@@ -1,175 +1,125 @@
-# **First experiment**
+# First experiment
 
-This page walks you through a minimal “first success” experiment: connect to Spikeling, stream data, apply a simple stimulus, and record a short CSV. The goal is to confirm your setup works end-to-end before attempting more advanced protocols.
+Investigate how a model neuron's membrane potential responds to a change in injected current. You will observe hyperpolarisation, depolarisation and spike generation, then save and reopen a short recording. Allow about 15 minutes, excluding installation and hardware setup.
 
-## **Before you start**
+## Applicability and prerequisites
 
-Complete these first:
+The two pathways below use the current development desktop application. The hardware pathway targets a compatible Spikeling V3 (PCB v3.2); the same qualitative exercise can be attempted on V2 (PCB v2.5) with compatible firmware and GUI, but control and recording features may differ. The emulator needs no board. See [What you need](what-you-need.md), [Hardware setup](hardware-setup.md) and [Install the GUI](install-gui.md).
 
-- **Hardware is connected and the port is visible**: see [Hardware setup](hardware-setup.md)
-- **GUI is installed and launches**: see [Install the GUI](install-gui.md)
-- (Optional) Firmware is up to date: see [Flash firmware](flash-firmware.md)
+!!! note "What is being measured?"
+    Spikeling implements a computational neuron. The displayed membrane potential is a model variable, not a recording from a living cell. Injected current is a model input; do not assign biological current units unless the implementation and scaling justify them.
 
-!!! warning "Close other serial tools"
-    If Arduino Serial Monitor or another terminal is open, the GUI may not be able to connect to the port.
+## Question and prediction
 
----
+How does changing the sign and magnitude of a constant input affect the membrane potential $V_m$ and spike generation in current clamp (CC)? Before starting, predict the response to a negative input, a small positive input and a larger positive input.
 
-## **Step 1 — Connect to the device**
+| Experimental role | Quantity |
+| --- | --- |
+| Independent variable | Signed injected current (Patch control) |
+| Dependent variables | Model membrane potential (mV) and visible spike events |
+| Controlled conditions | Neuron mode, clamp mode, speed, noise, other inputs and model parameters |
+| Reference condition | Approximately zero injected current, with other inputs minimised |
 
-1. Plug the board in and confirm it appears as a serial/COM port.
-2. Open the Spikeling GUI.
-3. Select the correct **Port**:
-   - v2.x (CP210x): typically appears as a CP210x/SLAB serial port (COMx on Windows)
-   - v3.x (USB CDC): typically appears as a USB serial device (COMx on Windows)
-4. Click **Connect** (or the equivalent connect action in your GUI).
+Keep the same neuron mode and speed throughout each recording. Use a tonic-spiking preset and allow the model to settle. The numerical threshold depends on the preset, initial state and input history; there is no universal injected-current threshold.
 
-### **Success criteria**
+## Step 1 — Establish a baseline
 
-- The GUI shows **Connected** (or an equivalent status)
-- a little light gimmick is displayed on the board
-- Live plots begin to update (even if flat/no stimulus yet)
+=== "Physical Spikeling"
 
-If you cannot connect, go to [Troubleshooting](troubleshooting.md).
+    1. Disconnect external signal cables and LED stimulus cables for this exercise. Centre the physical Patch knob and minimise noise and photodiode gain using the relevant controls. Avoid unintended illumination changes. Disable custom stimuli and additional GUI-driven inputs.
+    2. Connect the board by USB, open **Neuron Interface**, select the correct serial port and press **Connect Spikeling** (the connection button). Wait for valid live samples; a serial port alone is not evidence that data are streaming.
+    3. In **Neuron**, select current clamp (**CC**), not voltage clamp. Switch the **Patch** GUI override off so the physical knob controls the injected current. Select **Tonic Spiking** under Neuron Type and apply it if the selected release requires an Apply action.
+    4. Display **Vm** and **Total current** (the CC current trace). Keep the starting speed unchanged. Check that Vm is updating and note the baseline voltage and current.
 
----
+    ![Annotated Spikeling v3.2 with the physical Patch control and input/output positions](../assets/images/spikeling-v3.2.png)
 
-## **Step 2 — Verify live streaming (baseline)**
+    *Spikeling v3.2. The Patch potentiometer is associated with the pipette drawing. The photograph identifies controls, not electrical pin assignments.*
 
-Before applying any stimulus, check that the streaming pipeline is alive.
+=== "Neuron Emulator"
 
-1. Confirm the main traces update at a steady rate.
-2. Confirm you can see at least one channel that changes over time (even small noise is fine).
+    1. Open **Neuron Emulator**, select CC in **Neuron**, and select **Tonic Spiking** (apply it if your release requires an Apply action).
+    2. Disable auxiliary-neuron connections, stimulus playback and other nonessential inputs. Minimise noise and optical drive. Switch **Patch** off to reset the injected-current command to zero.
+    3. Press **Start Spikeling Emulator**. Display Vm and the CC total-current trace, and wait for the model to settle.
+    4. Note the starting speed and baseline voltage/current. Enable Patch only when ready to alter the injected-current value.
 
-### **If everything is flat**
+!!! tip "A quiet trace can be correct"
+    A flat baseline is not a failed connection if samples continue to update. A centred Patch knob represents nominal zero direct injection, not necessarily zero total model input. Check other inputs and the selected mode before interpreting a baseline offset.
 
-A flat baseline can still be normal depending on the channel shown and defaults. The key is:
-- the plot is updating in real time, and
-- the connection is stable (no repeated disconnects).
+## Step 2 — Change injected current
 
----
+First perform an unrecorded practice run. Use small changes, observe the response and return to baseline between conditions.
 
-## **Step 3 — Use the current injection potentiometer (first hands-on control)**
+=== "Physical Spikeling"
 
-Before running any stimulus protocol, use the **current input potentiometer** on the board to directly inject DC current, like a patch-clamp pipette in current-clamp mode.
+    - With CC selected and Patch override off, turn the physical Patch knob gently anticlockwise to apply negative current.
+    - Return to the centre detent and let the response settle.
+    - Turn slightly clockwise for a small positive input, then increase it gradually until a spike or sustained spiking appears.
+    - Return the knob to centre. If using the GUI instead, enable the Patch override before adjusting **Injected Current**; switch it off again only after centring the physical knob.
 
-On Spikeling, this potentiometer is located in the **bottom-left corner** of the board, on the drawing of the **electrophysiology pipette**. It corresponds to the **direct current input from the pipette**.
+=== "Neuron Emulator"
 
-### **Center detent behavior (important)**
+    - Enable **Patch** in Neuron and adjust **Injected Current** to a small negative value.
+    - Return the command to zero and allow the model to settle.
+    - Try a small positive value; increase the value gradually until a spike or sustained spiking appears.
+    - Return the command to zero and switch Patch off.
 
-This is a **center-detent potentiometer**:
+| Condition | Qualitative expected response |
+| --- | --- |
+| Reference | Quiet or stable baseline for the selected preset |
+| Negative drive | Vm shifts towards more negative values |
+| Small positive drive | Vm shifts towards more positive values, possibly without spiking |
+| Sufficient positive drive | One or more model spikes |
+| Return to reference | Recovery towards the baseline, potentially with a transient |
 
-- **Center detent** = **0 current** (no DC injection)
-- Turn **left** from center = **hyperpolarizing current** (Vm decreases)
-- Turn **right** from center = **depolarizing current** (Vm increases)
+These are predictions for the chosen tonic-spiking regime, not universal responses for every neuron mode. If repeated spikes are observed during a sustained fixed input, compare early and late interspike intervals qualitatively. Adaptation can depend on the preset, stimulus and observation window; its absence is not a failed first experiment.
 
-### **What you are doing conceptually**
+## Step 3 — Record the experiment
 
-By turning this knob you are changing a **constant input current**. This should shift the membrane potential (Vm) and can drive different regimes:
+Under **Data Recording**, enter a new filename (for example `first_cc_board_01` or `first_cc_emulator_01`). The current shared recording controls save in `Data/Recordings/` beside the application executable (or `Main.py` for a source run). **Open folder** opens that location in the file manager; it does not select a different destination. The CSV extension is added automatically. Older versions may offer a folder selector instead.
 
-- hyperpolarizing current → **hyperpolarization**
-- depolarizing current → **depolarization**
-- sufficiently depolarizing current → **spiking**
-- sustained spiking → **spike-frequency adaptation** (spikes slow down over time)
+1. Check the model is running or the board connected, CC is selected and the reference condition is established.
+2. Press **Record**. Keep the same clamp mode and speed throughout the recording.
+3. Record a few seconds of reference, negative drive, reference, small positive drive, stronger positive drive producing spikes, then reference again. Allow each condition to settle and note the order and approximate wall-clock duration. Aim for roughly 20–40 seconds of elapsed wall-clock time, extending if needed at a slow speed.
+4. Press the recording button again to stop. Wait for the saved status before disconnecting or stopping the simulation. Use Open folder to locate the output.
+5. Keep the CSV and its `.metadata.json` companion together if the selected application writes one. Do not overwrite an existing file unintentionally; choose a new filename for each repeat.
 
-### **Procedure**
+!!! important "Model time is not elapsed wall-clock time"
+    The speed factor controls how quickly model time advances relative to elapsed wall time. In the audited source the integration interval is 0.1 ms and the initial speed factor is x0.05 (nominally 50 ms of model time per elapsed second). Hardware telemetry can be incomplete and actual execution cadence can differ from the requested speed. The elapsed recording timer, model time in the CSV and measured acquisition interval are not interchangeable. Do not calculate physiological rates or timing precision from the stopwatch alone. Validate the recording timebase before quantitative temporal analysis.
 
-1. Ensure the GUI is connected and you are viewing the **Vm** trace.
-2. Set the potentiometer to the **center detent** (0 current).
-   - You should see a stable baseline Vm (with small noise).
-3. Turn the potentiometer **slightly left** of center:
-   - observe **hyperpolarization** (Vm baseline shifts downward)
-4. Return to the **center detent**:
-   - Vm should return toward baseline
-5. Turn the potentiometer **slightly right** of center:
-   - observe **depolarization** (Vm baseline shifts upward)
-6. Continue turning **right** until you reach **spiking**:
-   - spikes should appear on the Vm trace
-7. Hold the knob at a fixed rightward position for several seconds:
-   - observe **spike adaptation** (firing rate decreases over time; inter-spike interval increases)
+## Step 4 — Reopen and interpret
 
-!!! tip "Move slowly and allow settling time"
-    Small knob movements can produce large qualitative changes (silent → spiking). Make changes gradually and give the trace time to settle.
+Open **Neuron Data Analysis** and use its Recording tab to load the newly saved CSV. Inspect the available Vm and current traces; the [recording and export guide](../user-guide/recording-and-export.md) and [Data analysis](../data-analysis/index.md) provide further context. Preserve the original recording and metadata; save derived data separately.
 
-### **Success criteria**
+Check the following before proceeding:
 
-You should be able to demonstrate all four regimes, in order:
+- [ ] The hardware connection or emulator ran and valid live traces were visible.
+- [ ] Negative and small positive drive produced interpretable changes relative to the reference condition.
+- [ ] Sufficient positive drive produced visible spikes in the selected tonic-spiking regime.
+- [ ] The current command was returned to the reference condition.
+- [ ] A nonempty CSV was saved and reopened; the expected sequence of conditions is visible.
+- [ ] The recording's source, preset, clamp mode, speed and relevant settings are noted.
 
-- **Zero-current baseline** at the center detent
-- **Hyperpolarized** Vm (turn left)
-- **Depolarized** Vm (turn right)
-- **Spiking** and **adaptation** during sustained rightward current
+Check the time axis is ordered and the file contains the expected segments. A nominal model-time column is not proof of uninterrupted wall-clock acquisition; review metadata and acquisition quality before calculating frequency, latency or adaptation quantitatively.
 
-If you cannot reach spiking:
-- confirm you are observing the correct channel (Vm)
-- confirm the GUI is streaming live data
-- verify your board is running the expected firmware/configuration
-- see [Troubleshooting](troubleshooting.md)
+### Questions to discuss
 
----
+1. Which variable did you manipulate, and which did you observe?
+2. Did every positive input produce a spike? What does that suggest about excitability?
+3. Did the response recover immediately after you restored the reference input? What might account for a transient?
+4. Which aspects of this experiment model current clamp in a biological neuron, and which do not?
 
-## **Step 4 — Run a simple stimulus protocol**
+## Optional extensions
 
-Once you have confirmed that direct current injection works, you can run a simple stimulus protocol from the GUI (for example a step or pulse train) to observe transient responses superimposed on the baseline set by the current injection knob.
+After the USB-only exercise, try a separate recording of periodic stimulation or optical stimulation using [Hardware setup](hardware-setup.md) and [Controls and I/O](../user-guide/controls-and-io.md). For electrical coupling, use a verified compatible TRS connection from Stimulus Output to Current-In; start with neutral stimulus and confirm CC, port direction and electrical compatibility first. For optical stimulation, use the compatible LED cable on Stimulus Output and direct light to the photodiode. Do not connect outputs together or attach living preparations. Emulator stimulus controls instead supply model inputs without a physical cable.
 
-Procedure:
+## Finish and continue
 
-1. Set the current injection potentiometer back to the **center detent** so the baseline is stable.
-2. On the experiment box on the board (dashed lines), select square stimulus strength and frequency by modifying the two potentiometer on the right. At first set the stimulus strength to positive (right) values.
-3. Plug a cable from **stimulus output** (bottom right corner) to **current input** (bottom left)
-4. Run the stimulus and observe how Vm responds.
+Stop the recording first, return input controls to their reference settings, then disconnect via the connection button or stop the emulator. Preserve your files. If the response was unexpected, use [Troubleshooting](troubleshooting.md) rather than reflashing immediately.
 
-### **Success criteria**
+Continue with the [User guide](../user-guide/index.md), [Experiments](../experiments/index.md) or [Teaching Hub](../teaching-hub/index.md).
 
-- Vm shows a reproducible change aligned with the stimulus window
-- The response depends on baseline (e.g., near threshold you may trigger spikes)
+## Validation record and sources
 
----
+This is a proposed introductory protocol, reviewed against the development implementation at commit `b8657ae6f069321f6cc683c34aa8d6272b151798`: [interface tutorials](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/tutorials/interface.py), [emulator tutorials](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/tutorials/emulator.py), [recording widget](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/widgets/recording.py) and [speed model](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/speed_model.py). The recording widget supersedes older tutorial wording about browsing for a destination. Earlier or locally modified releases may differ.
 
-## **Step 5 — (Optional) Test the LED/photodiode workflow**
-
-If you have the **LED stimulus cable** connected:
-
-1. Plug the LED cable on the **stimulus output** and place the LED on top of the photodiode situated on the photoreceptor drawing.
-2. Apply a similar stimulus as before (note that there is no negative stimulus strength here, no negative light obviously)
-3. Observe the photodiode/optical input signal on the current input traces and Vm in the GUI.
-
-### **Success criteria**
-
-- The LED turns on/off as commanded
-- The photodiode signal changes reliably with the stimulus
-
----
-
-## **Step 6 — Record a short dataset (CSV)**
-
-Record a short run (10–30 seconds is enough) that includes some transitions between regimes (for example baseline → spiking) and, if possible, a sustained spiking segment to capture adaptation.
-
-1. Select on the GUI a record folder, then enter a file name on which the data will be recorded
-2. Start recording in the GUI.
-3. With the potentiometer at the **center detent**, record ~2 seconds of baseline.
-4. Turn **left** briefly to hyperpolarize, then return to center.
-5. Turn **right** into spiking and hold long enough to see adaptation.
-6. Stop recording and export as **CSV**.
-
-### **Recommended naming convention**
-
-Use a filename that captures key context:
-
-- `<date>_<protocol>_<notes>.csv`
-
-Example:
-- `2025-12-29_current-injection_adaptation.csv`
-
----
-
-## **Step 7 — Quick sanity-check your CSV**
-
-Open the CSV in a spreadsheet viewer or in Python (see [Data analysis → Python quickstart](../data-analysis/python-quickstart.md)).
-The .csv file can also be opened directly on the GUI on the data analysis tab. This part will be covered later for proper experiments
-
-Confirm:
-
-- The file spans the full recording duration
-- Vm transitions are visible (baseline, hyperpolarization, depolarization, spiking)
-- During sustained spiking, the firing rate decreases over time (adaptation)
+Scientific background: [Baden et al. (2018)](https://doi.org/10.1371/journal.pbio.2006760) and [Izhikevich (2003)](https://doi.org/10.1109/TNN.2003.820440). The qualitative expectations are not a newly collected acceptance dataset. Pilot both pathways with the intended versions before classroom use; record observed outcomes and deviations. Quantitative timing and adaptation validation belong to later protocols.

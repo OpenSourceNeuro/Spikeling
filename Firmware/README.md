@@ -99,7 +99,7 @@ Open **Tools → Board → Boards Manager**, search for `esp32`, and install **e
 
 Record the exact Arduino IDE or Arduino CLI version, Espressif Arduino core version, sketch commit, board menu settings and library versions used for each verified build. Do not silently update dependencies when reproducing a previous experiment.
 
-The V3 telemetry code explicitly discusses HWCDC behaviour in ESP32 Arduino core 3.3.12. This is a source-level reference, not a confirmed compatibility matrix or a verified minimum version. The repository does not currently pin a complete, independently reproduced firmware toolchain. Confirm the working core version from a successful local compilation before publishing a supported build profile.
+For the documented V3 hardware CDC-on-boot configuration, [`VoltageClamp_functions.h`](Spikeling_V3/VoltageClamp_functions.h) explicitly requires ESP32 Arduino core **3.3.12** at compile time. This exact version restriction protects assumptions about the non-blocking HWCDC transmit path; it is not a minimum version recommendation. Do not remove the check or change USB mode to bypass it. A complete, independently reproduced build profile (including board options, libraries and hardware acceptance) is still required. See the [toolchain guide](../Documentation/docs/firmware/getting-source-and-toolchain.md).
 
 ## Dependencies
 

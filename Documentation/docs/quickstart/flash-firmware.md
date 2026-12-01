@@ -1,182 +1,248 @@
-# **Flash firmware**
+# Flash firmware
 
-This page explains how to (re)flash Spikeling firmware onto the microcontroller. The recommended workflow uses the Arduino IDE and follows the same setup steps described in the Spikeling instruction manual (ESP32 add-on install, board selection, required libraries).
+Firmware runs the neuronal model and controls the physical Spikeling board. This guide explains how to compile and upload the matching firmware using the Arduino IDE, then verify that the board communicates with the Spikeling Desktop GUI.
 
-You typically only need to flash firmware when:
+!!! tip "Already have a working board?"
+    Firmware flashing is optional. If your board already communicates with a compatible GUI, proceed to the [first experiment](first-experiment.md). You do not need Arduino IDE to run the packaged desktop application or Neuron Emulator.
 
-- you are setting up a new device for the first time
-- you want to update to a newer firmware release
-- the device is behaving unexpectedly and you want a clean re-flash
-- you are developing/modifying the Arduino code
+## Applicability and prerequisites
 
-!!! warning "Close anything that uses the serial port"
-    Before flashing, close the Spikeling GUI, Arduino Serial Monitor, and any serial terminal (PuTTY, CoolTerm, screen, minicom, etc.). Only one program can use the port at a time.
+This procedure covers Spikeling V2 (PCB v2.5) and Spikeling V3 (PCB v3.2). It describes the firmware source reviewed at [commit `b8657ae`](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware), not a guarantee that all development features are in a stable release.
 
----
+Flash firmware when commissioning an unprogrammed board, deliberately updating to a compatible firmware revision, or testing a source change. Do not reflash a board simply because its USB cable, driver or serial port is not working.
 
-## **Board families and USB differences**
+Before starting, obtain the assembled board, a known-good USB data cable, Arduino IDE, the matching firmware source and libraries, and a compatible desktop application for verification. Save any open recordings, record the currently working firmware version or source commit, and retain a known-good source and build configuration for recovery.
 
-- **Spikeling v2.x (e.g., v2.5)**: ESP32 (WROOM-32), **mini-USB**, USB-to-UART bridge (**CP210x**) → CP210x driver is typically required.
-- **Spikeling v3.x (e.g., v3.0)**: ESP32-S3 (WROOM-1), **USB-C**, native USB (USB CDC) → driver typically not required.
+!!! warning "Use the correct firmware"
+    The PCB silkscreen and fitted microcontroller determine which firmware to use. USB connector shape is only a clue. V2 and V3 use different pin mappings and output circuitry. Do not upload a V3 sketch to V2 hardware. Disconnect external signal connections before uploading. Never connect Spikeling to living subjects or biological preparations.
 
-The driver and Arduino setup below is essential for v2.x and still applies to v3.x (same ESP32 Arduino core), but the **board selection** differs.
----
+## Board families and USB differences
 
-## **Step 1 — Install CP210x driver (v2.x only)**
+| | Spikeling V2 | Spikeling V3 |
+| --- | --- | --- |
+| PCB revision | v2.5 | v3.2 |
+| Controller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1-N4 |
+| USB connector | Mini-USB | USB-C |
+| Communication | CP210x USB-to-UART bridge | Native USB Serial/JTAG |
+| Arduino target | ESP32 Dev Module | ESP32S3 Dev Module |
+| Sketch | `Spikeling_V2.5.ino` | `Spikeling_V3.ino` |
 
-Spikeling v2.x uses a CP210x USB-to-UART bridge. Install the Silicon Labs CP210x driver so the board appears as a serial/COM port.
+V4 is reserved for future hardware. No V4 firmware target is available in the reviewed source. For earlier revisions, identify the board using the [hardware revision guide](../hardware/revisions.md) and consult the corresponding archived sources rather than assuming compatibility.
 
-Links :
+## Step 1 — Install CP210x driver (v2.x only)
+
+V2 uses a CP210x USB-to-UART bridge. If the operating system does not already recognise it, install the appropriate [Silicon Labs CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) for your operating system. Reconnect the board and confirm that a serial port appears.
+
+V3 uses native USB. It normally does not require a CP210x driver. Follow [Hardware setup](hardware-setup.md) to identify the serial port and resolve cable or permission issues before continuing.
+
+## Step 2 — Install Arduino IDE
+
+Download Arduino IDE from the [official Arduino software page](https://www.arduino.cc/en/software). Install it using the instructions for your operating system.
+
+Obtain the Spikeling repository from [GitHub](https://github.com/OpenSourceNeuro/Spikeling). For a reproducible build, select a known source revision instead of silently tracking the latest development changes. If downloading a source ZIP, extract the complete archive before opening the sketch. Keep a separate copy of your known-good source.
+
+## Step 3 — Install the ESP32 add-on (Espressif Arduino core)
+
+1. Open Arduino IDE Preferences (the menu location depends on your operating system and IDE version).
+
+    <figure markdown="span">
+      ![Arduino IDE Preferences menu](../assets/images/Arduino01.png){ loading=lazy }
+      <figcaption>Arduino IDE Preferences. Menu appearance may differ in newer versions.</figcaption>
+    </figure>
+
+2. Add the official Espressif package index to **Additional Boards Manager URLs**, retaining any existing URLs.
+
+    ```text
+    https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+    ```
+
+    <figure markdown="span">
+      ![Additional Boards Manager URLs field](../assets/images/Arduino02.png){ loading=lazy }
+      <figcaption>Espressif package index configuration.</figcaption>
+    </figure>
+
+3. Confirm the preferences. Open **Tools → Board → Boards Manager**, search for `esp32` and install **esp32 by Espressif Systems**. If reproducing a known build, select its recorded core version rather than automatically upgrading.
+
+    <figure markdown="span">
+      ![Espressif ESP32 package in Boards Manager](../assets/images/Arduino03.png){ loading=lazy }
+      <figcaption>ESP32 board package selection. The screenshot is illustrative, not a pinned core version.</figcaption>
+    </figure>
+
+Consult the [official Arduino-ESP32 installation guide](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) for platform-specific details.
+
+!!! note "Toolchain reproducibility"
+    The repository does not yet specify a complete, independently validated firmware toolchain lock. The V3 telemetry source refers to Arduino-ESP32 core 3.3.12, but that reference alone does not establish a minimum version or a verified build profile. Record the exact core and IDE versions used in your successful build.
+
+## Step 4 — Select the correct board target (FQBN)
+
+Open the appropriate sketch (see Step 6) before finalising the settings, since Arduino IDE may remember board options separately for each sketch.
+
+=== "Spikeling V2 — PCB v2.5"
+
+    Select **Tools → Board → esp32 → ESP32 Dev Module**.
+
+    <figure markdown="span">
+      ![ESP32 Dev Module selected in Arduino IDE](../assets/images/Arduino04.png){ loading=lazy }
+      <figcaption>Board target for Spikeling V2.5.</figcaption>
+    </figure>
+
+    Use flash and processor settings appropriate to the actual ESP32 module and the known-good firmware build profile. Do not copy the ESP32-S3 options below into this target. V2 uses the CP210x bridge, not native USB CDC.
+
+=== "Spikeling V3 — PCB v3.2"
+
+    Select **Tools → Board → esp32 → ESP32S3 Dev Module**.
+
+    <figure markdown="span">
+      ![ESP32S3 Dev Module selected in Arduino IDE](../assets/images/Arduino05.png){ loading=lazy }
+      <figcaption>Board target for Spikeling V3. Menu appearance may differ with the installed core.</figcaption>
+    </figure>
+
+    The documented configuration for the v3.2 N4 module is:
+
+    | Arduino IDE setting | Value |
+    | --- | --- |
+    | USB Mode | Hardware CDC and JTAG |
+    | USB CDC On Boot | Enabled |
+    | CPU Frequency | 240 MHz |
+    | Flash Frequency | 80 MHz |
+    | Flash Mode | QIO |
+    | Flash Size | 4 MB |
+    | PSRAM | Disabled |
+    | Arduino Runs On | Core 1 |
+
+    Menu names and available options may differ between core versions. Check the installed module and preserve the compatible partition and remaining settings of your known-good build. The V3 sketch explicitly requires two CPU cores and Arduino running on core 1. Keep `build_opt.h` beside the sketch: it defines the USB manufacturer, product and serial branding.
+
+## Step 5 — Install required Arduino libraries
+
+Use the copies supplied in `Firmware/Librairies/` (the existing repository spelling is intentional). They provide a more reproducible starting point than installing arbitrary latest library versions.
+
+| Library folder | Bundled version | V2.5 | V3 | Purpose |
+| --- | --- | --- | --- | --- |
+| `Arduino-SerialCommand` | 1.0.0 | Required | Required | Serial command parsing |
+| `Gaussian` | 1.0.7 | Required | Required | Gaussian noise generation |
+| `MCP_ADC` | 0.5.1 | Required | Required | MCP3208 ADC communication |
+| `MCP_DAC` | 0.5.3 | Not required | Required | MCP4922 DAC communication |
+
+`ArduinoJson` and `WebSockets` are optional dependencies for experimental Wi-Fi functionality. Wi-Fi is disabled in both reviewed main sketches and these libraries are not required for the ordinary serial workflow. SPI is supplied by the ESP32 Arduino platform.
+
+### Manual library installation
+
+1. In IDE Preferences, locate the **Sketchbook location**.
+2. Create its `libraries` subdirectory if it does not already exist.
+3. Copy the required individual library folders from `Firmware/Librairies/` into that subdirectory, preserving their internal files and structure.
+4. Restart Arduino IDE if the libraries are not detected.
+
+For a default Windows sketchbook, the resulting structure will typically resemble:
+
+```text
+Documents/Arduino/libraries/
+├── Arduino-SerialCommand/
+├── Gaussian/
+├── MCP_ADC/
+└── MCP_DAC/                 # V3 only
 ```
-CP210x driver page:
-https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers
 
-Downloads tab:
-https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers?tab=downloads
-```
+Do not place all libraries inside one extra `Librairies/` folder. Avoid duplicate installations of the same library. If the compiler reports multiple matching libraries, inspect which directory it selected; remove or isolate conflicting copies only after checking their use by other projects.
 
-After installing the driver:
-- unplug/replug the board
-- confirm a COM/serial port appears (see Quickstart → Hardware setup)
+## Step 6 — Open the firmware sketch
 
----
+Open the matching `.ino` file inside its original sketch directory:
 
-## **Step 2 — Install Arduino IDE**
+=== "V2.5"
 
-Download and install the Arduino IDE.
+    ```text
+    Firmware/Spikeling_V2.5/Spikeling_V2.5.ino
+    ```
 
-Link:
-```
-https://www.arduino.cc/en/software
-```
+=== "V3"
 
----
+    ```text
+    Firmware/Spikeling_V3/Spikeling_V3.ino
+    ```
 
-## **Step 3 — Install the ESP32 add-on (Espressif Arduino core)**
+Keep all accompanying headers and configuration files in place. Do not paste only the `.ino` file into an empty sketch. The firmware uses a modular header-based architecture.
 
-In Arduino IDE:
+Recheck the board target and settings in Step 4. Click **Verify** to compile before uploading. Resolve compiler errors rather than changing hardware mappings, disabling core checks or deleting dependencies simply to obtain a successful compilation.
 
-1. Go to **File → Preferences**
+## Step 7 — Select the port and upload
 
-![Arduino Preferences](../assets/images/Arduino01.png)
+1. Stop recording and disconnect the board in the desktop GUI. Close the GUI, Arduino Serial Monitor and any other serial terminal that might own the port.
+2. Connect the board over USB and select its serial device under **Tools → Port**. Check the port again if the board is reset or enters download mode.
+3. Confirm the selected board target and settings, then click **Upload**.
+4. Wait for the IDE to report successful upload. Do not disconnect power while flash memory is being written.
+5. If the board remains in download mode, return it to normal boot using its documented reset procedure. Reidentify the serial port.
 
-2. In **Additional Board Manager URLs**, add:
+Successful compilation and upload are distinct checks. Neither alone confirms that the neuronal model, converters or telemetry operate correctly.
 
-![Additional Board Manager URLs](../assets/images/Arduino02.png)
+## If upload fails: bootloader (download) mode
 
-3. Click **OK**
+Check the USB data cable, port, driver, board target, USB configuration and serial-port ownership first. For boards with accessible BOOT and RESET/EN controls, the usual ESP32 download-mode sequence is to hold BOOT, briefly press and release RESET/EN, then release BOOT. Select the bootloader port if it changes, and retry upload.
 
-4. Open **Tools → Board → Boards Manager…**
+Use this sequence only if it matches the documented controls of your actual board. Do not guess which PCB pads to short or use the V2 procedure on a different revision. Consult the [Espressif boot-mode selection guide](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html) for the ESP32-S3 and the corresponding documentation for the ESP32.
 
-5. Search for **ESP32**
+| Symptom | First action |
+| --- | --- |
+| Missing header or library | Check the individual bundled library folders and compiler-selected paths |
+| V3 core configuration error | Verify ESP32S3 Dev Module, dual-core configuration and Arduino Runs On Core 1 |
+| No port | Return to [Hardware setup](hardware-setup.md); check the cable, driver and permissions |
+| Failed to connect or upload timeout | Close other serial applications, reselect the port and use the supported download-mode procedure if needed |
+| Upload succeeds but no telemetry | Check firmware target, V3 USB CDC On Boot, normal boot mode and compatible GUI |
 
-6. Install **“ESP32 by Espressif Systems”**
+Do not select full flash erase as a routine troubleshooting step. It can remove stored device data. Retain a recovery build and consult the board-specific documentation before erasing flash.
 
-![install ESP32 by Espressif Systems](../assets/images/Arduino03.png)
+## Verify firmware after flashing
 
----
+1. Reconnect the board if necessary and identify its normal operating serial port.
+2. Launch the compatible Spikeling Desktop GUI. Open **Neuron Interface**, select the port, then click **Connect** explicitly.
+3. Check that live membrane-potential and input traces appear. A port appearing in the list does not establish a valid telemetry connection.
+4. In current clamp, with a suitable neuronal preset and other inputs controlled, change the injected current gradually and observe the model response. Restore the baseline afterwards. Follow the [first experiment](first-experiment.md) for a structured procedure.
+5. Stop any recording, click **Disconnect**, then verify that reconnecting works.
 
-## **Step 4 — Select the correct board target (FQBN)**
+!!! important "Acceptance scope"
+    These checks establish basic board operation. They do not validate voltage-clamp accuracy, timing, every synaptic or pharmacological mode, or electrical calibration. Do not infer the acquisition rate from the successful upload or the numerical integration interval.
 
-### **For Spikeling v2.x (ESP32 WROOM-32)**
+## Validation record and sources
 
-Select:
+Record the following for each newly verified build:
 
-- **Tools → Board → esp32 → ESP32 Dev Module**
-![Select ESP32 Dev Module](../assets/images/Arduino04.png)
+| Field | Record |
+| --- | --- |
+| Hardware | PCB revision and fitted module |
+| Firmware | Source commit or release; sketch target |
+| Toolchain | Arduino IDE/CLI, ESP32 core and actual library versions |
+| Configuration | Board menu options, flash settings and USB mode |
+| Host | Operating system and desktop GUI version |
+| Acceptance | Compile, upload, serial enumeration, valid telemetry, response to controlled input and reconnect results |
+| Evidence | Build output, recorded observations and any relevant saved data |
 
-### **For Spikeling v3.x (ESP32-S3 WROOM-1)**
+This page is based on the reviewed source and documented settings; it is not a new compilation or upload acceptance record. The screenshots are retained from the existing documentation and illustrate the menus rather than defining an exact toolchain version.
 
-Select an ESP32-S3 target, typically:
+- [Firmware source and build guidance at the reviewed commit](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/README.md)
+- [V2.5 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V2.5)
+- [V3 sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3)
+- [Bundled libraries](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Librairies)
 
-- **Tools → Board → esp32 → ESP32S3 Dev Module**
-![Select ESP32 Dev Module](../assets/images/Arduino05.png)
+## Next steps
 
-(Exact naming can vary slightly by Arduino-ESP32 core version; the key is selecting an **ESP32-S3** board definition.)
+- [First experiment](first-experiment.md): establish a reproducible response to a controlled input.
+- [Troubleshooting](troubleshooting.md): diagnose connection or experimental difficulties.
+- [Firmware reference](../firmware/index.md): technical documentation, developed separately from this operational guide.
 
----
+## V2 firmware modernisation
 
-## **Step 5 — Install required Arduino libraries**
+The repository contains three firmware targets:
 
-Before compiling the Spikeling firmware, install these libraries:
+| PCB revision | Firmware directory |
+| --- | --- |
+| V2.0–V2.4 | `Firmware/Spikeling_V2/` |
+| V2.5 | `Firmware/Spikeling_V2.5/` |
+| V3.2 | `Firmware/Spikeling_V3/` |
 
-- **SerialCommand**:  SerialCommand Library by Shyd (based on Steven Cogswell) ```https://github.com/shyd/Arduino-SerialCommand```
+!!! warning "V2 firmware development"
+    The new V2 and V2.5 firmware targets are currently under development.
+    Compilation is deliberately blocked until the hardware and UART adaptations are complete.
+    Do not upload these development skeletons to physical boards.
 
-- **MCP_ADC**:  Microchip SPI ADC Library by Rob Tillaart ```https://github.com/RobTillaart/MCP_ADC```
+The original V2.5 firmware is preserved in
+`Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/`.
 
-- **MCP_DAC**:  Microchip SPI DAC Library by Rob Tillaart ```https://github.com/RobTillaart/MCP_DAC```
-
-- **Gaussian**:  Gaussian Library by Ivan Seidel ```https://github.com/ivanseidel/Gaussian```
-
-- **WebSocketsServer**:  Websockets for Arduino(Server + Client) by Markus Sattler ```https://github.com/Links2004/arduinoWebSockets```
-
-- **ArduinoJson**:  A simple and efficient JSON library for embedded C++ by Benoit Blanchon ```https://arduinojson.org/?utm_source=meta&utm_medium=library.properties```
-
-
-
-Install via:
-
-- **Sketch → Include Library → Manage Libraries**
-- Search by name and click **Install**
-
-### **Manual install note (Arduino-SerialCommand)**
-
-You could also manually place the Arduino library folder from the repository into your Arduino libraries directory (especially on Windows).
-
-Windows example path from the manual:
-
-- `C:/Users/<you>/Documents/Arduino/libraries`
-
-Repository location:
-```
-https://github.com/OpenSourceNeuro/Spikeling-V2/tree/main/Arduino%20Code/Librairies
-```
-
----
-
-## **Step 6 — Open the firmware sketch**
-
-1. Locate the Spikeling firmware `.ino` in the repository's `Firmware/` folder and check its board compatibility and development status. On the V2 modernisation branch, `Spikeling_V2` (v2.0–v2.4) and `Spikeling_V2.5` (v2.5) are deliberately blocked development skeletons; do not compile or flash them. The original V2.5 sketch is archived under `Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/`.
-2. Open the `.ino` in Arduino IDE.
-3. Keep accompanying `.h/.cpp` files in the same folder (do not separate them).
-
----
-
-## **Step 7 — Select the port and upload**
-
-1. Plug in the board.
-2. Select the serial port:
-
-- **Tools → Port → (select the port that appears when you plug the device in)**
-
-3. Click **Upload**.
-
-Arduino IDE will compile the code and flash it to the board.
-
----
-
-## **If upload fails: bootloader (download) mode**
-
-If the upload fails (common symptoms: “Timed out waiting for packet header”, “Failed to connect”), force the ESP32 into download mode.
-
-Typical sequence on many ESP32/ESP32-S3 boards:
-1. Hold **BOOT**
-2. Tap **RESET/EN**
-3. Release **BOOT** when the upload starts
-
-If your Spikeling PCB does not expose BOOT/RESET buttons, consult your board silkscreen or the project’s instruction manual for the exact procedure.
-
----
-
-## **Verify firmware after flashing**
-
-After a successful upload:
-
-1. Unplug/replug the board.
-2. Launch the Spikeling GUI.
-3. Select the correct port and connect.
-4. Confirm you get live traces and the device responds to controls.
-
-If the GUI connects but behavior is incorrect:
-- confirm you flashed the firmware variant that matches your board family (v2.x vs v3.x)
-- reflash after a clean rebuild (Arduino IDE compile + upload)
