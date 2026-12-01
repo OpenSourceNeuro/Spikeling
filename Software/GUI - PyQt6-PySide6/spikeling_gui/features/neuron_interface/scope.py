@@ -627,15 +627,25 @@ class SpikelingGraph(QObject):
             except Exception as error:   # one broken restorer must not kill the link
                 print(f"State restore failed for {name}: {error}")
 
-        # Restore migrated stimulus bindings after the board handshake.
-        for attribute in (
-                "stimulus_frequency_binding",
-                "stimulus_strength_binding",
+        # Explicitly restore both sides of stimulus ownership, like the
+        # other control restorers. The playback controller normally releases
+        # both overrides first, but a missing controller must not leave a
+        # disabled binding under stale host ownership after reconnecting.
+        for attribute, release in (
+                ("stimulus_frequency_binding", "FR0"),
+                ("stimulus_strength_binding", "ST0"),
         ):
             binding = getattr(self.parent, attribute, None)
-
-            if binding is not None:
-                binding.apply_current()
+            if binding is None:
+                continue
+            try:
+                binding.cancel_pending()
+                if binding.active:
+                    binding.apply_current()
+                else:
+                    serial_manager.write(f"{release}\n")
+            except Exception as error:
+                print(f"State restore failed for {attribute}: {error}")
 
     def on_device_connected(self, port) -> None:
         """
