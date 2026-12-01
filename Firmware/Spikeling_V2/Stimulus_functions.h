@@ -105,7 +105,7 @@ inline void update_StimulusOutput() {
 
     // Common activation threshold: |strength| >= 5 percent. The optical
     // request additionally requires positive polarity. Signed DAC displacement
-    // uses a 2047-count span about code 2048 (full scale: codes 1 and 4095).
+    // uses a 127-count span about code 128 (full scale: codes 1 and 255).
     const bool analogActive = (abs(stim.str_analog) >= stimulus_config::str_analog_min);
     const int signedDacStep = analogActive
                             ? ((stim.str_analog > 0) ? value_analog : -value_analog)
@@ -127,7 +127,7 @@ inline void update_StimulusOutput() {
 
     const uint16_t dacVal = (uint16_t)constrain(dac, 0, dac_max);
     ledcWrite(static_cast<int>(pins.gpio.stim_d), pwm);
-    DAC.write(dacVal, static_cast<int>(pins.dac.stim_a));
+    AnalogIO::write(AnalogOutput::Stimulus, dacVal);
 
     ++stim.counter;
     if (stim.counter >= stim.steps) stim.counter = 0;
@@ -191,7 +191,7 @@ inline void update_StimulusOutput() {
 
     const uint16_t dacVal = (uint16_t)constrain(dac, 0, dac_max);
     ledcWrite(static_cast<int>(pins.gpio.stim_d), pwm);
-    DAC.write(dacVal, static_cast<int>(pins.dac.stim_a));
+    AnalogIO::write(AnalogOutput::Stimulus, dacVal);
 
     // Report conditioned, thresholded signed percent rather than raw SC1.
     stim.state = custom_active ? (float)cmd : 0.0f;

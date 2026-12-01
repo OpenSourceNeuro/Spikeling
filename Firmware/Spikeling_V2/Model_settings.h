@@ -12,6 +12,7 @@
 #include <cstdint>
 #include "Hardware_settings.h"
 #include "AnalogIO_functions.h" // Logical external ADC acquisition.
+#include "Hardware_calibration.h" // Provisional electrical transfer constants.
 
 namespace pot_config {
 // Physical knob mapping; distinct from the external Current-In dead zone.
@@ -65,7 +66,7 @@ inline constexpr float pot_scaling = 1 / (bits12/25.0f);
 inline constexpr uint8_t window_size = 10;
 static_assert(window_size > 0, "Invalid photodiode moving-average window");
 inline constexpr float inv_window_size = 1.0f / window_size;
-inline constexpr float full_counts = 400.0f;
+inline constexpr float full_counts = hardware_calibration::photodiode_full_counts;
 inline constexpr float I_full = 10.0f;
 inline constexpr float ampMin = 0.0f;
 // Per-model-step adaptation and recovery defaults; live coefficients can be
@@ -85,8 +86,8 @@ struct SynapseConfig {
   AnalogInput gain_input;
   float pot_scaling;
   float defaultdecay;
-  float analogOffsetLow;
-  float analogOffsetHigh;
+  float adc_low;   // ADC code corresponding to Vm_min.
+  float adc_high;  // ADC code corresponding to Vm_max.
 };
 
 // Logical analogue identifiers resolve to the board map only through AnalogIO.
@@ -96,8 +97,8 @@ inline const SynapseConfig syn1_config = {
   .gain_input = AnalogInput::Synapse1GainPot,
   .pot_scaling = 1 / (bits12/50.0f),
   .defaultdecay = 0.995f,
-  .analogOffsetLow = 0.0f,
-  .analogOffsetHigh = 0.0f
+  .adc_low = hardware_calibration::synapse_adc_low,
+  .adc_high = hardware_calibration::synapse_adc_high
 };
 
 inline const SynapseConfig syn2_config = {
@@ -106,17 +107,17 @@ inline const SynapseConfig syn2_config = {
   .gain_input = AnalogInput::Synapse2GainPot,
   .pot_scaling = 1 / (bits12/50.0f),
   .defaultdecay = 0.990f,
-  .analogOffsetLow = 0.0f,
-  .analogOffsetHigh = 0.0f
+  .adc_low = hardware_calibration::synapse_adc_low,
+  .adc_high = hardware_calibration::synapse_adc_high
 };
 
 namespace clamp_config {
 // External Current-In reference IIR coefficient per model tick (also reused
 // by the independent unarmed calibration poll) and legacy current units/count.
 inline constexpr float alpha_in = 0.25f;
-inline constexpr float input_scaling = 0.1f;
+inline constexpr float input_scaling = hardware_calibration::current_in_cc_units_per_count;
 // Independent of the physical potentiometer dead zone.
-inline constexpr int current_in_deadzone_counts = bits12 / 15;
+inline constexpr int current_in_deadzone_counts = hardware_calibration::current_in_deadzone_counts;
 // CC physical knob scaling in legacy current units/count; v_step_max is the
 // cap on the signed external Current-In voltage increment, not a command limit.
 inline constexpr float pot_scaling = 1.0f / (bits12/200.0f);

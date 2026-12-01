@@ -19,7 +19,7 @@
 // (c) 2026 Open Source Neuro contributors. GPL-3.0-or-later.
 // A mathematical CC spike event (not a voltage-level test) drives the shared
 // TTL, rendered Vm, RGB and buzzer outputs. VC never requests a spike event.
-/** @brief Map rendered Vm (mV) to the axonal DAC's unsigned 12-bit code.
+/** @brief Map rendered Vm (mV) to the axonal DAC's unsigned 8-bit code.
  * @note Saturates outside the configured voltage span and rounds to the
  *       nearest code. Does not change the internal neuronal voltage.
  */
@@ -27,7 +27,7 @@ inline void writeAxonVmOutput() {
   float norm = (neuron.v_out - neuron_config::Vm_min) * axon_config::Vm_range;
   norm = constrain(norm, 0.0f, 1.0f);
   const uint16_t dacVal = norm * dac_max + 0.5f;
-  DAC.write(dacVal, pins.dac.axon_a);
+  AnalogIO::write(AnalogOutput::AxonVm, dacVal);
 }
 
 /** @brief Render a completed numerical update and its optional CC spike.
@@ -104,7 +104,7 @@ inline void calibrate_PhotodiodeBaseline(uint16_t nSamples = 200, uint16_t sampl
 
   // Force stimulus outputs OFF during calibration
   ledcWrite(pins.gpio.stim_d, 0);                 // stim PWM off (stim LED / stim gate)
-  DAC.write(stim_dac_zero, static_cast<int>(pins.dac.stim_a));// stim DAC off (no injected current output)
+  AnalogIO::write(AnalogOutput::Stimulus, stim_dac_zero); // Nominal electrical neutral.
 
   delay(50);                                      // settle time for analog front-end
 
@@ -151,7 +151,7 @@ inline void calibrate_PhotodiodeDark(uint16_t nSamples = 200, uint16_t sampleDel
  */
 inline void update_Photodiode() {
   
-  const uint16_t value = AnalogIO::read(AnalogInput::Photodiode);                                                               // Raw 12-bit ADC code; 400 counts is the normalisation scale after baseline subtraction.
+  const uint16_t value = AnalogIO::read(AnalogInput::Photodiode);                                                               // Raw 12-bit ADC code; board-specific normalisation after baseline subtraction.
 
   PD.sum -= PD.values[PD.counter];                                                            // Remove old sample
   PD.values[PD.counter] = value;                                                           // Store new sample
@@ -263,7 +263,7 @@ inline void update_Synapse(Synapse &syn, const SynapseConfig &config,
 
   const uint16_t Vm_input = AnalogIO::read(config.vm_input);                                                   // Reads Synapse Vm input
   syn.Vm = mapfloat(Vm_input,
-                    config.analogOffsetLow, bits12 - config.analogOffsetHigh, 
+                    config.adc_low, config.adc_high, 
                     neuron_config::Vm_min,  neuron_config::Vm_max);                                           // Maps Synapse Vm to Spikeling Neuron range
 }
 

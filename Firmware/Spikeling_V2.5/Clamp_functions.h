@@ -36,16 +36,17 @@
 #include "Telemetry_protocol.h"  // Shared telemetry scales and protocol state.
 #include "Hardware_settings.h"                                                        // External ADC configuration and DAC scaling constants.
 #include "AnalogIO_functions.h" // Logical external ADC acquisition.
+#include "Hardware_calibration.h" // ADC-side Current-In transfer constants.
 
 
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                 Current-In calibration parameters                                   */
 
-// The external bipolar Current-In signal is centred around ADC midscale, not the patch knob position.
-// A learned zero is accepted only near nominal midscale. Runtime acquisition also requires stability.
-constexpr uint16_t current_in_nominal_zero  = (bits12 + 1) / 2;                       // Nominal zero: ADC code 2048 for the 12-bit converter.
-constexpr uint16_t current_in_stable_delta  = 8;                                      // Maximum absolute change between successive filtered samples (ADC counts).
+// Expected external zero follows source voltage and receiver ADC reference.
+// A learned zero is accepted only within the nominal neutral window.
+constexpr float current_in_nominal_zero = hardware_calibration::current_in_nominal_zero_counts;
+constexpr uint16_t current_in_stable_delta = hardware_calibration::current_in_stable_delta_counts;
 constexpr uint32_t current_in_arm_us = 100000U;  // Require 100 ms of qualifying observations.
 constexpr uint32_t current_in_poll_us = 2000U;  // Runtime zero acquisition uses wall time, independent of model speed.
 constexpr uint32_t current_in_max_gap_us = 4000U;  // Reject blind gaps exceeding two acquisition periods.
@@ -168,18 +169,18 @@ inline void update_PatchInput() {
 
 /** @brief Test whether an ADC code lies strictly inside the nominal zero window.
  * @param counts Raw or filtered ADC code, not a voltage or current.
- * @return True inside the nominal midscale window; not proof of electrical idle.
+ * @return True inside the nominal neutral window; not proof of electrical idle.
  */
 inline bool isNearNominalCurrentInZero(float counts) {
-  return fabsf(counts - current_in_nominal_zero) < clamp_config::current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal midscale dead zone.
+  return fabsf(counts - current_in_nominal_zero) < clamp_config::current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal neutral dead zone.
 }
 
 /** @brief Attempt a startup Current-In zero measurement (256 ADC observations).
  * @pre ADC initialised; stimulus idle; external input genuinely neutral.
  * @details Reject the entire attempt if any observation is outside the nominal
- *          midscale window. On success seed the model input filter and arm the
+ *          neutral window. On success seed the model input filter and arm the
  *          input. On failure leave runtime calibration to the independent poll.
- *          Near-midscale values alone cannot establish electrical neutrality.
+ *          Near-neutral values alone cannot establish electrical neutrality.
  */
 inline void calibrate_CurrentInZero() {
 
@@ -222,8 +223,8 @@ inline void neutralise_CurrentIn() {
 
 /** @brief Attempt runtime zero acquisition at a wall-clock cadence of 2 ms.
  * @details Called even between model steps, but returns without ADC access once
- *          armed. Raw and filtered codes must be near nominal midscale, with
- *          successive rounded filtered values within 8 counts. Require >=100 ms
+ *          armed. Raw and filtered codes must be near nominal neutral, with
+ *          successive rounded filtered values within the calibrated stability threshold. Require >=100 ms
  *          of qualifying observations and restart after gaps exceeding 4 ms.
  *          Unsigned microsecond differences tolerate clock rollover. Candidate
  *          baseline smoothing is per qualifying observation, not model time.
@@ -329,7 +330,7 @@ inline void update_CurrentIn() {
     }
 
     float magnitude =                                                                 // Convert the absolute adjusted ADC displacement into a voltage increment (mV).
-      (fabsf(current_in_adjusted) / (float)stim_dac_span) * clamp_config::v_step_max;               // Use the configured 2047-count stimulus span as the normalisation reference.
+      (fabsf(current_in_adjusted) / hardware_calibration::current_in_span_counts) * clamp_config::v_step_max; // ADC displacement, not the 8-bit DAC span.
 
     magnitude = constrain(magnitude, 0.0f, clamp_config::v_step_max);             // Limit the magnitude to the configured maximum step (70 mV by default).
 
@@ -346,7 +347,7 @@ inline void update_CurrentIn() {
   if (currentInSign == 0.0f) {
     patch.current_input = 0.0f;                                                       // No external current within the electrical dead zone.
   } else {
-    patch.current_input = current_in_adjusted * clamp_config::input_scaling;                        // Convert signed adjusted ADC counts to legacy current units (0.1 unit/count by default).
+    patch.current_input = current_in_adjusted * clamp_config::input_scaling;                        // Convert signed adjusted ADC counts to legacy current units (revision-specific provisional gain).
   }
 }
 

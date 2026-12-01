@@ -14,7 +14,7 @@
   Description  :
     Initialises the physical Spikeling board at startup: native USB communication, GPIO directions,
     hardware PWM outputs, button debounce state, the random-number generator, SPI communication and
-    the external ADC and DAC devices. Seeds the seven potentiometer filters using actual ADC readings.
+    the external ADCs and native ESP32 DAC outputs. Seeds the seven potentiometer filters using actual ADC readings.
 
   Note         :
     Hardware pin assignments are defined in Hardware_settings.h. PotFilter is implemented in
@@ -38,7 +38,7 @@
 
 #include <Arduino.h>                                                                  // Provides the Arduino GPIO, PWM, timing, serial and random-number functions.
 #include <esp_system.h>                                                               // Provides access to the ESP32 hardware random-number generator (esp_random()).
-#include <SPI.h>                                                                      // Provides the Serial Peripheral Interface used by the external ADC and DAC devices.
+#include <SPI.h>                                                                      // Provides the Serial Peripheral Interface used by the external ADCs and native ESP32 DAC outputs.
 #include "General_settings.h"                                                         // Provides shared model state, physical input state and serial configuration.
 #include "Hardware_settings.h"                                                        // Provides the GPIO assignments, SPI converter instances and DAC constants.
 #include "AnalogIO_functions.h" // Logical external ADC acquisition.
@@ -229,17 +229,15 @@ inline void HardwareSettings(){
 /*                           SPI bus and external converter initialisation                            */
 
   // Chip-select (CS) is active LOW for these converters. Set each CS HIGH before starting SPI.
-  // The ADC/DAC library controls its own CS pin; the shared bus has no dedicated hardware CS.
+  // The ADC library controls its own CS pin; native DACs do not use SPI.
 
   pinMode(pins.spi.cs_adc1, OUTPUT); digitalWrite(pins.spi.cs_adc1, HIGH);            // Configure and deselect the first MCP3208 ADC.
   pinMode(pins.spi.cs_adc2, OUTPUT); digitalWrite(pins.spi.cs_adc2, HIGH);            // Configure and deselect the second MCP3208 ADC.
-  pinMode(pins.spi.cs_dac,  OUTPUT); digitalWrite(pins.spi.cs_dac,  HIGH);            // Configure and deselect the MCP4922 DAC.
 
   SPI.begin(pins.spi.sck, pins.spi.miso, pins.spi.mosi, -1);                          // Start the shared SPI bus using the configured SCK, MISO and MOSI pins; -1 disables hardware CS.
 
   AnalogIO::beginConverters();                                                       // Initialise both MCP3208 converters after shared SPI setup.
-  DAC.begin(pins.spi.cs_dac);                                                         // Initialise the external dual-channel 12-bit DAC using its assigned chip-select pin.
-  DAC.write(stim_dac_zero, static_cast<int>(pins.dac.stim_a));                                    // Set the analogue stimulus-current output to nominal zero current (DAC code 2048).
+  AnalogIO::beginOutputs();                                                          // Native stimulus DAC, nominal neutral code 128.
 
 /*====================================================================================================*/
 /*                                   Seed physical control filters                                    */

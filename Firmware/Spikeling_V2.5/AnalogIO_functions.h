@@ -6,7 +6,7 @@
 
 /**
  * @file AnalogIO_functions.h
- * @brief Logical 12-bit analogue inputs for the original ESP32 V2 boards.
+ * @brief Logical 12-bit analogue inputs and native 8-bit outputs for V2.
  *
  * The physical mapping is owned by Hardware_settings.h. This layer selects
  * the correct MCP3208 and channel; it does not normalise, filter, calibrate,
@@ -66,4 +66,28 @@ inline uint16_t read(AnalogInput input) {
   return 0;
 }
 
+} // namespace AnalogIO
+
+// Logical native ESP32 DAC outputs. Saturate signed input before narrowing.
+enum class AnalogOutput : uint8_t { AxonVm, Stimulus };
+
+namespace AnalogIO {
+constexpr uint8_t boundedDacCode(int code) {
+  return uint8_t(code < 0 ? 0 : (code > int(dac_max) ? int(dac_max) : code));
+}
+inline void write(AnalogOutput output, int code) {
+  const uint8_t value = boundedDacCode(code);
+  switch (output) {
+    case AnalogOutput::AxonVm:   dacWrite(pins.dac.axon_a, value); break;
+    case AnalogOutput::Stimulus: dacWrite(pins.dac.stim_a, value); break;
+  }
+}
+// dacWrite enables the selected output. Initialise the stimulus to nominal
+// neutral; initial axon Vm is rendered later at the inherited setup point.
+inline void beginOutputs() {
+  write(AnalogOutput::Stimulus, stim_dac_zero);
+}
+static_assert(boundedDacCode(-1) == 0 && boundedDacCode(0) == 0 &&
+              boundedDacCode(128) == 128 && boundedDacCode(255) == 255 &&
+              boundedDacCode(256) == 255, "DAC saturation before narrowing");
 } // namespace AnalogIO
