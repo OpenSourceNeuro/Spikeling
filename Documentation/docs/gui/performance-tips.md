@@ -388,3 +388,11 @@ Paths below are relative to `Software/GUI - PyQt6-PySide6/spikeling_gui/` in the
 | `features/extracellular/recording_schema.py` | Session schema, stream types, file synchronization and directory publication. |
 | `features/extracellular/session_reader.py` | Validation and reading of completed or partial versioned sessions. |
 | `main_window.py` | Normal shutdown and recording finalisation coordination. |
+
+## Related documentation
+
+- [Desktop software overview](index.md) and [Developer notes](developer-notes.md): implementation responsibilities and maintenance.
+- [GUI features](features.md) and [GUI controls reference](../reference/gui-controls-reference.md): experimental controls and applicable workspace descriptions.
+- [Serial protocol](../firmware/serial-protocol.md): board packet formats and transport limitations.
+- [Recording and export](../user-guide/recording-and-export.md) and [Data analysis](../data-analysis/index.md): capture lifecycle, scientific interpretation and saved-recording workflows.
+- [Installation](install.md) and [Packaging](packaging.md): environment, frozen builds and release acceptance.

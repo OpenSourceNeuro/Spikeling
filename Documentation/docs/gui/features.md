@@ -150,7 +150,7 @@ These checks are a proposed acceptance matrix, not executed results. Keep softwa
 
 ## Recording and export
 
-Recording is a separate lifecycle from plotting and model execution. The four acquisition environments share conventions and some controls, but use modality-specific persistence and provenance. The D5C.5 audit uses [`7c4507b8`](https://github.com/OpenSourceNeuro/Spikeling/tree/7c4507b8b780d0c1ae152250289fa007e9adf08a); the intervening V2 hardware-mapping commit does not change the desktop source. See [Recording and export](../user-guide/recording-and-export.md), [CSV format](../data-analysis/csv-format.md) and [firmware serial protocol](../firmware/serial-protocol.md). The detailed analysis algorithms remain in the data-analysis reference.
+Recording is a separate lifecycle from plotting and model execution. The four acquisition environments share conventions and some controls, but use modality-specific persistence and provenance. The recording implementation was reviewed at [`7c4507b8`](https://github.com/OpenSourceNeuro/Spikeling/tree/7c4507b8b780d0c1ae152250289fa007e9adf08a); the intervening V2 hardware-mapping commit does not change the desktop source. See [Recording and export](../user-guide/recording-and-export.md), [CSV format](../data-analysis/csv-format.md) and [firmware serial protocol](../firmware/serial-protocol.md). The detailed analysis algorithms remain in the data-analysis reference.
 
 ### Shared controls and portable destinations
 
@@ -257,7 +257,7 @@ Recommended maintenance: include metadata-only destination collisions in confirm
 
 The Imaging and Extracellular controllers can consume the hardware stream or batches from the emulator, subject to their own source selection and acquisition state. Emulator batches can carry native event flags and, for extracellular simulation, model ticks and source settings. Hardware samples do not carry the same native-event or tick information. These are simulated measurement environments, not direct acquisition of biological fluorescence or extracellular potentials.
 
-The D5C.2 audit uses [`0c755859`](https://github.com/OpenSourceNeuro/Spikeling/tree/0c755859b0586021c867103248734d195505b579). The intervening commits from the D5C.1 revision modify firmware targets and documentation, not the GUI implementation. The earlier GUI source references therefore remain valid. The new V2 targets are under separate development; this page does not certify their compatibility.
+The measurement controllers were reviewed at [`0c755859`](https://github.com/OpenSourceNeuro/Spikeling/tree/0c755859b0586021c867103248734d195505b579). The intervening commits from the earlier Neuron Interface and Emulator source revision modify firmware targets and documentation, not the GUI implementation. The earlier GUI source references therefore remain valid. The new V2 targets are under separate development; this page does not certify their compatibility.
 
 ### Imaging simulation: controllers and source selection
 
@@ -290,7 +290,7 @@ flowchart TD
   H --> J[Frame records and display]
 ```
 
-`_update_model` advances calcium, indicator state and bleaching on accepted neuronal samples. When supplied, emulator event flags drive calcium directly; otherwise the controller infers upward Vm crossings at -20 mV with a 3 ms refractory interval. Soma events are suppressed when the source reports a clamped soma. A first input or a discontinuity primes previous Vm, avoiding an artificial threshold crossing caused by initialisation. Native flags are suppressed at an interruption boundary. Hardware telemetry does not carry native event flags, and an inferred event is not a recorded TTL edge. The emulator parity limitations in D5C.1 apply to its native flags.
+`_update_model` advances calcium, indicator state and bleaching on accepted neuronal samples. When supplied, emulator event flags drive calcium directly; otherwise the controller infers upward Vm crossings at -20 mV with a 3 ms refractory interval. Soma events are suppressed when the source reports a clamped soma. A first input or a discontinuity primes previous Vm, avoiding an artificial threshold crossing caused by initialisation. Native flags are suppressed at an interruption boundary. Hardware telemetry does not carry native event flags, and an inferred event is not a recorded TTL edge. The limitations described in the backend parity audit above apply to these source-provided flags.
 
 The calcium kernel maintains two states for each neuron. In the following equations, A is the configured event amplitude in micromolar, not the maximum of the resulting transient:
 
@@ -393,7 +393,7 @@ The two measurement controllers have different source adaptation and interruptio
 
 ## Offline data analysis environments
 
-The D5C.3 audit uses [`2a518af`](https://github.com/OpenSourceNeuro/Spikeling/tree/2a518affe3090f612698377728df444df95199e9). The intervening commit reconciles firmware documentation with the V2 migration and does not change the GUI. The three analysis environments operate on saved recordings; they do not need a connected board or running emulator. Their input contracts, event definitions and analysis parameters are distinct. See [Data analysis](../data-analysis/index.md) for the numerical-method reference and [Recording and export](../user-guide/recording-and-export.md) for user workflows.
+The offline analysis environments were reviewed at [`2a518af`](https://github.com/OpenSourceNeuro/Spikeling/tree/2a518affe3090f612698377728df444df95199e9). The intervening commit reconciles firmware documentation with the V2 migration and does not change the GUI. The three analysis environments operate on saved recordings; they do not need a connected board or running emulator. Their input contracts, event definitions and analysis parameters are distinct. See [Data analysis](../data-analysis/index.md) for the numerical-method reference and [Recording and export](../user-guide/recording-and-export.md) for user workflows.
 
 | Environment | Input contract | Main controller | Analysis navigation |
 | --- | --- | --- | --- |
@@ -477,7 +477,7 @@ flowchart TD
   I --> D
 ```
 
-All three environments use Qt controllers and PyQtGraph display, but their loaders, settings and provenance models are modality-specific. Maintain scientific units and identifiers independently of translated labels. Preserve gaps, source clocks and native versus inferred events instead of normalising away these distinctions. Reuse shared widgets, appearance and path services where appropriate; do not force dissimilar recording schemas into a single loader without a defined compatibility contract. The extracellular worker-generation mechanism is a useful reference for future expensive operations, but the presence of that mechanism does not establish equivalent concurrency in the other two analysis environments. Detailed equations, parameter ranges, quantitative algorithm benchmarks and cross-modality validation are deferred to D6.
+All three environments use Qt controllers and PyQtGraph display, but their loaders, settings and provenance models are modality-specific. Maintain scientific units and identifiers independently of translated labels. Preserve gaps, source clocks and native versus inferred events instead of normalising away these distinctions. Reuse shared widgets, appearance and path services where appropriate; do not force dissimilar recording schemas into a single loader without a defined compatibility contract. The extracellular worker-generation mechanism is a useful reference for future expensive operations, but the presence of that mechanism does not establish equivalent concurrency in the other two analysis environments. See [Data analysis](../data-analysis/index.md) for the modality-specific numerical reference. Detailed parameter ranges, quantitative algorithm benchmarks and cross-modality validation require separate review and acceptance.
 
 ### Proposed data analysis regression checks
 

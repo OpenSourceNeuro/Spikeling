@@ -1,10 +1,36 @@
 # Developer notes
 
-Contributor-facing notes: architecture, modules, and coding conventions.
+Contributor-facing notes: architecture, modules, and coding conventions. Use the [desktop architecture overview](index.md) for startup and package relationships, [Features](features.md) for scientific capabilities, and [Performance, acquisition and rendering](performance-tips.md) for timing and worker ownership.
 
 ## Code structure
 
-TODO
+The desktop source lives in `Software/GUI - PyQt6-PySide6/`; the active Qt binding is PySide6. The following responsibility map is based on [revision `2f6d4c7`](https://github.com/OpenSourceNeuro/Spikeling/tree/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6). It complements, rather than replaces, the detailed architecture and backend references on this site.
+
+| Location relative to the GUI directory | Responsibility |
+| --- | --- |
+| `Main.py`, `spikeling_gui/splash.py` | Application entry and initial presentation |
+| `spikeling_gui/main_window.py`, `navigation.py` | Main-window lifecycle, feature wiring and workspace navigation (both modules inside the package) |
+| `spikeling_gui/features/` | Feature controllers, simulation models, analysis and tutorials |
+| `spikeling_gui/hardware/` | Serial ownership, discovery, decoding and connection supervision |
+| `spikeling_gui/plotting/`, `widgets/` | Shared plotting and control infrastructure |
+| `spikeling_gui/appearance/`, `preferences.py` | Theme, dialogs, language and non-experimental preferences |
+| `spikeling_gui/ui/forms/`, `ui/generated/` | Designer source and generated Qt Python code |
+| `spikeling_gui/paths.py`, `recording_metadata.py` | Asset/data resolution and neuronal recording provenance |
+| `spikeling_gui/neuron_csv.py`, `neuron_presets.py`, `speed_model.py`, `stimulus_schedule.py` | Shared parameter, timing and protocol conventions |
+| `spikeling_gui/updates/`, `version.py` | Release discovery, installation and embedded version |
+| `tests/`, `tests/fixtures/` | Regression tests and committed test data |
+| `resources/`, `translations/`, `Data/` | Bundled assets, language catalogues and portable data; see [Packaging](packaging.md) for the distinction |
+
+### Where to make a change
+
+- Modify Designer forms for layout changes and regenerate affected Python files with the matching PySide6 tools. Review the generated diff and preserve resource imports; do not put experimental behaviour into generated code.
+- Place widget binding, unit conversion and UI state handling in the relevant controller or shared widget. Keep numerical operations separate from widget access where feasible so deterministic model tests can exercise them directly.
+- Use stable preset IDs, protocol tokens and schema fields rather than translated display labels as scientific identifiers. See [Settings, themes and language](settings-themes-language.md).
+- Reuse the shared serial manager for board interaction. Do not introduce a second serial owner for an additional workspace.
+- Resolve bundled assets through `resource_path()` and writable data through the application path helpers. Do not assume the working directory is the install directory.
+- Treat a change to units, sample clocks, event definitions or persistence schemas as a scientific interface change. Record the compatibility implications and add regression cases before changing downstream consumers.
+
+Use [Install](install.md) to prepare a source environment and [Testing and CI](#testing-and-ci) below to select the relevant checks. Update the operational guide and technical reference when behaviour changes; retain immutable source links for claims reviewed against a specific revision.
 
 ## Hardware communication and experimental backends
 
@@ -245,7 +271,7 @@ The silent APIs (`reconcile_reported_state`, `reconcile_unrepresented_value`, bl
 
 #### Existing tests and remaining acceptance checks
 
-The latest branch includes dedicated tests that were not identified by filename at the D5D.1 baseline. Under `Software/GUI - PyQt6-PySide6/tests/`, `test_indicator_status.py`, `test_ownership_status.py`, `test_numerical_status.py` and `test_pharmacology_status.py` exercise valid/invalid status payloads and mixed fragmented streams. `test_operating_reconciliation.py`, `test_override_reconciliation.py` and `test_physical_readouts.py` exercise confirmation, revisions, representation, passive text and silent Qt updates; `test_neuron_preset_dispatch.py` checks language-independent preset identity and custom ownership. These are source-inspected tests, not newly executed results. Keep this inventory with the broader testing section below when it is developed.
+Dedicated regression tests for these status and ownership paths are present at revision `2f6d4c7`. Under `Software/GUI - PyQt6-PySide6/tests/`, `test_indicator_status.py`, `test_ownership_status.py`, `test_numerical_status.py` and `test_pharmacology_status.py` exercise valid/invalid status payloads and mixed fragmented streams. `test_operating_reconciliation.py`, `test_override_reconciliation.py` and `test_physical_readouts.py` exercise confirmation, revisions, representation, passive text and silent Qt updates; `test_neuron_preset_dispatch.py` checks language-independent preset identity and custom ownership. These are source-inspected tests, not newly executed results. See [Testing and CI](#testing-and-ci) for execution guidance and the wider regression inventory.
 
 | ID | Proposed integrated regression | Expected observation |
 | --- | --- | --- |
@@ -374,12 +400,104 @@ These are regression specifications, not executed tests. Use the existing Neuron
 | EP-13 | Forward native events to imaging and extracellular modules | Native event identity preserved; inferred launch and detected crossings remain separately labelled |
 | EP-14 | Recording and reconnect across hardware targets | Metadata and command provenance retained; transport gaps and board capabilities explicit; independent hardware qualification |
 
-No Python or firmware changes are introduced by D5D.3. The roadmap prioritises correctness of event and numerical contracts over implementation consolidation. Remaining differences require model regression and hardware acceptance; a shared teaching interface is not a claim of quantitative equivalence.
+The proposed backend maintenance roadmap prioritises correctness of event and numerical contracts over implementation consolidation. Remaining differences require model regression and hardware acceptance; a shared teaching interface is not a claim of quantitative equivalence.
 
 ## Signals/slots patterns
 
-TODO
+### User intent and observed state
+
+Qt signal handlers can change local model state, submit a serial command, or merely update presentation. Keep these responsibilities distinguishable. `navigation.py` binds the main-neuron combo boxes through their user-activation paths (the emulator binding itself is in its controls controller); auxiliary emulator presets retain explicit Apply actions. Programmatic selection is not equivalent to a user activation.
+
+The shared slider binding in `widgets/sliders.py` uses a timer, signal blocking and explicit send/apply paths. `set_value(..., send=False)` is suitable for silent presentation updates where appropriate. Follow the binding's existing validation and formatting rather than adding a second handler that bypasses it. Verify the semantics of each binding before reusing it for a physical command.
+
+```python
+from PySide6.QtCore import QSignalBlocker
+
+# Illustrative pattern for updating presentation from a reported state.
+with QSignalBlocker(toggle):
+    toggle.setChecked(reported_enabled)
+```
+
+This pattern suppresses Qt notifications from the blocked object for the scope of the blocker; it does not itself reconcile command queues or establish that a firmware value is current. Do not manually invoke a sending handler after a status-only update. Preserve request identity, ownership, clamp context and invalidation rules from the preceding communication sections.
+
+| Situation | Recommended boundary |
+| --- | --- |
+| User changes an enabled override | Validate the value, then submit through the existing binding/command path |
+| Firmware reports an effective state | Update the appropriate confirmed state and presentation without echoing a command |
+| Programmatic preset or language change | Preserve stable identifiers and avoid accidental command emission |
+| Source is disconnected or status is stale | Invalidate confirmation according to the connection lifecycle; do not infer applied state from a widget |
+| Long numerical or file operation | Use an appropriate worker when needed, with bounded inputs and result ownership |
+
+### Thread affinity, callbacks and shutdown
+
+`hardware/serial_manager.py` owns `QSerialPort` and binds its `readyRead` and `errorOccurred` signals. It exposes scientific sample signals and separate status signals; consumers should subscribe to the correct contract rather than parse status text as a sample. Qt timers, signal delivery and queued GUI callbacks are not evidence of background execution.
+
+Keep widgets on the GUI thread. If work runs elsewhere, use immutable snapshots or explicit ownership of copied buffers and deliver results back through an appropriate GUI-thread callback. The extracellular analysis controller's cancellation and generation-token mechanism is an example of rejecting stale results; its writer uses bounded queued blocks. Do not assume these mechanisms are implemented in every feature. See [Performance](performance-tips.md) for actual acquisition and recording execution paths.
+
+Connect feature handlers once for the intended lifetime. Where a subscription is transient, disconnect the specific connection when that source is released; avoid broad disconnection that removes another consumer's handler. Do not leave a recurring callback referring to a replaced controller or invalid source. During close, respect recording finalisation and failure recovery before releasing resources; test reconnect, repeated page visits and shutdown with work pending. The existing close coordination is described in the [architecture overview](index.md); complete shutdown acceptance still requires runtime tests.
 
 ## Testing and CI
 
-TODO
+### Existing regression inventory
+
+The [test directory at `2f6d4c7`](https://github.com/OpenSourceNeuro/Spikeling/tree/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/tests) contains both `unittest.TestCase` suites and pytest-style tests/fixtures. The following inventory is by responsibility, not a claim that every mechanism has complete coverage or that the suite has just passed.
+
+| Domain | Representative files or families |
+| --- | --- |
+| Transport and status | `test_indicator_status.py`, `test_ownership_status.py`, `test_numerical_status.py`, `test_pharmacology_status.py` |
+| State reconciliation | `test_operating_reconciliation.py`, `test_override_reconciliation.py`, `test_physical_readouts.py` |
+| Presets and generator | `test_neuron_preset_dispatch.py`, `test_neuron_generator_phase1.py` |
+| Imaging analysis | `test_imaging_data_analysis_phase1.py`, `test_imaging_data_analysis_processing.py`, `test_imaging_data_analysis_align.py`, `test_imaging_data_analysis_compare.py`, `test_imaging_data_analysis_transients.py`, `test_imaging_data_analysis_inference.py` |
+| Extracellular | `test_extracellular_acquisition.py`, `test_extracellular_geometry.py`, `test_extracellular_recording.py`, `test_extracellular_session.py`, `test_extracellular_offline_processing.py`, `test_extracellular_offline_analysis.py`, `test_extracellular_offline_ui.py`, `test_extracellular_spatial_bank.py` |
+| Language and appearance | Workspace-specific `*_localisation.py` tests (with `test_` prefixes), `test_french_pilot.py`, `test_german_localisation.py`, `test_tengwar_catalogue.py`, `test_localisation_completion.py` |
+| Guided tutorials | `test_tutorials_phase1.py`, `test_tutorials_phase2a.py`, `test_tutorials_phase2a_appearance.py` |
+
+Committed extracellular fixtures include `fixtures/extracellular/analytic-regression-v1/` and `fixtures/extracellular/phase3c-launches-v1.json`. Treat fixture manifests and expected outputs as part of the scientific test contract. Do not regenerate them to conceal a numerical regression; explain changes to reference assumptions and retain the original baseline when needed.
+
+### Run tests locally
+
+Use a disposable source environment, separate from the documentation environment and production recordings/preferences. The release reference is Python 3.12. Install the runtime requirements and pytest (pytest is not a runtime dependency in `requirements.txt`). Record the exact test dependency versions; the current repository does not supply a complete test lockfile.
+
+From the repository root in PowerShell, with Python 3.12 available via the Windows launcher:
+
+```powershell
+Set-Location 'Software/GUI - PyQt6-PySide6'
+py -3.12 -m venv .venv-test
+$python = '.\.venv-test\Scripts\python.exe'
+& $python -m pip install -r requirements.txt pytest
+& $python -m pip check
+& $python -m pytest --collect-only -q tests
+& $python -m pytest -q tests
+```
+
+For a focused check after changing status or preset handling:
+
+```powershell
+& $python -m pytest -q tests/test_ownership_status.py tests/test_neuron_preset_dispatch.py
+```
+
+On Linux/macOS, from the GUI directory, use the corresponding virtual-environment interpreter:
+
+```sh
+python3.12 -m venv .venv-test
+.venv-test/bin/python -m pip install -r requirements.txt pytest
+.venv-test/bin/python -m pytest -q tests
+```
+
+For headless Linux, `QT_QPA_PLATFORM=offscreen .venv-test/bin/python -m pytest -q tests` may allow Qt widget tests to run. This does not substitute for an actual display, platform integration or USB hardware check. Some tests construct `QApplication`, use mocks, temporary paths or fixtures; inspect a test's prerequisites before treating a skipped or failed run as conclusive. Keep local test environments and generated files out of commits. Save the command, exit code, pass/fail/skip counts, source commit, interpreter, OS and dependency versions with the acceptance record.
+
+### Continuous integration and release gates
+
+At the audited revision the [desktop build workflow](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/.github/workflows/build.yml) builds and packages the three platform executables, checks selected sources and collected modules, and validates ZIP integrity. The separate [documentation workflow](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/.github/workflows/docs.yml) runs a strict MkDocs build. Neither runs the complete Python GUI regression suite. See [Packaging](packaging.md) for current release limitations and proposed acceptance gates.
+
+| Acceptance level | Required evidence |
+| --- | --- |
+| Source review | Relevant code, units, lifecycle and schema checked against a named commit |
+| Automated regression | Test collection and results with skips/failures documented |
+| Interactive GUI | Real display, controls, navigation, recording and error handling |
+| Frozen package | Launch from extracted release, resources, writable paths and version |
+| Hardware | Explicit board/firmware combination, electrical setup, connection and acquisition tests |
+| Scientific validation | Model-time traces, event definitions, analytical or reference cases and declared numerical tolerances |
+| Documentation | Strict MkDocs build and affected pages visually inspected |
+
+For future CI work, introduce a dedicated regression job with an explicit test dependency specification, suitable Qt platform support and retained failure reports; qualify native executables and hardware separately. Do not present a green packaging job as scientific or hardware acceptance. No new test execution or workflow change accompanies these developer notes.

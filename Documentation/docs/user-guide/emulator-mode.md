@@ -73,7 +73,7 @@ The audited emulator ladder offers x 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1
 
 ## Neuron mode selection (model modes)
 
-Select **Tonic Spiking** to begin. In the audited GUI, use **Apply** to commit the selection; builds that apply a preset immediately on selection do not require this button. **Browse** imports a compatible neuron CSV from the Neuron Generator or a saved preset. Custom definitions can also specify photoreceptor and synaptic defaults, not only the four Izhikevich parameters.
+Select **Tonic Spiking** to begin. In the main-neuron panel at `2f6d4c7`, a user selection applies the preset directly; **Browse** imports and applies a compatible neuron CSV from the Neuron Generator or a saved preset. The two auxiliary-neuron panels retain separate Apply actions, including after browsing for a custom definition. Older main-neuron panels may also have an Apply button. Custom definitions can specify photoreceptor and synaptic defaults, not only the four Izhikevich parameters. See the [current emulator control bindings](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/emulator/controls.py).
 
 The main cell and each auxiliary cell have independent mode selections. Applying a preset reinitialises the selected cell's numerical state and updates its associated default controls. Record the selected preset and all relevant input settings before comparing modes. See [Concepts](concepts.md) for the model equations and the distinction between spike detection, numerical reset and biological threshold.
 
@@ -180,7 +180,7 @@ For each auxiliary cell, **Synapse main neuron** enables the virtual connection 
 
 | Auxiliary control | Role |
 | --- | --- |
-| Neuron Mode / Browse | Independent intrinsic parameters; Apply if present |
+| Neuron Mode / Browse / Apply | Select or import an independent intrinsic parameter set, then apply it to the auxiliary neuron |
 | Synapse main neuron | Enables the auxiliary connection and associated controls |
 | Patch / Injected Current | CC drive, −50 to +50 a.u. in the audited GUI |
 | Noise | Independent current fluctuations |

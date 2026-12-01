@@ -54,7 +54,7 @@ Custom stimulus playback takes precedence over periodic amplitude and frequency 
 
 ## Neuron presets
 
-Use **Neuron Type** to choose a built-in model, such as Tonic Spiking, Tonic Bursting or Spike Frequency Adaptation. The audited version uses **Apply** to dispatch the selected preset; builds with automatic preset selection dispatch it on selection. Confirm the effective mode before interpreting the trace.
+With the board connected, use **Neuron Type** to choose a built-in model, such as Tonic Spiking, Tonic Bursting or Spike Frequency Adaptation. At `2f6d4c7`, the user selection dispatches the preset immediately; a separate Apply button is not required. The controller does not dispatch a preset while the serial port is closed. Confirm the effective mode and response before interpreting the trace. Older releases may require Apply. See the [selection binding](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/navigation.py) and [controller](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/neuron_interface/page.py) for this targeted update to the original source review.
 
 Use **Browse** to import a compatible custom neuron CSV created in Neuron Generator. A custom file can change intrinsic parameters and photoreceptor or synaptic defaults. Keep the source file with the experiment, inspect the current settings and do not assume a preset name fully defines the model. If import is rejected, verify the previously active mode before continuing. Use compatible parameter ranges; do not bypass input validation.
 

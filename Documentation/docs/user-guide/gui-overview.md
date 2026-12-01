@@ -123,7 +123,7 @@ The audited board ladder is x 0.005, x 0.01, x 0.025, x 0.05, x 0.1 and x 0.2; t
 
 ### Neuron mode selection
 
-Use the neuron mode selector to choose a built-in model parameter set. The audited version uses a separate apply action; if your newer build applies a preset immediately on selection, no additional Apply action is necessary. Use the browse control to import a compatible custom neuron definition created in Neuron Generator. Verify the selected model and the response before beginning a recording.
+For the Neuron Interface (with a connected board) and the main neuron in Neuron Emulator, select a built-in model parameter set directly from the neuron mode selector. The user selection applies the preset without a separate Apply button in the implementation at `2f6d4c7`. The Browse control imports and applies a compatible custom neuron definition for the main neuron. Emulator auxiliary neurons retain their own Apply buttons; older desktop releases may also require Apply for the main neuron. Verify the effective model and response before beginning a recording.
 
 Keep the stimulus and other controls unchanged when comparing different intrinsic model parameters. See [Concepts](concepts.md) for the meaning of the Izhikevich parameters and their limitations.
 
@@ -196,7 +196,7 @@ First establish whether the selected workspace's source is running and whether t
 
 ## Validation record and sources
 
-This page is implementation-reviewed against the published development commit `b8657ae6f069321f6cc683c34aa8d6272b151798`. The baseline contains the earlier separate neuron-preset apply action. Newer local GUI or firmware modifications have not been independently inspected. This review does not certify all operating systems, hardware combinations, GUI labels or numerical performance.
+This page was originally implementation-reviewed against development commit `b8657ae6f069321f6cc683c34aa8d6272b151798`. The main-neuron preset interaction has subsequently been checked against [`navigation.py`](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/navigation.py), the [Neuron Interface controller](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/neuron_interface/page.py) and [Emulator controls](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/emulator/controls.py) at `2f6d4c7`. The earlier references below document the original review; they are not evidence that the old Apply button still exists. This targeted source review does not certify all operating systems, hardware combinations, GUI labels or numerical performance.
 
 Source references (immutable development snapshot):
 
@@ -210,3 +210,5 @@ Source references (immutable development snapshot):
 ## What to read next
 
 Return to the [User guide](index.md) for the relevant workspace, [Concepts](concepts.md) for scientific interpretation, [Controls and I/O](controls-and-io.md) for physical routing and [Recording and export](recording-and-export.md) for data management.
+
+For a control-specific lookup, see the [GUI controls reference](../reference/gui-controls-reference.md). For implementation details, use the [Desktop software overview](../gui/index.md), [Features](../gui/features.md), [Settings, themes and language](../gui/settings-themes-language.md), [Performance, acquisition and rendering](../gui/performance-tips.md) and [Packaging](../gui/packaging.md).

@@ -4,6 +4,29 @@ The Spikeling desktop application is an experimental environment for model-neuro
 
 This developer overview describes the source at [`d0414d92`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5). The source declares application version `v3.2.0`; this is not a claim that a corresponding binary release has been published, or that every feature has passed hardware acceptance. For installation and experiments, start with the [Quickstart](../quickstart/index.md) and [User guide](../user-guide/index.md).
 
+## Choose the appropriate desktop documentation
+
+| If you need to ... | Read |
+| --- | --- |
+| Understand the application structure and lifecycle | This overview |
+| Install a release or run from source | [Install](install.md) |
+| Understand experimental controls and supported features | [Features](features.md) |
+| Configure themes, languages and guided tutorials | [Settings, themes and language](settings-themes-language.md) |
+| Understand model clocks, acquisition, rendering and recording scalability | [Performance, acquisition and rendering](performance-tips.md) |
+| Build, package, distribute or update the desktop executable | [Packaging](packaging.md) |
+| Maintain or extend the software and its scientific backends | [Developer notes](developer-notes.md) |
+
+For an experiment, use the workspace guides rather than beginning with the implementation reference:
+
+| Workspace | Operation | Analysis or export |
+| --- | --- | --- |
+| Neuron Interface | [Hardware interface](../user-guide/neuron-interface.md) | [Electrophysiology analysis](../data-analysis/index.md) |
+| Neuron Emulator | [Emulator mode](../user-guide/emulator-mode.md) | [Electrophysiology analysis](../data-analysis/index.md) |
+| Imaging | [Calcium imaging simulation](../user-guide/fluorescence-imaging-sim.md) | [Calcium imaging analysis](../data-analysis/fluorescence-analysis.md) |
+| Extracellular | [Extracellular recording simulation](../user-guide/extracellular-simulation.md) | [Extracellular analysis](../data-analysis/extracellular-analysis.md) |
+
+The [GUI controls reference](../reference/gui-controls-reference.md) routes readers to the relevant control descriptions. Use [Recording and export](../user-guide/recording-and-export.md) for recording lifecycle and file selection, and [Troubleshooting](../quickstart/troubleshooting.md) for operational problems.
+
 ## GUI overview
 
 ### Application architecture
@@ -83,7 +106,7 @@ The order matters: shared speed sliders are configured before navigation binds t
 | `settings` | Appearance and language preferences. |
 | `about` | Project information. |
 
-The update/GitHub page is implemented in the separate `updates/` package. Feature packages are organisational boundaries; not all are self-contained Qt widgets or pure numerical libraries. For example, the emulator still exposes functions operating on the main-window instance, and electrophysiology analysis retains legacy controller class names. The [features reference](features.md) covers user-visible functionality; [developer notes](developer-notes.md) will cover extension and testing conventions.
+The update/GitHub page is implemented in the separate `updates/` package. Feature packages are organisational boundaries; not all are self-contained Qt widgets or pure numerical libraries. For example, the emulator still exposes functions operating on the main-window instance, and electrophysiology analysis retains legacy controller class names. The [features reference](features.md) covers user-visible functionality; [developer notes](developer-notes.md) cover extension and testing conventions.
 
 ### Experimental data pathways
 
@@ -112,7 +135,7 @@ The emulator advances its own Python model and does not require USB. Imaging and
 
 The seven `.ui` files in `spikeling_gui/ui/forms/` define the main application, splash screen, extracellular recording window, advanced neuron generator, tetrode geometry, tutorial catalogue and tutorial panel. Their Python counterparts and `resources_rc.py` are under `ui/generated/`. Treat the forms and `resources.qrc` as the editable layout/resource sources and keep generated counterparts synchronised. Put behaviour in controllers or reusable widgets rather than hand-editing generated classes. Retain Qt object names when changing a form unless all controller, translation and tutorial references are updated.
 
-`widgets/sliders.py`, `toggle_buttons.py`, `recording.py` and `menu_animation.py` provide shared control behaviour. `plotting/graph_core.py` contains a NumPy ring buffer, scope configuration and timebase helpers. Shared controls and buffers do not imply that all scopes have identical acquisition or storage semantics. See [Performance tips](performance-tips.md) for the subsequent timing and rendering reference.
+`widgets/sliders.py`, `toggle_buttons.py`, `recording.py` and `menu_animation.py` provide shared control behaviour. `plotting/graph_core.py` contains a NumPy ring buffer, scope configuration and timebase helpers. Shared controls and buffers do not imply that all scopes have identical acquisition or storage semantics. See [Performance tips](performance-tips.md) for the timing and rendering reference.
 
 ### Resources, preferences and recording paths
 

@@ -145,6 +145,8 @@ Compare presets using identical commands, initialisation, noise conditions and o
 
 The audited baseline V3 CC implementation and emulator use a fixed numerical step of 0.1 ms. The Euler update for $u$ uses the newly updated $v$; the lower voltage limit is -110 mV in this source. The V3 configuration also contains an upper analogue-output mapping endpoint of +100 mV, distinct from the numerical reset peak. Other generations, clamp modes and pharmacology paths may differ.
 
+The numerical reset criterion, the displayed voltage peak and an event flag must be distinguished. At `2f6d4c7`, the [V3 conventional CC solver](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Firmware/Spikeling_V3/CurrentClamp_functions.h) returns the event captured before resetting the voltage. The [conventional Python emulator solver](https://github.com/OpenSourceNeuro/Spikeling/blob/2f6d4c7/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/emulator/models.py) instead returns a flag from `v >= -30` after reset. A reset to -65 mV can therefore produce a false flag on the reset step, while earlier above-threshold steps may produce true flags. This is a source-level difference in event semantics, not a measured error rate or proof of unequal numerical trajectories. Do not equate these flags with one event per reset, with threshold-detected spikes in saved Vm or with biological spikes. See the backend parity audit in [Desktop software features](../gui/features.md).
+
 Numerical integration, the scheduled wall-clock interval, the acquired sample interval, and screen redraw interval are different quantities. The requested speed factor is
 
 $$
