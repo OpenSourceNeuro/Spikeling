@@ -41,6 +41,7 @@
 #include <cstdint>                                                                    // Provides fixed-width integer types for ADC samples and signed differences.
 #include <math.h>                                                                     // Provides lroundf() for rounding the floating-point filter output.
 #include "Hardware_settings.h"                                                        // Provides the ADC code range and hardware definitions.
+#include "AnalogIO_functions.h" // Logical external ADC acquisition.
 #include "Model_settings.h"
 #include "Timing_functions.h"
 
@@ -143,9 +144,7 @@ struct PotFilter {                                                              
 };
 
 /** @brief Sample an active physical knob and refresh stale filter history.
- * @tparam ADC Converter type exposing read(channel).
- * @param adc Initialised external ADC on the shared SPI bus.
- * @param channel External ADC channel index (not an ESP32 GPIO number).
+ * @param input Logical physical potentiometer; external ADCs must be initialised.
  * @param filter Independent state belonging to this control.
  * @param step_us Nominal wall-clock model scheduling period, in microseconds.
  * @return Stable raw ADC count for conversion by the caller.
@@ -155,12 +154,11 @@ struct PotFilter {                                                              
  *          These are not three separate model ticks. No sampling occurs here
  *          unless the caller invokes the helper; ownership is checked outside.
  */
-template <typename ADC>
-inline uint16_t samplePhysicalPot(ADC& adc, int channel, PotFilter& filter, uint32_t step_us) {
-  const uint16_t raw = adc.read(channel);
+inline uint16_t samplePhysicalPot(AnalogInput input, PotFilter& filter, uint32_t step_us) {
+  const uint16_t raw = AnalogIO::read(input);
   if (!filter.initialized) {
-    const uint16_t second = adc.read(channel);
-    const uint16_t third = adc.read(channel);
+    const uint16_t second = AnalogIO::read(input);
+    const uint16_t third = AnalogIO::read(input);
     filter.reset(PotFilter::median3(raw, second, third));
     return filter.stable_u;
   }

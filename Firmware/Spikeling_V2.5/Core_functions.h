@@ -10,6 +10,7 @@
    
 #include "General_settings.h"                              // Shared neuronal and input state.
 #include "Hardware_settings.h"                             // Board hardware and converter instances.
+#include "AnalogIO_functions.h" // Logical external ADC acquisition.
 #include "Indicator_functions.h"                           // LED and buzzer output helpers.
 #include "Stimulus_functions.h"
 #include "Telemetry_functions.h"
@@ -63,7 +64,7 @@ inline void update_Noise() {
   float amp = 0.0f;  // Effective amplitude for this update.
 
   if (noise.source == ControlSource::Physical) {                           // Physical knob controls the noise amplitude.
-    const int16_t pot_value = (int16_t)samplePhysicalPot(ADC2, pins.adc2.noise_pot, noise.pot_filt, timing.step_us);
+    const int16_t pot_value = (int16_t)samplePhysicalPot(AnalogInput::NoisePot, noise.pot_filt, timing.step_us);
 
     if (pot_value <= pot_config::deadzone_counts) {             // Treat the bottom dead zone as zero amplitude.
       amp = 0.0f;
@@ -91,7 +92,7 @@ inline void update_Noise() {
 /** @brief Measure the startup optical baseline and prime the moving average.
  * @param nSamples Number of ADC observations; must be greater than zero.
  * @param sampleDelay_ms Wall-clock delay following each observation.
- * @pre ADC1, DAC and stimulus PWM have been initialised.
+ * @pre External ADCs, DAC and stimulus PWM have been initialised.
  * @details Requests neutral analogue stimulus and zero optical PWM, waits
  *          50 ms, then averages raw counts. The default 200 observations at
  *          2 ms spacing include ambient illumination; no absolute darkness
@@ -109,7 +110,7 @@ inline void calibrate_PhotodiodeBaseline(uint16_t nSamples = 200, uint16_t sampl
 
   uint32_t acc = 0;
   for (uint16_t i = 0; i < nSamples; i++) {
-    acc += (uint16_t)ADC1.read(pins.adc1.pd);
+    acc += (uint16_t)AnalogIO::read(AnalogInput::Photodiode);
     delay(sampleDelay_ms);
   }
 
@@ -150,7 +151,7 @@ inline void calibrate_PhotodiodeDark(uint16_t nSamples = 200, uint16_t sampleDel
  */
 inline void update_Photodiode() {
   
-  const uint16_t value = ADC1.read(pins.adc1.pd);                                                               // Raw 12-bit ADC code; 400 counts is the normalisation scale after baseline subtraction.
+  const uint16_t value = AnalogIO::read(AnalogInput::Photodiode);                                                               // Raw 12-bit ADC code; 400 counts is the normalisation scale after baseline subtraction.
 
   PD.sum -= PD.values[PD.counter];                                                            // Remove old sample
   PD.values[PD.counter] = value;                                                           // Store new sample
@@ -162,7 +163,7 @@ inline void update_Photodiode() {
   const float average = (float)PD.sum * photodiode_config::inv_window_size;                                                 // Mean of the fixed-size model-sample window (ADC counts).
 
   if (PD.gain_source == ControlSource::Physical) {  // Read physical photodiode gain only while the knob owns it.
-    const uint16_t adc = samplePhysicalPot(ADC1, pins.adc1.pd_pot, PD.pot_filt, timing.step_us);
+    const uint16_t adc = samplePhysicalPot(AnalogInput::PhotodiodeGainPot, PD.pot_filt, timing.step_us);
     const int16_t pot_value = (int16_t)((int32_t)adc - (int32_t)pot_config::half_range);                        // Center to -2048..+2047
     
     if (pot_value >= pot_config::deadzone_counts){                                                            // If PD potentiometer value is above the offset:
@@ -227,7 +228,7 @@ inline void update_Photodiode() {
 inline void update_Synapse(Synapse &syn, const SynapseConfig &config,
                            uint8_t channel, uint32_t event_count) {
   if (syn.gain_source == ControlSource::Physical) {  // Read physical synaptic gain only while the knob owns it.
-    const uint16_t pot_raw_filter = samplePhysicalPot(ADC1, config.pot_pin, syn.pot_filt, timing.step_us);
+    const uint16_t pot_raw_filter = samplePhysicalPot(config.gain_input, syn.pot_filt, timing.step_us);
     const int16_t pot_value = (int16_t)((int32_t)pot_raw_filter - (int32_t)pot_config::half_range);           // Center to -2048..+2047
     
     if (pot_value >= pot_config::deadzone_counts){                                                           // If the Synaptic Gain is above offset:
@@ -260,7 +261,7 @@ inline void update_Synapse(Synapse &syn, const SynapseConfig &config,
   if (pharmacology.enabled)
     pharmAdvanceSynapse(channel, syn.decay, neuron.v, neuron_config::dt_ms);
 
-  const uint16_t Vm_input = ADC1.read(config.pin_analog);                                                   // Reads Synapse Vm input
+  const uint16_t Vm_input = AnalogIO::read(config.vm_input);                                                   // Reads Synapse Vm input
   syn.Vm = mapfloat(Vm_input,
                     config.analogOffsetLow, bits12 - config.analogOffsetHigh, 
                     neuron_config::Vm_min,  neuron_config::Vm_max);                                           // Maps Synapse Vm to Spikeling Neuron range

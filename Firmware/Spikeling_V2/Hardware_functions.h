@@ -41,6 +41,7 @@
 #include <SPI.h>                                                                      // Provides the Serial Peripheral Interface used by the external ADC and DAC devices.
 #include "General_settings.h"                                                         // Provides shared model state, physical input state and serial configuration.
 #include "Hardware_settings.h"                                                        // Provides the GPIO assignments, SPI converter instances and DAC constants.
+#include "AnalogIO_functions.h" // Logical external ADC acquisition.
 #include "Indicator_functions.h"                                                      // Provides indicator state, PWM settings, cached output clearing and button debounce state.
 
 
@@ -65,37 +66,37 @@ inline void init_PotFilters() {
   // --- Patch command potentiometer (bipolar, centre-detent) ---
   patch.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   patch.pot_filt.deadband     = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  patch.pot_filt.reset(ADC1.read(pins.adc1.current_in_pot));                                     // Seed the patch command filter with its current raw 12-bit ADC reading.
+  patch.pot_filt.reset(AnalogIO::read(AnalogInput::PatchPot));                                     // Seed the patch command filter with its current raw 12-bit ADC reading.
 
   // --- Noise amplitude potentiometer (unipolar, smooth) ---
   noise.pot_filt.alpha        = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   noise.pot_filt.deadband     = pot_config::deadband_smooth;                                  // Apply the smooth-knob deadband (2 ADC counts by default).
-  noise.pot_filt.reset(ADC2.read(pins.adc2.noise_pot));                                     // Seed the noise amplitude filter with its current raw 12-bit ADC reading.
+  noise.pot_filt.reset(AnalogIO::read(AnalogInput::NoisePot));                                     // Seed the noise amplitude filter with its current raw 12-bit ADC reading.
 
   // --- Photodiode gain potentiometer (bipolar, centre-detent) ---
   PD.pot_filt.alpha           = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   PD.pot_filt.deadband        = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  PD.pot_filt.reset(ADC1.read(pins.adc1.pd_pot));                                           // Seed the photodiode gain filter with its current raw 12-bit ADC reading.
+  PD.pot_filt.reset(AnalogIO::read(AnalogInput::PhotodiodeGainPot));                                           // Seed the photodiode gain filter with its current raw 12-bit ADC reading.
 
   // --- Synapse 1 gain potentiometer (bipolar, centre-detent) ---
   syn1.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   syn1.pot_filt.deadband      = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  syn1.pot_filt.reset(ADC1.read(syn1_config.pot_pin));                                       // Seed the synapse 1 gain filter with its current raw 12-bit ADC reading.
+  syn1.pot_filt.reset(AnalogIO::read(syn1_config.gain_input));                                       // Seed the synapse 1 gain filter with its current raw 12-bit ADC reading.
 
   // --- Synapse 2 gain potentiometer (bipolar, centre-detent) ---
   syn2.pot_filt.alpha         = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   syn2.pot_filt.deadband      = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  syn2.pot_filt.reset(ADC1.read(syn2_config.pot_pin));                                       // Seed the synapse 2 gain filter with its current raw 12-bit ADC reading.
+  syn2.pot_filt.reset(AnalogIO::read(syn2_config.gain_input));                                       // Seed the synapse 2 gain filter with its current raw 12-bit ADC reading.
 
   // --- Stimulus strength potentiometer (bipolar, centre-detent) ---
   stim.strPot_filt.alpha      = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   stim.strPot_filt.deadband   = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  stim.strPot_filt.reset(ADC2.read(static_cast<int>(pins.adc2.stim_str_pot)));                                 // Seed the stimulus strength filter with its current raw 12-bit ADC reading.
+  stim.strPot_filt.reset(AnalogIO::read(AnalogInput::StimulusStrengthPot));                                 // Seed the stimulus strength filter with its current raw 12-bit ADC reading.
 
   // --- Stimulus frequency potentiometer (centre-detent) ---
   stim.freqPot_filt.alpha     = pot_config::alpha_pot;                                        // Apply the reference IIR coefficient (dimensionless; compensated for nominal wall-clock step interval).
   stim.freqPot_filt.deadband  = pot_config::deadband_detent;                                  // Apply the centre-detent knob deadband (6 ADC counts by default).
-  stim.freqPot_filt.reset(ADC2.read(static_cast<int>(pins.adc2.stim_freq_pot)));                               // Seed the stimulus frequency filter with its current raw 12-bit ADC reading.
+  stim.freqPot_filt.reset(AnalogIO::read(AnalogInput::StimulusFrequencyPot));                               // Seed the stimulus frequency filter with its current raw 12-bit ADC reading.
 }
 
 
@@ -236,8 +237,7 @@ inline void HardwareSettings(){
 
   SPI.begin(pins.spi.sck, pins.spi.miso, pins.spi.mosi, -1);                          // Start the shared SPI bus using the configured SCK, MISO and MOSI pins; -1 disables hardware CS.
 
-  ADC1.begin(pins.spi.cs_adc1);                                                       // Initialise the first external 12-bit ADC using its assigned chip-select pin.
-  ADC2.begin(pins.spi.cs_adc2);                                                       // Initialise the second external 12-bit ADC using its assigned chip-select pin.
+  AnalogIO::beginConverters();                                                       // Initialise both MCP3208 converters after shared SPI setup.
   DAC.begin(pins.spi.cs_dac);                                                         // Initialise the external dual-channel 12-bit DAC using its assigned chip-select pin.
   DAC.write(stim_dac_zero, static_cast<int>(pins.dac.stim_a));                                    // Set the analogue stimulus-current output to nominal zero current (DAC code 2048).
 

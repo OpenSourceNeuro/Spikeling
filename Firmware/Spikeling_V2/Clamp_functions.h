@@ -35,6 +35,7 @@
 #include "General_settings.h"                                                         // Shared clamp, neuronal, pharmacology, timing and protocol state.
 #include "Telemetry_protocol.h"  // Shared telemetry scales and protocol state.
 #include "Hardware_settings.h"                                                        // External ADC configuration and DAC scaling constants.
+#include "AnalogIO_functions.h" // Logical external ADC acquisition.
 
 
 
@@ -119,7 +120,7 @@ inline void update_PatchInput() {
       return;  // Preserve host command.
     }
 
-    const uint16_t pot_adc = samplePhysicalPot(ADC1, pins.adc1.current_in_pot, patch.pot_filt, timing.step_us);
+    const uint16_t pot_adc = samplePhysicalPot(AnalogInput::PatchPot, patch.pot_filt, timing.step_us);
     float pot_value = float((int32_t)pot_adc - (int32_t)pot_config::half_range);              // Centre the ADC code around 2048 (-2048 to +2047 counts).
 
     // Remove the central mapping dead zone, maintaining continuity at both boundaries.
@@ -147,7 +148,7 @@ inline void update_PatchInput() {
       return;  // Preserve host command.
     }
 
-    const uint16_t pot_adc = samplePhysicalPot(ADC1, pins.adc1.current_in_pot, patch.pot_filt, timing.step_us);
+    const uint16_t pot_adc = samplePhysicalPot(AnalogInput::PatchPot, patch.pot_filt, timing.step_us);
     float pot_value = float((int32_t)pot_adc - (int32_t)pot_config::half_range);              // Centre the filtered reading around the nominal midpoint (counts).
 
     if (pot_value >= pot_config::deadzone_counts) {                                              // Positive displacement beyond the dead zone.
@@ -186,7 +187,7 @@ inline void calibrate_CurrentInZero() {
   uint32_t acc = 0;                                                                   // Accumulate the raw samples without overflowing a 16-bit value.
 
   for (int i = 0; i < n; i++) {                                                       // Acquire all samples before accepting a new zero reference.
-    const uint16_t sample = ADC1.read(pins.adc1.current_in);                                     // Read external Current-In, not the physical patch potentiometer.
+    const uint16_t sample = AnalogIO::read(AnalogInput::CurrentIn);                                     // Read external Current-In, not the physical patch potentiometer.
     if (!isNearNominalCurrentInZero(sample)) return;                                  // Abort calibration on any out-of-window sample; runtime acquisition can still arm the input.
     acc += sample;                                                                    // Add the qualifying ADC sample to the running sum.
     delayMicroseconds(200);                                                           // Space startup samples by 200 us (51.2 ms nominal total waiting for 256 samples, plus acquisition overhead).
@@ -239,7 +240,7 @@ inline void poll_CurrentInCalibration() {
   if (polled && uint32_t(now - last_poll_us) < current_in_poll_us) return;
   polled = true;
   last_poll_us = now;
-  const uint16_t raw = ADC1.read(pins.adc1.current_in);
+  const uint16_t raw = AnalogIO::read(AnalogInput::CurrentIn);
   // This is a wall-clock acquisition filter, not an extra model-time update.
   patch.input_value_f += clamp_config::alpha_in * (float(raw) - patch.input_value_f);
   patch.input_value = (uint16_t)lroundf(patch.input_value_f);
@@ -281,7 +282,7 @@ inline void update_CurrentIn() {
     return;
   }
   // Once armed, the normal input signal is sampled and filtered only on model steps.
-  const uint16_t input_value_raw = ADC1.read(pins.adc1.current_in);
+  const uint16_t input_value_raw = AnalogIO::read(AnalogInput::CurrentIn);
   static spikeling_timing::StepAlpha input_alpha;
   const float effective_alpha = input_alpha.get(clamp_config::alpha_in,
       spikeling_timing::modelStepRatio(neuron_config::dt_ms));

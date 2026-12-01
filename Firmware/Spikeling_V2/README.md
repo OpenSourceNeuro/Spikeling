@@ -1,6 +1,6 @@
 # Spikeling_V2 — PCB V2.0–V2.4
 
-> **Development only (V2-M1B). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. Hardware_settings.h now defines the correct target mappings; inherited ADC/DAC consumers, indicators, startup and USB transport still require adaptation.
+> **Development only (V2-M1C). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. Hardware_settings.h now defines the correct target mappings; logical ADC consumers are migrated. DAC output, indicators, startup and USB transport still require adaptation.
 
 ## Provenance
 
@@ -32,7 +32,7 @@ The common implementation will be propagated from V2.5 with board-specific setti
 
 ## Migration status
 
-M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: migrate every inherited ADC consumer to the actual U2/U3 signal mapping. M1D: internal DAC abstraction and provisional electrical calibration. M1E: peripheral initialisation and minimum safe indicator integration; remove inherited references to absent peripherals. M1F: UART transport. M1G: compile both targets only after all blocking dependencies are resolved. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
+M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: internal DAC abstraction and provisional electrical calibration. M1E: peripheral initialisation and minimum safe indicator integration; remove inherited references to absent peripherals. M1F: UART transport. M1G: compile both targets only after all blocking dependencies are resolved. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
 
 ### M1B board definitions
 
@@ -42,4 +42,9 @@ M1A: source initialisation. M1B: hardware definitions and user settings complete
 - Native DAC GPIO25/26, nominal code range 0–255, stimulus neutral 128, symmetric span 127. Actual voltage transfer remains unmeasured.
 - The twelve Charlieplexing entries specify source/sink indices into GPIO2, 5, 19, 21. The driver is not implemented yet.
 - `enablePhysicalBuzzerButton` is false by default; the legacy mode and buzzer input voltage limitations are not repaired by firmware. GPIO34/35 inputs may float when disconnected.
-- No dummy GPIOs are assigned to absent V3 hardware. Inherited references to the external DAC, V3 colour palette, stimulus RGB and LED button are intentionally unresolved until their respective adaptation phases. The build guard remains active; do not treat these expected intermediate source incompatibilities as a build failure to work around.
+- No dummy GPIOs are assigned to absent V3 hardware. Inherited references to the external DAC, V3 colour palette, stimulus RGB and LED button remain intentionally unresolved until their respective adaptation phases. The build guard remains active; do not treat these expected intermediate source incompatibilities as a build failure to work around.
+
+
+### M1C analogue input abstraction
+
+`AnalogIO_functions.h` owns the logical ADC read and converter-start calls. All eleven input identifiers select the correct MCP3208 and channel via `Hardware_settings.h`. Potentiometer startup and runtime sampling, photodiode baseline and live observations, synaptic Vm and Current-In calibration/arming/measurement now use this interface. `SynapseConfig` stores logical Vm and gain-input identifiers rather than bare channel numbers. The potentiometer helper preserves one observation per ordinary update and three consecutive observations on an invalidated-filter handover; ownership and filter equations are unchanged. The ADC initialization call remains at the original position after SPI setup. ADC observations remain raw counts: revision-specific scaling and electrical calibration are M1D work. No full-sketch compile or hardware acceptance is claimed; the build guard remains active.

@@ -17,13 +17,14 @@
 
 #include "General_settings.h"
 #include "Hardware_settings.h"
+#include "AnalogIO_functions.h" // Logical external ADC acquisition.
 #include "Indicator_functions.h"
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
 /*                            Stimulus - Determining Analog and Digital Values                           */
 
 /** @brief Advance the active waveform by one model tick and write its outputs.
- * @pre ADC2, DAC and optical PWM are initialised; serial handlers have run.
+ * @pre External ADCs, DAC and optical PWM are initialised; serial handlers have run.
  * @details A cycle or host marker is stored in stim.trigger, independently
  *          of the active amplitude in stim.state (signed percent). The latter
  *          feeds telemetry and the separate stimulus-status RGB indicator.
@@ -37,7 +38,7 @@ inline void update_StimulusOutput() {
   if (stim.mode == StimulusMode::BuiltIn) {  // Built-in square-wave generator.
 
     if (stim.strength_source == ControlSource::Physical) {  // Read the physical strength knob only when it owns the parameter.
-      const int strPot = samplePhysicalPot(ADC2, pins.adc2.stim_str_pot, stim.strPot_filt, timing.step_us);
+      const int strPot = samplePhysicalPot(AnalogInput::StimulusStrengthPot, stim.strPot_filt, timing.step_us);
       const int strPot_centered = strPot - pot_config::half_range;                                        // Center the potentiometer around 0
       
       if (strPot_centered >= pot_config::deadzone_counts) {                                                   // If the Stimulus Strength is above offset:
@@ -69,7 +70,7 @@ inline void update_StimulusOutput() {
     // The frequency knob actually controls a signed period modifier: a higher
     // raw knob code reduces the period. Host commands use the same modifier.
     if (stim.frequency_source == ControlSource::Physical) {  // Read the physical period modifier only when it owns the parameter.
-      const int freqPot = samplePhysicalPot(ADC2, pins.adc2.stim_freq_pot, stim.freqPot_filt, timing.step_us);
+      const int freqPot = samplePhysicalPot(AnalogInput::StimulusFrequencyPot, stim.freqPot_filt, timing.step_us);
       const int freqPot_centered = freqPot - pot_config::half_range;                                    // Center the potentiometer around 0
 
       const float denom = float(pot_config::half_range - pot_config::deadzone_counts);                                          // Usable half-span outside dead-zone

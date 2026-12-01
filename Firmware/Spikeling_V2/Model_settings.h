@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include "Hardware_settings.h"
+#include "AnalogIO_functions.h" // Logical external ADC acquisition.
 
 namespace pot_config {
 // Physical knob mapping; distinct from the external Current-In dead zone.
@@ -74,25 +75,25 @@ inline constexpr float default_recovery = 0.025f;
 } // namespace photodiode_config
 
 /** @brief Immutable wiring and numerical defaults for one synaptic input.
- * @details pin_digital is an ESP32 GPIO; pin_analog and pot_pin are ADC channel
- *          indices, not GPIOs. defaultdecay is a dimensionless per-model-step
+ * @details pin_digital is an ESP32 GPIO; vm_input and gain_input are logical
+ *          analogue input identifiers, not physical channel indices or GPIOs. defaultdecay is a dimensionless per-model-step
  *          retention factor. Analogue voltage offsets are calibration terms.
  */
 struct SynapseConfig {
   uint8_t pin_digital;
-  uint8_t pin_analog;
-  uint8_t pot_pin;
+  AnalogInput vm_input;
+  AnalogInput gain_input;
   float pot_scaling;
   float defaultdecay;
   float analogOffsetLow;
   float analogOffsetHigh;
 };
 
-// pins is an inline const HardwarePins object, not constexpr. Keep the hardware map unchanged.
+// Logical analogue identifiers resolve to the board map only through AnalogIO.
 inline const SynapseConfig syn1_config = {
   .pin_digital = pins.gpio.syn1_d,
-  .pin_analog = pins.adc1.syn1_a,
-  .pot_pin = pins.adc1.syn1_pot,
+  .vm_input = AnalogInput::Synapse1Vm,
+  .gain_input = AnalogInput::Synapse1GainPot,
   .pot_scaling = 1 / (bits12/50.0f),
   .defaultdecay = 0.995f,
   .analogOffsetLow = 0.0f,
@@ -101,8 +102,8 @@ inline const SynapseConfig syn1_config = {
 
 inline const SynapseConfig syn2_config = {
   .pin_digital = pins.gpio.syn2_d,
-  .pin_analog = pins.adc1.syn2_a,
-  .pot_pin = pins.adc1.syn2_pot,
+  .vm_input = AnalogInput::Synapse2Vm,
+  .gain_input = AnalogInput::Synapse2GainPot,
   .pot_scaling = 1 / (bits12/50.0f),
   .defaultdecay = 0.990f,
   .analogOffsetLow = 0.0f,
