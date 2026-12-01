@@ -34,6 +34,8 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 
 ## Firmware targets
 
+> **Development branch — V2 modernisation (M1A):** the two new V2 sketches are source skeletons, deliberately blocked from compilation and upload. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V3 is unchanged.
+
 <table align="center">
   <thead>
     <tr>
@@ -51,21 +53,23 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
   </tbody>
 </table>
 
-| | V2 — PCB v2.5 | V3 — PCB v3.2 |
-| --- | --- | --- |
-| Microcontroller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1 |
-| Sketch | [Spikeling_V2.5.ino](Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) |
-| Arduino board | ESP32 Dev Module | ESP32S3 Dev Module |
-| USB transport | USB-to-UART bridge (CP210x) | Native USB Serial/JTAG (hardware CDC) |
-| Analogue acquisition | External MCP3208 ADCs | External MCP3208 ADCs |
-| Analogue output | ESP32 DAC | External MCP4922 DAC |
-| Neuron and clamp model | Legacy Izhikevich implementation, including PI voltage clamp | Izhikevich current clamp and extended voltage-clamp and pharmacology implementations |
+| | V2 — PCB v2.0–v2.4 | V2.5 — PCB v2.5 | V3 — PCB v3.2 |
+| --- | --- | --- | --- |
+| Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
+| Sketch | [Spikeling_V2.ino](Spikeling_V2/Spikeling_V2.ino) | [Spikeling_V2.5.ino](Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) |
+| Status | M1A skeleton — blocked | M1A skeleton — blocked | Existing source, unchanged |
+| Arduino board | ESP32 Dev Module (planned) | ESP32 Dev Module (planned) | ESP32S3 Dev Module |
+| USB transport | USB-to-UART (planned) | USB-to-UART (planned) | Native USB Serial/JTAG (hardware CDC) |
+| Analogue acquisition | MCP3208, 5 V reference | MCP3208, 3.3 V reference | MCP3208 |
+| Analogue output | ESP32 internal DAC | ESP32 internal DAC | External MCP4922 DAC |
+| Neuron and clamp model | V3-derived, not yet validated | V3-derived, not yet validated | Izhikevich current clamp and extended voltage-clamp and pharmacology implementations |
 
-V4 is reserved for future hardware; no V4 firmware target is present here. The V2.5 sketch is maintained separately from V3. Do not flash a V3 sketch onto V2 hardware, or assume that earlier archived boards share the same pinout. For older revisions, consult [Documentation/Archives](../Documentation/Archives/).
+V4 is reserved for future hardware; no V4 firmware target is present here. The V2 entries describe intended hardware, not the current inherited skeleton implementation. The original 5 V V2.0–V2.4 interfaces exceed or do not guarantee the relevant ESP32/MCP3208 logic specifications; firmware compatibility does not establish electrical compliance. See the [V2 target notes](Spikeling_V2/README.md). Do not flash either development skeleton or a V3 sketch onto V2 hardware.
+
 
 ## Quickstart
 
-1. Identify the PCB revision and select the corresponding sketch above.
+1. Identify the PCB revision and select a validated firmware for that board. The new V2 and V2.5 skeletons are not uploadable.
 2. Install Arduino IDE and the Espressif ESP32 board package.
 3. Install the matching bundled libraries (see [Dependencies](#dependencies)).
 4. Open the `.ino` file with all accompanying headers in its original sketch directory.
@@ -101,7 +105,9 @@ The V3 telemetry code explicitly discusses HWCDC behaviour in ESP32 Arduino core
 
 The repository includes the libraries used by the sketches in [`Librairies/`](Librairies/) (existing directory spelling retained). The versions below are from their bundled `library.properties` files.
 
-| Library | Bundled version | V2.5 | V3 | Purpose |
+The V2.5 dependency column below describes the archived legacy sketch, not the M1A skeletons. Dependencies for the new V2 targets will be finalised during adaptation.
+
+| Library | Bundled version | Archived V2.5 | V3 | Purpose |
 | --- | --- | --- | --- | --- |
 | [SerialCommand Advanced](Librairies/Arduino-SerialCommand/) | 1.0.0 | Required | Required | Serial command parsing |
 | [Gaussian](Librairies/Gaussian/) | 1.0.7 | Required | Required | Gaussian noise generation |
@@ -112,11 +118,11 @@ The repository includes the libraries used by the sketches in [`Librairies/`](Li
 
 Copy the required individual library folders into the `libraries` subdirectory of the Arduino sketchbook (its location is shown in IDE Preferences). On a default Windows installation, this is typically `Documents/Arduino/libraries/`. Do not copy the whole `Librairies` directory as a single Arduino library. Restart the IDE if necessary. Prefer these bundled copies for repeatable builds; avoid duplicate copies of the same library, and inspect the compiler output to verify which copy was used.
 
-Wi-Fi includes are commented out in both main sketches. The normal desktop workflow uses serial communication; enabling Wi-Fi is a separate development task.
+Wi-Fi includes are commented out in the V3-derived main sketches. The normal desktop workflow uses serial communication; enabling Wi-Fi is a separate development task.
 
 ## Board configuration
 
-### V2.5 — ESP32 Dev Module
+### V2 and V2.5 — ESP32 Dev Module (planned)
 
 Select **Tools → Board → esp32 → ESP32 Dev Module**. Use the settings appropriate to the installed ESP32 module. The USB-to-UART bridge may require the [Silicon Labs CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers), depending on the host OS. Reconnect the board after installing a driver.
 
@@ -174,7 +180,7 @@ The current V3 firmware is organised into focused headers around the Arduino `se
 
 At each scheduled update, the firmware processes serial commands, reads and conditions physical inputs, updates the two synapses and optional pharmacological state, produces stimulus outputs, resolves the injected currents or clamp command, advances the selected neuronal model, updates output signals and transmits telemetry.
 
-The V2.5 sketch has its own earlier header organisation and PI-based voltage-clamp implementation. The V3 architecture table must not be used as a description of the V2.5 source.
+The archived V2.5 sketch has its earlier header organisation and PI-based voltage-clamp implementation. The new V2 and V2.5 source trees inherit the V3 architecture, but their hardware and transport layers have not yet been adapted.
 
 ## Neuronal models and experimental capabilities
 

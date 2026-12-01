@@ -136,7 +136,7 @@ https://github.com/OpenSourceNeuro/Spikeling-V2/tree/main/Arduino%20Code/Librair
 
 ## **Step 6 — Open the firmware sketch**
 
-1. Locate the Spikeling firmware `.ino` in the repository’s Arduino code folder.
+1. Locate the Spikeling firmware `.ino` in the repository's `Firmware/` folder and check its board compatibility and development status. On the V2 modernisation branch, `Spikeling_V2` (v2.0–v2.4) and `Spikeling_V2.5` (v2.5) are deliberately blocked development skeletons; do not compile or flash them. The original V2.5 sketch is archived under `Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/`.
 2. Open the `.ino` in Arduino IDE.
 3. Keep accompanying `.h/.cpp` files in the same folder (do not separate them).
 

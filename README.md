@@ -165,14 +165,15 @@ Spikeling has several independent version identifiers. The platform generation, 
 | Hardware | Microcontroller and USB | Firmware source |
 | --- | --- | --- |
 | [Spikeling v3.2](Hardware/PCB/Spikeling%203.2/) — current design | ESP32-S3, native USB-C | [V3 firmware](Firmware/Spikeling_V3/) |
-| [Spikeling v2.5](Hardware/PCB/Spikeling%202.5/) — earlier design | ESP32, Mini-USB via USB-to-UART | [V2.5 firmware](Firmware/Spikeling_V2.5/) |
+| [Spikeling v2.5](Hardware/PCB/Spikeling%202.5/) — earlier design | ESP32, Mini-USB via USB-to-UART | [V2.5 development skeleton](Firmware/Spikeling_V2.5/) — not flashable |
+| Spikeling v2.0–v2.4 — archived hardware | ESP32, USB-to-UART | [V2 development skeleton](Firmware/Spikeling_V2/) — not flashable |
 | Spikeling V4 — future generation | Not yet documented | Not yet documented |
 
 - **Desktop GUI:** use the [latest stable release](https://github.com/OpenSourceNeuro/Spikeling/releases/latest) for ordinary installation, or the [source version declaration](Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py) when building from source.
 - **Firmware:** use the target matching your hardware and confirm feature and protocol compatibility before updating.
 - **Documentation:** the [published MkDocs site](https://opensourceneuro.github.io/Spikeling/) may differ from the source on a development branch.
 
-No blanket guarantee of feature parity between generations or development and released components is implied by this table.
+The original V2.5 firmware is preserved in [Documentation/Archives](Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). The new V2 and V2.5 development skeletons intentionally reject compilation until board and transport adaptation is complete. No blanket guarantee of feature parity between generations or development and released components is implied by this table.
 
 ## Repository guide
 
