@@ -42,10 +42,15 @@ inline constexpr uint16_t current_in_stable_delta_counts =
     roundedCount(8.0f * reference_count_ratio);
 inline constexpr float current_in_cc_units_per_count = 0.1f / reference_count_ratio;
 
-// V2's optical front end differs from V3. Use V3's nominal voltage
-// normalisation as a provisional starting point, not measured optical
-// sensitivity. Increasing counts follow the archived V2 sensor polarity.
-inline constexpr float photodiode_full_counts = 400.0f * reference_count_ratio;
+// M2.2: V2.2 hardware acceptance found weak optical response even at
+// maximum positive gain. The archived V2.4 used 1 / 0.5 = 2 model-current
+// units/count/gain; the later V2.5 archive used 0.25. Start conservatively
+// at the latter slope (10 model-current units / 40 counts / gain).
+// This is an empirical candidate, not measured optical calibration.
+// Retain increasing-count polarity, baseline subtraction, normalisation
+// cap, gain mapping and the modern adaptation/recovery model. V2.5 and V3
+// are deliberately unchanged pending their own acceptance.
+inline constexpr float photodiode_full_counts = 40.0f;
 
 static_assert(synapse_adc_low >= 0.0f && synapse_adc_high <= float(bits12) + 0.001f &&
               synapse_adc_high > synapse_adc_low, "Invalid synapse ADC span");

@@ -1,6 +1,6 @@
 # Spikeling_V2 — PCB V2.0–V2.4
 
-> **M1G compilation accepted; electrical acceptance blocked.** Ordinary compilation is enabled, but do not power or upload to the original 5 V V2.0–V2.4 boards until their electrical interfaces have been reviewed and remediated. Hardware testing starts with V2.5.
+> **M1G compilation accepted; electrical acceptance blocked.** Ordinary compilation is enabled, but do not power or upload to the original 5 V V2.0–V2.4 boards until their electrical interfaces have been reviewed and remediated. The maintainer chose V2.2 for preliminary functional observations; V2.5 acceptance is deferred. This does not resolve the electrical gate.
 
 ## Provenance
 
@@ -32,7 +32,7 @@ The common implementation will be propagated from V2.5 with board-specific setti
 
 ## Migration status
 
-M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport implemented. M1G: both targets compiled successfully without reported warnings; temporary compile gate retired. M2: physical bring-up pending. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
+M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport implemented. M1G: both targets compiled successfully without reported warnings; temporary compile gate retired. M2: physical bring-up pending. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. Scientific solver algorithms remain unchanged; M2.1 corrected GUI modem-line handling. No measured analogue calibration or RGB electrical validation is claimed.
 
 ### M1B board definitions
 
@@ -95,3 +95,12 @@ The maintainer's Windows Arduino CLI 1.6.0 build of commit `53069a9`, using Ardu
 ### M1G final compiler result
 
 The maintainer reported a second successful clean compilation after the warning correction (baseline `83b79eb`). Arduino CLI 1.6.0; Arduino-ESP32 3.3.12; FQBN `esp32:esp32:esp32`. Both exits were 0, with no reported compiler errors or warnings. This target: 386635 / 1310720 bytes program storage, 24296 / 327680 bytes global-variable memory. The finalisation changes remove only the temporary compile gate from the entry points, update comments/documentation and remove the now-unnecessary flag from the compile script; the accepted executable firmware logic is unchanged. Recompile this checkout before hardware acceptance. No firmware upload, measured electrical calibration or functional acceptance is claimed. See [M2 bring-up](../V2-M2-bring-up.md).
+
+
+### M2.1a — V2.2 physical-control corrective acceptance
+
+The maintainer reported E1–E14 PASS on V2.2 after GUI commit `57c8bf3` (DTR deasserted for USB-UART bridges). Physical and host control handovers, initial traces, patch/noise/stimulus potentiometers, both synaptic gain controls, basic optical response, standalone controls after disconnect and five reconnect cycles passed. This establishes functional recovery, not electrical compliance of the nominal 5 V interfaces. The photodiode response remained too weak to elicit an action potential at maximum gain; sensitivity acceptance is separate and pending. The GUI log showed positive physical optical gain 10.81807 with zero patch, noise and synaptic gains in the final segment. Raw optical counts and optical current were not reported.
+
+### M2.2 — Provisional optical sensitivity correction (V2 only)
+
+The M1D normalisation was 264 counts at the nominal 5 V ADC reference, giving an unadapted slope of 10/264 = 0.037879 model-current units per above-baseline count per unit gain. The archived V2.4 implementation used 1/0.5 = 2 units/count/gain (unrectified raw average), and the later V2.5 archive used 0.25 units/count/gain. Select a provisional 40-count normalisation for the V2.0–V2.4 target, matching the latter slope before saturation, a 6.6-fold sensitivity increase. Keep the 10-unit full-scale current per unit gain, signed gain mapping, startup baseline subtraction, moving average, saturation and adaptation/recovery unchanged. V2.5 and V3 calibration remain unchanged. The new value is a conservative legacy-derived candidate, not a measured optical calibration. Recompile and review optical response after electrical preflight; compare reproducible brief illumination changes, positive/negative gain, zero gain, adaptation and recovery. No new firmware compilation or physical acceptance is claimed. If inadequate or excessive, measure raw optical baseline and illuminated counts before further adjustment. The original 5 V electrical gate remains unresolved.
