@@ -85,3 +85,8 @@ The active dependency audit identifies only the bundled `MCP_ADC` 0.5.1 and `Ser
 ```
 
 Omit `-Target` to compile both targets (V2.5 first). The script locates Arduino CLI or accepts `-ArduinoCli`, requires the pinned core, and selects the two bundled libraries explicitly. It compiles into a fresh temporary output root, records complete per-target logs and exit status, and never invokes upload. Use `-ConfigFile` if a non-default Arduino CLI configuration is needed. The opt-in compiler definition `SPIKELING_V2_COMPILE_CHECK=1` is only a build gate, not a physical upload interlock. Do not flash the candidate binaries. Acceptance requires both real compiler exits to be zero, review of all warnings and the flash/RAM summary, and confirmation of the selected library copies. No Arduino target compilation has been performed in the development environment; there is no installed toolchain and network installation is unavailable there. Hardware acceptance remains a separate phase.
+
+
+### M1G first compiler result
+
+The maintainer's Windows Arduino CLI 1.6.0 build of commit `53069a9`, using Arduino-ESP32 3.3.12 and the compile-only script, exited successfully (0) for both targets. This target reported 386635 / 1310720 bytes of program storage and 24296 / 327680 bytes of global-variable memory. The two reported warnings were deprecated volatile increments in `spike_io::captureEdge`. M1G warning cleanup replaces those increments with explicit read/add/assignment under the same ISR lock, preserving the saturation conditions and volatile fields. These memory figures apply to the first successful build, not a measured rebuild of the cleanup. A second compile check is required before lifting the ordinary-build guard. No hardware upload or acceptance has occurred.

@@ -33,8 +33,8 @@ inline portMUX_TYPE edge_lock = portMUX_INITIALIZER_UNLOCKED;
 inline void ARDUINO_ISR_ATTR captureEdge(void* arg) {
   auto* channel = static_cast<EdgeCounter*>(arg);
   portENTER_CRITICAL_ISR(&edge_lock);
-  if (channel->pending < max_pending) ++channel->pending;
-  else if (channel->dropped != UINT32_MAX) ++channel->dropped;
+  if (channel->pending < max_pending) channel->pending = channel->pending + 1U;
+  else if (channel->dropped != UINT32_MAX) channel->dropped = channel->dropped + 1U;
   portEXIT_CRITICAL_ISR(&edge_lock);
 }
 
