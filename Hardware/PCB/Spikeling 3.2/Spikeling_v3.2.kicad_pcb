@@ -675,7 +675,7 @@
 			(uuid "0078a4dd-1b84-4e74-80b6-5157def864ae")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1218,7 +1218,7 @@
 			(uuid "512bce07-7ccd-4d44-86ab-8ccf399ba25c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2370,15 +2370,15 @@
 			(uuid "ec7d6348-c741-4e54-955c-2259166e2f97")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -2913,7 +2913,7 @@
 			(uuid "0139783f-0b9f-4275-960f-e65ce837d50f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3456,7 +3456,7 @@
 			(uuid "3e9555a5-98c5-445a-8ff6-c6f6714c9959")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3960,7 +3960,7 @@
 			(uuid "94dc1911-8549-4d36-a4de-27c8cde55cd5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4503,7 +4503,7 @@
 			(uuid "d575b5dc-118c-4494-b873-0583a79ea0b2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5047,7 +5047,7 @@
 			(uuid "38656ac4-a9e6-4ed3-a76c-e24097cb1bcd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5590,7 +5590,7 @@
 			(uuid "6ac12452-e1da-4f2a-86d5-22cfb70336c7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6133,7 +6133,7 @@
 			(uuid "3cf40076-6f3e-45a8-927d-a635053b89ea")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6677,7 +6677,7 @@
 			(uuid "eaf14f90-0ff5-424e-8639-119ea3bc5d0f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7220,7 +7220,7 @@
 			(uuid "75cf50c2-b491-4f5f-bf43-4f8be37a577e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7724,7 +7724,7 @@
 			(uuid "bed602a2-50f1-4488-8179-4d62246e846e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8228,7 +8228,7 @@
 			(uuid "7f523cf9-36a9-44b3-9a3c-7cd42c3de012")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8972,7 +8972,7 @@
 			(uuid "0e73bab3-31ac-4a99-b5ff-2e8a98eed7a7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/Q_SOT-23.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/Q_SOT-23.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9476,7 +9476,7 @@
 			(uuid "17484775-2f91-4321-a3c2-d3c2e6020eae")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9980,7 +9980,7 @@
 			(uuid "4c440eb0-2dd8-408c-8d0c-a007bdbdbef4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11438,7 +11438,7 @@
 			(uuid "30bf0fd2-8247-458d-ae03-7091e58e5035")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-16_3.9x9.9mm_P1.27mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-16_3.9x9.9mm_P1.27mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11981,7 +11981,7 @@
 			(uuid "64daa980-ecd4-4612-a93f-2eea85b8f3c8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -12524,7 +12524,7 @@
 			(uuid "8b80d71b-fa5e-4a9e-9719-e5d8457d24fe")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13413,7 +13413,7 @@
 			(uuid "395ab8bc-7c87-4acd-962c-f1098766074f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13917,7 +13917,7 @@
 			(uuid "56d6b730-7fe9-475f-b2d6-28f89e04b97b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14421,7 +14421,7 @@
 			(uuid "26509541-da61-4b70-bbbb-3d9c37e6e6d9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_1206.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_1206.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14964,7 +14964,7 @@
 			(uuid "c83117bb-191f-4989-95da-23f6cd699cb1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -15507,7 +15507,7 @@
 			(uuid "e764164d-c5e8-4c38-8339-2ed5f0d57eae")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -16371,7 +16371,7 @@
 			(uuid "5b94180e-c6b5-472a-8199-3ce18eb8bfee")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/SC-70-3_L2.0-W1.3-P0.65-LS2.1-BL.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -16379,18 +16379,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
-			)
-		)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -16926,7 +16915,7 @@
 			(uuid "42dbb8a8-0204-453e-bfb8-095a35604f37")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17495,7 +17484,7 @@
 			(uuid "2c202d41-2059-4ba5-9d06-29969a0159ed")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18038,7 +18027,7 @@
 			(uuid "e18aef31-2448-452c-9c92-72fb81a332ed")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18581,7 +18570,7 @@
 			(uuid "b1d58638-bed0-4c58-a608-4bf6f58ad029")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -19085,7 +19074,7 @@
 			(uuid "5a7501b9-7737-4f49-a6f9-f1829fe0433d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -19629,7 +19618,7 @@
 			(uuid "66786e98-7b10-4445-b6a9-30a49a759acc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -20172,7 +20161,7 @@
 			(uuid "8425afd3-8892-4b19-928f-16fcb1fbc689")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -20676,7 +20665,7 @@
 			(uuid "c8c60122-e4e1-4b45-8398-1ecda2cabc1c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21504,7 +21493,7 @@
 			(uuid "6abe24db-74a4-4669-9f78-5b8445029f01")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/D_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -22008,7 +21997,7 @@
 			(uuid "0713f7c9-65f0-45e2-9899-9fb2aefa09e5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -22551,7 +22540,7 @@
 			(uuid "ae51f862-c645-42bd-a51a-2d4f4217909b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -23094,7 +23083,7 @@
 			(uuid "5a390b94-20b1-49bd-8902-84a7f80d3414")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -23637,7 +23626,7 @@
 			(uuid "fcb3f717-3a28-4085-ba75-44c157685cc7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -24141,7 +24130,7 @@
 			(uuid "1546f1ca-264b-448b-b33a-1930bda7bb0b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -24854,7 +24843,7 @@
 			(uuid "ca258065-1e31-497c-8c31-3285eaf96f32")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25896,15 +25885,15 @@
 			(uuid "071d16aa-3829-4269-b1ed-f38e41250c09")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/MICROFC-60035-SMT-TR1--3DModel-STEP-510211.STEP"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/BPW34S-Z.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
 			(scale
-				(xyz 0.7 1 0.7)
+				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -90 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -26440,7 +26429,7 @@
 			(uuid "427e30a2-b89d-46af-b972-22944515dabd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -27463,7 +27452,7 @@
 			(uuid "13f26b89-af6f-4ba8-ad1c-320df6bc0bd8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/TS-1088-AR02016.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/TS-1088-AR02016.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -28006,7 +27995,7 @@
 			(uuid "317173f0-8eef-4bec-b7f3-fe92655aeb45")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -28549,7 +28538,7 @@
 			(uuid "addee71e-bf30-4c7d-b97f-3d660247f13e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -29399,7 +29388,7 @@
 			(uuid "9903c1ca-3b1d-4322-a1ef-de15b49599b3")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/SC-70-3_L2.0-W1.3-P0.65-LS2.1-BL.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -29407,7 +29396,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -30148,7 +30137,7 @@
 			(uuid "6a648f1b-fdfb-490b-aca5-61c058a5c4b7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -31642,15 +31631,15 @@
 			(uuid "2ee6ddab-ccb8-4463-bf16-fa62714cb04f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/AUDIO-SMD_HX-PJ-320A-3P-DIP.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/HX-PJ-320A.wrl"
 			(offset
-				(xyz -1.25 0 -2.7)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -32185,7 +32174,7 @@
 			(uuid "efd543de-1e23-49ff-8d33-131b043322d9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -32929,7 +32918,7 @@
 			(uuid "a0ed9f19-849c-4eae-8729-f7724667ca52")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34050,7 +34039,7 @@
 			(uuid "5921435b-364f-4948-b59f-1baf6707ed7d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34593,7 +34582,7 @@
 			(uuid "745301a6-dcad-458c-961c-5bca5d6afab4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35335,7 +35324,7 @@
 			(uuid "91765579-f3b1-4cf6-90ab-47f87285ce92")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35878,7 +35867,7 @@
 			(uuid "4813f6a2-7ef8-4cbf-be8c-8b13c45efe88")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -36421,7 +36410,7 @@
 			(uuid "781d291b-d446-4729-9ccd-cf219269af0c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37461,7 +37450,7 @@
 			(uuid "0717b6de-3fa4-4b91-9f74-1beb6c88cc23")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/F1812_L4.5-W3.2-H1.0.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/F1812.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -37469,7 +37458,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -37965,7 +37954,7 @@
 			(uuid "307c31ad-70f1-47e8-b7f0-e2f39cc46004")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38469,7 +38458,7 @@
 			(uuid "db19dd17-3ab2-4bbb-a388-458740207142")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -38973,7 +38962,7 @@
 			(uuid "fe8280f4-1c13-40e5-aff2-53c26b0a4826")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39516,7 +39505,7 @@
 			(uuid "caf567c9-b253-44b6-8d1d-87a6c5320ec9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40142,7 +40131,7 @@
 			(uuid "ecf5f5e9-a635-4cc9-8b8a-39eac8867caf")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/IND-SMD_L4.4-W4.0-H1.2_PHC0420.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/APH0420.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40150,7 +40139,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -40882,7 +40871,7 @@
 			(uuid "1b0cc063-3354-4e42-b21a-31b30b62ebce")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41451,7 +41440,7 @@
 			(uuid "c8afd294-5656-48ef-8bdd-dcd65246885c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42475,7 +42464,7 @@
 			(uuid "11b04399-aca1-4b6c-acb4-d338605cc540")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SON.3dshapes/WSON-6_1.5x1.5mm_P0.5mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/WSON-6_1.5x1.5mm_P0.5mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43186,7 +43175,7 @@
 			(uuid "f1ffb12c-d4d0-4423-8afe-d39315b3e454")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/D_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43690,7 +43679,7 @@
 			(uuid "755057c2-785c-4abc-b0d0-2fa6d8a58110")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44233,7 +44222,7 @@
 			(uuid "bd91731d-30df-4ce1-be51-19ee08600fce")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46117,7 +46106,7 @@
 			(uuid "3644015d-3268-41af-adaa-7d3b34327e47")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/ESP32-S3-WROOM.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Recovered/ESP32-S3-WROOM.step"
 			(offset
 				(xyz 0 3.5 0)
 			)
@@ -47089,7 +47078,7 @@
 			(uuid "a1c7f79e-cef8-4968-a0dc-1317302c32c4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -47593,7 +47582,7 @@
 			(uuid "560e17fa-58b5-4d11-b5f4-974899766485")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -48745,15 +48734,15 @@
 			(uuid "0264482e-2dcc-4820-9104-f851b27624bf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -49288,7 +49277,7 @@
 			(uuid "9fe96fe1-5fc3-4765-ad93-f2936adff42b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49832,7 +49821,7 @@
 			(uuid "edc191a3-3bc5-4634-8187-8a46dce6a5d6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -50376,7 +50365,7 @@
 			(uuid "5b03bbbc-621d-4589-b089-afdfecd337fb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -50920,7 +50909,7 @@
 			(uuid "1755ead7-b795-4a70-adbf-059bd6a5581b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -51646,7 +51635,7 @@
 			(uuid "5ee1cf63-ce0a-414d-b5fd-aca44747e425")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_1206.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_1206.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -52370,7 +52359,7 @@
 			(uuid "d449214f-c236-4e77-9f5b-13b3aa29ddf0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_Coilcraft_XAL4020-XXX.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/XFL3012.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -53039,7 +53028,7 @@
 			(uuid "2904b863-43b4-4a2b-a219-30bc302a86ca")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_SOD-123FL.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/D_SOD-123FL.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -54161,7 +54150,7 @@
 			(uuid "5f1d8c2b-49cc-4139-9b35-078e55568757")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -55313,15 +55302,15 @@
 			(uuid "3aac21d8-f123-4492-b4c1-26cce561999a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -56001,15 +55990,15 @@
 			(uuid "418fd3f7-778d-4dd3-884f-012dff9f56c4")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/AUDIO-SMD_HX-PJ-320A-3P-DIP.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/HX-PJ-320A.wrl"
 			(offset
-				(xyz -1.25 0 -2.7)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -56545,7 +56534,7 @@
 			(uuid "fb34cd9d-cd41-4554-95db-261b74fe59f3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -57391,7 +57380,7 @@
 			(uuid "60804b26-7dd5-4e9d-93f5-7e946165a1f2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -57895,7 +57884,7 @@
 			(uuid "d5a93985-c92b-4474-ab6c-74d94eb8d92b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -58399,7 +58388,7 @@
 			(uuid "4bee3002-0213-4d85-afef-22863f87ccf1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -58903,7 +58892,7 @@
 			(uuid "4a18bf33-9630-43e6-b259-711bfb07db71")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_1206.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_1206.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59447,7 +59436,7 @@
 			(uuid "ab14e741-8bb4-4f00-9ec8-75cd5b259210")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60226,7 +60215,7 @@
 			(uuid "016c64f9-ec46-468f-b60c-b3ab5628a906")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60769,7 +60758,7 @@
 			(uuid "8afe3bf6-5f26-4f78-9b03-f6663f663dc5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -61433,7 +61422,7 @@
 			(uuid "eb51ebf1-49a2-4c99-b46b-d11f90099532")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/KMTG1203V3K24K--3DModel-STEP-56544.STEP"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/KMTG1203.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -61441,7 +61430,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -90 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -62466,7 +62455,7 @@
 			(uuid "9ada61c4-c61e-436f-b9cb-aaac5daa9526")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-363_SC-70-6.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-363_SC-70-6.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -63210,15 +63199,15 @@
 			(uuid "1d7d4ac7-6483-4098-bf33-dbda1b03ada5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/SW-TH_K3-1260D-L1.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/K3-1260D-L1.wrl"
 			(offset
-				(xyz -2.7 0 -3.8)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -64074,7 +64063,7 @@
 			(uuid "771ec602-b21d-4c79-adf8-05823b815b1a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -64082,7 +64071,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -64618,7 +64607,7 @@
 			(uuid "e0d45b06-012f-4c86-b71d-0eb5659be9a3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -65161,7 +65150,7 @@
 			(uuid "eb17affb-65fe-4eff-8a8c-510afec1b509")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -65704,7 +65693,7 @@
 			(uuid "ca44739f-2746-4579-8f13-b4115e38e9fb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -66247,7 +66236,7 @@
 			(uuid "d94da5a2-5cf4-4f77-8091-d0797453a314")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -66790,7 +66779,7 @@
 			(uuid "210fa5f2-3a82-4a28-b1e9-d6745a8d6dd7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -67546,7 +67535,7 @@
 			(uuid "8e6d928a-7c24-401c-91a6-50585ccca05f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -68050,7 +68039,7 @@
 			(uuid "d6eff214-1d96-4803-88c5-8c0b938eb2db")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -70293,7 +70282,7 @@
 			(uuid "3b1153a3-8e1d-48da-b13a-c14f70661578")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-14_3.9x8.7mm_P1.27mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-14_3.9x8.7mm_P1.27mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -70836,7 +70825,7 @@
 			(uuid "dd77ce35-fb43-42ab-beb6-510facc2b4ac")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -71379,7 +71368,7 @@
 			(uuid "14e5420a-aabb-40e9-8a71-f379d1347075")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -71922,7 +71911,7 @@
 			(uuid "76711925-797e-4ad2-b660-84a8a4a33692")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -72955,7 +72944,7 @@
 			(uuid "bfde0582-2dbe-471a-ae54-dae7908373ac")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-363_SC-70-6.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-363_SC-70-6.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -73498,7 +73487,7 @@
 			(uuid "37826e39-49ce-4637-881f-bdd73a1b13bd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -74348,7 +74337,7 @@
 			(uuid "3a92346b-bcd6-4ee7-9013-a10366a1c409")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/SC-70-3_L2.0-W1.3-P0.65-LS2.1-BL.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -74356,7 +74345,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -74891,7 +74880,7 @@
 			(uuid "5d128e2c-8a03-452a-9ea8-f64b352b0b50")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -75434,7 +75423,7 @@
 			(uuid "490acad9-74fc-4c35-b0ab-537c5e6b66f6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -76122,15 +76111,15 @@
 			(uuid "2166898c-3c1c-4b17-a940-809e261d9ab7")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/AUDIO-SMD_HX-PJ-320A-3P-DIP.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/HX-PJ-320A.wrl"
 			(offset
-				(xyz -1.25 0 -2.7)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -76665,7 +76654,7 @@
 			(uuid "60f2b114-7c72-4176-9724-b94543c226f8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -77209,7 +77198,7 @@
 			(uuid "bebeef89-d228-4e58-8670-bac031d77e7f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -77752,7 +77741,7 @@
 			(uuid "bb57f63e-e716-4f10-bf14-6e637bf964e1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -78496,7 +78485,7 @@
 			(uuid "9a4e378d-24fd-41b8-b0d6-208f9041586d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/Q_SOT-23.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/Q_SOT-23.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -79039,7 +79028,7 @@
 			(uuid "7280c21f-ce3c-4d79-93e2-e79200954ca5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -79582,7 +79571,7 @@
 			(uuid "c6f7b519-be71-4ab6-aa5a-3a21ac215e53")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -80126,7 +80115,7 @@
 			(uuid "6bad3e2a-9129-414f-9aa2-ad49b58ed883")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -81587,7 +81576,7 @@
 			(uuid "deabd065-3af1-4b9a-9cce-1e035ec7db4d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3.0x3.0mm_P0.65mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_3x3mm_P0.65mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -81595,7 +81584,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -82130,7 +82119,7 @@
 			(uuid "0a3d27f4-11f6-4d1d-8d0d-52f7f47f77cb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -82673,7 +82662,7 @@
 			(uuid "47812ceb-9b0c-4c1b-ac8e-69cdde50a8ba")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -83216,7 +83205,7 @@
 			(uuid "39814b34-905a-4e9f-82ff-536207620460")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -83759,7 +83748,7 @@
 			(uuid "d4c7dc45-f7d3-445b-b52f-1b9b88079b51")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -84587,7 +84576,7 @@
 			(uuid "b7d5bd35-a44c-45d4-b74e-6c7c3ab0de87")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/D_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/D_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -85477,7 +85466,7 @@
 			(uuid "a05372ed-f38d-4c30-a987-3ee18ac7c7e0")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -86020,7 +86009,7 @@
 			(uuid "8ab066a5-dd8a-4f45-9df2-757d018219c6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -86524,7 +86513,7 @@
 			(uuid "b8d65342-72f0-463a-8c30-f0506ab84a92")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -87028,7 +87017,7 @@
 			(uuid "20c62eca-de7d-4ff7-a3f3-16bdd16ccbc7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -87892,7 +87881,7 @@
 			(uuid "06a9c8be-dddb-4344-a351-81121411636d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -87900,7 +87889,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -88435,7 +88424,7 @@
 			(uuid "be76f880-3f21-4469-a2ca-2e34d185d55d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -88978,7 +88967,7 @@
 			(uuid "12113527-54a0-407c-8bbb-393ff990eee3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -89824,7 +89813,7 @@
 			(uuid "d18847e3-919b-4d48-a332-c7d6fd41d5f5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/TYPE-C-SMD_HX-TYPE-C-16PIN.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/TYPE-C-SMD_HX-TYPE-C-16PIN.step"
 			(offset
 				(xyz 0 -1.063 0)
 			)
@@ -90905,7 +90894,7 @@
 			(uuid "2c6757c8-1360-4bbc-9afd-32181ff56f24")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -92009,15 +91998,15 @@
 			(uuid "3e52f3e1-afaf-4c7d-8325-05bf994a7fd3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Button_Switch_THT.3dshapes/SW_Tactile_SPST_Angled_PTS645Vx58-2LFS.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/SKHHLVA010.wrl"
 			(offset
-				(xyz 2.5 -1.5 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -180)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -92552,7 +92541,7 @@
 			(uuid "c047a9a8-1776-460c-9180-9c8623420086")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -93056,7 +93045,7 @@
 			(uuid "f1617c4a-f781-444f-93d6-a529a7f477e2")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -94160,15 +94149,15 @@
 			(uuid "7a186f05-0bc9-4ab3-a3a1-e8f711efd769")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Button_Switch_THT.3dshapes/SW_Tactile_SPST_Angled_PTS645Vx58-2LFS.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/SKHHLVA010.wrl"
 			(offset
-				(xyz 2.5 -1.5 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -180)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -94703,7 +94692,7 @@
 			(uuid "d02d07eb-129c-46f1-8a85-e07b5be25c32")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -95246,7 +95235,7 @@
 			(uuid "59749656-015f-4e31-afe2-b12afc177ebd")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -95750,7 +95739,7 @@
 			(uuid "09994556-9dd4-4212-941b-f98fee4dde8b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -96293,7 +96282,7 @@
 			(uuid "8178ce55-4663-4429-ac0e-3ad5afd98954")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -96862,7 +96851,7 @@
 			(uuid "ddeb1041-3ad5-4bcd-b20e-459f16a3e173")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -97887,7 +97876,7 @@
 			(uuid "d2779e5e-2eeb-4a54-b53c-46820db80ba4")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0805_2012Metric.step"
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0805_2012Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -98456,7 +98445,7 @@
 			(uuid "f84f72f9-9b28-4f3e-8620-6784e02dc7f9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -99200,7 +99189,7 @@
 			(uuid "ef157f37-1bde-4700-ae8c-e04c588d3e93")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/Q_SOT-23.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/Q_SOT-23.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -99743,7 +99732,7 @@
 			(uuid "31d3fa82-a3b9-4378-806e-c7d70b338829")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -100286,7 +100275,7 @@
 			(uuid "cec492f3-c1d7-43ca-ab87-06e9f3b68798")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -101416,7 +101405,7 @@
 			(uuid "cb8abafd-7f77-4a36-8963-0850a5363746")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -101959,7 +101948,7 @@
 			(uuid "ed448577-f042-48e6-a83d-8925a1fbb334")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -102502,7 +102491,7 @@
 			(uuid "2947fde1-361d-4917-b3af-fb3f4d4f9548")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -103045,7 +103034,7 @@
 			(uuid "f6bf7678-98ab-41f1-9c5a-34bccf019c6b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -103909,7 +103898,7 @@
 			(uuid "f1991ede-7bec-4606-80ae-79ecf8abbd44")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-323_SC-70.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -103917,7 +103906,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -90)
+				(xyz 0 0 -90)
 			)
 		)
 	)
@@ -104452,7 +104441,7 @@
 			(uuid "7ccbc910-88af-4966-93a1-35b4defd8514")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -104995,7 +104984,7 @@
 			(uuid "fa211062-8bc6-401f-9acc-dc0fb9b5b9fc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -105539,7 +105528,7 @@
 			(uuid "d2dc0d7d-f74d-4894-8661-3169c7cea055")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -106043,7 +106032,7 @@
 			(uuid "aebbdc03-c14a-41d0-b310-2f705dc67a96")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -106547,7 +106536,7 @@
 			(uuid "12bb58f5-c9c9-4b1d-bbb2-db47825606b6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -107090,7 +107079,7 @@
 			(uuid "1ef52666-bfa1-4fc3-bd76-429996506e1a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -107634,7 +107623,7 @@
 			(uuid "a8a22939-df78-4b79-bb1e-8ae9c0ee38c5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -108138,7 +108127,7 @@
 			(uuid "c2b448b9-9579-4728-8d98-1c70fdd8bc98")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -108826,15 +108815,15 @@
 			(uuid "1773c774-1790-466e-951b-e00c2621b40b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/AUDIO-SMD_HX-PJ-320A-3P-DIP.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/HX-PJ-320A.wrl"
 			(offset
-				(xyz -1.25 0 -2.7)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -109369,7 +109358,7 @@
 			(uuid "bfe33408-66ee-4dd6-9a5e-1b69bb6b101f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -109912,7 +109901,7 @@
 			(uuid "f587f17a-bf03-479f-8684-fbba904ceea8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -111064,15 +111053,15 @@
 			(uuid "522b98d9-8c8d-4d80-b761-0794f98a679a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -111568,7 +111557,7 @@
 			(uuid "acb03730-81c8-4b81-a879-ae0c294488e8")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -112111,7 +112100,7 @@
 			(uuid "33c1a6ad-fd95-488a-b7b6-d517405a8e92")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -112654,7 +112643,7 @@
 			(uuid "9cf3a752-0993-485e-910b-0e43f7ee5cfc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -113806,15 +113795,15 @@
 			(uuid "10627cef-ff0f-49b3-89fb-fff0e733b9b7")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -114349,7 +114338,7 @@
 			(uuid "3ce7c1bc-c294-471d-8e6a-5c1cb7662e78")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -114892,7 +114881,7 @@
 			(uuid "f7e2e25c-1b28-462d-8e95-d27dc2d00769")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -115435,7 +115424,7 @@
 			(uuid "2dd6eb28-5cda-4984-8540-21cf0dba91e3")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -116386,18 +116375,7 @@
 			(uuid "425de0e1-b2be-4495-bf33-90d849c15811")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/WSON-8_L2.0-W2.0-H0.8-P0.50.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -0 -0 -0)
-			)
-		)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SON.3dshapes/WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -116901,7 +116879,7 @@
 			(uuid "7010e5ca-8ae8-47cf-903e-f8093841cf0a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -117405,7 +117383,7 @@
 			(uuid "1b4561f7-7dcd-4164-b3af-08703063ba4a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -118863,7 +118841,7 @@
 			(uuid "0bf5914e-ec6e-4e73-b9d2-41439f02557a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-16_3.9x9.9mm_P1.27mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/SOIC-16_3.9x9.9mm_P1.27mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -120322,15 +120300,15 @@
 			(uuid "ccc465a8-f3c6-408c-8f9c-795417ef4994")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -121251,7 +121229,7 @@
 			(uuid "5e779675-da5f-457e-b2d8-de8334ce6e67")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_Inolux_IN-PI554FCH_PLCC4_5.0x5.0mm_P3.2mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_RGB_Wuerth-PLCC4_3.2x2.8mm_150141M173100.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -121259,7 +121237,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz 0 0 180)
 			)
 		)
 	)
@@ -121755,7 +121733,7 @@
 			(uuid "286e71fa-2205-4c14-af56-501553f3cf11")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_1206.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_1206.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -122298,7 +122276,7 @@
 			(uuid "7177cfe9-5988-4961-97e2-98f961d1cfad")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -123110,7 +123088,7 @@
 			(uuid "f4bcfe54-545f-457c-b747-5883a9f92486")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -124970,7 +124948,7 @@
 			(uuid "12265303-5700-4f97-9d09-ec3f66543f53")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Package_SON.3dshapes/VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_SON.3dshapes/VSON-10-1EP_3x3mm_P0.5mm_EP1.65x2.4mm.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -125514,7 +125492,7 @@
 			(uuid "f957f6ee-13b8-4155-b3bf-6cafdcf34cb9")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -126618,15 +126596,15 @@
 			(uuid "faec5983-312f-464d-81b6-51fc366351dc")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Button_Switch_THT.3dshapes/SW_Tactile_SPST_Angled_PTS645Vx58-2LFS.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/SKHHLVA010.wrl"
 			(offset
-				(xyz 2.5 -1.5 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -180)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -127122,7 +127100,7 @@
 			(uuid "d4aeda17-c886-4c63-bf52-e7f922f12e3a")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -127666,7 +127644,7 @@
 			(uuid "70f72e3c-1aae-4a27-951e-73917cd0f866")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -128209,7 +128187,7 @@
 			(uuid "3cd444b9-2a0b-48bb-a26d-289a5b0ac40d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -128752,7 +128730,7 @@
 			(uuid "d7c6ac86-4511-4a0f-8dbb-fb38680de31e")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -129295,7 +129273,7 @@
 			(uuid "088b8965-ed62-44dc-9b7a-84f267f6ebcf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -130206,18 +130184,7 @@
 			(uuid "d6bfa021-988e-43d3-b1be-a0bf8fee771f")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR.step"
-			(offset
-				(xyz 0 0 0)
-			)
-			(scale
-				(xyz 1 1 1)
-			)
-			(rotate
-				(xyz -0 -0 -90)
-			)
-		)
-		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+		(model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -130995,7 +130962,7 @@
 			(uuid "f5cdc23e-03bd-4ec8-b689-43478f7f815c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -132147,15 +132114,15 @@
 			(uuid "3bd16863-c48b-4ed0-b0a7-80d354856f3d")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Maxime/Alps Alpine RK09K11310KB Pot v2.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/Alps_RK09D_25mm.wrl"
 			(offset
-				(xyz -5 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -132947,7 +132914,7 @@
 			(uuid "874cace7-cece-4461-b3f3-82fd878dbccf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -133490,7 +133457,7 @@
 			(uuid "332d6414-5c84-41eb-bf73-372fa280cc30")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -134034,7 +134001,7 @@
 			(uuid "4f861987-3b2f-4500-8b4a-833031f8f3ef")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -134577,7 +134544,7 @@
 			(uuid "6ad3b2b0-dd07-473f-80ff-4ae8da672614")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -135081,7 +135048,7 @@
 			(uuid "336c2a50-a09b-4f25-8c9f-be773bd0e11f")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -135747,7 +135714,7 @@
 			(uuid "d8aba531-a975-4a38-bf12-003dd47d1f84")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/L_0805.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/L_0805.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -136772,7 +136739,7 @@
 			(uuid "5d4928f8-cb29-4e9e-8489-65a9b4c9ab62")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0805_2012Metric.step"
+		(model "${KICAD10_3DMODEL_DIR}/Inductor_SMD.3dshapes/L_0805_2012Metric.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -137460,15 +137427,15 @@
 			(uuid "399d59e7-6ac0-4cc4-8267-681fd7258704")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/EASYEDA_MODELS/AUDIO-SMD_HX-PJ-320A-3P-DIP.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/HX-PJ-320A.wrl"
 			(offset
-				(xyz -1.25 0 -2.7)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -0 -0 -0)
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -138003,7 +137970,7 @@
 			(uuid "e5cc1dbc-f5e4-41be-9da1-23e8b2fa13eb")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -138507,7 +138474,7 @@
 			(uuid "b6da2bba-75f2-47ca-af07-98d788a7a879")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_1206.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_1206.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -139011,7 +138978,7 @@
 			(uuid "546d76c8-e903-4e2a-b061-29ed6ef9f24b")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -139515,7 +139482,7 @@
 			(uuid "213e5dd1-af42-412c-a8aa-5fabb77577d1")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -140019,7 +139986,7 @@
 			(uuid "a774336f-974c-48fc-b7e5-d6be09354458")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -140523,7 +140490,7 @@
 			(uuid "2716700d-4be7-4d64-a3ca-6c9578651491")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -141066,7 +141033,7 @@
 			(uuid "a5be52e6-d7f2-4f94-9c38-95997ebe1bc5")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -141794,7 +141761,7 @@
 			(uuid "8a41f9a5-49c2-4b75-926a-0c37e1ecc16c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/C_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/C_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -142337,7 +142304,7 @@
 			(uuid "b01396ee-e5dc-4b48-9ba4-1f9f4c6fb9ca")
 		)
 		(embedded_fonts no)
-		(model "${KICAD8_3RD_PARTY}/3dmodels/com_github_CDFER_JLCPCB-Kicad-Library/JLCPCB.3dshapes/R_0603.step"
+		(model "${KIPRJMOD}/Spikeling_3D/JLCPCB/R_0603.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -159360,7 +159327,7 @@
 			(uuid "75927cd0-72ec-49ce-90a6-17c6e15197e6")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_Kingbright_APFA3010_3x1.5mm_Horizontal.step"
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/APFA3010.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -161255,6 +161222,17 @@
 			(uuid "0334ab14-93ea-4f52-80df-02d4c43fab9c")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/Spikeling_3D/Preview/PJ-320B.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(gr_rect
 		(start 121.05 62.767126)
