@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-// Spikeling_V2.5: PCB V2.5 — V2-M1F UART adaptation; compilation acceptance pending.
+// Spikeling_V2.5: PCB V2.5 — V2-M1G compilation candidate; hardware acceptance pending.
 // Derived from Firmware/Spikeling_V3 at d0414d929ed159027a60d3016fe23f8c4a1a94f5.
-// V2 GPIO, converters, indicator startup and UART are adapted; M1G compile pending.
-// Do not remove this build guard until the hardware and UART adaptation phases are complete.
-#error "Spikeling_V2.5: V2-M1A development skeleton; do not compile or upload until hardware adaptation is complete."
+// V2 GPIO, converters, indicator startup and UART are adapted.
+// Ordinary builds stay blocked until both compile checks are reviewed.
+// Firmware/compile-v2.ps1 explicitly enables the compile-only candidate.
+#if !defined(SPIKELING_V2_COMPILE_CHECK) || SPIKELING_V2_COMPILE_CHECK != 1
+#error "Spikeling_V2.5: M1G compile-check only. Use Firmware/compile-v2.ps1; do not upload."
+#endif
 
 /* ========================================================================================================
 
@@ -19,9 +22,9 @@
     Author       : Maxime Zimmermann
     License      : GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html)
 
-  V2-M1F development status:
+  V2-M1G development status:
     V2 GPIO, analogue I/O, provisional calibration, indicators and UART are
-    adapted. Full compilation acceptance is pending M1G. Physical preset
+    adapted. Full compilation acceptance is pending. Physical preset
     cycling and the Charlieplex display driver remain M3 work.
 
   Scientific implementation:
@@ -33,7 +36,8 @@
   Toolchain:
     Planned Arduino target: ESP32 Dev Module, not ESP32S3 Dev Module.
     Core 3.3.12 is the starting candidate, not an accepted V2 build profile.
-    Do not enable native USB CDC or try to bypass the compilation guard.
+    Do not enable native USB CDC. Use the explicit compile-check procedure;
+    do not upload the candidate.
 
   ---------------------------------------------------------------------------------------------------------
   November 2026
@@ -46,7 +50,7 @@
 /*                                      User configuration                                               */
 
 // The sketch selects PCB v2.5. User_settings.h only exposes the optional
-// physical buzzer button. Vm colour is fixed; do not bypass the build guard.
+// physical buzzer button. Vm colour is fixed. Ordinary builds remain guarded.
 
   #include "User_settings.h"                                                          // Load user-configurable firmware settings.
 

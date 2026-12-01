@@ -1,6 +1,6 @@
 # Spikeling_V2 — PCB V2.0–V2.4
 
-> **Development only (V2-M1F). Do not compile or flash this sketch.** The entry point deliberately rejects all builds until the hardware and UART adaptation phases are complete. Hardware_settings.h now defines the correct target mappings; logical ADC consumers are migrated. Native DAC output and provisional calibration are implemented. GPIO, PWM and indicator startup are adapted; UART transport is adapted; compilation and hardware validation remain pending.
+> **Development only (V2-M1G compilation candidate). Do not upload this sketch.** Hardware and UART adaptation are in place; full ESP32 compilation and hardware validation remain pending. Ordinary builds remain blocked; the [compile-only script](../compile-v2.ps1) explicitly enables the candidate.
 
 ## Provenance
 
@@ -9,7 +9,7 @@
 - Scientific modules and protocol copied unchanged. The V3 entry point is retained with a blocking preprocessor guard and target-specific filename. V3's native USB branding `build_opt.h` is intentionally omitted. See the [V3 architecture reference](../Spikeling_V3/README.md) for inherited code; it is not a V2 hardware specification.
 - Original V2.5 firmware: [archived sketch](../../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/).
 
-## Hardware target (definitions implemented; drivers pending)
+## Hardware target (compile candidate; hardware acceptance pending)
 
 | Item | Specification |
 | --- | --- |
@@ -32,7 +32,7 @@ The common implementation will be propagated from V2.5 with board-specific setti
 
 ## Migration status
 
-M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport implemented. M1G: compile both targets only after all blocking dependencies are resolved. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
+M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport implemented. M1G: source dependency audit and explicit compile-only procedure prepared; target compilation results pending. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
 
 ### M1B board definitions
 
@@ -73,4 +73,15 @@ M1A: source initialisation. M1B: hardware definitions and user settings complete
 - UART0 uses GPIO3 RX / GPIO1 TX through the DevKitC USB-to-UART bridge, 500000 baud, 8N1; Arduino-ESP32 3.3.12, original dual-core ESP32 and Arduino core 1 are required for initial acceptance. RX buffer 1024 bytes; TX ring disabled. The FIFO is used directly via `uart_tx_chars` after a capacity check. The model loop and synchronous handlers are the sole TX producer; select Core Debug Level: None (enforced when CORE_DEBUG_LEVEL is defined) and do not use Serial.print or concurrent UART0 writers. This avoids waiting for FIFO space, not every possible mutex or scheduling delay. No retry or flush of a partial frame is attempted.
 - Standard samples (18 bytes) and extended VC samples (20 bytes) consume 360 and 400 us on the wire. DT accepts 500..1000000 us, keeping 2000/1000/500 us GUI speeds (x0.05/x0.1/x0.2); smaller periods are silently rejected like other invalid DT commands. Model dt stays 0.1 ms. At 500 us, sample-only occupancy is 72%/80%; status bursts, command processing and catch-up can still cause drops. Real throughput must be measured.
 - All sample and status frames use whole-frame capacity admission. BDG v1 remains 93 bytes with the same eleven counters; the sample-zero field is total zero-byte admission (actual zero return plus capacity skips, saturated). Separate sample capacity skips remain internally available. Status skips retain their dedicated field. Full admission is not host delivery; the GUI's existing zero-byte-write label should be clarified at GUI integration. No packet layout or command identifier changes.
-- The exact transport and submission headers passed host C++17 tests with mocked Arduino/IDF APIs: UART initialisation, period limits, zero/full/short writes, whole-frame capacity skips, saturated diagnostic totals and failed initialisation. This does not compile the complete sketch against the ESP32 core. The build guard remains active pending M1G; no upload, UART throughput measurement or hardware acceptance is claimed. The legacy 5 V board electrical limitation remains unresolved.
+- The exact transport and submission headers passed host C++17 tests with mocked Arduino/IDF APIs: UART initialisation, period limits, zero/full/short writes, whole-frame capacity skips, saturated diagnostic totals and failed initialisation. This does not compile the complete sketch against the ESP32 core. The M1G compile-check flag permits deliberate compilation only; ordinary builds remain guarded. No upload, UART throughput measurement or hardware acceptance is claimed. The legacy 5 V board electrical limitation remains unresolved.
+
+
+### M1G compilation acceptance (pending)
+
+The active dependency audit identifies only the bundled `MCP_ADC` 0.5.1 and `SerialCommand Advanced` 1.0.0 outside the Arduino-ESP32 core. Wi-Fi is not included; MCP_DAC and Gaussian are not needed for this target. Compile against Arduino-ESP32 3.3.12, FQBN `esp32:esp32:esp32` (ESP32 Dev Module), dual core, Arduino core 1, Core Debug Level None. From the repository root in PowerShell:
+
+```powershell
+& .\Firmware\compile-v2.ps1 -Target 'Spikeling_V2'
+```
+
+Omit `-Target` to compile both targets (V2.5 first). The script locates Arduino CLI or accepts `-ArduinoCli`, requires the pinned core, and selects the two bundled libraries explicitly. It compiles into a fresh temporary output root, records complete per-target logs and exit status, and never invokes upload. Use `-ConfigFile` if a non-default Arduino CLI configuration is needed. The opt-in compiler definition `SPIKELING_V2_COMPILE_CHECK=1` is only a build gate, not a physical upload interlock. Do not flash the candidate binaries. Acceptance requires both real compiler exits to be zero, review of all warnings and the flash/RAM summary, and confirmation of the selected library copies. No Arduino target compilation has been performed in the development environment; there is no installed toolchain and network installation is unavailable there. Hardware acceptance remains a separate phase.
