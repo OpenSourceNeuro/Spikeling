@@ -97,6 +97,9 @@ nav:
       - Python quickstart: data-analysis/python-quickstart.md
       - Example notebooks: data-analysis/example-notebooks.md
       - Spike detection: data-analysis/spike-detection.md
+      - Alignment and averaging: data-analysis/alignment-and-averaging.md
+      - Step measurements and response curves: data-analysis/step-measurements.md
+      - Comparative experimental analysis: data-analysis/comparative-analysis.md
       - Calcium imaging analysis: data-analysis/fluorescence-analysis.md
       - Extracellular analysis: data-analysis/extracellular-analysis.md
 
