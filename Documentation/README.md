@@ -213,7 +213,7 @@ The [GitHub Actions documentation workflow](../.github/workflows/docs.yml) valid
 
 Development-branch and pull-request builds produce a downloadable `mkdocs-preview-<run ID>` artifact (retained for 14 days). They do not publish a public preview or modify the live website. Only successful pushes to `main` or manual dispatches explicitly selecting `main` can deploy to GitHub Pages, subject to repository environment protection rules. For a manual validation run, select `dev_max`, not `main`.
 
-The MkDocs configuration declares a `mike` version provider, but the inspected workflow builds and deploys a single site; it does not run a `mike` version-publishing command. Do not assume that versioned online documentation is operational solely from the configuration. Archived resources are a separate mechanism.
+The site is a single maintained documentation edition, with generation-specific hardware and firmware guidance and shared desktop software documentation. The unused `mike` version provider has been removed. Existing page paths remain stable; historical sources are retained separately in `Archives/`. Record the relevant hardware, firmware and GUI versions when using technical instructions. The base Solarized theme is in `docs/stylesheets/solarized.css`; accessibility and documentation layout refinements are in `docs/stylesheets/documentation.css`.
 
 ## Contributing to the documentation
 
@@ -228,7 +228,7 @@ For new or revised pages:
 5. For teaching material, follow the [module-development template](docs/teaching-hub/development-status.md#template-for-later-full-module-development): prerequisites, learning outcomes, instructor preparation, protocol, data specification, analysis, assessment, scientific limits and validation record. Do not mark a resource as released before the corresponding material and evidence are available.
 6. Preview the edited pages, run the strict build, inspect the diff and submit a focused contribution with the affected version and any relevant test evidence.
 
-The [documentation style guide](docs/community/documentation-style-guide.md) is currently an outline; the conventions above provide an actionable baseline until it is completed. Improvements to incomplete pages should be tracked separately from the README redesign.
+The [documentation style guide](docs/community/documentation-style-guide.md) defines the editorial and scientific contract, including page templates, applicability, evidence labels, mathematical notation, figures and data provenance. Use the [Teaching Hub module contract](docs/teaching-hub/modules/index.md) for educational resources. Equations use MathJax with a pinned browser library loaded from a CDN; a strict build alone does not verify browser rendering.
 
 ## Licence and attribution
 

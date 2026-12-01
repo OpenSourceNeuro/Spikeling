@@ -1,0 +1,108 @@
+/* D0E documentation presentation refinements.
+   Load after solarized.css. Keep the original Solarized theme as the base. */
+[data-md-color-scheme="default"][data-md-color-primary="custom"][data-md-color-accent="custom"] {
+  --spk-link: #17679c;
+  --spk-focus: #126b64;
+  --md-typeset-a-color: var(--spk-link);
+  --md-primary-fg-color: #17679c;
+  --md-accent-fg-color: var(--spk-focus);
+}
+
+[data-md-color-scheme="slate"][data-md-color-primary="custom"][data-md-color-accent="custom"] {
+  --spk-link: #60b5ed;
+  --spk-focus: #63c9bf;
+  --md-typeset-a-color: var(--spk-link);
+  --md-accent-fg-color: var(--spk-focus);
+}
+
+[data-md-color-scheme="default"] .md-typeset h1 {
+  color: var(--spk-link);
+}
+[data-md-color-scheme="default"] .md-typeset h2,
+[data-md-color-scheme="default"] .md-typeset h3,
+[data-md-color-scheme="default"] .md-typeset h4 {
+  color: var(--spk-focus);
+}
+
+/* Match the base theme's specificity for dark-mode top-level navigation. */
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > label.md-nav__link,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link .md-ellipsis,
+[data-md-color-scheme="slate"] .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > label.md-nav__link .md-ellipsis {
+  color: var(--spk-link) !important;
+}
+
+/* Text links should be recognisable without relying on colour alone. */
+.md-typeset p a:not(.headerlink),
+.md-typeset li a:not(.headerlink),
+.md-typeset td a:not(.headerlink) {
+  text-decoration: underline;
+  text-underline-offset: .14em;
+}
+
+.md-typeset a:focus-visible,
+.md-nav__link:focus-visible,
+.md-header a:focus-visible,
+.md-header button:focus-visible,
+.spk-buy__btn:focus-visible,
+.spk-buy-announce:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Reduce the very tall original desktop header; retain room for the logo. */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg,
+.md-header-nav__button.md-logo img,
+.md-header-nav__button.md-logo svg {
+  height: 2.5rem;
+  width: auto;
+}
+.md-header { min-height: 3.1rem; }
+.md-header__title,
+.md-header__title .md-header__topic {
+  font-size: 1.1rem;
+}
+
+/* Entry-point cards, illustrations, tables and captions. */
+.md-typeset .spk-home-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.md-typeset .spk-home-cards > ul > li {
+  border-color: var(--spk-sidebar-border);
+  border-radius: .4rem;
+  background: var(--spk-sidebar-bg);
+  padding: .85rem;
+}
+.md-typeset .spk-home-cards > ul > li:hover,
+.md-typeset .spk-home-cards > ul > li:focus-within {
+  border-color: var(--spk-focus);
+}
+.md-typeset figure {
+  max-width: 100%;
+  margin: 1.3em auto;
+}
+.md-typeset figure img { max-width: 100%; height: auto; }
+.md-typeset figcaption {
+  color: var(--md-default-fg-color);
+  font-size: .85em;
+  line-height: 1.5;
+}
+.md-typeset .md-typeset__table { max-width: 100%; }
+.md-typeset table:not([class]) td,
+.md-typeset table:not([class]) th {
+  overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 768px) {
+  .md-header__button.md-logo img,
+  .md-header__button.md-logo svg,
+  .md-header-nav__button.md-logo img,
+  .md-header-nav__button.md-logo svg { height: 1.8rem; }
+  .md-header { min-height: 3rem; }
+  .md-header__title,
+  .md-header__title .md-header__topic { font-size: 1rem; }
+  .md-banner .spk-announce { justify-content: center; }
+  .md-banner .spk-buy-announce { font-size: .75rem; text-align: center; }
+  .md-typeset .spk-home-cards { grid-template-columns: 1fr; }
+}
