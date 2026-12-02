@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch, Mock
 
 import numpy as np
-from PySide6.QtWidgets import QApplication, QWidget, QCheckBox, QLabel, QLineEdit, QComboBox, QStackedWidget, QVBoxLayout, QMainWindow
+from PySide6.QtWidgets import QApplication, QWidget, QCheckBox, QLabel, QLineEdit, QComboBox, QStackedWidget, QVBoxLayout, QMainWindow, QSlider
 import pyqtgraph as pg
 from spikeling_gui.features.neuron_generator import page as generator
 from spikeling_gui.features.neuron_interface import page as interface
@@ -173,13 +173,50 @@ class Phase1Tests(unittest.TestCase):
         selector = self.host.ui.Spikeling_NeuronModeComboBox
         selector.addItem("Imported neuron")
         selector.setItemData(0, expected, interface.NEURON_PRESET_ROLE)
+        # The interface now applies imported peripheral settings through
+        # real SliderBindings and preserves each override's ownership.
+        ui = self.host.ui
+        widgets = (
+            ("Spikeling_PR_PhotoGain_slider", "Spikeling_PR_Photogain_readings", "PhotoGain_toggleButton", -100, 100),
+            ("Spikeling_PR_Decay_slider", "Spikeling_PR_Decay_readings", "PhotoDecay_toggleButton", 10, 125),
+            ("Spikeling_PR_Recovery_slider", "Spikeling_PR_Recovery_readings", "PhotoRecovery_toggleButton", 1, 100),
+            ("Spikeling_Synapse1_slider", "Spikeling_Synapse1_Gain_readings", "Synapse1_Gain_toggleButton", -100, 100),
+            ("Spikeling_Synapse1_Decay_slider", "Spikeling_Synapse1_Decay_readings", "Synapse1Decay_toggleButton", 975, 1000),
+            ("Spikeling_Synapse2_slider", "Spikeling_Synapse2_Gain_readings", "Synapse2_Gain_toggleButton", -100, 100),
+            ("Spikeling_Synapse2_Decay_slider", "Spikeling_Synapse2_Decay_readings", "Synapse2Decay_toggleButton", 975, 1000),
+        )
+        for slider_name, editor_name, toggle_name, low, high in widgets:
+            slider = QSlider(self.host)
+            slider.setRange(low, high)
+            setattr(ui, slider_name, slider)
+            setattr(ui, editor_name, QLineEdit(self.host))
+            toggle = QCheckBox(self.host)
+            toggle.setChecked(True)
+            setattr(ui, toggle_name, toggle)
         with patch.object(interface, "serial_port") as port:
             port.is_open = True
+            interface.Spikeling.ConfigurePhotoreceptors(self.host)
+            interface.Spikeling.ConfigureSynapse1(self.host)
+            interface.Spikeling.ConfigureSynapse2(self.host)
+            port.write.reset_mock()
             interface.Spikeling.SelectNeuronMode(self.host)
             commands = [call.args[0] for call in port.write.call_args_list]
-            self.assertIn("SD11 985.0\n", commands)
-            self.assertIn("SD21 995.0\n", commands)
-            self.assertIn("PD1 0.001\n", commands)
+            self.assertEqual(commands, [
+                "NE 0.02 0.2 -65 2\n",
+                "PG1 25\n", "PD1 0.00100\n", "PR1 0.025\n",
+                "SG11 -30\n", "SD11 985\n", "SG21 40\n", "SD21 995\n",
+            ])
+            for (slider_name, _, _, _, _), position in zip(
+                    widgets, (25, 100, 25, -30, 985, 40, 995)):
+                self.assertEqual(getattr(ui, slider_name).value(), position)
+            # Reloading a custom model must not silently acquire a released input.
+            ui.PhotoGain_toggleButton.setChecked(False)
+            port.write.reset_mock()
+            interface.Spikeling.SelectNeuronMode(self.host)
+            commands = [call.args[0] for call in port.write.call_args_list]
+            self.assertIn("PG0\n", commands)
+            self.assertNotIn("PG1 25\n", commands)
+            self.assertFalse(self.host.photo_gain_binding.active)
         limits = ((-100, 100), (10, 125), (1, 100), (-100, 100), (975, 1000), (-100, 100), (975, 1000))
         bindings = {}
         for key, (low, high) in zip(emulator.PRESET_SLIDERS, limits):

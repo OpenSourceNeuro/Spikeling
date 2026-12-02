@@ -72,9 +72,9 @@ def test_style_is_qt_designer_owned_and_uses_spikeling_palette():
 def test_controller_uses_wrapping_text_and_visible_status():
     source = CONTROLLER.read_text(encoding='utf-8')
     ast.parse(source)
-    assert 'ui.instructionText.setText(step.instruction)' in source
+    assert 'ui.instructionText.setText(self._lesson_text(step.instruction, imaging=imaging))' in source
     assert 'ui.confirmationCard.setVisible(bool(step.confirmation))' in source
-    assert 'ui.confirmationDetails.setText(step.confirmation)' in source
+    assert 'ui.confirmationDetails.setText(self._lesson_text(step.confirmation, imaging=imaging))' in source
     assert 'ui.stepScrollArea.verticalScrollBar().setValue(0)' in source
     assert 'Qt.WindowType.FramelessWindowHint' in source
     assert 'self.panel_ui.titleCloseButton.clicked.connect(self.panel.reject)' in source

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication
 from scipy.signal import sosfilt
 
 from spikeling_gui.features.extracellular.session_reader import SessionReader
+from spikeling_gui.features.extracellular.scope import BYPASS_INDEX
 from spikeling_gui.main_window import MainWindow
 
 
@@ -26,12 +27,18 @@ def graph(gui):
     window.ui.Emulator_Connect_pushButton.setChecked(True)
     graph.connect()
     graph._rx_timer.stop()
+    # Each session starts with a known unreferenced signal, independent of
+    # the previous test or a failure before its local cleanup.
+    window.ui.ExtraCellular_CAR_toggleButton.setChecked(False)
+    graph.CAR(False)
     yield graph
     graph.stop_recording()
     if graph.session_recording.writer is not None:
         assert graph.session_recording.writer.wait(10)
         graph.session_recording.poll()
     graph.disconnect()
+    window.ui.ExtraCellular_CAR_toggleButton.setChecked(False)
+    graph.CAR(False)
     window.ui.Emulator_Connect_pushButton.setChecked(False)
 
 
@@ -85,9 +92,14 @@ def test_scope_recording_button_exact_capture_epochs_gap_and_overview(gui, graph
         np.concatenate([item[3] for item in result.iter_interval("broadband")]), expected
     )
 
-    controls.ExtraCellular_OpenLast_pushButton.click()
+    # Open the saved capture using the current Data Analysis navigation
+    # and file chooser rather than the retired Scope Open Last button.
+    controls.ExtraCellularSpikes_pushButton.click()
     page = window.extracellular_recording_page
     assert controls.mainbody_stackedWidget.currentWidget() is page
+    with patch("spikeling_gui.features.extracellular.recording_page.QFileDialog.getOpenFileName",
+               return_value=(str(target / "manifest.json"), "")):
+        page.ui.openButton.click()
     deadline = monotonic() + 10
     while page.result is not None and monotonic() < deadline:
         app.processEvents()
@@ -146,7 +158,9 @@ def test_filter_bypass_round_trips_and_live_stage_switches(gui, graph, tmp_path)
     _, window = gui
     ui = window.ui
     selector = ui.ExtraCellular_Bandpass_comboBox
-    selector.setCurrentIndex(3)
+    selector.setCurrentIndex(BYPASS_INDEX)
+    assert graph.bandpass_low_hz is None and graph.bandpass_high_hz is None
+    assert not graph.car_enabled
     target = tmp_path / "broadband.spikeling"
     assert graph.start_session_recording(target)
     block = feed(graph, 1, 40)

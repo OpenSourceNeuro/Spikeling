@@ -16,6 +16,13 @@ from spikeling_gui.main_window import MainWindow
 BOARD = [-65, 0, 0, -70, 0, -75, 0, 0]
 
 
+def advance_emulator(window):
+    """Simulate one elapsed GUI timer interval without relying on CPU speed."""
+    now = window._emulator_last_update + emulator.GUI_TICK_MS / 1000.0
+    with patch.object(emulator, "perf_counter", return_value=now):
+        emulator.UpdatePlot(window)
+
+
 def packet(tick, *, vm=-65, trigger=0):
     return [tick / 10, vm, *BOARD[1:-1], trigger]
 
@@ -192,7 +199,7 @@ def test_emulator_real_forwarding(window, imaging, extracellular):
     window.ExtraCellularConnectionFlag = extracellular
     try:
         with patch.object(ig, "on_emulator_data") as optical, patch.object(eg, "on_emulator_data") as contacts:
-            emulator.UpdatePlot(window)
+            advance_emulator(window)
         assert optical.called == imaging and contacts.called == extracellular
         if contacts.called:
             rows = [row for call in contacts.call_args_list for row in call.args[0]]
@@ -219,11 +226,11 @@ def test_emulator_midrun_vc_pacing_and_restart(window):
     emulator.EmulatorPlot(window)
     window.Emulator_timer.stop()
     try:
-        emulator.UpdatePlot(window)
+        advance_emulator(window)
         first_tick = window.Emulator_model_tick + 1
         graph.connect()
         graph._rx_timer.stop()
-        emulator.UpdatePlot(window)
+        advance_emulator(window)
         first = graph.latest_block
         assert first.inputs.span.first_tick == first_tick
         assert first.inputs.span.first_index == 0
@@ -234,7 +241,7 @@ def test_emulator_midrun_vc_pacing_and_restart(window):
             ui.Emulator_Speed_slider.maximum() if old_speed != ui.Emulator_Speed_slider.maximum()
             else ui.Emulator_Speed_slider.minimum()
         )
-        emulator.UpdatePlot(window)
+        advance_emulator(window)
         second = graph.latest_block
         assert second.epoch.changed == ("pacing",)
         assert second.inputs.span.first_tick == first_tick + first.inputs.span.count
@@ -248,7 +255,7 @@ def test_emulator_midrun_vc_pacing_and_restart(window):
         window.Emulator_timer.stop()
         graph.connect()
         graph._rx_timer.stop()
-        emulator.UpdatePlot(window)
+        advance_emulator(window)
         assert graph.latest_block.inputs.span.first_tick == 1
         assert graph.acquisition.id != first.inputs.span.acquisition.id
     finally:
