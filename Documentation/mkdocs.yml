@@ -111,6 +111,7 @@ nav:
       - Synapses and inputs: experiments/synapses-and-inputs.md
       - Network with two units: experiments/network-two-units.md
       - Stimulus recipes: experiments/stimulus-recipes.md
+      - Extracellular practicals: experiments/extracellular-practicals.md
 
   - Teaching Hub:
       - Teaching Hub: teaching-hub/index.md
@@ -133,12 +134,13 @@ nav:
           - Experimental methodology: teaching-hub/modules/experimental-methodology.md
           - Epistemology and scientific reasoning: teaching-hub/modules/epistemology.md
           - Outreach and educator practice: teaching-hub/modules/educator-practice.md
-      - Selected module specifications:
+      - Pilot student worksheets:
           - Getting started: teaching-hub/lab-handouts/lab-01-getting-started.md
           - F–I curves: teaching-hub/lab-handouts/lab-02-f-i-curves.md
           - Synapses: teaching-hub/lab-handouts/lab-03-synapses.md
           - Imaging simulation: teaching-hub/lab-handouts/lab-04-imaging.md
       - Scope and development:
+          - Experimental acceptance: teaching-hub/experimental-acceptance.md
           - Scope, evidence and limits: teaching-hub/scope-and-evidence.md
           - Assessment and learner evidence: teaching-hub/assessment-rubrics.md
           - Development status: teaching-hub/development-status.md

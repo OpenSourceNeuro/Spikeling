@@ -5,6 +5,8 @@ The catalogue contains 80 short modules across 14 families. Each entry records a
 !!! warning "Specifications, not released handouts"
     The catalogue is a curriculum architecture. Do not treat nominal durations, settings or activities as validated classroom protocols until the module has passed the development and validation process described in [Development status](../development-status.md).
 
+For activities developed from the catalogue, consult the [practical coverage map](../teaching-resources.md#practical-coverage-map) and [pilot student worksheets](../teaching-resources.md#pilot-student-worksheets). These are linked to selected outcomes, not a declaration of module-level validation.
+
 ## Browse by family
 
 | Family | Scope | Modules |
