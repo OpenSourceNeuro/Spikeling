@@ -96,7 +96,7 @@ jobs:
         working-directory: ${{ env.GUI_DIR }}
         run: |
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.9.2 pyinstaller==6.15
+          pip install --no-cache-dir PySide6==6.11.3 pyinstaller==6.15
           pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
 
       # Fails in seconds if a theming source was never committed, instead of
@@ -205,7 +205,7 @@ jobs:
         working-directory: ${{ env.GUI_DIR }}
         run: |
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.9.2 pyinstaller==6.15
+          pip install --no-cache-dir PySide6==6.11.3 pyinstaller==6.15
           pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
 
       # Fails in seconds if a theming source was never committed, instead of
@@ -314,7 +314,7 @@ jobs:
         working-directory: ${{ env.GUI_DIR }}
         run: |
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.9.2 pyinstaller==6.15
+          pip install --no-cache-dir PySide6==6.11.3 pyinstaller==6.15
           pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
 
       # Runs under Git Bash, which ships with windows-latest, so this check is
