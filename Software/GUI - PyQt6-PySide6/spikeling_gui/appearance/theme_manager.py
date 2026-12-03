@@ -613,6 +613,10 @@ class WidgetRetheme:
     def __init__(self, palette, extra: Optional[Dict[Tuple[int, int, int], str]] = None,
                  *, light_artwork: bool = False) -> None:
         self._light_artwork = light_artwork
+        # One rethemer is created per repaint (or individual restyle). Its
+        # palette and artwork mode are fixed, so identical source QSS can
+        # share a transformation without leaking results across themes.
+        self._substitution_cache: Dict[str, str] = {}
         self._lookup: Dict[Tuple[int, int, int], str] = {
             tuple(rgb): to_hex(palette[index]) for index, rgb in enumerate(FACTORY_PALETTE)
         }
@@ -672,13 +676,21 @@ class WidgetRetheme:
         source = widget.property(_SOURCE_PROPERTY)
         produced = widget.property(_OUTPUT_PROPERTY)
 
+        # Artwork-only widgets still receive their icon/pixmap above. A
+        # pristine widget with no inline QSS has nothing to record or remap.
+        if not current and source is None and produced is None:
+            return
+
         if source is None or (produced is not None and current != produced):
             source = current
             widget.setProperty(_SOURCE_PROPERTY, source)
-        output = self.substitute(source)
+        if source not in self._substitution_cache:
+            self._substitution_cache[source] = self.substitute(source) if source else ""
+        output = self._substitution_cache[source]
         if output != current:
             widget.setStyleSheet(output)
-        widget.setProperty(_OUTPUT_PROPERTY, output)
+        if produced != output:
+            widget.setProperty(_OUTPUT_PROPERTY, output)
 
 
 # =============================================================================
@@ -797,6 +809,7 @@ class ThemeManager(QObject):
         self._pending: ThemeState = self._active.copy()
 
         self._app = None
+        self._tooltip_filter_suspended = False
         self._main_window: Optional[QWidget] = None
         self._windows: List[QWidget] = []
         self._toggles: List[Tuple[object, int, int, int]] = []
@@ -1033,7 +1046,31 @@ class ThemeManager(QObject):
             self._windows.append(window)
             self._register_toggles(window)
 
-    def repaint(self, app=None, window=None, main_window=None) -> None:
+    def construct_without_tooltip_filter(self, operation, *args, **kwargs):
+        """Run synchronous hidden UI construction without the tooltip filter.
+
+        This application-wide filter only styles tooltip Show/StyleChange
+        events. Designer construction generates many unrelated events. Do
+        not use this wrapper for operations that run a nested event loop or
+        display interactive widgets. All other Qt event filters remain active.
+        """
+        app = self._app
+        if app is None or self._tooltip_filter_suspended:
+            return operation(*args, **kwargs)
+
+        app.removeEventFilter(self)
+        self._tooltip_filter_suspended = True
+        try:
+            return operation(*args, **kwargs)
+        finally:
+            self._tooltip_filter_suspended = False
+            # If binding changed, bind() has already installed the filter on
+            # the new application. Never reinstall on an obsolete app.
+            if self._app is app:
+                app.installEventFilter(self)
+
+    def repaint(self, app=None, window=None, main_window=None, *,
+                reuse_application_stylesheet=False, startup_profile=None) -> None:
         """
         Push the **active** theme everywhere and notify listeners.
 
@@ -1041,32 +1078,61 @@ class ThemeManager(QObject):
         ----------
         app, window, main_window : optional
             Same meaning as in :meth:`bind`; supplying them also binds them.
+        reuse_application_stylesheet : bool
+            Startup only: avoid reinstalling an identical application QSS for
+            the validated dark preset. Light and custom themes retain the
+            full refresh until their startup rendering has been validated.
+            Explicit theme repaints retain their original full refresh behaviour.
+        startup_profile : optional
+            Opt-in startup profiler; timings are nested inside theme_repaint.
         """
-        self.bind(app, window, main_window)
-        self._push_palette()
+        def run(name, operation, *args):
+            if startup_profile is None:
+                return operation(*args)
+            return startup_profile.call(name, operation, *args)
 
+        self.bind(app, window, main_window)
+        run("theme_shared_palette", self._push_palette)
 
         if self._app is not None:
-            self._app.setStyleSheet(self.stylesheet())
+            run("theme_global_stylesheet", self._apply_application_stylesheet,
+                reuse_application_stylesheet)
             palette = self.qpalette()
-            self._app.setPalette(palette)
-            QToolTip.setPalette(palette)
-            for widget in self._app.topLevelWidgets():
-                if widget.isVisible() and self._is_tooltip(widget):
-                    self._apply_tooltip_style(widget)
+            run("theme_application_palette", self._app.setPalette, palette)
+            run("theme_tooltip_palette", QToolTip.setPalette, palette)
+            run("theme_visible_tooltips", self._restyle_visible_tooltips)
 
+        # Newly constructed windows still need their own inline QSS, artwork,
+        # plots, toggles and curves even when the global QSS was unchanged.
+        run("theme_inline_widgets", self._restyle_window_widgets)
+        run("theme_plot_widgets", self._restyle_plot_widgets)
+        run("theme_toggles", self._restyle_toggles)
+        run("theme_traces", self.style_traces)
+        run("theme_notify_listeners", self.themeChanged.emit,
+            self._active.mode, dict(self._active.colours))
+
+    def _apply_application_stylesheet(self, reuse_existing=False) -> None:
+        stylesheet = self.stylesheet()
+        # S3B.1 acceptance exposed startup-only rendering regressions in
+        # light and custom modes. Keep the known-good full Qt repolish for
+        # those modes even when the application QSS is textually identical.
+        if (reuse_existing and self._active.mode == "dark"
+                and self._app.styleSheet() == stylesheet):
+            return
+        self._app.setStyleSheet(stylesheet)
+
+    def _restyle_visible_tooltips(self) -> None:
+        for widget in self._app.topLevelWidgets():
+            if widget.isVisible() and self._is_tooltip(widget):
+                self._apply_tooltip_style(widget)
+
+    def _restyle_window_widgets(self) -> None:
         retheme = self._widget_retheme()
         for widget in list(self._windows):
             try:
                 retheme.apply_to_tree(widget)
             except RuntimeError:
                 self._windows.remove(widget)
-
-        self._restyle_plot_widgets()
-        self._restyle_toggles()
-        self.style_traces()
-
-        self.themeChanged.emit(self._active.mode, dict(self._active.colours))
 
     @staticmethod
     def _is_tooltip(widget) -> bool:

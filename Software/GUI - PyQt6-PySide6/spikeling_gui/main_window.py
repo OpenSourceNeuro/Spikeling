@@ -28,18 +28,41 @@ from spikeling_gui.features.tutorials.controller import TutorialController
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, *, defer_initialisation=False, startup_profile=None):
         QMainWindow.__init__(self)
+        self._startup_profile = startup_profile
+        self._startup_steps = self._initialise_steps()
+        if not defer_initialisation:
+            # Direct construction (including tests) remains synchronous.
+            while self.advance_initialisation() is not None:
+                pass
+
+    def advance_initialisation(self):
+        """Run one GUI-thread stage; return its completed milestone or None."""
+        return next(self._startup_steps, None)
+
+    def _startup_call(self, name, operation, *args, **kwargs):
+        if self._startup_profile is None:
+            return operation(*args, **kwargs)
+        return self._startup_profile.call(name, operation, *args, **kwargs)
+
+    def _initialise_steps(self):
         self.ui = Ui_Spikeling()
-        self.ui.setupUi(self)
+        # Only the synchronous Designer call is covered. Restore the tooltip
+        # filter before yielding to the event loop or constructing controllers.
+        self._startup_call(
+            "designer_setup", theme_manager.construct_without_tooltip_filter,
+            self.ui.setupUi, self,
+        )
         for name, filename in MAIN_ARTWORK.items():
             widget = getattr(self.ui, name, None)
             if widget is not None:
                 widget.setProperty(ARTWORK_PROPERTY, filename)
 
         self.setWindowIcon(QIcon(str(resource_path("resources", "Spikeling.ico"))))
+        yield 30
 
-        self.tetrode_window = TetrodeGeometryWindow(self)
+        self.tetrode_window = self._startup_call("tetrode_window", TetrodeGeometryWindow, self)
 
         # Remove title bar
         self.setWindowFlag(Qt.FramelessWindowHint)
@@ -74,7 +97,7 @@ class MainWindow(QMainWindow):
         self.ui.header_widget.mouseMoveEvent = moveWindow
 
         # Replace sliders with TickSliders
-        Sliders.configure_sliders(self)
+        self._startup_call("configure_sliders", Sliders.configure_sliders, self)
 
         # Put both speed sliders on the shared ladder at the same rung. Runs
         # before NavigationButtons.Buttons connects valueChanged, so seeding
@@ -84,19 +107,21 @@ class MainWindow(QMainWindow):
 
 
         # Generate toggle buttons
-        ToggleButtons.Buttons(self)
+        self._startup_call("configure_toggles", ToggleButtons.Buttons, self)
+        yield 50
 
         # Generate Navigation Buttons associated with Spikeling functions
-        NavigationButtons.Buttons(self)
+        self._startup_call("navigation_and_scopes", NavigationButtons.Buttons, self)
 
         # Shared offline tutorial catalogue and non-modal step guide.
-        self.tutorials = TutorialController(self)
+        self.tutorials = self._startup_call("tutorial_controller", TutorialController, self)
+        yield 70
 
         # Theme: register every window so inline style sheets, plot canvases and
         # animated toggles are all re-themed, then expose the Settings controller.
-        self.settings_page = SettingsPage(self, theme_manager)
+        self.settings_page = self._startup_call("settings_controller", SettingsPage, self, theme_manager)
         self._designer_text = DesignerText(self.ui)
-        self._designer_text.refresh()
+        self._startup_call("designer_translation", self._designer_text.refresh)
         self.extracellular_page.retranslate()
         self.imaging_analysis_page.retranslate()
         self.imaging_graph.retranslate()
@@ -105,9 +130,13 @@ class MainWindow(QMainWindow):
 
         theme_manager.bind(app=QApplication.instance(), main_window=self)
         theme_manager.bind(window=self.tetrode_window)
-        theme_manager.repaint()
+        self._startup_call(
+            "theme_repaint", theme_manager.repaint,
+            reuse_application_stylesheet=True, startup_profile=self._startup_profile,
+        )
+        yield 85
 
-        self.github_page = GitHubPage(self)
+        self.github_page = self._startup_call("github_controller", GitHubPage, self)
 
         self.spikeling_graph.supervisor.manual_action_required.connect(
             self._show_connection_warning
@@ -115,7 +144,9 @@ class MainWindow(QMainWindow):
 
         from spikeling_gui.features.imaging.protein_hover import GeciHoverController
 
-        self.geci_hover = GeciHoverController(self.ui.Imaging_GECI_comboBox, self)
+        self.geci_hover = self._startup_call(
+            "geci_hover_controller", GeciHoverController, self.ui.Imaging_GECI_comboBox, self,
+        )
 
         self.SerialFlag = False
 
@@ -132,9 +163,7 @@ class MainWindow(QMainWindow):
         self.ui.Exercise3_OpeningFlag = True
         self.ui.Exercise4_OpeningFlag = True
         self.ui.Exercise5_OpeningFlag = True
-
-    # Display
-        self.show()
+        yield 95
 
     def _toggle_maximised(self):
         if self.isMaximized():

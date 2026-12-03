@@ -70,25 +70,74 @@ This abbreviated tree groups files by responsibility; it is not an exhaustive fi
 
 ### Startup and lifecycle
 
-`Main.py` creates the `QApplication`, selects the Fusion Qt style, loads the saved language, applies the theme, sets the icon and constructs a `SplashScreen(MainWindow)`. The Qt event loop is then started. The splash advances a progress counter with a 20 ms timer and constructs the main window when the counter exceeds 100. Its timed loading captions are presentation, not measurements of database loading or initialisation progress.
+This subsection reflects the S1–S3 startup redevelopment, which supersedes the older startup sequence at the revision cited above.
+
+`Main.py` creates the `QApplication`, selects Fusion, restores the saved language and active theme, sets the application icon and constructs a `SplashScreen` with a deferred main-window factory. After the first splash paint, a zero-delay Qt timer invokes the factory, which imports the scientific modules and allocates a hidden `MainWindow`. Widget construction stays on the GUI thread. Direct `MainWindow()` construction remains synchronous for existing callers and tests.
 
 ```mermaid
 flowchart TD
   A[Main.py] --> B[QApplication and Fusion style]
   B --> C[Load language and apply theme]
-  C --> D[Splash screen and Qt event loop]
-  D --> E[Construct MainWindow]
-  E --> F[Generated UI and auxiliary window]
-  F --> G[Configure sliders and speed defaults]
-  G --> H[Create toggles and wire navigation/controllers]
-  H --> I[Tutorials, settings and translation refresh]
-  I --> J[Theme binding and update page]
-  J --> K[Display main window]
+  C --> D[Show splash and enter Qt event loop]
+  D --> E[First paint and deferred main-window import]
+  E --> F[10%: main window allocated]
+  F --> G[30%: generated UI built]
+  G --> H[50%: controls configured]
+  H --> I[70%: scientific controllers and tutorials ready]
+  I --> J[85%: preferences and theme applied]
+  J --> K[95%: final controllers and flags ready]
+  K --> L[100%: display main window and close splash]
 ```
+
+The progress values represent completed stages, not percentages of elapsed time. The splash schedules the next stage with `QTimer.singleShot(0, ...)`, allowing Qt to process events between stages without displaying a partially initialised main window. An individual synchronous stage may still block event processing. There is no artificial countdown. If construction raises an exception, startup logs the traceback, displays an error and exits with a failure status.
 
 The order matters: shared speed sliders are configured before navigation binds their value-change callbacks. This prevents setting the initial value from attempting a command to a closed serial port. `navigation.Buttons(self)` selects the Home page and constructs the feature controllers; many components are therefore initialised eagerly rather than created on first visit. A dormant connection supervisor is created for the hardware interface, but a user must explicitly initiate Connect. See [serial protocol](../firmware/serial-protocol.md) for the validated connection, reconnect and state-reconciliation mechanisms.
 
+The splash uses the active theme colours, theme-dependent artwork and translated text before it is shown. Its outer window and central widget are transparent; the rounded panel supplies the visible background. During hidden Designer construction only the tooltip-specific theme event filter is suspended, and it is restored even on exceptions. Inline stylesheet substitutions are cached within each retheme operation. At startup, an identical application stylesheet may be reused for the dark preset; light and custom modes retain a full refresh. Explicit runtime theme changes retain the full refresh path.
+
 `MainWindow.changeEvent` refreshes the designer text and feature-specific text on language changes. The theme manager binds the main and tetrode windows, applies theme-dependent artwork and repaints managed widgets. The main window coordinates closing: it may defer or reject a close while extracellular saving is pending or unsuccessful, then requests finalisation of imaging, emulator and hardware recordings. A failed save can keep the window open. The close handler also stops a running voltage custom-stimulus controller. These are explicit shutdown responsibilities, not proof of atomic multi-recording finalisation or complete cleanup of every worker or connection.
+
+#### Startup diagnostics
+
+From the GUI source directory, using the installed GUI Python environment:
+
+```powershell
+python Main.py
+python Main.py --profile-startup
+python Main.py --profile-designer
+```
+
+Normal startup emits no startup profile. The two optional profiling modes emit a `SPIKELING_STARTUP ` line followed by a JSON object with `schema`, `status`, `marks_ms` and `operations`. Designer profiling additionally reports `designer_profile`, with function call counts and the top 30 entries ranked by self and cumulative time. These diagnostics are intended for source launches; a frozen executable may not have an available standard output stream.
+
+Compare at least five independent standard launches with the same theme, language, interpreter, hardware and environment. Close the application normally after each launch. Use `marks_ms.handover_complete` as the total from the Python entry point to Qt window handover, and `marks_ms.first_splash_paint` as the first splash paint milestone. Neither is a direct measurement of native desktop display latency. Interpreter and frozen bootloader startup are outside this timing interval. Operations can be nested; do not sum overlapping durations. Use the Designer profile or `python -X importtime Main.py --profile-startup` to diagnose costs, not as the standard comparison benchmark.
+
+Example PowerShell collection:
+
+```powershell
+$log = Join-Path $env:TEMP 'spikeling-startup.jsonl'
+Remove-Item $log -ErrorAction SilentlyContinue
+for ($i = 1; $i -le 5; $i++) {
+    python Main.py --profile-startup |
+        Where-Object { $_ -like "SPIKELING_STARTUP *" } |
+        ForEach-Object { $_ -replace "^SPIKELING_STARTUP ", "" } |
+        Add-Content -Encoding UTF8 $log
+}
+```
+
+#### Development benchmark and acceptance
+
+The Windows development benchmark comprised five launches per measured stage. The following results were collected before the final S3C.1 splash appearance correction; they are historical measurements, not guaranteed startup times for other installations.
+
+| Stage | Mean handover duration |
+| --- | ---: |
+| S3A: staged-startup baseline | 9.041 s |
+| S3B.1: application stylesheet reuse | 5.562 s |
+| S3B.2: inline stylesheet optimisation | 5.149 s |
+| S3B.3b: tooltip filter suspension | 4.699 s |
+
+The measured reduction between S3A and S3B.3b was 48.0% (4.343 s). The baseline was collected after removal of the artificial countdown. The optimisation of global stylesheet reuse is restricted to the dark preset, so do not generalise this performance result to light or custom themes. The S3C.1 manual checks passed for all three themes, transparent corners, text, artwork and startup handover. The final correction has not been separately benchmarked. Deferred import and plot-menu/layout optimisations were not implemented; scientific algorithms and the eager controller lifecycle were retained.
+
+Focused regression files are `test_startup_lifecycle.py`, `test_startup_profile.py`, `test_startup_theme.py`, `test_inline_theme_restyle.py`, `test_startup_tooltip_filter.py`, `test_splash_theme.py` and `test_shared_gui_localisation.py`. Run them and the full GUI suite before committing startup changes. A real Windows display check is required for native corner transparency; offscreen widget tests alone do not qualify desktop composition on other platforms.
 
 ### Feature packages
 

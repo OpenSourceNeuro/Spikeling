@@ -28,6 +28,8 @@ class SharedGuiLocalisationTest(TestCase):
                 initialise_language(app, settings)
                 window = MainWindow()
                 try:
+                    self.assertFalse(window.isVisible())
+                    window.show()
                     ui = window.ui
                     self.assertEqual(ui.AboutMenu_pushButton.text(), "À propos")
                     self.assertIn("faire découvrir les neurosciences", ui.mainbody_header_text.text())
@@ -108,12 +110,10 @@ class SharedGuiLocalisationTest(TestCase):
                     self.assertIn("licence publique générale GNU", ui.license_label.text())
                     with self.assertRaisesRegex(ValueError, "Saisissez un nom de fichier valide"):
                         recording_path("folder/file")
-                    with patch("spikeling_gui.splash.QTimer.singleShot") as schedule:
+                    with patch("spikeling_gui.splash.QTimer.singleShot"):
                         splash = SplashScreen(lambda: None)
                         try:
-                            splash.timer.stop()
-                            schedule.call_args_list[0].args[1]()
-                            self.assertIn("base de données", splash.ui.Status_Label.text())
+                            self.assertIn("de l’interface", splash.ui.Status_Label.text())
                             self.assertIn("faire découvrir les neurosciences", splash.ui.label_3.text())
                             self.assertIn(__version__, splash.ui.label_3.text())
                             self.assertNotIn("{release_date}", splash.ui.label_3.text())
