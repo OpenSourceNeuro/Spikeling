@@ -43,6 +43,7 @@ def test_splash_uses_active_palette_and_transparent_shell(colours):
             assert splash.ui.SplashFrame.graphicsEffect() is None
             assert splash.ui.Loading_ProgressBar.value() == 0
             splash._set_progress(70)
+            splash._progress_animation.setCurrentTime(splash._progress_animation.duration())
             assert splash.ui.Loading_ProgressBar.value() == 70
     finally:
         if splash is not None:

@@ -3,7 +3,7 @@
 import re
 import traceback
 
-from PySide6.QtCore import QCoreApplication, QDate, QLocale, Qt, QTimer
+from PySide6.QtCore import QCoreApplication, QDate, QLocale, QPropertyAnimation, Qt, QTimer
 from PySide6.QtWidgets import QApplication, QMainWindow, QMessageBox
 
 from spikeling_gui.appearance.theme_manager import theme_manager
@@ -18,11 +18,15 @@ from spikeling_gui.version import RELEASE_DATE, __version__
 
 class SplashScreen(QMainWindow):
     _STAGE_NAMES = {
-        30: "stage_build_ui",
-        50: "stage_configure_controls",
+        25: "stage_designer_setup",
+        30: "stage_ui_artwork",
+        40: "stage_window_controls",
+        45: "stage_slider_setup",
+        50: "stage_toggle_setup",
         70: "stage_scientific_modules",
-        85: "stage_preferences_and_theme",
-        95: "stage_finalise",
+        80: "stage_preferences",
+        94: "stage_theme_repaint",
+        98: "stage_finalise",
         None: "stage_generator_complete",
     }
 
@@ -56,8 +60,13 @@ class SplashScreen(QMainWindow):
             .replace("{release_date}", date_text)
         )
 
-        # Values mark completed startup stages, not elapsed time.
-        self.ui.Loading_ProgressBar.setRange(0, 100)
+        # Milestones cap the displayed value; animation is presentation only.
+        bar = self.ui.Loading_ProgressBar
+        bar.setRange(0, 100)
+        bar.setValue(0)
+        self._progress_target = 0
+        self._theme_progress_origin = None
+        self._progress_animation = QPropertyAnimation(bar, b"value", self)
         self._set_progress(0)
         self.show()
 
@@ -115,21 +124,74 @@ class SplashScreen(QMainWindow):
     def _set_progress(self, value):
         status = self.tr("<strong>Loading</strong> User interface")
         # Reuse existing translated category names (including Tengwar).
-        categories = {
-            50: ("Imaging", "Extracellular", "Analysis"),
-            70: ("Appearance", "Language", "Settings"),
-        }.get(value, ())
+        if 50 <= value < 70:
+            categories = ("Imaging", "Extracellular", "Analysis")
+        elif 70 <= value < 94:
+            categories = ("Appearance", "Language", "Settings")
+        else:
+            categories = ()
         if categories:
             status += " — " + " / ".join(
                 QCoreApplication.translate("Spikeling", name) for name in categories
             )
-        self.ui.Status_Label.setText(status)
-        self.ui.Loading_ProgressBar.setValue(value)
+        label = self.ui.Status_Label
+        if label.text() != status:
+            label.setText(status)
+            if self.isVisible():
+                label.repaint()
+        self._animate_progress(value)
+
+    def _animate_progress(self, value):
+        """Interpolate up to a completed checkpoint, never delay construction."""
+        if value < self._progress_target:
+            return
+        bar = self.ui.Loading_ProgressBar
+        animation = self._progress_animation
+        previous_target = self._progress_target
+        if value == previous_target and value != 100:
+            return
+        animation.stop()
+        self._progress_target = value
+        if value == 100:
+            # Handover must not wait for the presentation animation.
+            bar.setValue(100)
+        else:
+            # Keep short, consecutive checkpoints from repeatedly snapping
+            # to the previous target. Bound the outstanding lag without
+            # delaying the next initialisation operation.
+            start = max(bar.value(), previous_target - 4)
+            bar.setValue(start)
+            if start < value:
+                animation.setStartValue(start)
+                animation.setEndValue(value)
+                animation.setDuration(min(240, max(32, 16 * (value - start))))
+                animation.start()
         if self.isVisible():
-            # Paint only the splash controls; do not dispatch arbitrary events
-            # from inside a partially constructed MainWindow.
-            self.ui.Status_Label.repaint()
-            self.ui.Loading_ProgressBar.repaint()
+            bar.repaint()
+
+    def _show_theme_progress(self, processed, total):
+        """Paint real inline-theme work without pumping unrelated Qt events."""
+        if not self.isVisible() or total <= 0 or self._progress_target >= 94:
+            return
+        bar = self.ui.Loading_ProgressBar
+        if self._theme_progress_origin is None:
+            # Begin at the displayed value, even if a blocked animation has
+            # fallen behind. Catch up across the actual work rather than snap.
+            self._progress_animation.stop()
+            self._theme_progress_origin = bar.value()
+        processed = max(0, min(processed, total))
+        # Reserve 94 for completion of the full theme pass and 100 for handover.
+        confirmed = 80 + 13 * processed // total
+        origin = self._theme_progress_origin
+        displayed = min(confirmed, origin + (93 - origin) * processed // total)
+        self._progress_target = max(self._progress_target, confirmed)
+        if displayed > bar.value():
+            bar.setValue(displayed)
+            bar.repaint()
+
+    def closeEvent(self, event):
+        self._progress_animation.stop()
+        super().closeEvent(event)
 
     def _start(self):
         if not self.isVisible():
@@ -151,7 +213,9 @@ class SplashScreen(QMainWindow):
             return
         try:
             started_at = self._profile.now() if self._profile is not None else None
-            milestone = self.main.advance_initialisation()
+            milestone = self.main.advance_initialisation(
+                theme_progress=self._show_theme_progress,
+            )
             if self._profile is not None:
                 self._profile.record(self._STAGE_NAMES.get(milestone, "stage_other"), started_at)
             if milestone is not None:
@@ -175,6 +239,8 @@ class SplashScreen(QMainWindow):
             self._startup_failed(error)
 
     def _startup_failed(self, error):
+        # Do not keep animating during the modal startup-error dialog.
+        self._progress_animation.stop()
         if self._profile is not None:
             self._profile.mark("startup_failed")
             self._profile.finish("failed")

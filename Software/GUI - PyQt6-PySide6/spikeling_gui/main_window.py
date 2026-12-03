@@ -37,9 +37,13 @@ class MainWindow(QMainWindow):
             while self.advance_initialisation() is not None:
                 pass
 
-    def advance_initialisation(self):
+    def advance_initialisation(self, *, theme_progress=None):
         """Run one GUI-thread stage; return its completed milestone or None."""
-        return next(self._startup_steps, None)
+        self._startup_theme_progress = theme_progress
+        try:
+            return next(self._startup_steps, None)
+        finally:
+            self._startup_theme_progress = None
 
     def _startup_call(self, name, operation, *args, **kwargs):
         if self._startup_profile is None:
@@ -54,6 +58,7 @@ class MainWindow(QMainWindow):
             "designer_setup", theme_manager.construct_without_tooltip_filter,
             self.ui.setupUi, self,
         )
+        yield 25
         for name, filename in MAIN_ARTWORK.items():
             widget = getattr(self.ui, name, None)
             if widget is not None:
@@ -95,6 +100,7 @@ class MainWindow(QMainWindow):
 
         # Custom Navigation bar movement
         self.ui.header_widget.mouseMoveEvent = moveWindow
+        yield 40
 
         # Replace sliders with TickSliders
         self._startup_call("configure_sliders", Sliders.configure_sliders, self)
@@ -104,7 +110,7 @@ class MainWindow(QMainWindow):
         # the default cannot emit a serial write to a closed port.
         from spikeling_gui import speed_model
         speed_model.apply_speed_sliders(self.ui)
-
+        yield 45
 
         # Generate toggle buttons
         self._startup_call("configure_toggles", ToggleButtons.Buttons, self)
@@ -127,14 +133,16 @@ class MainWindow(QMainWindow):
         self.imaging_graph.retranslate()
         self.spikeling_graph.retranslate()
         self.emulator_controls.retranslate()
+        yield 80
 
         theme_manager.bind(app=QApplication.instance(), main_window=self)
         theme_manager.bind(window=self.tetrode_window)
         self._startup_call(
             "theme_repaint", theme_manager.repaint,
             reuse_application_stylesheet=True, startup_profile=self._startup_profile,
+            startup_progress=self._startup_theme_progress,
         )
-        yield 85
+        yield 94
 
         self.github_page = self._startup_call("github_controller", GitHubPage, self)
 
@@ -163,7 +171,7 @@ class MainWindow(QMainWindow):
         self.ui.Exercise3_OpeningFlag = True
         self.ui.Exercise4_OpeningFlag = True
         self.ui.Exercise5_OpeningFlag = True
-        yield 95
+        yield 98
 
     def _toggle_maximised(self):
         if self.isMaximized():

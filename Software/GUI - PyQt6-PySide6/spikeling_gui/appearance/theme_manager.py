@@ -655,7 +655,7 @@ class WidgetRetheme:
         colours = _HEX_PATTERN.sub(replace_hex, _RGBA_PATTERN.sub(replace_rgb, stylesheet))
         return substitute_artwork(colours, self._light_artwork)
 
-    def apply_to_tree(self, root: QWidget) -> None:
+    def apply_to_tree(self, root: QWidget, *, progress=None) -> None:
         """
         Re-theme ``root`` and every descendant carrying an inline style sheet.
 
@@ -663,12 +663,18 @@ class WidgetRetheme:
         ----------
         root : PySide6.QtWidgets.QWidget
             Subtree to process, typically a top-level window.
+        progress : callable, optional
+            Startup-only callback receiving processed and total widget counts.
         """
-        for widget in [root] + root.findChildren(QWidget):
+        widgets = [root] + root.findChildren(QWidget)
+        total = len(widgets)
+        for index, widget in enumerate(widgets, 1):
             try:
                 self.apply_to_widget(widget)
             except RuntimeError:  # underlying C++ object deleted
-                continue
+                pass
+            if progress is not None and (index % 32 == 0 or index == total):
+                progress(index, total)
 
     def apply_to_widget(self, widget: QWidget) -> None:
         apply_artwork(widget, self._light_artwork)
@@ -1070,7 +1076,8 @@ class ThemeManager(QObject):
                 app.installEventFilter(self)
 
     def repaint(self, app=None, window=None, main_window=None, *,
-                reuse_application_stylesheet=False, startup_profile=None) -> None:
+                reuse_application_stylesheet=False, startup_profile=None,
+                startup_progress=None) -> None:
         """
         Push the **active** theme everywhere and notify listeners.
 
@@ -1085,6 +1092,9 @@ class ThemeManager(QObject):
             Explicit theme repaints retain their original full refresh behaviour.
         startup_profile : optional
             Opt-in startup profiler; timings are nested inside theme_repaint.
+        startup_progress : callable, optional
+            Report processed/total widgets in the main window's inline pass.
+            The callback must not dispatch the application event loop.
         """
         def run(name, operation, *args):
             if startup_profile is None:
@@ -1104,7 +1114,10 @@ class ThemeManager(QObject):
 
         # Newly constructed windows still need their own inline QSS, artwork,
         # plots, toggles and curves even when the global QSS was unchanged.
-        run("theme_inline_widgets", self._restyle_window_widgets)
+        if startup_progress is None:
+            run("theme_inline_widgets", self._restyle_window_widgets)
+        else:
+            run("theme_inline_widgets", self._restyle_window_widgets, startup_progress)
         run("theme_plot_widgets", self._restyle_plot_widgets)
         run("theme_toggles", self._restyle_toggles)
         run("theme_traces", self.style_traces)
@@ -1126,11 +1139,14 @@ class ThemeManager(QObject):
             if widget.isVisible() and self._is_tooltip(widget):
                 self._apply_tooltip_style(widget)
 
-    def _restyle_window_widgets(self) -> None:
+    def _restyle_window_widgets(self, startup_progress=None) -> None:
         retheme = self._widget_retheme()
         for widget in list(self._windows):
             try:
-                retheme.apply_to_tree(widget)
+                if startup_progress is not None and widget is self._main_window:
+                    retheme.apply_to_tree(widget, progress=startup_progress)
+                else:
+                    retheme.apply_to_tree(widget)
             except RuntimeError:
                 self._windows.remove(widget)
 
