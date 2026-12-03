@@ -1,0 +1,7 @@
+channel,peak_ms,peak_dff_percent,expected_latency_from_anchor_ms
+1,600,20,100
+1,1400,20,100
+2,600,40,100
+2,1400,40,100
+3,600,60,100
+3,1400,60,100

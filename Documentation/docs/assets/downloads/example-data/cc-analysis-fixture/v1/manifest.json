@@ -1,0 +1,182 @@
+{
+  "package_schema": "spikeling.teaching-data/1",
+  "dataset_id": "cc-analysis-fixture",
+  "version": "v1",
+  "origin": "independent deterministic numerical fixture (not board or desktop emulator)",
+  "maturity": "source-reviewed and numerical/standalone-script checked; instructor and maintainer release review pending",
+  "purpose": "CC import, QC, detector, step response and alignment teaching",
+  "limitations": [
+    "not physical or production emulator acquisition",
+    "not biological ground truth",
+    "no independent experimental units",
+    "QC excerpt is deliberately damaged and not independent evaluation data"
+  ],
+  "modules": {
+    "FND-04": "named units",
+    "DAT-01": "import",
+    "DAT-02": "missingness and gaps",
+    "DAT-03": "crossing rule and reset comparison",
+    "DAT-04": "rate and ISI",
+    "DAT-05": "latency",
+    "DAT-06": "alignment only",
+    "MET-02": "operational definitions",
+    "STA-01": "descriptive variability only"
+  },
+  "source": {
+    "repository": "OpenSourceNeuro/Spikeling",
+    "reviewed_commit": "1f290b0bcc1b1584e3972e5a9cea7e5e63a2f5c8",
+    "generator": "analysis/generate_fixture.py",
+    "board_revision": null,
+    "firmware": null,
+    "gui_build": null
+  },
+  "protocol": {
+    "conditions": "protocol/steps.csv",
+    "solver": "sequential Euler, voltage update before recovery update, post-update reset at 30 mV, display marker on reset row",
+    "initial_v_mv": -70,
+    "initial_u": -14,
+    "parameters": {
+      "a": 0.02,
+      "b": 0.2,
+      "c": -65,
+      "d": 6
+    },
+    "block_ms": 200,
+    "active_ms": 100,
+    "noise": "none",
+    "random_seed": null,
+    "deterministic": true,
+    "ownership": "not applicable: numerical command"
+  },
+  "recording_format": {
+    "format": "CC compatible CSV with explicit command-current column",
+    "native_acquisition_sidecar": null,
+    "reason": "not a board or emulator acquisition"
+  },
+  "clocks": {
+    "model_interval_ms": 0.1,
+    "kind": "generated update index",
+    "wall_clock": null,
+    "eph04": "not applicable to artificial grid; physical timing not tested"
+  },
+  "units": {
+    "time": "ms",
+    "voltage": "mV",
+    "command_and_total_current": "a.u.",
+    "stimulus": "% (zero)",
+    "trigger": "binary onset marker"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "role": "instructions",
+      "bytes": 5240,
+      "sha256": "f735bb1ffcf3f6fc220b2397d6110343fde25453bb9909a15cd2e52e869e995a"
+    },
+    {
+      "path": "analysis/generate_fixture.py",
+      "role": "generator",
+      "bytes": 3897,
+      "sha256": "b02c9fe23f46137095f456ce56683b488d68122d2b9ffa02ae111a666900e38a"
+    },
+    {
+      "path": "raw/cc_steps.csv",
+      "role": "clean observations",
+      "bytes": 403009,
+      "sha256": "c70af0abe6860a36beca313c6e8c148d89cebe42cd741b0c0162ba86b1e272b6"
+    },
+    {
+      "path": "raw/cc_qc_only.csv",
+      "role": "intentionally damaged excerpt",
+      "bytes": 266934,
+      "sha256": "ab414760ed343abae0d586c6a43ee7254c622e7447a7ccbace26b6754a1b56e0"
+    },
+    {
+      "path": "protocol/steps.csv",
+      "role": "condition definitions",
+      "bytes": 136,
+      "sha256": "8580386b79b4d2af8ebf4445e951f3da00412b556824d02a60e348171ddfc982"
+    },
+    {
+      "path": "expected/reset_events.csv",
+      "role": "generator reset reference",
+      "bytes": 246,
+      "sha256": "9c9b2177ac1fd380bc72b428a540343ef215156e892b5a9da5f6ba38f0565d8a"
+    },
+    {
+      "path": "expected/steps.csv",
+      "role": "independent reference counts",
+      "bytes": 233,
+      "sha256": "a98a816d9915c97831b94e19fb2fd10350a27dc809a0382676007f6673c5f0a0"
+    },
+    {
+      "path": "expected/checks.json",
+      "role": "independent QC expectations",
+      "bytes": 425,
+      "sha256": "c4d97204b985f405aa38c95db3fc72e06c9454e224172fba962a0944d815b6e7"
+    },
+    {
+      "path": "expected/validation.json",
+      "role": "executed check record",
+      "bytes": 3191,
+      "sha256": "cafe2bb7e644e748d6956c2569e692ded0f87471e1a397a18ae8a5cd5bcfa409"
+    }
+  ],
+  "reference_events": {
+    "kind": "independent generator reset",
+    "path": "expected/reset_events.csv",
+    "not_native_gui_truth": true
+  },
+  "coverage": {
+    "clean_rows": 12000,
+    "qc_rows": 7997,
+    "qc_removed_ticks": [
+      4700,
+      4701,
+      4702
+    ],
+    "qc_missing_vm_tick": 6700
+  },
+  "splits": {
+    "calibration_evaluation": "not applicable; public labels and QC excerpt share trajectory"
+  },
+  "analysis": {
+    "recipe": "README.md",
+    "scripts_git_blobs": {
+      "inspect_recording.py": "272377e6f7443e88ca7c0d11b21816e9fb2919ad",
+      "analyse_electrophysiology.py": "408c632a7bddf255abc7cac683ee4ef0a1944c48"
+    },
+    "environment": "expected/validation.json",
+    "threshold_mv": -20,
+    "input_axis": "command-current",
+    "baseline": 0,
+    "tolerance": 0.05,
+    "pre_ms": 10,
+    "post_ms": 20
+  },
+  "expected_results": {
+    "steps": "expected/steps.csv",
+    "qc": "expected/checks.json",
+    "rate_absolute_tolerance_hz": 1e-08,
+    "undefined": "blank CSV fields or explicit null; never zero-fill"
+  },
+  "rights": {
+    "data": "original generated numerical fixture; proposed CC0-1.0, maintainer confirmation pending",
+    "code": "proposed GPL-3.0-or-later consistent with repository software terms; maintainer confirmation pending",
+    "redistribution_status": "draft pending maintainer release review",
+    "third_party_assets": false
+  },
+  "privacy": "no personal data or actual subject recordings",
+  "citation": "Spikeling cc-analysis-fixture v1, identify package manifest SHA-256 and repository revision",
+  "validation": {
+    "record": "expected/validation.json",
+    "DS-01": "PASS (local payload identity and completeness)",
+    "DS-02": "NOT TESTED (maintainer rights approval pending)",
+    "DS-03": "PASS (artificial schema/grid only)",
+    "DS-04": "PASS (generator and event provenance)",
+    "DS-05": "PASS (standalone script and independent numerical tests)",
+    "DS-06": "N/A: public non-blinded exercise, no independent evaluation claim",
+    "DS-07": "partial: local fresh regeneration and CLI checks pass; clean-environment download not tested",
+    "DS-08": "NOT TESTED"
+  }
+}

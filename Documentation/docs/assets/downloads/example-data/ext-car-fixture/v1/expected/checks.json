@@ -1,0 +1,211 @@
+{
+  "rate_hz": 10000,
+  "first_index": 10,
+  "end_index": 8010,
+  "first_tick": 110,
+  "baseline_interval": [
+    10,
+    510
+  ],
+  "spectrum_bin_spacing_hz": 1.25,
+  "threshold_uv": -15,
+  "refractory_ms": 0.6,
+  "grouping_ms": 0.4,
+  "tolerance_ms": 2,
+  "waveform_window_ms": [
+    1,
+    2
+  ],
+  "numeric_atol": 1e-08,
+  "cases": {
+    "symmetric": {
+      "a": {
+        "group_count": 4,
+        "contact_crossings": 16,
+        "group_indices": [
+          1010,
+          3010,
+          5010,
+          7010
+        ],
+        "crossing_contacts": [
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ]
+        ],
+        "baseline_rms_uV": [
+          1.4142135573675427,
+          1.4142135573675427,
+          1.4142135573675427,
+          1.4142135573675427
+        ],
+        "waveform_count": 4,
+        "mean_waveform_peak_to_peak_uV": [
+          50.436286,
+          50.436286,
+          50.436286,
+          50.436286
+        ]
+      },
+      "b": {
+        "group_count": 0,
+        "contact_crossings": 0,
+        "group_indices": [],
+        "crossing_contacts": [],
+        "baseline_rms_uV": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "waveform_count": 0,
+        "mean_waveform_peak_to_peak_uV": null
+      },
+      "agreement": {
+        "matched": 0,
+        "left_only": 4,
+        "right_only": 0,
+        "ambiguous_right": 0
+      },
+      "car_event_residual_uV": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "car_positive_lobe_residual_uV": [
+        -0.0,
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    },
+    "asymmetric": {
+      "a": {
+        "group_count": 4,
+        "contact_crossings": 16,
+        "group_indices": [
+          1010,
+          3010,
+          5010,
+          7010
+        ],
+        "crossing_contacts": [
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ],
+          [
+            "E1",
+            "E2",
+            "E3",
+            "E4"
+          ]
+        ],
+        "baseline_rms_uV": [
+          1.4142135573675427,
+          1.4142135573675427,
+          1.4142135573675427,
+          1.4142135573675427
+        ],
+        "waveform_count": 4,
+        "mean_waveform_peak_to_peak_uV": [
+          80.436286,
+          40.436286,
+          40.436286,
+          40.436286
+        ]
+      },
+      "b": {
+        "group_count": 4,
+        "contact_crossings": 4,
+        "group_indices": [
+          1010,
+          3010,
+          5010,
+          7010
+        ],
+        "crossing_contacts": [
+          [
+            "E1"
+          ],
+          [
+            "E1"
+          ],
+          [
+            "E1"
+          ],
+          [
+            "E1"
+          ]
+        ],
+        "baseline_rms_uV": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "waveform_count": 4,
+        "mean_waveform_peak_to_peak_uV": [
+          30.0,
+          10.000000000000004,
+          10.000000000000004,
+          10.000000000000004
+        ]
+      },
+      "agreement": {
+        "matched": 4,
+        "left_only": 0,
+        "right_only": 0,
+        "ambiguous_right": 0
+      },
+      "car_event_residual_uV": [
+        -24.0,
+        8.0,
+        8.0,
+        8.0
+      ],
+      "car_positive_lobe_residual_uV": [
+        6.0,
+        -2.0,
+        -2.0,
+        -2.0
+      ]
+    }
+  }
+}

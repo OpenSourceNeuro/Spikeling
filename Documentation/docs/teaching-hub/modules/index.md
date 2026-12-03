@@ -3,7 +3,9 @@
 The catalogue contains 80 short modules across 14 families. Each entry records audience, duration, prerequisites, implementation mode, learning outcomes, reusable outputs and a specific interpretive boundary.
 
 !!! warning "Specifications, not released handouts"
-    The catalogue is a curriculum architecture. Do not treat nominal durations, settings or activities as validated classroom protocols until the module has passed the development and validation process described in [Development status](../development-status.md).
+    The catalogue indexes source-reviewed pilot specifications. Do not treat nominal durations, settings or activities as validated classroom protocols until the module has passed the development and validation process described in [Development status](../development-status.md).
+
+The family specifications are authoritative for required entry competencies, alternative pathways, equipment, and activity allocations. A conditional timing gateway applies whenever quantitative timing is assessed; a helpful or optional module is not a mandatory prerequisite. Nominal module minutes exclude installation and prior validation.
 
 For activities developed from the catalogue, consult the [practical coverage map](../teaching-resources.md#practical-coverage-map) and [pilot student worksheets](../teaching-resources.md#pilot-student-worksheets). These are linked to selected outcomes, not a declaration of module-level validation.
 
@@ -86,7 +88,7 @@ For activities developed from the catalogue, consult the [practical coverage map
 | FND-01 | First contact: make a neuron respond                               | 30      | Exploratory board activity         | Core module                          |
 | FND-02 | Neuron, model and instrument                                       | 45      | Methodology exercise               | Core module                          |
 | FND-03 | The stimulus–response chain                                        | 30      | Guided exploration                 | Core module                          |
-| FND-04 | Signals, variables and units                                       | 45      | Instructor-LED practical           | Core module                          |
+| FND-04 | Signals, variables and units                                       | 45      | Instructor-led practical           | Core module                          |
 | NPH-01 | Baseline and resting state                                         | 45      | Board and GUI experiment           | Core module                          |
 | NPH-02 | Depolarisation and hyperpolarisation                               | 45      | Guided experiment                  | Core module                          |
 | NPH-03 | Threshold and operational rheobase                                 | 60      | Board + GUI experiment             | Core module                          |
@@ -95,17 +97,17 @@ For activities developed from the catalogue, consult the [practical coverage map
 | NPH-06 | Latency and adaptation                                             | 60      | Hybrid board + Jupyter             | Core module                          |
 | NPH-07 | Atlas of neuronal firing diversity                                 | 60      | Board + GUI experiment             | Core module                          |
 | EPH-01 | Current clamp: command and response                                | 45      | Guided experiment                  | Core module                          |
-| EPH-02 | Model voltage clamp and controller current                         | 60      | Board + GUI experiment             | Advanced specialised module          |
-| EPH-03 | Analogue, digital and event signals                                | 45      | Instructor-LED practical           | Core module                          |
+| EPH-02 | Model voltage clamp and clamp current                              | 60      | Board + GUI experiment             | Advanced specialised module          |
+| EPH-03 | Analogue, digital and event signals                                | 45      | Instructor-led practical           | Core module                          |
 | EPH-04 | Sampling and timebase validation                                   | 60      | Methodology + acquisition exercise | Core module                          |
 | EPH-05 | Noise, filtering and signal-to-noise                               | 60      | Hybrid experiment                  | Core module                          |
 | EPH-06 | Calibration, dynamic range and artefacts                           | 60      | Methodology experiment             | High-priority extension              |
 | SYN-01 | From presynaptic event to postsynaptic current                     | 45      | Multi-board guided experiment      | Core module                          |
 | SYN-02 | Excitation, inhibition and signed gain                             | 60      | Board + GUI experiment             | Core module                          |
 | SYN-03 | Temporal summation                                                 | 60      | Hybrid multi-board experiment      | Core module                          |
-| SYN-04 | Spatial summation with two inputs                                  | 60      | Multi-board experiment             | High-priority extension              |
-| SYN-05 | Coincidence detection and input timing                             | 60      | Multi-board + Jupyter              | Advanced specialised module          |
-| SYN-06 | Static synapses versus short-term plasticity                       | 60      | Simulation comparison              | Dataset-only/high-priority extension |
+| SYN-04 | Spatial summation with two inputs                                  | 60      | Multi-board or emulator experiment | High-priority extension              |
+| SYN-05 | Coincidence detection and input timing                             | 60      | Multi-board/emulator + analysis    | Advanced specialised module          |
+| SYN-06 | Static synapses versus short-term plasticity                       | 60      | Board + GUI / simulation comparison| High-priority extension              |
 | SEN-01 | Photodiode sensory transduction                                    | 45      | Guided exploration                 | Core module                          |
 | SEN-02 | Sensory threshold and dynamic range                                | 60      | Hybrid experiment                  | Core module                          |
 | SEN-03 | ON and OFF response analogies                                      | 45      | Board + GUI experiment             | High-priority extension              |
@@ -134,7 +136,7 @@ For activities developed from the catalogue, consult the [practical coverage map
 | DAT-05 | Latency, adaptation and burst features                             | 60      | Jupyter analysis                   | High-priority extension              |
 | DAT-06 | Trial alignment, rasters and PSTHs                                 | 60      | Jupyter analysis                   | High-priority extension              |
 | DAT-07 | Correlation, cross-correlation, phase and synchrony                | 60      | Jupyter analysis                   | Advanced specialised module          |
-| DAT-08 | Encoding, decoding and reproducible analysis pipeline              | 60      | Jupyter analysis                   | Advanced specialised module          |
+| DAT-08 | Encoding, decoding and reproducible analysis pipeline              | 60      | Jupyter inference module           | Advanced specialised module          |
 | STA-01 | Distributions, variability and experimental units                  | 45      | Jupyter statistics                 | Core module                          |
 | STA-02 | Confidence intervals and bootstrap uncertainty                     | 60      | Jupyter statistics                 | Core module                          |
 | STA-03 | Paired comparisons and effect sizes                                | 60      | Jupyter statistics                 | High-priority extension              |
@@ -145,7 +147,7 @@ For activities developed from the catalogue, consult the [practical coverage map
 | IMG-02 | Frame rate and temporal filtering                                  | 60      | GUI + Jupyter                      | High-priority extension              |
 | IMG-03 | Baseline, ΔF/F, noise and bleaching                                | 60      | GUI simulation + analysis          | High-priority extension              |
 | IMG-04 | Indicator kinetics, affinity and saturation                        | 60      | GUI simulation                     | Advanced specialised module          |
-| IMG-05 | ROI, neuropil and spike inference against ground truth             | 60      | Prepared-dataset/Jupyter           | Advanced specialised module          |
+| IMG-05 | ROI, neuropil and spike inference against ground truth             | 60      | Dataset/Jupyter + GUI inference    | Advanced specialised module          |
 | EXT-01 | Intracellular versus extracellular signals                         | 45      | GUI simulation                     | Core module                          |
 | EXT-02 | Electrode geometry and tetrode projection                          | 60      | GUI simulation                     | High-priority extension              |
 | EXT-03 | Recording chain: noise, hum, reference and filtering               | 60      | GUI simulation + analysis          | Advanced specialised module          |
@@ -162,4 +164,4 @@ For activities developed from the catalogue, consult the [practical coverage map
 | EPI-03 | Causality, falsification and negative results                      | 60      | Conceptual/methodology seminar     | Advanced specialised module          |
 | EPI-04 | Open hardware, transparency and responsible communication          | 45      | Seminar/workshop                   | Core module                          |
 | OSC-01 | Explain a spike without a black box                                | 30      | Outreach demonstration             | Outreach module                      |
-| OSC-02 | Facilitate challenge cards and teacher-LED inquiry                 | 60      | Educator workshop                  | Outreach module                      |
+| OSC-02 | Facilitate challenge cards and teacher-led inquiry                 | 60      | Educator workshop                  | Outreach module                      |

@@ -1,0 +1,13 @@
+{
+  "python": "3.13.5",
+  "checks": {
+    "independent_generator": "PASS",
+    "byte_identical_regeneration": "PASS",
+    "reference_counts_and_car_residuals": "PASS (generator assertions)",
+    "python_syntax": "PASS",
+    "native_writer_reader_and_offline_engine": "NOT TESTED",
+    "gui_import": "NOT TESTED",
+    "classroom": "NOT TESTED"
+  },
+  "reviewed_wrapper_git_blob": "c39ac44405226336e1d195633173fb0a26c6d4ae"
+}

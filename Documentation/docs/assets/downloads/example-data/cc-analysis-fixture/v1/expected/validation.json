@@ -1,0 +1,114 @@
+{
+  "executed_date": "2026-12-03",
+  "reviewer": "documentation development assistant; maintainer/instructor review pending",
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.8"
+  },
+  "scripts_git_blob_sha1": {
+    "inspect_recording.py": "272377e6f7443e88ca7c0d11b21816e9fb2919ad",
+    "analyse_electrophysiology.py": "408c632a7bddf255abc7cac683ee4ef0a1944c48"
+  },
+  "checks": {
+    "exact_script_blobs": "PASS",
+    "inspection_cli_clean_qc": "PASS",
+    "analysis_cli_clean_qc": "PASS",
+    "independent_expected_step_counts_and_rates": "PASS",
+    "silent_latency_undefined": "PASS",
+    "qc_excluded_rates_undefined": "PASS",
+    "threshold_equality": "PASS",
+    "byte_identical_regeneration": "PASS",
+    "mismatched_sidecar_rejected": "PASS",
+    "duplicate_time_rejected": "PASS",
+    "output_collision_rejected": "PASS",
+    "production_gui": "NOT TESTED",
+    "instructor_pilot": "NOT TESTED"
+  },
+  "clean_settings": {
+    "threshold_mv": -20.0,
+    "input_column": "Command current (a.u.)",
+    "input_baseline": 0.0,
+    "input_tolerance": 0.05,
+    "requested_pre_ms": 10.0,
+    "requested_post_ms": 20.0,
+    "pre_samples": 100,
+    "post_samples": 200,
+    "grid_tolerance_ms": 0.0010000000000002275,
+    "event_rule": "previous <= threshold and current > threshold; finite adjacent Vm, no gap",
+    "recorded_spike_count": 16,
+    "included_steps": 6,
+    "candidate_steps": 6,
+    "aligned_steps": 6
+  },
+  "qc_settings": {
+    "threshold_mv": -20.0,
+    "input_column": "Command current (a.u.)",
+    "input_baseline": 0.0,
+    "input_tolerance": 0.05,
+    "requested_pre_ms": 10.0,
+    "requested_post_ms": 20.0,
+    "pre_samples": 100,
+    "post_samples": 200,
+    "grid_tolerance_ms": 0.0010000000000002275,
+    "event_rule": "previous <= threshold and current > threshold; finite adjacent Vm, no gap",
+    "recorded_spike_count": 8,
+    "included_steps": 2,
+    "candidate_steps": 5,
+    "aligned_steps": 2
+  },
+  "clean_step_summary": [
+    {
+      "group": 1,
+      "input_level": -5.0,
+      "active_samples": 1000,
+      "duration_ms": 100.0,
+      "steps": 1,
+      "mean_rate_hz": 0.0,
+      "sd_rate_hz": null,
+      "response_fraction": 0.0,
+      "aligned_steps": 1
+    },
+    {
+      "group": 2,
+      "input_level": 1.0,
+      "active_samples": 1000,
+      "duration_ms": 100.0,
+      "steps": 1,
+      "mean_rate_hz": 0.0,
+      "sd_rate_hz": null,
+      "response_fraction": 0.0,
+      "aligned_steps": 1
+    },
+    {
+      "group": 3,
+      "input_level": 8.0,
+      "active_samples": 1000,
+      "duration_ms": 100.0,
+      "steps": 2,
+      "mean_rate_hz": 30.0,
+      "sd_rate_hz": 0.0,
+      "response_fraction": 1.0,
+      "aligned_steps": 2
+    },
+    {
+      "group": 4,
+      "input_level": 12.0,
+      "active_samples": 1000,
+      "duration_ms": 100.0,
+      "steps": 2,
+      "mean_rate_hz": 50.0,
+      "sd_rate_hz": 0.0,
+      "response_fraction": 1.0,
+      "aligned_steps": 2
+    }
+  ],
+  "qc_step_status": [
+    "included",
+    "included",
+    "incomplete or interrupted step",
+    "incomplete or interrupted step",
+    "missing voltage in baseline or active window"
+  ]
+}

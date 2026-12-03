@@ -1,7 +1,7 @@
 # Experimental acceptance and release gates
 
 !!! warning "Pilot register, not a classroom acceptance certificate"
-    The D7 practicals contain source-reviewed protocols, selected independently calculated references and proposed checks. Production regression results provide additional software evidence. None of these alone demonstrates that every practical works on an installed emulator, physical board or classroom station. This register records the evidence known at the D7I.3 review (2 December 2026); update it with actual local observations before changing readiness claims.
+    The D7 practicals contain source-reviewed protocols, selected independently calculated references and proposed checks. Production regression results provide additional software evidence. None of these alone demonstrates that every practical works on an installed emulator, physical board or classroom station. This register preserves the D7I.3 evidence (2 December 2026) and adds the D8 consolidation evidence (3 December 2026). Update it with actual local observations before changing readiness claims.
 
 Use the [experimental protocol standard](../experiments/index.md#experimental-protocol-standard), the [EPH-04 timing-validation gateway](modules/electrophysiology.md#eph-04) and the [module-development template](development-status.md#template-for-later-full-module-development). The [coverage map](teaching-resources.md#practical-coverage-map) identifies relevant curriculum modules, not completed acceptance tests.
 
@@ -85,6 +85,37 @@ The following ranges index the 186 distinct numbered checks introduced by the D7
 
 Total: 186 numbered criteria and 6 introductory checklist items. Local pilot disposition refers to evidence in this register, not to the absence of earlier firmware tests or teaching activities elsewhere. Some criteria have independently checked synthetic references; those references remain labelled as such on the protocol pages.
 
+## D8 teaching-resource evidence and outstanding acceptance
+
+The [development status](development-status.md#d8-consolidation-and-handoff) records the documentation review separately. The [resource index](teaching-resources.md) describes the packages, notebooks, manifests, licence proposals and known gaps. Preserve the D7 criteria and their original pilot dispositions; the following D8 evidence does not close any P1–P7 gate automatically.
+
+| Evidence item | Review / execution status | Scope and next evidence |
+| --- | --- | --- |
+| CC analysis fixture v1 | PASS — artificial clean/QC calculations and standalone script checks | Actual GUI capture, command delivery, timing and independent acquisition references NOT TESTED by these checks |
+| Imaging analysis fixture v1 | PASS — artificial schema-2 clean/QC triplet and standalone analysis checks | Real exported triplet, active indicator parameters and production GUI comparison NOT TESTED by these checks |
+| Extracellular CAR fixture v1 | PASS — independent artificial broadband and CAR calculations | Native writer/reader and offline A/B integration NOT TESTED successfully in the recorded local acceptance; manifest field/role coverage incomplete |
+| Three Jupyter notebooks | PASS — artificial-data exercises executed in fresh kernels during development | Local installed environment and optional native stage require separate execution; classroom delivery NOT TESTED |
+| Ten editable resource masters and five archives | PASS — original archive and payload identity in reconstructed documentation | Windows working-tree mismatch reported; successful local recheck after repair not recorded |
+| Curriculum and course review | PASS — source specifications, stable IDs, nominal duration and prerequisite checks | Empirical timing, logistics and instructor scoring NOT TESTED by these checks |
+| Documentation publication | FAIL — last reported rendered audit | Strict build reached the rendered audit; source/ZIP README mismatch recorded. Repair supplied, fresh full build and audit PASS not recorded |
+| Teaching release and redistribution | NOT TESTED / pending approval | Maintainer rights approval and applicable instructor/learner acceptance; no general classroom-readiness declaration |
+
+The reported D8J.4 builder error occurred in payload verification (`README.md`), before native session generation. LF restoration is a prerequisite, not a native-session PASS. Run the compatible builder from a clean package, save the resulting `local_validation.json` and input/derivative identities, and then update the native-integration row. The two artificial CAR cases predict 4 → 0 and 4 → 4 grouped detections respectively; the constructed events are not native model spikes or launch truth.
+
+The subsequent D8K.4 rendered-site audit reported a mismatch for `spikeling-teaching-resources-v1/README.md` inside the original ZIP versus its editable master. The repair preserves archive bytes and restores only provable CRLF-to-LF differences. Retain the failure and successful recheck as separate observations; do not lower or remove a checksum requirement to obtain a pass.
+
+### Local documentation integrity and repair workflow
+
+The development utilities are under `Documentation/tools/` in the repository. Use a standard-library Python environment and run the two recovery checks from the repository root before a fresh build. They validate original manifests/ZIP references and refuse non-line-ending differences. They do not repair arbitrary content edits or approve resource licensing.
+
+```powershell
+cd "$HOME\Documents\GitHub\Spikeling-V2"
+python Documentation/tools/repair_teaching_data_line_endings.py --check
+python Documentation/tools/repair_teaching_resource_line_endings.py --check
+```
+
+If a check reports only recoverable line endings, rerun the corresponding command without `--check`, inspect its output and retain the scoped `.gitattributes` rules. If a check fails on other changes, stop and inspect the files; do not overwrite edited masters or recalculate the original digests. Run a fresh strict MkDocs build from `Documentation` in the configured `spikeling-docs` environment with a new output directory. Then run `python tools/audit_rendered_site.py --site <built-site-directory>` (substitute the actual path). Record the exit codes, revision and complete audit output. Expect zero errors, 96 required anchors, 31 dataset payloads, three manifests, 47 archive members and five archives. Preserve the previous failed report as evidence; close D8-06 only after the actual build, audit and scoped diff all pass. For the scope of the published resource archives see [Teaching resources](teaching-resources.md).
+
 ## Priority pilot gates
 
 | Gate | Required evidence before acceptance | Initial scope |
@@ -104,10 +135,10 @@ A small pilot can combine compatible checks and share a recording, provided each
 | Item | Status | Closure evidence |
 | --- | --- | --- |
 | Imaging Python workflow on a real export | Pending in this register | Run `analyse_imaging.py` on a complete schema-2 triplet; retain counts, gap checks, provenance and output set; compare equivalent settings with the GUI |
-| Extracellular Python artificial replay | Pending | Run the exact command in [extracellular practicals](../experiments/extracellular-practicals.md), Part I, with a new session and output directory; verify four versus zero grouped detections, baseline RMS, spectrum and output set |
+| Extracellular Python artificial replay | Native integration acceptance pending; independent CAR reference checked | Run the exact command in [extracellular practicals](../experiments/extracellular-practicals.md), Part I, with a new session and output directory; verify four versus zero grouped detections, baseline RMS, spectrum and output set |
 | Extracellular Python workflow on real saved broadband | Pending | Match the GUI interval/recipes, compare processed values, groups and export provenance; use reference events only if available |
 | Skipped extracellular regression | Reason not recorded | Run with `-rs`, document the reason and decide whether the skipped capability is required for the intended teaching pathway |
-| Full documentation build | Pending D7 closure | Strict MkDocs build from the accumulated working tree, link/navigation checks and scoped diff review |
+| Full documentation build and rendered-site audit | Final D8-06 acceptance open; last rendered audit failed | Fresh strict build, `audit_rendered_site.py` with zero errors, and scoped diff review; retain failure/repair history |
 
 Use [Python practical examples](../data-analysis/example-notebooks.md) for the standalone scripts. Synthetic reference arrays and interface review do not close production execution requirements. A failed replay should be retained with the traceback and inputs, not silently treated as a successful numerical result.
 
@@ -132,7 +163,7 @@ See the [imaging analysis reference](../data-analysis/fluorescence-analysis.md),
 - CC model units are not measured biological current; VC is a bounded model circuit. Physical inter-board timing needs its own reference clock. A nominal model sample interval does not establish uninterrupted acquisition.
 - IMG-05 supports simulated optical inference and reference agreement, not image-stack ROI segmentation or neuropil reconstruction. A good optical fit is not proof of correct neuronal events.
 - EXT-05 supports manual tetrode feature analysis, not a validated automatic sorter. The offline biological spatial bank is development work; do not advertise integration into the live Scope without a separate verified release.
-- The 80-module curriculum is a specification architecture. Pilot worksheets and standalone Python scripts do not replace validated datasets, notebooks, instructor answer keys, assessment scoring rubrics or classroom evaluation.
+- The 80-module curriculum contains developed specifications, pilot worksheets, standalone Python scripts, three artificial dataset packages, three draft notebooks and reusable assessment resources. These do not replace acquired reference datasets, missing instructor keys or applicable instructor-validated scoring and classroom evaluation.
 
 ## Local acceptance record template
 
