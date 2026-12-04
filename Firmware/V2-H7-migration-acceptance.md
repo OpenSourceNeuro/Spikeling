@@ -51,7 +51,7 @@ The diagnostic observations during development included disconnected readings in
 | H5 | 90/90 applicable lifecycle and production regression checks passed; diagnostic instrumentation removed by maintainer report |
 | H6 | 22/22 functional checks passed on earlier optical configuration; subsequent calibration candidates superseded by final 40/40 configuration |
 | H7 | Final integrated acceptance: 246 PASS, 2 N/A, no reported failures |
-| H8 | Local diff reviewed, three target compilations reported successful, Windows RC3 accepted, MkDocs strict build passed; final traceability, commits and cross-platform qualification pending |
+| H8 | Local diff reviewed, three target compilations reported successful; RC3 and committed Windows CI2 accepted; migration pushed; three CI platform builds passed; native Linux/macOS runtime and electrical qualification remain open |
 
 Counts are phase-specific reported check results, not independent samples or statistical reliability estimates. Do not add them together as a claim about the number of unique experiments.
 
@@ -158,7 +158,7 @@ H8a local audit reported `dev_max` at `14340aa` (also the local `origin/dev_max`
 
 ### H8 acceptance closure (4 December 2026)
 
-Evidence basis: maintainer checklists, the local `Spikeling-H8f-final-audit.txt` (base `14340aa`, branch `dev_max`), independent serial probe output, and RC3 pytest/build summaries. This is a working-tree acceptance record, not a clean-commit build attestation. No additional tests were run in creating this record.
+Evidence basis: maintainer checklists, the local `Spikeling-H8f-final-audit.txt` (base `14340aa`, branch `dev_max`), independent serial probe output, and RC3 pytest/build summaries. The RC3 evidence concerns the local working tree. Subsequent CI1/CI2 builds and Windows CI2 operator acceptance concern committed source, as recorded below. No new hardware test was run in preparing this record.
 
 | Phase | Evidence / result | Disposition |
 | --- | --- | --- |
@@ -170,11 +170,14 @@ Evidence basis: maintainer checklists, the local `Spikeling-H8f-final-audit.txt`
 | H8e.2d.3 | RC2: 18/18 reported checks, including ten source and ten frozen connection cycles | PASS |
 | H8e.2e | Three spec files parse; identical 23 exclusions; dependency and workflow consolidation applied | Static PASS |
 | H8e.2f | RC3: 40/40 reported acceptance checks; pytest and build summary supplied | Local Windows PASS |
-| H8f.1a | Comment and CI warning-path corrections proposed | Application not explicitly confirmed |
-| H8f.2a | Firmware README patch delivered | Application not explicitly confirmed |
+| H8f.1a | Calibration comment verified in committed source; warning collection exercised in CI1 and CI2 | PASS |
+| H8f.2a | Three firmware READMEs included in documentation commit; V2 and V2.5 status and separate acceptance records retained | Committed |
 | H8f.2b | MkDocs documentation patch applied; strict build exit 0, no new warnings; 6/6 PASS reported | PASS |
-| H8f.2c | This updated acceptance record | Prepared, local inclusion pending |
-| H8f.3–4 | Selective commit/push and native platform qualification | Pending |
+| H8f.2c | Acceptance report committed; complete RC3 module-resolution warning report reviewed | Recorded |
+| H8f.3 | Four selective migration commits pushed to dev_max | Verified |
+| H8f.4a | CI1: three builds passed; Linux native-library issue identified | Build PASS, corrective phase required |
+| H8f.4b | CI2: Linux dependency hardening and XCB smoke test; all three builds passed | Build and environment PASS |
+| H8f.4c | Windows CI2: 25/25 checks reported PASS | Windows runtime accepted; Linux/macOS runtime pending |
 
 H8d's earlier environment report was superseded by the dependency audit, which found global Python 3.10.11 with PySide6 6.12.0. The RC3 regression below is the accepted software baseline, not the earlier global environment. Firmware compilation acceptance remains maintainer-reported; no final firmware memory usage or binary digest is asserted.
 
@@ -212,7 +215,7 @@ RC1 was built using the original global environment and failed startup with a `p
 | RC2 | 164.74 | 18/18 functional/packaging checks passed; incomplete Qt exclusions |
 | RC3 | 167.11 | Consolidated spec; 40/40 checks passed |
 
-RC3 is 70.92 MiB (approximately 29.8%) smaller than RC1. It is 2.37 MiB larger than RC2; size is secondary to functional integrity. The maintainer reported RC3 created on 4 December 2026 at 13:59:54 local time. File SHA-256 and exact byte count remain to be collected. The RC3 build log confirms successful executable generation in `V2-H8-RC3/GUI` and identifies `Build/Spikeling-win/warn-Spikeling-win.txt`; the complete warning report was not supplied. The CI path correction to `build/**/warn-*.txt` requires confirmation.
+RC3 is 70.92 MiB (approximately 29.8%) smaller than RC1. It is 2.37 MiB larger than RC2; size is secondary to functional integrity. The maintainer reported RC3 created on 4 December 2026 at 13:59:54 local time. File SHA-256 and exact byte count remain to be collected. The RC3 build log confirms successful executable generation in `V2-H8-RC3/GUI` and identifies `Build/Spikeling-win/warn-Spikeling-win.txt`; the complete warning report was subsequently supplied and reviewed: no release-blocking missing dependency was identified for tested Windows workflows. Optional paths remain unqualified. The CI path correction to `build/**/warn-*.txt` was confirmed by all three warning uploads in CI1 and CI2.
 
 ### RC3 automated and manual regression
 
@@ -234,20 +237,69 @@ Zero failures were reported. Skip reasons and exact pytest version were not supp
 | F | 4/4 | HTTPS update discovery, disconnect, shutdown and restart |
 | **Total** | **40/40** | **Maintainer-reported Windows functional acceptance** |
 
-HTTPS discovery is not installation or rollback acceptance. The portable Data test used a committed export; no claim is made about private/untracked files. RC3 includes the local working-tree GUI changes, including concurrent localisation/resources; a migration-only commit may not reproduce that exact binary. Rebuild and smoke-test the intended committed source before distribution.
+HTTPS discovery is not installation or rollback acceptance. The portable Data test used a committed export; no claim is made about private/untracked files. RC3 includes the local working-tree GUI changes, including concurrent localisation/resources; a migration-only commit may not reproduce that exact binary. The subsequent CI2 Windows acceptance covers the migration-only committed source, not the concurrent localisation changes or every optional feature.
+
+### Committed source and CI qualification (4 December 2026)
+
+The remote `dev_max` branch was verified at the following migration commits and Linux packaging follow-up:
+
+| Commit | Scope |
+| --- | --- |
+| `6efa9ea` | Original V2 firmware modernisation |
+| `a563148` | Preserve hardware-selected preset on GUI reconnection |
+| `87c63a8` | PySide6 packaging dependency consolidation |
+| `8f94d1d` | Migration documentation and acceptance |
+| `513f9bfd59193d56a83845d53f0c2c2de1672b5c` | Linux Qt dependency hardening and platform documentation |
+
+[CI1, run 47349045099](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47349045099), built commit `8f94d1d420b44c9d9da16426116a9d6a97d7dde4`. All three jobs succeeded and uploaded six artifacts. Log inspection found missing EGL and nine XCB/XKB libraries on the Linux runner and failure to collect core PyQtGraph submodules. Build success alone did not establish runtime readiness.
+
+[CI2, run 47352117785](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47352117785) (run number 109, label `V2-H8-CI2`), built `513f9bfd59193d56a83845d53f0c2c2de1672b5c`. All three jobs succeeded, dependency checks passed, and the Linux runner reported `PASS: PySide6 XCB and PyQtGraph plot startup`. The CI1 EGL/XCB and core PyQtGraph collection warnings were absent from the CI2 Linux build log. Optional OpenGL, Jinja2, SciPy hidden-import and platform-specific library warnings remained. The Linux smoke test exercised the installed Python environment under Xvfb, not the frozen executable. The CI2 log audit identified no further blocker for the accepted Windows workflows. All three archive integrity checks and warning-report uploads passed; tag-only release upload steps were skipped. The three distribution ZIPs and three warning reports were confirmed in GitHub artifact metadata; binary archive contents were not independently inspected by the auditor.
+
+| Platform | CI2 Python | Runner / target | Compressed workflow artifact bytes | Runtime status |
+| --- | --- | --- | ---: | --- |
+| macOS | 3.12.10 | ARM64, macOS 26.7.2 | 132583905 | Not tested on native host |
+| Linux | 3.12.16 | x86-64, glibc 2.43 | 205919554 | Build environment only |
+| Windows | 3.12.10 | x86-64, Windows Server 2025 runner | 171068954 | Maintainer reported 25/25 PASS |
+
+CI2 used the consolidated PySide6 6.11.3 / PyInstaller 6.17.0 / hooks 2026.10 / setuptools 80.9.0 configuration. Runner OS and Python patch versions are not a minimum supported OS or reproducibility guarantee. Intel macOS builds were not produced; older Linux/glibc compatibility is unqualified.
+
+The following digests are GitHub-reported SHA-256 values for the **outer workflow artifacts**, not the inner distribution ZIPs or executable files. Retain the actual downloaded artifacts and separately calculated hashes for long-term provenance.
+
+| Artifact | ID | SHA-256 |
+| --- | --- | --- |
+| macOS distribution | 15849274557 | `499813c05f44756a9aec27ad4b2db4fded95290f1b52a6ac611c50b92e749dde` |
+| Linux distribution | 15850851995 | `89b19b8f271a9af3b9ec038c566bc872f593d34ecdc29cc8e0954a0454983b22` |
+| Windows distribution | 15851255663 | `3e0fea71b6ceb34a4eb52830166dc3c5f42ac761d50f80ca6322c1a7c5af2bc4` |
+| macOS warnings | 15849484365 | `46d48731802f109f5872704d38e4ea6453baa1c8d4032ac380ec901556102f57` |
+| Linux warnings | 15850846990 | `64f8f7d85f4e6b7cf1c20cb3abc0e9d7f48ea25fbd0c885eea7aadbd81c7fe4a` |
+| Windows warnings | 15851440461 | `d79ff97b5a7ba7e426a8a7228a61b787349756d06ee8cdc96b1f29d72910ff88` |
+
+### Windows CI2 runtime acceptance
+
+The maintainer reported all 25 scheduled checks passed after testing the CI2 Windows distribution. This is operator-reported acceptance, not independent execution by the auditor.
+
+| Group | PASS | Scope |
+| --- | ---: | --- |
+| A | 5/5 | Both ZIP layers extracted, executable and four Data directories present, tutorial data available, executable digest recorded |
+| B | 5/5 | Splash, main window, navigation and plots, theme switching, shutdown/restart |
+| C | 8/8 | Port enumeration, live acquisition, hardware preset synchronisation, three reconnects, CC/VC, emulator, imaging and extracellular acquisition |
+| D | 7/7 | Record/reopen, Align & Average, Compare, imaging analysis, extracellular offline analysis, tutorial resources, update discovery |
+| **Total** | **25/25** | **Committed Windows distribution accepted** |
+
+The exact Windows executable SHA-256 value was not supplied to the auditor. This acceptance does not repeat the complete RC3 automated suite on committed source or qualify automatic update installation and rollback. The H8f.4b.1 local strict MkDocs build result was not explicitly supplied.
 
 ### Remaining release and engineering gates
 
 - [x] H7 scheduled functional acceptance (246 PASS, 2 N/A), restricted to observed scope.
 - [x] H8 local firmware/GUI diff inspection and reported compile regression; RC3 Windows regression complete.
 - [x] H8f.2b strict MkDocs build passed by maintainer report.
-- [ ] Confirm H8f.1a corrections and H8f.2a README application; confirm this report is included and its separate V2.5 record link resolves.
-- [ ] Inspect full PyInstaller warning report and classify skipped tests; retain actual compiler summaries, environment freeze, test and build logs locally.
-- [ ] Record exact source commit(s), working-tree state, platform, binary filenames/lengths/SHA-256, firmware build configuration and flash offsets where relevant. Keep raw logs and private recordings outside public source unless deliberately reviewed.
-- [ ] Selectively commit original V2 firmware, GUI reconnect change, packaging and documentation. Keep Portuguese localisation/generated UI resources and PCB archive relocation separate. Do not stage caches, unrelated hardware work or personal notebooks indiscriminately.
-- [ ] Build from the intended clean committed source, including any separately reviewed changes needed for the final GUI; rerun applicable regressions and smoke checks, preserve exact artifact provenance.
-- [ ] Run native Linux/macOS builds and platform smoke tests; use branch dispatch for artifact-only CI until release gates are satisfied.
+- [x] Original V2 migration commits and documentation pushed; calibration comment, README status and separate V2.5 acceptance record verified in committed source.
+- [x] RC3 warning report and CI1/CI2 build logs reviewed; warning artifact collection verified.
+- [x] CI2 committed-source builds passed on all three runners; Linux XCB environment smoke test passed; Windows distribution accepted by maintainer report.
+- [ ] Retain exact binary hashes, compiler summaries and firmware build configuration, full environment freeze, test/build logs and artifacts; classify pytest skip reasons. Windows CI2 executable digest reported recorded but not supplied. Independently inspect distribution contents and verify the latest documentation strict build.
+- [ ] Native frozen Linux/macOS runtime tests remain open. Intel macOS distribution and older Linux compatibility require separate qualification.
+- [ ] Keep Portuguese localisation/generated UI resources and PCB archive relocation separate. Do not stage caches, unrelated hardware work or personal notebooks indiscriminately.
 - [ ] Separately qualify automatic update installation and rollback before claiming updater acceptance; resolve mid-session preset reconciliation before claiming support for that workflow.
 - [ ] Electrical qualification remains unresolved; functional results cannot waive legacy GPIO/SPI voltage limitations. Do not present this firmware-only migration as electrical remediation or blanket approval for all boards.
 
-This report is not public release approval. No repository write, commit, push or release tag is implied by its creation.
+**Migration disposition:** original V2 firmware functional migration and committed Windows GUI distribution accepted within the recorded scope. Cross-platform build qualification is complete; cross-platform runtime and electrical qualification are not. No public release approval or tag creation is implied.
