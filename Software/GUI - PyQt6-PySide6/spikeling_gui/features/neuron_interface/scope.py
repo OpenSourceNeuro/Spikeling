@@ -585,11 +585,13 @@ class SpikelingGraph(QObject):
 
     def restore_device_state(self) -> None:
         """
-        Re-send every GUI override to a freshly opened board.
+        Restore GUI overrides without replaying the neuronal preset.
 
-        The firmware always boots in potentiometer mode, so overrides issued
-        before the unplug are lost and must be replayed for the recording to
-        remain comparable across the disconnection.
+        A powered board may have changed preset while disconnected; a rebooted
+        board may have selected its startup preset. In either case, adopt the
+        board model through numerical status reconciliation rather than sending
+        NEU/NE and resetting its state. Other GUI overrides retain their existing
+        restoration policy.
 
         Notes
         -----
@@ -614,7 +616,7 @@ class SpikelingGraph(QObject):
             controller.restore_after_connection()
 
         for name in ("ChangeSpeed",
-                     "SelectNeuronMode", "SyncPatchClampState",
+                     "SyncPatchClampState",
                      "SyncNoiseState",
                      "SyncPhotoreceptorState",
                      "SyncDrugState",

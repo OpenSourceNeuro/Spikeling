@@ -8,7 +8,7 @@ from spikeling_gui.features.neuron_interface import page, scope
 
 
 RESTORERS = (
-    "ChangeSpeed", "SelectNeuronMode", "SyncPatchClampState",
+    "ChangeSpeed", "SyncPatchClampState",
     "SyncNoiseState", "SyncPhotoreceptorState", "SyncDrugState",
     "SyncSynapse1State", "SyncSynapse2State",
 )
@@ -17,7 +17,7 @@ RESTORERS = (
 def fixture(monkeypatch, frequency, strength, controller_present):
     events = Mock()
     monkeypatch.setattr(scope, "serial_manager", events.serial)
-    for name in RESTORERS:
+    for name in (*RESTORERS, "SelectNeuronMode"):
         monkeypatch.setattr(page.Spikeling, name, getattr(events, name))
     parent = SimpleNamespace(
         stimulus_frequency_binding=events.frequency,
@@ -48,6 +48,8 @@ def test_restore_device_state(monkeypatch, frequency, strength, controller_prese
     expected.append(call.strength.apply_current() if strength
                     else call.serial.write("ST0\n"))
     assert events.mock_calls == expected
+    # Neither a built-in nor a custom GUI preset may overwrite board identity.
+    events.SelectNeuronMode.assert_not_called()
 
 
 def test_missing_binding_does_not_prevent_other_restore(monkeypatch):
