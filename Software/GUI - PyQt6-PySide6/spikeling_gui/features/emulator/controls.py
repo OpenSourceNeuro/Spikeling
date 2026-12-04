@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtCore import QCoreApplication, QSignalBlocker, Qt
 from PySide6.QtGui import QIntValidator
 from PySide6.QtWidgets import QFileDialog
 
@@ -116,6 +116,8 @@ class EmulatorControls:
         membrane = ui.Emulator_PatchClamp_MembraneModel_comboBox
         membrane.setItemData(0, True)
         membrane.setItemData(1, False)
+        with QSignalBlocker(membrane):
+            membrane.setCurrentIndex(membrane.findData(True))
         ui.Emulator_PatchClamp_MembraneModel_comboBox.currentIndexChanged.connect(
             self.membrane_changed
         )
@@ -154,6 +156,12 @@ class EmulatorControls:
 
     def configure_clamp_mode(self, voltage_clamp):
         ui = self.ui
+        if voltage_clamp:
+            # Match the hardware interface's default without triggering an
+            # extra membrane revision or recording transition.
+            membrane = ui.Emulator_PatchClamp_MembraneModel_comboBox
+            with QSignalBlocker(membrane):
+                membrane.setCurrentIndex(membrane.findData(True))
         minimum, maximum, default = (-110, 30, -70) if voltage_clamp else (-100, 100, 0)
         colour = "#DC322F" if voltage_clamp else "#859900"
         self.bindings["PatchClamp"].reconfigure(

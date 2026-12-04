@@ -723,6 +723,8 @@ class Spikeling():
         # Keep the canonical recording values and firmware mapping independent of the captions.
         membrane_combo.setItemData(0, "Active")
         membrane_combo.setItemData(1, "Passive")
+        with QSignalBlocker(membrane_combo):
+            membrane_combo.setCurrentIndex(membrane_combo.findData("Active"))
 
         modes = {
             False: {
@@ -781,6 +783,12 @@ class Spikeling():
 
         def select_mode(is_vc, *, send=True):
             """Update the complete GUI before sending the new clamp mode."""
+            # A user-requested CC -> VC transition defaults to Active. Board
+            # status adoption uses send=False and must preserve its backend.
+            # Block the combo callback so only the normal mode sync writes.
+            if is_vc and send:
+                with QSignalBlocker(membrane_combo):
+                    membrane_combo.setCurrentIndex(membrane_combo.findData("Active"))
             settings = modes[bool(is_vc)]
             colour = settings["colour"]
 
