@@ -67,7 +67,7 @@ inline constexpr uint8_t window_size = 10;
 static_assert(window_size > 0, "Invalid photodiode moving-average window");
 inline constexpr float inv_window_size = 1.0f / window_size;
 inline constexpr float full_counts = hardware_calibration::photodiode_full_counts;
-inline constexpr float I_full = 10.0f;
+inline constexpr float I_full = 40.0f;
 inline constexpr float ampMin = 0.0f;
 // Per-model-step adaptation and recovery defaults; live coefficients can be
 // overridden independently of the physical/host optical gain owner.

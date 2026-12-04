@@ -44,7 +44,27 @@
 /*                                 Current-In calibration parameters                                   */
 
 // Expected external zero follows source voltage and receiver ADC reference.
-// A learned zero is accepted only within the nominal neutral window.
+// A fixed nominal zero avoids learning a sustained active command.
+// V2 legacy compatibility heuristic, not electrical cable-presence detection.
+// Measured unplugged 0..27 counts; measured full negative >=68 counts.
+constexpr uint16_t current_in_loss_counts = 40U;
+constexpr uint32_t current_in_loss_us = 20000U;
+constexpr uint32_t current_in_loss_max_gap_us = 4000U;
+struct V2CurrentInLossDetector {
+  bool tracking = false;
+  uint32_t first_us = 0;
+  uint32_t last_us = 0;
+  void reset() { tracking = false; }
+  bool observeLow(uint32_t now) {
+    if (!tracking || uint32_t(now - last_us) > current_in_loss_max_gap_us) {
+      tracking = true;
+      first_us = now;
+    }
+    last_us = now;
+    return uint32_t(now - first_us) >= current_in_loss_us;
+  }
+};
+inline V2CurrentInLossDetector current_in_loss;
 constexpr float current_in_nominal_zero = hardware_calibration::current_in_nominal_zero_counts;
 constexpr uint16_t current_in_stable_delta = hardware_calibration::current_in_stable_delta_counts;
 constexpr uint32_t current_in_arm_us = 100000U;  // Require 100 ms of qualifying observations.
@@ -175,11 +195,11 @@ inline bool isNearNominalCurrentInZero(float counts) {
   return fabsf(counts - current_in_nominal_zero) < clamp_config::current_in_deadzone_counts;                        // Accept only ADC values strictly within the nominal neutral dead zone.
 }
 
-/** @brief Attempt a startup Current-In zero measurement (256 ADC observations).
+/** @brief Attempt a startup Current-In neutral qualification (256 ADC observations).
  * @pre ADC initialised; stimulus idle; external input genuinely neutral.
  * @details Reject the entire attempt if any observation is outside the nominal
  *          neutral window. On success seed the model input filter and arm the
- *          input. On failure leave runtime calibration to the independent poll.
+ *          input using the fixed nominal zero. On failure leave runtime calibration to the independent poll.
  *          Near-neutral values alone cannot establish electrical neutrality.
  */
 inline void calibrate_CurrentInZero() {
@@ -194,11 +214,13 @@ inline void calibrate_CurrentInZero() {
     delayMicroseconds(200);                                                           // Space startup samples by 200 us (51.2 ms nominal total waiting for 256 samples, plus acquisition overhead).
   }
 
-  patch.current_in_zero = (float)acc / (float)n;                                      // Adopt the mean ADC code as the learned electrical zero.
-  patch.input_value_f   = patch.current_in_zero;                                      // Seed the external-input IIR accumulator at the learned baseline.
-  patch.input_value     = (uint16_t)lroundf(patch.current_in_zero);                   // Initialise the rounded filtered ADC code.
-  patch.current_in_prev_value = patch.input_value;                                    // Seed the previous reading for subsequent stability checks.
-  patch.current_in_ready = true;                                                      // Permit normal bipolar decoding of the external input.
+  patch.current_in_candidate_zero = (float)acc / (float)n; // Observed neutral candidate, diagnostic only.
+  patch.current_in_zero = current_in_nominal_zero;         // Never learn an active command as zero.
+  patch.input_value_f = patch.current_in_candidate_zero;  // Seed filter from actual observations.
+  patch.input_value = (uint16_t)lroundf(patch.input_value_f);
+  patch.current_in_prev_value = patch.input_value;
+  current_in_loss.reset();
+  patch.current_in_ready = true;
 }
 
 /** @brief Suppress external input until its electrical zero has been acquired.
@@ -228,8 +250,8 @@ inline void neutralise_CurrentIn() {
  *          of qualifying observations and restart after gaps exceeding 4 ms.
  *          Unsigned microsecond differences tolerate clock rollover. Candidate
  *          baseline smoothing is per qualifying observation, not model time.
- * @warning A genuinely neutral external input is assumed. The algorithm cannot
- *          distinguish a small stable external command from a baseline offset.
+ *          The candidate seeds the filter only, never the electrical zero.
+ * @warning Near-neutral qualification is not proof of cable presence.
  */
 inline void poll_CurrentInCalibration() {
   if (patch.current_in_ready) return;
@@ -262,17 +284,18 @@ inline void poll_CurrentInCalibration() {
   last_good_us = now;
   if (patch.current_in_stable_count < UINT16_MAX) ++patch.current_in_stable_count;
   if (patch.current_in_stable_count >= 2U && uint32_t(now - started_us) >= current_in_arm_us) {
-    patch.current_in_zero = patch.current_in_candidate_zero;
-    patch.input_value_f = patch.current_in_zero;
-    patch.input_value = (uint16_t)lroundf(patch.current_in_zero);
+    patch.current_in_zero = current_in_nominal_zero;
+    patch.input_value_f = patch.current_in_candidate_zero;
+    patch.input_value = (uint16_t)lroundf(patch.input_value_f);
     patch.current_in_prev_value = patch.input_value;
+    current_in_loss.reset();
     patch.current_in_ready = true;
   }
 }
 
 /** @brief Decode the armed external Current-In signal once per model tick.
  * @details Filter the ADC code in model time and remove the dead zone about the
- *          fixed learned zero. In CC, publish a signed current in legacy units.
+ *          fixed nominal zero. In CC, publish a signed current in legacy units.
  *          In VC, publish a signed voltage increment (mV) and clear the direct
  *          current path to avoid counting the input twice. Before arming, publish
  *          neutral external input. The final VC command source is resolved later.
@@ -285,13 +308,29 @@ inline void update_CurrentIn() {
   // Once armed, the normal input signal is sampled and filtered only on model steps.
   const uint16_t input_value_raw = AnalogIO::read(AnalogInput::CurrentIn);
   static spikeling_timing::StepAlpha input_alpha;
+  // Reuse the normal raw observation. Never feed suspected loss into the filter.
+  if (input_value_raw <= current_in_loss_counts) {
+    if (current_in_loss.observeLow(micros())) {
+      patch.current_in_ready = false;
+      patch.current_in_stable_count = 0;
+      patch.current_in_zero = 0.0f;
+      patch.current_in_candidate_zero = 0.0f;
+      patch.input_value_f = float(input_value_raw);
+      patch.input_value = input_value_raw;
+      patch.current_in_prev_value = input_value_raw;
+      current_in_loss.reset();
+    }
+    neutralise_CurrentIn(); // CC input zero; VC holding command retained.
+    return;
+  }
+  current_in_loss.reset();
   const float effective_alpha = input_alpha.get(clamp_config::alpha_in,
       spikeling_timing::modelStepRatio(neuron_config::dt_ms));
   patch.input_value_f += effective_alpha * (float(input_value_raw) - patch.input_value_f);
   patch.input_value = (uint16_t)lroundf(patch.input_value_f);
   patch.current_in_prev_value = patch.input_value;
 
-  // --- Normal bipolar decoding using the acquired electrical zero ---
+  // --- Normal bipolar decoding using the fixed nominal electrical zero ---
   // Keep the accepted zero fixed while armed. A stable external DC command is
   // indistinguishable from baseline drift without an independent idle reference.
   // Do not use the mapping dead zone as permission to recalibrate during an experiment.

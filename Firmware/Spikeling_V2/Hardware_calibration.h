@@ -1,3 +1,4 @@
+
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #pragma once
 #include "Hardware_settings.h"
@@ -53,9 +54,9 @@ inline constexpr float current_in_cc_units_per_count = 0.1f / reference_count_ra
 // M2.2a: 40-count candidate passed F1-F10 on V2.2. At the maintainer's
 // request, refine to 30 counts (+33.3% unsaturated slope); retest optical
 // response and baseline-noise sensitivity. The saturation cap is unchanged.
-// M2.2b: maintainer selected 20 counts after comparison with archived
-// V2.4/V2.5. +50% unsaturated slope relative to 30; hardware retest pending.
-inline constexpr float photodiode_full_counts = 20.0f;
+// H6/H7: final accepted V2 configuration uses 40 counts and I_full = 40.
+// Empirical optical response tuning; not an absolute optical calibration.
+inline constexpr float photodiode_full_counts = 40.0f;
 
 static_assert(synapse_adc_low >= 0.0f && synapse_adc_high <= float(bits12) + 0.001f &&
               synapse_adc_high > synapse_adc_low, "Invalid synapse ADC span");

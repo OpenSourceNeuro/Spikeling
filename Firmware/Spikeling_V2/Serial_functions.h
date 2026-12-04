@@ -394,24 +394,22 @@ inline void applyNeuronParameters(float a, float b, float c, float d, float v_re
   }
 }
 
+// Shared built-in selection for UART NEU and the physical mode button.
+// Keep the existing validated state transition, including VC rejection.
+inline void applyNeuronPreset(int idx) {
+  if (idx < 0 || idx >= (int)IzhikevichModelCount) return;
+  const IzhikevichParams &p =
+    getIzhikevichParams(static_cast<IzhikevichModel>(idx));
+  applyNeuronParameters(p.a, p.b, p.c, p.d, p.v_rest, static_cast<int16_t>(idx));
+}
+
 /**
  * @brief NEU index: select a validated built-in preset and reset model state.
  */
 inline void NeuronPreset() {
   int idx;
-  // Read preset index from command:
-  if (!readNextInt(idx)) {
-    return;
-  }
-  // Safety check before indexing izhikevich[]
-  if (idx < 0 || idx >= (int)IzhikevichModelCount || SCmd.next() != nullptr) {
-    return;
-  }
-
-  const IzhikevichParams &p =
-    getIzhikevichParams(static_cast<IzhikevichModel>(idx));
-
-  applyNeuronParameters(p.a, p.b, p.c, p.d, p.v_rest, static_cast<int16_t>(idx));
+  if (!readNextInt(idx) || SCmd.next() != nullptr) return;
+  applyNeuronPreset(idx);
 }
 
 /**

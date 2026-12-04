@@ -19,10 +19,10 @@
     Author       : Maxime Zimmermann
     License      : GPL-3.0-or-later (https://www.gnu.org/licenses/gpl-3.0.html)
 
-  V2-M1G development status:
+  V2-H2 development status:
     V2 GPIO, analogue I/O, provisional calibration, indicators and UART are
-    adapted. M1G compilation accepted; hardware acceptance pending. Physical preset
-    cycling and the Charlieplex display driver remain M3 work.
+    adapted. Physical preset cycling and the Charlieplex display driver are
+    ported from the M3 implementation. Electrical acceptance remains pending.
 
   Scientific implementation:
     The V3 fixed 0.1 ms model tick, CC, pharmacology and VC solver logic,
@@ -65,6 +65,7 @@
   #include "CurrentClamp_functions.h"                                                // Legacy numerical CC step and reset-event detection.
   #include "Core_functions.h"                                                        // Shared input processing and neuronal output rendering; includes telemetry and spike I/O.
   #include "Serial_functions.h"                                                       // ASCII commands, validation and solicited binary status responses.
+  #include "ModeButton_functions.h" // Wall-clock debounce and physical preset cycling.
   //#include "WiFi_functions.h"                                                         // Dormant experimental Wi-Fi path; not equivalent to UART (disabled).
 
 
@@ -109,6 +110,8 @@ void setup() {
   pharmSeed(pharmacology.seed);                                                       // Seed the pharmacology random-number generator with the configured seed.
   pharmResetIntrinsic(neuron.v);                                                      // Reset the intrinsic pharmacology model using the initial membrane voltage.
   renderSpikeOutputs(false);                                                         // Publish the initial Vm without a spike after calibration.
+  mode_button::begin(); // Seed actual button level after calibration; no startup press.
+  mode_indicator::refresh(neuron.selected_model); // Display the default preset after startup calibration.
   spike_io::beginInputs(syn1_config.pin_digital, syn2_config.pin_digital);  // Start edge acquisition after calibration.
   synchroniseModelClock();                                                            // Synchronise the model clock after calibration so startup delays do not count as model time.
   //setupWifiAP();                                                                      // Optional Wi-Fi access point initialisation; currently disabled.
@@ -159,6 +162,12 @@ void loop() {
     // therefore affect this tick. Status replies snapshot the state at command handling,
     // not necessarily the state in the scientific packet at the end of the tick.
     SCmd.readSerial();                                                                // Read incoming serial data and process recognised commands from the host GUI.
+    // Service the debounced physical press after UART commands, before inputs.
+    // If both select in one tick, the physical press advances the latest model.
+    if (mode_button::pressed()) {
+      applyNeuronPreset(mode_button::nextPreset(neuron.selected_model));
+    }
+    mode_indicator::refresh(neuron.selected_model); // Reflect the successfully applied model identity.
 
 
     poll_ToggleButtons();                                                             // Sample optional buzzer button only when enabled.
