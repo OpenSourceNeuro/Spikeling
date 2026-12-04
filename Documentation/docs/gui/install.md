@@ -115,7 +115,7 @@ The authoritative runtime requirements at this revision are in [`requirements.tx
 
 | Package | Pinned version | Responsibility |
 | --- | --- | --- |
-| PySide6 | 6.9.2 | Qt widgets, event loop, signals, serial-port interface and resources |
+| PySide6 | 6.11.3 | Qt widgets, event loop, signals, serial-port interface and resources |
 | NumPy | 2.3.2 | Numerical arrays, buffers and simulation |
 | pandas | 2.3.2 | Tabular data and CSV analysis |
 | pyqtgraph | 0.13.7 | Interactive scientific plots |
@@ -124,11 +124,11 @@ The authoritative runtime requirements at this revision are in [`requirements.tx
 
 The package pin names do not imply that every package is required by every feature. In particular, do not implement a second hardware connection using PySerial alongside the shared Qt serial manager. PySide6 installs its associated Qt Python components via dependencies; PyQt6 is not required by the current source.
 
-[`requirements-build.txt`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Software/GUI%20-%20PyQt6-PySide6/requirements-build.txt) includes the runtime file and adds `pyinstaller==6.15`. Install that file only in an environment intended for building the desktop executable. Packaging details are covered in [Packaging](packaging.md).
+The current checkout's `requirements-build.txt` includes the runtime file and adds `pyinstaller==6.17.0`, `pyinstaller-hooks-contrib==2026.10` and `setuptools==80.9.0`. Install that file only in an isolated Python 3.12 environment intended for building the desktop executable. Packaging details are covered in [Packaging](packaging.md).
 
 ### Reproducibility and dependency maintenance
 
-The [build workflow](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/.github/workflows/build.yml) uses Python 3.12 and repeats the same seven direct dependency pins in the three platform jobs. Those values agree with the two requirements files at the audited revision. They must be kept in sync; consolidating the duplicated installation commands around `requirements-build.txt` is a possible future improvement, not a change made here.
+The desktop build workflow (`.github/workflows/build.yml`) uses Python 3.12 and installs `requirements-build.txt` in all three platform jobs. Maintain runtime and build-tool pins in the requirements files rather than duplicating them in the workflow. The V2-H8e RC2 Windows candidate passed the local startup and serial smoke tests with these direct pins; the other platform builds still require validation.
 
 Direct pins alone do not guarantee identical environments. Record the Python patch version, OS and architecture, pip version, resolved dependencies, source commit, relevant firmware revision and actual test results. With your chosen GUI interpreter active (or by substituting its absolute path for `python`):
 

@@ -2,7 +2,7 @@
 
 Spikeling is distributed as a portable desktop application for Windows, Linux and macOS. This page documents how to construct and validate the application bundle. For ordinary installation and source execution, see [Installation](install.md); for the application layout, see [Developer notes](developer-notes.md).
 
-The reference for this packaging audit is repository revision `2f6d4c7`. The settings below describe the checked-in implementation, not a guarantee of compatibility with every host or evidence of a successful build on all platforms.
+The broader packaging and updater audit refers to repository revision `2f6d4c7`. The build environment below incorporates the subsequent V2-H8e Windows packaging correction. It does not establish compatibility with every host or successful builds on all platforms.
 
 ## Reference build environment
 
@@ -10,15 +10,19 @@ The GUI directory retains the historical name `Software/GUI - PyQt6-PySide6`, bu
 
 | Direct dependency | Pinned version | Purpose |
 | --- | --- | --- |
-| PySide6 | 6.9.2 | Desktop widgets, serial port, graphics and networking |
+| PySide6 | 6.11.3 | Desktop widgets, serial port, graphics and networking |
 | NumPy | 2.3.2 | Numerical arrays and simulation |
 | pandas | 2.3.2 | Tabular data and CSV export |
 | pyqtgraph | 0.13.7 | Interactive scientific plots |
 | SciPy | 1.16.1 | Signal processing and scientific computation |
 | PySerial | 3.5 | Serial support |
-| PyInstaller | 6.15 | Executable freezing (build dependency only) |
+| PyInstaller | 6.17.0 | Executable freezing (build dependency only) |
+| pyinstaller-hooks-contrib | 2026.10 | Tested build hook version |
+| setuptools | 80.9.0 | Tested build dependency version |
 
-`requirements.txt` contains the six runtime dependencies. `requirements-build.txt` includes that file and adds PyInstaller. The workflow currently repeats the same direct pins in its three jobs. These are not a complete transitive lockfile: Python patch versions, indirect dependencies, operating-system libraries and runner images can vary. Matching these pins is necessary for the reference build, but does not establish bit-for-bit reproducibility.
+`requirements.txt` contains the six runtime dependencies. `requirements-build.txt` includes that file and adds the three build-tool pins. All three release jobs install from `requirements-build.txt`. These are not a complete transitive lockfile: Python patch versions, indirect dependencies, operating-system libraries and runner images can vary. Matching these pins is necessary for the reference build, but does not establish bit-for-bit reproducibility.
+
+The V2-H8e RC2 Windows candidate passed local source and frozen startup, live acquisition and ten connection/disconnection cycles in each application using Python 3.12.16 and the versions above. This is operator-reported acceptance of the local candidate, not cross-platform release qualification. PyInstaller 6.17.0 addresses the vendored Setuptools dependency collection issue encountered with 6.15; use a clean, PySide6-only build environment rather than adding arbitrary `backports` packages to a shared interpreter. The permanent specification and CI changes still require native build validation.
 
 ### Local build on Windows
 
@@ -34,6 +38,22 @@ $python = '.\.venv-build\Scripts\python.exe'
 ```
 
 The expected executable is `dist/Spikeling.exe`. Use a clean build environment and stop if a command fails. Do not copy an old executable after a failed build.
+
+Alternatively, use an existing Conda installation. From the repository root in PowerShell (replace the example Conda path with the actual installation path if `conda` is not on PATH):
+
+```powershell
+$conda = "$HOME\anaconda3\Scripts\conda.exe"
+& $conda create -n spikeling-build python=3.12 pip -y
+Set-Location 'Software/GUI - PyQt6-PySide6'
+& $conda run -n spikeling-build python -m pip install -r requirements-build.txt
+& $conda run -n spikeling-build python -m pip check
+& $conda run -n spikeling-build python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2'))"
+$env:QT_API = 'pyside6'
+$env:PYQTGRAPH_QT_LIB = 'PySide6'
+& $conda run --no-capture-output -n spikeling-build python -m PyInstaller --clean Spikeling-win.spec
+```
+
+Run commands sequentially and stop on any nonzero exit code. Reuse an existing validated `spikeling-build` environment instead of recreating it; do not install packaging dependencies into the general-purpose Python interpreter.
 
 ### Local build on Linux or macOS
 
@@ -82,7 +102,7 @@ Qt loads some platform-specific functionality dynamically. The specifications lo
 | `tls` | HTTPS backend used by the update service |
 | `networkinformation` | Network-state support |
 
-A successful executable launch does not prove that TLS, image decoding or serial access works. Test the relevant functionality from the frozen build. The exclusions in each specification omit several unused Qt modules; review them whenever introducing a new Qt feature. Do not assume the explicit plugin copy is the entire set of modules collected by PyInstaller's hooks.
+A successful executable launch does not prove that TLS, image decoding or serial access works. Test the relevant functionality from the frozen build. Each specification explicitly excludes PyQt5, PyQt6 and PySide2 as alternative bindings, as well as several unused PySide6 modules; review them whenever introducing a new Qt feature. Do not assume the explicit plugin copy is the entire set of modules collected by PyInstaller's hooks.
 
 ## Assets and icons
 

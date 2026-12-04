@@ -35,6 +35,8 @@ permissions:
 
 env:
   GUI_DIR: "Software/GUI - PyQt6-PySide6"
+  QT_API: pyside6
+  PYQTGRAPH_QT_LIB: PySide6
 
   # Archive label. A tag push uses the tag itself; a manual run uses the typed
   # value, or a dev-<run number> fallback. Without this, a manual run would
@@ -94,10 +96,14 @@ jobs:
 
       - name: Install Python dependencies
         working-directory: ${{ env.GUI_DIR }}
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.11.3 pyinstaller==6.15
-          pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
+          python -m pip install --no-cache-dir -r requirements-build.txt
+          python -m pip check
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
+          python -m pip freeze --all
 
       # Fails in seconds if a theming source was never committed, instead of
       # producing an application whose Settings page silently does nothing.
@@ -124,7 +130,7 @@ jobs:
 
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
-        run: pyinstaller --clean --log-level=DEBUG Spikeling-mac.spec
+        run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-mac.spec
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
@@ -134,7 +140,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
-          path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
+          path: ${{ env.GUI_DIR }}/build/**/warn-*.txt
           if-no-files-found: ignore
 
       - name: Package macOS build
@@ -203,10 +209,14 @@ jobs:
 
       - name: Install Python dependencies
         working-directory: ${{ env.GUI_DIR }}
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.11.3 pyinstaller==6.15
-          pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
+          python -m pip install --no-cache-dir -r requirements-build.txt
+          python -m pip check
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
+          python -m pip freeze --all
 
       # Fails in seconds if a theming source was never committed, instead of
       # producing an application whose Settings page silently does nothing.
@@ -233,7 +243,7 @@ jobs:
 
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
-        run: pyinstaller --clean --log-level=DEBUG Spikeling-linux.spec
+        run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-linux.spec
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
@@ -243,7 +253,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
-          path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
+          path: ${{ env.GUI_DIR }}/build/**/warn-*.txt
           if-no-files-found: ignore
 
       - name: Package Linux build
@@ -312,10 +322,14 @@ jobs:
 
       - name: Install Python dependencies
         working-directory: ${{ env.GUI_DIR }}
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.11.3 pyinstaller==6.15
-          pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
+          python -m pip install --no-cache-dir -r requirements-build.txt
+          python -m pip check
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
+          python -m pip freeze --all
 
       # Runs under Git Bash, which ships with windows-latest, so this check is
       # byte-identical to the macOS and Linux jobs and cannot drift from them.
@@ -342,7 +356,7 @@ jobs:
 
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
-        run: pyinstaller --clean --log-level=DEBUG Spikeling-win.spec
+        run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-win.spec
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
@@ -352,7 +366,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
-          path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
+          path: ${{ env.GUI_DIR }}/build/**/warn-*.txt
           if-no-files-found: ignore
 
       - name: Package Windows build

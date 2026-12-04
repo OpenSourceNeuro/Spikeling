@@ -56,6 +56,11 @@ a = Analysis(
     hookspath=[],
     runtime_hooks=[],
     excludes=[
+        # Spikeling exclusively uses PySide6.
+        'PyQt5',
+        'PyQt6',
+        'PySide2',
+
         'PySide6.QtQml',
         'PySide6.QtQuick',
         'PySide6.QtQuickControls2',
