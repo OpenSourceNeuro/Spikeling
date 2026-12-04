@@ -33,7 +33,10 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
+import unicodedata
 import zipfile
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
@@ -131,42 +134,92 @@ def _is_within(base: Path, candidate: Path) -> bool:
         return False
 
 
+MAX_ARCHIVE_MEMBERS = 50_000
+MAX_EXPANDED_BYTES = 2 * 1024**3
+EXTRA_DISK_RESERVE_BYTES = 64 * 1024**2
+_RESERVED_COMPONENTS = frozenset({"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} |
+                                 {f"{prefix}{n}" for prefix in ("COM", "LPT")
+                                  for n in "123456789¹²³"})
+
+
+def _member_parts(member: zipfile.ZipInfo) -> tuple[str, ...]:
+    """Validate portable names without relying on zipfile's path sanitisation."""
+    name = member.orig_filename
+    parts = tuple(name.rstrip("/").split("/")) if member.is_dir() else tuple(name.split("/"))
+    if (name != member.filename or len(name) > 1024 or len(parts) > 32
+            or "\\" in name or name.startswith("/")
+            or (member.is_dir() and name.endswith("//")) or not parts):
+        raise InstallError(Message("Archive contains an unsafe path and was rejected: {filename}", filename=name))
+    for part in parts:
+        if (part in ("", ".", "..") or len(part.encode("utf-8")) > 255
+                or part.endswith((".", " "))
+                or any(c in '<>:"|?*' or ord(c) < 32 or ord(c) == 127 for c in part)
+                or part.split(".", 1)[0].rstrip(" .").upper() in _RESERVED_COMPONENTS):
+            raise InstallError(Message("Archive contains an unsafe path and was rejected: {filename}", filename=name))
+    return parts
+
+
+def _preflight_members(bundle: zipfile.ZipFile, destination: Path):
+    """Reject ambiguous paths, special members and excessive expansion before writes."""
+    members = bundle.infolist()
+    if not members or len(members) > MAX_ARCHIVE_MEMBERS:
+        raise InstallError(Message("Archive member count is outside the permitted range."))
+    total = sum(member.file_size for member in members)
+    if total > MAX_EXPANDED_BYTES:
+        raise InstallError(Message("Expanded update archive is too large."))
+    if total + EXTRA_DISK_RESERVE_BYTES > shutil.disk_usage(destination.parent).free:
+        raise InstallError(Message("Not enough free disk space to extract the update archive."))
+    # Record implicit parent directories as well as explicitly listed entries.
+    # Compare NFC/casefold keys on every platform to reject portable collisions.
+    paths = {}
+    explicit = set()
+    validated = []
+    for member in members:
+        parts = _member_parts(member)
+        mode = member.external_attr >> 16
+        kind = stat.S_IFMT(mode) if member.create_system == 3 else 0
+        expected = stat.S_IFDIR if member.is_dir() else stat.S_IFREG
+        if (kind not in (0, expected) or member.flag_bits & 1
+                or member.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                or (member.is_dir() and member.file_size != 0)):
+            raise InstallError(Message("Unsupported archive member: {filename}", filename=member.filename))
+        for depth in range(1, len(parts) + 1):
+            prefix = parts[:depth]
+            key = tuple(unicodedata.normalize("NFC", part).casefold() for part in prefix)
+            directory = depth < len(parts) or member.is_dir()
+            previous = paths.get(key)
+            if previous is not None and previous != (prefix, directory):
+                raise InstallError(Message("Conflicting archive path: {filename}", filename=member.filename))
+            paths[key] = (prefix, directory)
+        if key in explicit:
+            raise InstallError(Message("Duplicate archive member: {filename}", filename=member.filename))
+        explicit.add(key)
+        target = destination.joinpath(*parts)
+        if not _is_within(destination, target):
+            raise InstallError(Message("Archive contains an unsafe path and was rejected: {filename}",
+                                       filename=member.filename))
+        validated.append((member, target))
+    return validated
+
+
 def _safe_extract(archive: Path, destination: Path) -> None:
-    """
-    Extract a zip, rejecting traversal and restoring Unix permissions.
-
-    :mod:`zipfile` discards the mode bits stored in ``external_attr``, so a
-    binary extracted with it is not executable. The bits are re-applied here;
-    without this the updated application cannot be launched on Linux or
-    macOS.
-
-    Parameters
-    ----------
-    archive : pathlib.Path
-        Downloaded ``.zip``.
-    destination : pathlib.Path
-        Empty directory to populate.
-
-    Raises
-    ------
-    InstallError
-        If a member would escape ``destination``.
-    """
-    destination.mkdir(parents=True, exist_ok=True)
-
+    """Preflight the whole ZIP, then extract only regular files and directories."""
     with zipfile.ZipFile(archive) as bundle:
-        for member in bundle.infolist():
-            target = destination / member.filename
-            if not _is_within(destination, target):
-                raise InstallError(Message(
-                    "Archive contains an unsafe path and was rejected: {filename}", filename=member.filename,
-                ))
-
-            bundle.extract(member, destination)
-
-            mode = member.external_attr >> 16
-            if mode and not member.is_dir():
-                os.chmod(target, mode & 0o7777)
+        members = _preflight_members(bundle, destination)
+        destination.mkdir(parents=True, exist_ok=False)
+        for member, target in members:
+            if member.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # zipfile verifies CRC when the member is read to completion.
+            with bundle.open(member) as source, target.open("xb") as output:
+                shutil.copyfileobj(source, output, length=1024 * 1024)
+            if target.stat().st_size != member.file_size:
+                raise InstallError(Message("Incomplete archive member: {filename}", filename=member.filename))
+            # Never restore setuid/setgid/sticky or group/world write bits.
+            execute = (member.external_attr >> 16) & 0o111 if member.create_system == 3 else 0
+            target.chmod(0o644 | execute)
 
 
 def _collapse_single_root(directory: Path) -> Path:
@@ -234,6 +287,25 @@ def _prune_existing_user_data(payload: Path, install_dir: Path) -> List[str]:
     return preserved
 
 
+def _new_workspace(install_dir: Path, prefix: str) -> Path:
+    """Allocate an attempt-owned directory without replacing existing state."""
+    root = install_dir.resolve() / STAGING_DIRNAME
+    # Refuse redirected workspace roots (including Windows directory junctions).
+    if root.is_symlink() or root.resolve() != root:
+        raise InstallError(Message("Unsafe update workspace: {directory}", directory=root))
+    root.mkdir(exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=root))
+
+
+def new_download_directory(install_dir: Optional[Path] = None) -> Path:
+    """Reserve a unique download directory, separate from extraction/helper state."""
+    directory = Path(install_dir or install_root()).resolve()
+    permitted, reason = can_install(directory)
+    if not permitted:
+        raise InstallError(reason)
+    return _new_workspace(directory, "download-")
+
+
 def stage_update(archive: Path, install_dir: Optional[Path] = None) -> InstallPlan:
     """
     Extract and prepare a downloaded archive for installation.
@@ -255,38 +327,64 @@ def stage_update(archive: Path, install_dir: Optional[Path] = None) -> InstallPl
     InstallError
         If the destination is unwritable or the archive has no executable.
     """
-    install_dir = Path(install_dir or install_root())
+    install_dir = Path(install_dir or install_root()).resolve()
 
     permitted, reason = can_install(install_dir)
     if not permitted:
         raise InstallError(reason)
 
-    staging = install_dir / STAGING_DIRNAME
-    shutil.rmtree(staging, ignore_errors=True)
+    # Only this attempt owns this directory. The downloaded archive and any
+    # previous helper/recovery state are deliberately outside its lifetime.
+    staging = _new_workspace(install_dir, "stage-")
     extract_dir = staging / "extracted"
 
-    _safe_extract(Path(archive), extract_dir)
-    payload = _collapse_single_root(extract_dir)
+    try:
+        _safe_extract(Path(archive), extract_dir)
+        payload = _collapse_single_root(extract_dir)
 
-    binary = executable_name()
-    if not (payload / binary).is_file():
-        raise InstallError(Message(
-            "The downloaded archive does not contain {binary}; it may have "
-            "been built for a different platform.", binary=binary,
-        ))
+        binary = executable_name()
+        if not (payload / binary).is_file():
+            raise InstallError(Message(
+                "The downloaded archive does not contain {binary}; it may have "
+                "been built for a different platform.", binary=binary,
+            ))
 
-    os.chmod(payload / binary, os.stat(payload / binary).st_mode | stat.S_IEXEC
-             | stat.S_IXGRP | stat.S_IXOTH)
+        # Current portable releases contain the executable and managed data only.
+        allowed = {"Data", "Recordings", "Neurons", "Stimuli"}
+        for item in payload.iterdir():
+            if item.name == binary:
+                continue
+            if item.name not in allowed or not item.is_dir():
+                raise InstallError(Message("Unexpected update payload entry: {filename}", filename=item.name))
+            if item.name == "Data":
+                for child in item.iterdir():
+                    if child.name not in {"Recordings", "Neurons", "Stimuli", "Tutorials"} or not child.is_dir():
+                        raise InstallError(Message("Unexpected update payload entry: {filename}",
+                                                   filename=str(child.relative_to(payload))))
+        if (payload / binary).stat().st_size == 0:
+            raise InstallError(Message("The update executable is empty."))
+        os.chmod(payload / binary, os.stat(payload / binary).st_mode | stat.S_IEXEC
+                 | stat.S_IXGRP | stat.S_IXOTH)
 
-    preserved = _prune_existing_user_data(payload, install_dir)
+        preserved = _prune_existing_user_data(payload, install_dir)
 
-    return InstallPlan(
-        payload_dir=payload,
-        install_dir=install_dir,
-        executable_name=binary,
-        staging_dir=staging,
-        preserved=tuple(preserved),
-    )
+        return InstallPlan(
+            payload_dir=payload,
+            install_dir=install_dir,
+            executable_name=binary,
+            staging_dir=staging,
+            preserved=tuple(preserved),
+        )
+    except Exception as error:
+        # Cleanup is best effort, and must not hide the original error.
+        shutil.rmtree(staging, ignore_errors=True)
+        if isinstance(error, InstallError):
+            raise
+        if isinstance(error, (zipfile.BadZipFile, zipfile.LargeZipFile,
+                              RuntimeError, NotImplementedError, zlib.error)):
+            raise InstallError(Message("Could not extract update archive: {error}",
+                                       error=error)) from error
+        raise
 
 
 # =============================================================================
@@ -450,11 +548,9 @@ def launch_installer(plan: InstallPlan) -> None:
 
 
 def cleanup_staging(install_dir: Optional[Path] = None) -> None:
-    """
-    Remove a leftover staging directory.
+    """Retain interrupted update state until recovery-aware cleanup exists.
 
-    Called at start-up so an interrupted update does not accumulate a
-    half-extracted copy of the application next to the executable.
+    Startup may overlap a detached helper, so directory age or existence is
+    not proof of ownership. This compatibility hook intentionally does not
+    delete anything, including when running from source.
     """
-    staging = Path(install_dir or install_root()) / STAGING_DIRNAME
-    shutil.rmtree(staging, ignore_errors=True)

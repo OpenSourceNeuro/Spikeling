@@ -21,7 +21,10 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.appearance.theme_manager import theme_manager
 from .i18n import Message, tr
-from .installer import InstallError, can_install, cleanup_staging, launch_installer, stage_update
+from .installer import (
+    InstallError, can_install, cleanup_staging, launch_installer,
+    new_download_directory, stage_update,
+)
 from .service import ReleaseInfo, UpdateService, UpdateStage, host_platform_key, install_root, is_frozen
 from spikeling_gui.version import __version__, ISSUES_URL, RELEASES_URL, REPOSITORY_URL
 
@@ -67,8 +70,8 @@ class GitHubPage:
         self.service.downloadFailed.connect(self._on_download_failed)
         self.service.stageChanged.connect(self._on_stage_changed)
 
-        # An interrupted update leaves a partially extracted tree next to the
-        # executable; clearing it here keeps the install directory tidy.
+        # Startup must not remove a workspace that a detached helper may own.
+        # Recovery-aware cleanup will be introduced with the transaction journal.
         cleanup_staging()
 
     # ------------------------------------------------------------------
@@ -166,6 +169,9 @@ class GitHubPage:
             return
 
         permitted, reason = can_install()
+        if permitted and self._latest.checksums is None:
+            permitted = False
+            reason = Message("No checksum manifest is published. Install this release manually.")
         if not permitted:
             themed_message_box(
                 self.parent, tr("Cannot install automatically"),
@@ -195,12 +201,18 @@ class GitHubPage:
         if box.exec() != QMessageBox.StandardButton.Yes.value:
             return
 
+        try:
+            destination = new_download_directory()
+        except (InstallError, OSError) as error:
+            self._set_status(Message("Installation could not be prepared: {error}", error=error), bad=True)
+            return
+
         self._progress.setVisible(True)
         self._progress.setValue(0)
         self._progress_bytes = None
         self._refresh_progress_format()
         self._set_status(Message("Downloading {archive}...", archive=self._latest.asset.name))
-        self.service.download(self._latest, install_root() / ".spikeling_update")
+        self.service.download(self._latest, destination)
 
     # ------------------------------------------------------------------
     # Service callbacks
@@ -235,6 +247,9 @@ class GitHubPage:
             return
 
         permitted, reason = can_install()
+        if permitted and release.checksums is None:
+            permitted = False
+            reason = Message("No checksum manifest is published. Install this release manually.")
         self._install_button.setEnabled(permitted)
         available = Message("{release} is available ({archive}, {size:.1f} MB).", release=release.tag,
                             archive=release.asset.name, size=release.asset.size / (1024 * 1024))

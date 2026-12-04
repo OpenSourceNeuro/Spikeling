@@ -24,6 +24,7 @@ import hashlib
 import platform
 import re
 import sys
+import tempfile
 from dataclasses import dataclass
 from enum import Enum, auto
 from pathlib import Path
@@ -59,8 +60,35 @@ PLATFORM_TOKENS = {
 }
 
 CHECKSUM_ASSET_NAMES = ("SHA256SUMS.txt", "SHA256SUMS")
+MAX_CHECKSUM_MANIFEST_BYTES = 1024 * 1024
 
-DOWNLOAD_CHUNK_LOG_BYTES = 256 * 1024
+
+def _manifest_digest(data: bytes, wanted: str) -> str:
+    """Require a unique exact basename and a valid GNU-style SHA-256 entry."""
+    if len(data) > MAX_CHECKSUM_MANIFEST_BYTES:
+        raise ValueError("Checksum manifest is too large")
+    entries = {}
+    seen = set()
+    for line in data.decode("utf-8").splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"([0-9a-fA-F]{64})[ \t]+\*?([A-Za-z0-9][A-Za-z0-9._-]*)", line)
+        if match is None:
+            raise ValueError("Invalid checksum manifest entry")
+        digest, name = match.groups()
+        key = name.casefold()
+        if key in seen:
+            raise ValueError("Duplicate checksum manifest entry")
+        seen.add(key)
+        entries[name] = digest.lower()
+    if wanted not in entries:
+        raise ValueError("Archive is missing from checksum manifest")
+    return entries[wanted]
+
+TRANSFER_TIMEOUT_MS = 60_000  # Inactivity timeout, not a total download deadline.
+RESERVED_ASSET_STEMS = frozenset({"CON", "PRN", "AUX", "NUL"} |
+                                 {f"{prefix}{i}" for prefix in ("COM", "LPT")
+                                  for i in range(1, 10)})
 
 
 # =============================================================================
@@ -306,6 +334,7 @@ class UpdateService(QObject):
 
         self._reply: Optional[QNetworkReply] = None
         self._destination: Optional[Path] = None
+        self._partial_path: Optional[Path] = None
         self._handle = None
         self._digest = None
         self._expected_sha256: Optional[str] = None
@@ -338,6 +367,7 @@ class UpdateService(QObject):
             request.setRawHeader(QByteArray(header), QByteArray(value))
         request.setAttribute(QNetworkRequest.RedirectPolicyAttribute,
                              QNetworkRequest.NoLessSafeRedirectPolicy)
+        request.setTransferTimeout(TRANSFER_TIMEOUT_MS)
         return request
 
     # ------------------------------------------------------------------
@@ -359,14 +389,16 @@ class UpdateService(QObject):
         if self.busy:
             return
 
-        self._set_stage(UpdateStage.CHECKING)
         url = f"{API_ROOT}/repos/{self._owner}/{self._repo}/releases?per_page=30"
         reply = self._network.get(self._request(url))
+        self._reply = reply
         reply.finished.connect(lambda: self._on_check_finished(reply, include_prereleases))
+        self._set_stage(UpdateStage.CHECKING)
 
     def _on_check_finished(self, reply: QNetworkReply, include_prereleases: bool) -> None:
         """Parse the release list and emit the newest candidate."""
-        reply.deleteLater()
+        if not self._finish_reply(reply):
+            return
 
         if reply.error() != QNetworkReply.NoError:
             self._set_stage(UpdateStage.FAILED)
@@ -431,7 +463,7 @@ class UpdateService(QObject):
 
     def download(self, release: ReleaseInfo, destination_dir: Path) -> None:
         """
-        Download the platform archive, verifying it when possible.
+        Download the platform archive only after obtaining its published SHA-256.
 
         The checksum manifest is fetched first when the release publishes
         one, so a truncated or tampered archive is rejected before anything
@@ -447,117 +479,205 @@ class UpdateService(QObject):
         if self.busy or release.asset is None:
             return
 
-        destination_dir.mkdir(parents=True, exist_ok=True)
-        self._pending_release = release
-        self._destination = destination_dir / release.asset.name
-        self._expected_sha256 = None
-
-        if release.checksums is not None:
-            self._set_stage(UpdateStage.VERIFYING)
-            reply = self._network.get(self._request(release.checksums.url))
-            reply.finished.connect(lambda: self._on_checksums_fetched(reply))
+        name = release.asset.name
+        # The release workflow publishes simple, portable ZIP basenames.
+        # Reject paths, Windows device names and alternate data streams.
+        if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.zip", name, re.IGNORECASE)
+                or name.split(".", 1)[0].upper() in RESERVED_ASSET_STEMS):
+            self._fail_download(Message("Unsafe release archive name: {name}", name=name))
             return
 
-        self._start_asset_download()
-
-    def _on_checksums_fetched(self, reply: QNetworkReply) -> None:
-        """Record the expected digest, then start the archive download."""
-        reply.deleteLater()
-
-        if reply.error() == QNetworkReply.NoError and self._pending_release is not None:
-            text = bytes(reply.readAll().data()).decode("utf-8", errors="replace")
-            wanted = self._pending_release.asset.name
-            for line in text.splitlines():
-                parts = line.split()
-                if len(parts) >= 2 and Path(parts[-1]).name == wanted:
-                    self._expected_sha256 = parts[0].lower()
-                    break
-
-        self._start_asset_download()
-
-    def _start_asset_download(self) -> None:
-        """Open the destination file and begin streaming the asset."""
-        release = self._pending_release
-        if release is None or release.asset is None or self._destination is None:
+        if release.checksums is None:
+            self._fail_download(Message("No checksum manifest is published. Install this release manually."))
+            return
+        if release.checksums.size > MAX_CHECKSUM_MANIFEST_BYTES:
+            self._fail_download(Message("Checksum manifest is too large."))
             return
 
         try:
-            self._handle = open(self._destination, "wb")
+            destination_dir = Path(destination_dir)
+            destination_dir.mkdir(parents=True, exist_ok=True)
+            destination = destination_dir / name
+            if destination.exists() or destination.is_symlink():
+                raise FileExistsError(destination)
+        except OSError as error:
+            self._fail_download(Message("Cannot write to {directory}: {error}",
+                                        directory=destination_dir, error=error))
+            return
+
+        self._pending_release = release
+        self._destination = destination
+        self._expected_sha256 = None
+
+        reply = self._network.get(self._request(release.checksums.url))
+        self._reply = reply
+        reply.finished.connect(lambda: self._on_checksums_fetched(reply))
+        self._set_stage(UpdateStage.VERIFYING)
+
+    def _on_checksums_fetched(self, reply: QNetworkReply) -> None:
+        """Reject missing, malformed or unavailable integrity information."""
+        if not self._finish_reply(reply):
+            return
+        if reply.error() != QNetworkReply.NoError:
+            self._fail_download(Message("Could not retrieve checksum manifest: {error}",
+                                        error=self._describe_error(reply)))
+            return
+        release = self._pending_release
+        if release is None or release.asset is None:
+            self._fail_download(Message("Download completed with no destination recorded."))
+            return
+        try:
+            self._expected_sha256 = _manifest_digest(bytes(reply.readAll().data()), release.asset.name)
+        except (ValueError, UnicodeError) as error:
+            self._fail_download(Message("Invalid checksum manifest: {error}", error=error))
+            return
+        self._start_asset_download()
+
+    def _start_asset_download(self) -> None:
+        """Stream into a private partial file, never the final archive name."""
+        release = self._pending_release
+        if release is None or release.asset is None or self._destination is None:
+            return
+        if self._expected_sha256 is None:
+            self._fail_download(Message("No verified checksum is available for this archive."))
+            return
+
+        try:
+            self._handle = tempfile.NamedTemporaryFile(
+                mode="wb", prefix=".download-", suffix=".part",
+                dir=self._destination.parent, delete=False,
+            )
+            self._partial_path = Path(self._handle.name)
         except OSError as error:
             self._fail_download(Message("Cannot write to {directory}: {error}",
                                         directory=self._destination.parent, error=error))
             return
 
         self._digest = hashlib.sha256()
-        self._set_stage(UpdateStage.DOWNLOADING)
-
         reply = self._network.get(self._request(release.asset.url))
         self._reply = reply
-        # Streamed to disk as it arrives: a 150 MB archive held in memory
-        # would be a needless spike on the machines this runs on.
         reply.readyRead.connect(lambda: self._on_chunk(reply))
-        reply.downloadProgress.connect(self.downloadProgress)
+        reply.downloadProgress.connect(lambda received, total: self._on_download_progress(
+            reply, received, total))
         reply.finished.connect(lambda: self._on_download_finished(reply))
+        self._set_stage(UpdateStage.DOWNLOADING)
+
+    def _on_download_progress(self, reply, received, total):
+        if reply is self._reply:
+            self.downloadProgress.emit(received, total)
 
     def _on_chunk(self, reply: QNetworkReply) -> None:
-        """Append one received chunk to the file and the running digest."""
-        if self._handle is None:
+        """Append received bytes; a stale callback cannot write a new transfer."""
+        if reply is not self._reply or self._handle is None:
             return
-        chunk = bytes(reply.readAll().data())
-        self._handle.write(chunk)
-        self._digest.update(chunk)
+        try:
+            chunk = bytes(reply.readAll().data())
+            if self._handle.write(chunk) != len(chunk):
+                raise OSError("Short write")
+            self._digest.update(chunk)
+        except OSError as error:
+            self._fail_download(Message("Could not write the download: {error}", error=error))
 
     def _on_download_finished(self, reply: QNetworkReply) -> None:
-        """Close the file, verify the digest and report the outcome."""
-        reply.deleteLater()
-        self._reply = None
-
-        if self._handle is not None:
-            self._handle.close()
-            self._handle = None
-
+        """Drain the last bytes, verify and publish only a completed archive."""
+        if reply is not self._reply:
+            return
         if reply.error() != QNetworkReply.NoError:
-            self._fail_download(self._describe_error(reply))
+            reason = self._describe_error(reply)
+            self._finish_reply(reply)
+            self._fail_download(reason)
             return
 
-        path = self._destination
-        release = self._pending_release
-        if path is None or release is None:
+        # finished may be emitted with bytes still waiting in the reply.
+        self._on_chunk(reply)
+        if not self._finish_reply(reply):  # A disk error already failed the operation.
+            return
+
+        path, partial, release = self._destination, self._partial_path, self._pending_release
+        if path is None or partial is None or release is None or self._handle is None:
             self._fail_download(Message("Download completed with no destination recorded."))
             return
-
-        actual = self._digest.hexdigest() if self._digest else ""
-        if self._expected_sha256 and actual != self._expected_sha256:
-            path.unlink(missing_ok=True)
-            self._fail_download(Message(
-                "Checksum mismatch: the download is corrupt and was discarded."))
+        try:
+            self._handle.close()  # Flush buffered data before checking size/publishing.
+            self._handle = None
+            actual = self._digest.hexdigest()
+            if actual != self._expected_sha256:
+                self._fail_download(Message(
+                    "Checksum mismatch: the download is corrupt and was discarded."))
+                return
+            expected_size = release.asset.size
+            if expected_size and partial.stat().st_size != expected_size:
+                self._fail_download(Message("Download is incomplete and was discarded."))
+                return
+            # Same-directory rename in this attempt's private workspace.
+            # Never replace an already existing completed archive.
+            if path.exists() or path.is_symlink():
+                raise FileExistsError(path)
+            partial.rename(path)
+        except OSError as error:
+            self._fail_download(Message("Could not complete the download: {error}", error=error))
             return
 
-        expected_size = release.asset.size
-        if expected_size and path.stat().st_size != expected_size:
-            path.unlink(missing_ok=True)
-            self._fail_download(Message("Download is incomplete and was discarded."))
-            return
-
+        self._clear_download_state()
         self._set_stage(UpdateStage.READY)
         self.downloadFinished.emit(str(path))
 
-    def _fail_download(self, reason: Message) -> None:
-        """Abandon the download and report a reason."""
+    def _finish_reply(self, reply: QNetworkReply) -> bool:
+        """Retire the current reply; ignore callbacks from cancelled requests."""
+        if reply is not self._reply:
+            return False
+        self._reply = None
+        reply.deleteLater()
+        return True
+
+    def _abort_reply(self) -> None:
+        reply, self._reply = self._reply, None
+        if reply is not None:
+            # abort() can emit finished synchronously; invalidate first.
+            reply.abort()
+            reply.deleteLater()
+
+    def _clear_download_state(self) -> None:
+        self._handle = None
+        self._partial_path = None
+        self._destination = None
+        self._digest = None
+        self._expected_sha256 = None
+        self._pending_release = None
+
+    def _discard_partial(self) -> str:
+        """Clean only this attempt's partial file and report cleanup failures."""
+        errors = []
         if self._handle is not None:
-            self._handle.close()
-            self._handle = None
+            try:
+                self._handle.close()
+            except OSError as error:
+                errors.append(str(error))
+        if self._partial_path is not None:
+            try:
+                self._partial_path.unlink(missing_ok=True)
+            except OSError as error:
+                errors.append(f"{self._partial_path}: {error}")
+        self._clear_download_state()
+        return "; ".join(errors)
+
+    def _fail_download(self, reason: Message) -> None:
+        """Abandon the attempt without deleting an existing completed archive."""
+        self._abort_reply()
+        cleanup_error = self._discard_partial()
+        if cleanup_error:
+            reason = Message("{reason} Partial download cleanup failed: {error}",
+                             reason=reason, error=cleanup_error)
         self._set_stage(UpdateStage.FAILED)
         self.downloadFailed.emit(reason)
 
     def cancel(self) -> None:
-        """Abort any transfer in flight and discard the partial file."""
-        if self._reply is not None:
-            self._reply.abort()
-            self._reply = None
-        if self._handle is not None:
-            self._handle.close()
-            self._handle = None
-        if self._destination is not None:
-            Path(self._destination).unlink(missing_ok=True)
+        """Cancel check, manifest or archive requests without removing a ready ZIP."""
+        self._abort_reply()
+        cleanup_error = self._discard_partial()
+        if cleanup_error:
+            self._set_stage(UpdateStage.FAILED)
+            self.downloadFailed.emit(Message("Partial download cleanup failed: {error}",
+                                             error=cleanup_error))
+            return
         self._set_stage(UpdateStage.IDLE)

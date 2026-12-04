@@ -39,7 +39,8 @@ class GitHubLocalisationTest(TestCase):
                         self.assertIn("Αναζήτηση", ui.GitHub_Status_label.text())
 
                         asset = ReleaseAsset("Spikeling-test.zip", "https://example.invalid/test.zip", 2 * 1024**2)
-                        release = ReleaseInfo("v99.0.0", "Test", "**Original notes**", "", "", True, asset, None)
+                        manifest = ReleaseAsset("SHA256SUMS", "https://example.invalid/checksums", 100)
+                        release = ReleaseInfo("v99.0.0", "Test", "**Original notes**", "", "", True, asset, manifest)
                         controller.service.checkFinished.emit(release)
                         self.assertFalse(ui.GitHub_Install_pushButton.isEnabled())
                         ui.GitHub_tabWidget.setCurrentWidget(ui.GitHub_Project_tab)
@@ -89,6 +90,19 @@ class GitHubLocalisationTest(TestCase):
                     self.assertEqual(display.call_args.args[1], "Installer la mise à jour")
                     self.assertIn(asset.name, display.call_args.args[2])
                     download.assert_not_called()
+
+                    # Releases without published integrity metadata stay manual-only.
+                    no_manifest = ReleaseInfo("v99.0.0", "Test", "", "", "", False, asset, None)
+                    with (patch.object(github, "can_install", return_value=(True, None)),
+                          patch.object(github, "themed_message_box", return_value=dialog),
+                          patch.object(controller, "_open") as open_release,
+                          patch.object(controller.service, "download") as download):
+                        controller._on_check_finished(no_manifest)
+                        self.assertFalse(ui.GitHub_Install_pushButton.isEnabled())
+                        self.assertIn("No checksum manifest", ui.GitHub_Status_label.text())
+                        controller.InstallUpdate()
+                        open_release.assert_called_once()
+                        download.assert_not_called()
                 finally:
                     window.close()
                     settings.setValue(LANGUAGE_KEY, "en")
