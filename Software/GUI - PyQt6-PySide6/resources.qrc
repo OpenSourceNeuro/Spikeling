@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="resources">
+    <file>resources/Portuguese.png</file>
     <file>resources/Tengwar.png</file>
     <file>resources/German.png</file>
     <file>resources/English.png</file>

@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'UI_Spikeling.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.11.1
+## Created by: Qt User Interface Compiler version 6.11.3
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -9882,7 +9882,7 @@ class Ui_Spikeling(object):
         self.Emulator_AuxiliaryNeuron1_scrollArea.setWidgetResizable(True)
         self.Emulator_AuxiliaryNeuron1_scrollContents = QWidget()
         self.Emulator_AuxiliaryNeuron1_scrollContents.setObjectName(u"Emulator_AuxiliaryNeuron1_scrollContents")
-        self.Emulator_AuxiliaryNeuron1_scrollContents.setGeometry(QRect(0, 0, 200, 647))
+        self.Emulator_AuxiliaryNeuron1_scrollContents.setGeometry(QRect(0, 0, 228, 647))
         self.Emulator_AuxiliaryNeuron1_verticalLayout_208 = QVBoxLayout(self.Emulator_AuxiliaryNeuron1_scrollContents)
         self.Emulator_AuxiliaryNeuron1_verticalLayout_208.setSpacing(0)
         self.Emulator_AuxiliaryNeuron1_verticalLayout_208.setObjectName(u"Emulator_AuxiliaryNeuron1_verticalLayout_208")
@@ -25260,23 +25260,26 @@ class Ui_Spikeling(object):
         icon28.addFile(u":/resources/resources/English.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon28, "")
         icon29 = QIcon()
-        icon29.addFile(u":/resources/resources/French.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon29.addFile(u":/resources/resources/German.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon29, "")
         icon30 = QIcon()
         icon30.addFile(u":/resources/resources/Greek.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon30, "")
         icon31 = QIcon()
-        icon31.addFile(u":/resources/resources/Italian.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon31.addFile(u":/resources/resources/Spanish.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon31, "")
         icon32 = QIcon()
-        icon32.addFile(u":/resources/resources/Spanish.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon32.addFile(u":/resources/resources/French.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon32, "")
         icon33 = QIcon()
-        icon33.addFile(u":/resources/resources/German.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon33.addFile(u":/resources/resources/Italian.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon33, "")
         icon34 = QIcon()
-        icon34.addFile(u":/resources/resources/Tengwar.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        icon34.addFile(u":/resources/resources/Portuguese.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
         self.Settings_Language_comboBox.addItem(icon34, "")
+        icon35 = QIcon()
+        icon35.addFile(u":/resources/resources/Tengwar.png", QSize(), QIcon.Mode.Normal, QIcon.State.Off)
+        self.Settings_Language_comboBox.addItem(icon35, "")
         self.Settings_Language_comboBox.setObjectName(u"Settings_Language_comboBox")
         self.Settings_Language_comboBox.setMinimumSize(QSize(0, 0))
         self.Settings_Language_comboBox.setMaximumSize(QSize(16777215, 16777215))
@@ -27609,7 +27612,7 @@ class Ui_Spikeling(object):
 
         self.centerMenuSubContainer_menu_stackedwidget.setCurrentIndex(0)
         self.mainbody_stackedWidget.setCurrentIndex(0)
-        self.Spikeling_parameter_stackedwidget.setCurrentIndex(3)
+        self.Spikeling_parameter_stackedwidget.setCurrentIndex(1)
         self.Emulator_parameter_stackedwidget.setCurrentIndex(5)
         self.DataAnalysis_stack.setCurrentIndex(0)
         self.DataAnalysis_recordingStack.setCurrentIndex(0)
@@ -31061,12 +31064,13 @@ class Ui_Spikeling(object):
         self.Settings_General_groupBox.setProperty(u"themeBox", QCoreApplication.translate("Spikeling", u"true", None))
         self.Settings_Language_label.setText(QCoreApplication.translate("Spikeling", u"Language", None))
         self.Settings_Language_comboBox.setItemText(0, QCoreApplication.translate("Spikeling", u"English", None))
-        self.Settings_Language_comboBox.setItemText(1, QCoreApplication.translate("Spikeling", u"Fran\u00e7ais", None))
+        self.Settings_Language_comboBox.setItemText(1, QCoreApplication.translate("Spikeling", u"Deutsch", None))
         self.Settings_Language_comboBox.setItemText(2, QCoreApplication.translate("Spikeling", u"\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac", None))
-        self.Settings_Language_comboBox.setItemText(3, QCoreApplication.translate("Spikeling", u"Italiano", None))
-        self.Settings_Language_comboBox.setItemText(4, QCoreApplication.translate("Spikeling", u"Espa\u00f1ol", None))
-        self.Settings_Language_comboBox.setItemText(5, QCoreApplication.translate("Spikeling", u"Deutsch", None))
-        self.Settings_Language_comboBox.setItemText(6, QCoreApplication.translate("Spikeling", u"Tengwar", None))
+        self.Settings_Language_comboBox.setItemText(3, QCoreApplication.translate("Spikeling", u"Espa\u00f1ol", None))
+        self.Settings_Language_comboBox.setItemText(4, QCoreApplication.translate("Spikeling", u"Fran\u00e7ais", None))
+        self.Settings_Language_comboBox.setItemText(5, QCoreApplication.translate("Spikeling", u"Italiano", None))
+        self.Settings_Language_comboBox.setItemText(6, QCoreApplication.translate("Spikeling", u"Portuguese", None))
+        self.Settings_Language_comboBox.setItemText(7, QCoreApplication.translate("Spikeling", u"Tengwar", None))
 
 #if QT_CONFIG(tooltip)
         self.Settings_Language_comboBox.setToolTip(QCoreApplication.translate("Spikeling", u"Choose an installed language and click Apply to switch the interface language.", None))

@@ -21,6 +21,7 @@ class SettingsNeuronLocalesTest(TestCase):
             "el": ("Ρυθμίσεις", "Τονική εκφόρτιση", "Συνολικό ρεύμα", "Άνοιγμα φακέλου", "Σύνδεση μέσω USB"),
             "it": ("Impostazioni", "Scarica tonica", "Corrente totale", "Apri cartella", "Collegamento USB"),
             "es": ("Ajustes", "Disparo tónico", "Corriente total", "Abrir carpeta", "Conexión por USB"),
+            "pt_PT": ("Definições", "Disparo tónico", "Corrente total", "Abrir pasta", "Ligar por USB"),
             "en": ("Settings", "Tonic Spiking", "Total current", "Open folder", "Connect by USB"),
         }
         with TemporaryDirectory() as temp:
@@ -57,6 +58,8 @@ class SettingsNeuronLocalesTest(TestCase):
                             self.assertEqual(ui.Spikeling_DataRecording_Folder_pushButton.text(), folder)
                             self.assertEqual(tutorials.panel_ui.stepTitle.text(), lesson)
                             self.assertEqual(tutorials._current_step().id, step)
+                            if code == "pt_PT":
+                                self.assertEqual(initialise_language(app, settings), "pt_PT")
                             if code == "el":
                                 buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
                                 self.assertEqual(buttons.button(QDialogButtonBox.StandardButton.Cancel).text(), "Ακύρωση")

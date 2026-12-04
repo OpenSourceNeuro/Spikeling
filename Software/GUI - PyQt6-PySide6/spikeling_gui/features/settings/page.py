@@ -8,7 +8,7 @@ from functools import partial
 import math
 
 from PySide6.QtCore import QCoreApplication, QSignalBlocker, QTimer, Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QIcon
 from PySide6.QtWidgets import (
     QApplication, QColorDialog, QLabel, QMessageBox,
     QPushButton, QVBoxLayout,
@@ -168,17 +168,20 @@ class SettingsPage:
     def _configure_languages(self):
         """Preserve flag icons and disable languages without installed catalogues."""
         combo = self.ui.Settings_Language_comboBox
-        while combo.count() > len(LANGUAGES):
-            combo.removeItem(combo.count() - 1)
-        for index, (code, name) in enumerate(LANGUAGES):
-            if index >= combo.count():
-                combo.addItem(name)
-            combo.setItemData(index, code)
-            available = language_available(code)
-            combo.model().item(index).setEnabled(available)
-            tip = (QCoreApplication.translate("SettingsPage", "Click Apply to use this language.")
-                   if available else QCoreApplication.translate("SettingsPage", "Translation catalogue not installed."))
-            combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
+        with QSignalBlocker(combo):
+            while combo.count() > len(LANGUAGES):
+                combo.removeItem(combo.count() - 1)
+            for index, (code, name, flag) in enumerate(LANGUAGES):
+                if index >= combo.count():
+                    combo.addItem(name)
+                combo.setItemText(index, name)
+                combo.setItemIcon(index, QIcon(f":/resources/resources/{flag}.png"))
+                combo.setItemData(index, code)
+                available = language_available(code)
+                combo.model().item(index).setEnabled(available)
+                tip = (QCoreApplication.translate("SettingsPage", "Click Apply to use this language.")
+                       if available else QCoreApplication.translate("SettingsPage", "Translation catalogue not installed."))
+                combo.setItemData(index, tip, Qt.ItemDataRole.ToolTipRole)
 
     def retranslate(self):
         self.ui.Settings_RecordingFolderBrowse_pushButton.setText(

@@ -4141,7 +4141,7 @@ background-color: rgb(220, 50, 47);</string>
                        </size>
                       </property>
                       <property name="currentIndex">
-                       <number>3</number>
+                       <number>1</number>
                       </property>
                       <widget class="QWidget" name="StimulusParameter_page">
                        <property name="minimumSize">
@@ -22980,7 +22980,7 @@ background-color: rgb(220, 50, 47);</string>
                             <rect>
                              <x>0</x>
                              <y>0</y>
-                             <width>200</width>
+                             <width>228</width>
                              <height>647</height>
                             </rect>
                            </property>
@@ -59774,11 +59774,11 @@ border-radius: 0px;</string>
                                </item>
                                <item>
                                 <property name="text">
-                                 <string>Français</string>
+                                 <string>Deutsch</string>
                                 </property>
                                 <property name="icon">
                                  <iconset resource="../../../resources.qrc">
-                                  <normaloff>:/resources/resources/French.png</normaloff>:/resources/resources/French.png</iconset>
+                                  <normaloff>:/resources/resources/German.png</normaloff>:/resources/resources/German.png</iconset>
                                 </property>
                                </item>
                                <item>
@@ -59792,15 +59792,6 @@ border-radius: 0px;</string>
                                </item>
                                <item>
                                 <property name="text">
-                                 <string>Italiano</string>
-                                </property>
-                                <property name="icon">
-                                 <iconset resource="../../../resources.qrc">
-                                  <normaloff>:/resources/resources/Italian.png</normaloff>:/resources/resources/Italian.png</iconset>
-                                </property>
-                               </item>
-                               <item>
-                                <property name="text">
                                  <string>Español</string>
                                 </property>
                                 <property name="icon">
@@ -59810,11 +59801,29 @@ border-radius: 0px;</string>
                                </item>
                                <item>
                                 <property name="text">
-                                 <string>Deutsch</string>
+                                 <string>Français</string>
                                 </property>
                                 <property name="icon">
                                  <iconset resource="../../../resources.qrc">
-                                  <normaloff>:/resources/resources/German.png</normaloff>:/resources/resources/German.png</iconset>
+                                  <normaloff>:/resources/resources/French.png</normaloff>:/resources/resources/French.png</iconset>
+                                </property>
+                               </item>
+                               <item>
+                                <property name="text">
+                                 <string>Italiano</string>
+                                </property>
+                                <property name="icon">
+                                 <iconset resource="../../../resources.qrc">
+                                  <normaloff>:/resources/resources/Italian.png</normaloff>:/resources/resources/Italian.png</iconset>
+                                </property>
+                               </item>
+                               <item>
+                                <property name="text">
+                                 <string>Portuguese</string>
+                                </property>
+                                <property name="icon">
+                                 <iconset resource="../../../resources.qrc">
+                                  <normaloff>:/resources/resources/Portuguese.png</normaloff>:/resources/resources/Portuguese.png</iconset>
                                 </property>
                                </item>
                                <item>

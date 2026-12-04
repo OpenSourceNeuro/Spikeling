@@ -30,8 +30,12 @@ class LocalisationCompletionTest(TestCase):
                     languages = ui.Settings_Language_comboBox
                     self.assertEqual(
                         {languages.itemData(i) for i in range(languages.count())},
-                        {"en", "fr", "es", "it", "el", "de", "tengwar"},
+                        {"en", "fr", "es", "it", "el", "de", "pt_PT", "tengwar"},
                     )
+                    portuguese = languages.findData("pt_PT")
+                    self.assertEqual(languages.itemText(portuguese), "Português (Portugal)")
+                    self.assertFalse(languages.itemIcon(portuguese).isNull())
+                    self.assertTrue(languages.model().item(portuguese).isEnabled())
                     stimulus = window.custom_stimulus_controller
                     stimulus.filename = "protocol"
                     stimulus.requested_loops = 4
@@ -53,6 +57,7 @@ class LocalisationCompletionTest(TestCase):
                         ("es", "Aplicar estímulo", "ciclo 2/4", "Sin referencia", "fondo de la ventana", "Referencia", "pasabanda"),
                         ("it", "Applica stimolo", "ciclo 2/4", "Nessun riferimento", "sfondo della finestra", "Riferimento", "passa-banda"),
                         ("el", "Εφαρμογή ερεθίσματος", "κύκλος 2/4", "Χωρίς αναφορά", "φόντου κύριου παραθύρου", "Αναφορά", "ζωνοπερατού"),
+                        ("pt_PT", "Aplicar estímulo", "ciclo 2/4", "Sem referência", "fundo da janela principal", "Referência", "passa-banda"),
                         ("en", "Apply stimulus", "loop 2/4", "No reference", "main window background", "Reference", "Bandpass"),
                     )
                     for code, caption, progress, empty, access, reference, band in cases:
@@ -68,6 +73,7 @@ class LocalisationCompletionTest(TestCase):
                             self.assertEqual(ui.DataAnalysis_Compare_cmpName.text(), "Treatment")
                             self.assertIn(band, recording.ui.analysisStatus.text())
                             self.assertIn("5000 Hz", recording.ui.analysisStatus.text())
+                            self.assertEqual(settings.value(LANGUAGE_KEY), code)
                             self.assertEqual(window.imaging_analysis_page.ui.ImagingAnalysis_stack.currentIndex(), 5)
                             value = Message("Neuron {0}: no valid optical frames", 2)
                             self.assertIn("2", display(ValueError(value)))

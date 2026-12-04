@@ -6,8 +6,16 @@ from spikeling_gui.paths import resource_path
 from spikeling_gui.ui.tengwar_font import TENGWAR_CODE, apply_tengwar_font, tengwar_font_available
 
 LANGUAGE_KEY = "general/language"
-LANGUAGES = (("en", "English"), ("fr", "Français"), ("el", "Ελληνικά"),
-             ("it", "Italiano"), ("es", "Español"), ("de", "Deutsch"), (TENGWAR_CODE, "Tengwar"))
+LANGUAGES = (
+    ("en", "English", "English"),
+    ("de", "Deutsch", "German"),
+    ("el", "Ελληνικά", "Greek"),
+    ("es", "Español", "Spanish"),
+    ("fr", "Français", "French"),
+    ("it", "Italiano", "Italian"),
+    ("pt_PT", "Português (Portugal)", "Portuguese"),
+    (TENGWAR_CODE, "Tengwar", "Tengwar"),
+)
 
 
 PRODUCT_WORD = re.compile(r"(?<![\w/\\.-])Spikeling(?![\w/\\-]|\.\w)", re.IGNORECASE)
@@ -50,7 +58,8 @@ def prepare_language(code):
         return (translator,) if not translator.isEmpty() and tengwar_font_available() else None
     qt_translator = QTranslator()
     qt_path = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
-    if qt_translator.load(QLocale(code), "qtbase", "_", qt_path):
+    qt_catalogue = "qt" if code == "pt_PT" else "qtbase"
+    if qt_translator.load(QLocale(code), qt_catalogue, "_", qt_path):
         return qt_translator, translator
     return (translator,)
 
