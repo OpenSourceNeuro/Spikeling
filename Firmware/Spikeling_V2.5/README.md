@@ -101,3 +101,5 @@ The maintainer's Windows Arduino CLI 1.6.0 build of commit `53069a9`, using Ardu
 ### M1G final compiler result
 
 The maintainer reported a second successful clean compilation after the warning correction (baseline `83b79eb`). Arduino CLI 1.6.0; Arduino-ESP32 3.3.12; FQBN `esp32:esp32:esp32`. Both exits were 0, with no reported compiler errors or warnings. This target: 386623 / 1310720 bytes program storage, 24296 / 327680 bytes global-variable memory. The finalisation changes remove only the temporary compile gate from the entry points, update comments/documentation and remove the now-unnecessary flag from the compile script; the accepted executable firmware logic is unchanged. Recompile this checkout before hardware acceptance. No firmware upload, measured electrical calibration or functional acceptance is claimed. See [M2 bring-up](../V2-M2-bring-up.md).
+
+Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../../LICENSES/CC-BY-SA-4.0.txt); firmware source and dependencies retain their applicable licences. See the [repository licensing policy](../../LICENSING.md).

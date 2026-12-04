@@ -10,6 +10,7 @@
   <a href="https://opensourceneuro.github.io/Spikeling/"><img src="https://img.shields.io/badge/documentation-MkDocs-073642" alt="Documentation"></a>
   <a href="LICENSES/GPL-3.0-or-later.txt"><img src="https://img.shields.io/badge/software%20%26%20firmware-GPL--3.0--or--later-586E75" alt="Software and firmware licence GPL-3.0-or-later"></a>
   <a href="LICENSES/CERN-OHL-S-2.0.txt"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
+  <a href="LICENSING.md"><img src="https://img.shields.io/badge/documentation-CC%20BY--SA%204.0-2AA198" alt="Documentation licence CC BY-SA 4.0"></a>
 </p>
 
 <!-- Shared GUI above; hardware and firmware badges organised by board generation. -->
@@ -212,7 +213,9 @@ For scientific changes, document assumptions, units, test conditions, validation
 - **Software and firmware:** [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), subject to applicable file-level and third-party notices.
 - **Hardware:** CERN Open Hardware Licence Version 2 — Strongly Reciprocal ([CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt)). See the [definitive CERN licence resources](https://cern-ohl.web.cern.ch/) and applicable design-file notices.
 
-The licences apply to their respective components. Preserve the relevant notices when reusing or redistributing source or design files; consult specific notices for bundled third-party code, documentation and other assets.
+- **Documentation and original teaching material:** [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt), for first-party material the project is entitled to license.
+
+The licences apply to their respective components. Preserve applicable notices; third-party material, archives, data, graphical assets and trademarks are not automatically relicensed. See the [repository licensing policy](LICENSING.md) for scope, exclusions and contribution requirements.
 
 Spikeling was developed by M. J. Y. Zimmermann, maintained by P. Rignanese and A. Koumoundourou, and based on an original idea by T. Baden, as credited in the previous project README. We acknowledge the wider community of original authors, contributors, educators and students who have supported its development.
 

@@ -289,3 +289,5 @@ successful compilation or visually plausible traces.
 Firmware is GPL-3.0-or-later; see [licence](../../LICENSES/GPL-3.0-or-later.txt)
 and original source notices. The [Spikeling publication](https://doi.org/10.1371/journal.pbio.2006760)
 and [Izhikevich model paper](https://doi.org/10.1109/TNN.2003.820440) provide scientific context.
+
+Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../../LICENSES/CC-BY-SA-4.0.txt); firmware source and dependencies retain their applicable licences. See the [repository licensing policy](../../LICENSING.md).

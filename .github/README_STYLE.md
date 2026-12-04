@@ -64,7 +64,7 @@ These labels are not a single linear maturity scale. A feature can be released y
 
 ## Licensing and attribution
 
-Use component-specific SPDX identifiers: `GPL-3.0-or-later` for project software and firmware, `CERN-OHL-S-2.0` for project hardware, subject to file-level notices and third-party terms. Do not infer a licence for documentation or other assets without evidence. Preserve previous attribution and identify the original publication separately from subsequent contributions.
+Use component-specific SPDX identifiers: `GPL-3.0-or-later` for project software and firmware, `CERN-OHL-S-2.0` for project hardware, subject to file-level notices and third-party terms. Use `CC-BY-SA-4.0` for original rights-cleared maintained documentation prose and teaching material; follow [LICENSING.md](../LICENSING.md) for exclusions, attribution and file-specific notices. Do not infer a licence for other assets without evidence. Preserve previous attribution and identify the original publication separately from subsequent contributions.
 
 Link to the complete local licence at `LICENSES/CERN-OHL-S-2.0.txt` and, for PCB sources, `Hardware/PCB/LICENSE`. The separately preserved CERN user guide is explanatory, not the licence. Retain file-level notices, source-location information and third-party terms; do not silently alter licence terms.
 

@@ -1,25 +1,31 @@
 # Licence
 
-Spikeling contains several kinds of material. The applicable terms depend on the component and individual file notices; a licence for one component is not automatically a licence for all material in the repository.
+Spikeling is a multi-licence project. Open Source Neuro adopts Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) for its original maintained documentation and educational material that it is entitled to license.
 
 ## Software licence
 
-Project software and firmware are distributed under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`), subject to individual notices and third-party terms. Consult the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/GPL-3.0-or-later.txt) and the notices supplied with the relevant source or release. Dependencies and embedded libraries can have separate terms.
+Project software and firmware are distributed under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`), subject to individual notices and third-party terms. See the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/GPL-3.0-or-later.txt). Dependencies and embedded libraries can have separate terms.
 
 ## Hardware licence
 
-Project hardware designs use the CERN Open Hardware Licence, version 2, Strongly Reciprocal (`CERN-OHL-S-2.0`), subject to file-level notices and third-party terms. Consult the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/CERN-OHL-S-2.0.txt) and the notices accompanying the particular design revision. The CERN user guide is explanatory material, not a substitute for the licence.
+Project hardware designs use the CERN Open Hardware Licence, version 2, Strongly Reciprocal (`CERN-OHL-S-2.0`), subject to design-specific notices and third-party terms. See the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/CERN-OHL-S-2.0.txt). The CERN user guide is explanatory, not a substitute for the licence.
 
 ## Documentation licence
 
-A documentation-wide licence has not been established by this editorial revision. Do not infer that the website, educational modules, photographs, archived materials, notebooks or datasets share the software or hardware licence. Follow applicable individual notices; where no clear permission is recorded, obtain clarification from the relevant rights holder before redistribution or adaptation.
+Original rights-cleared maintained documentation prose, tutorials, experiments, teaching modules, worksheets and blank teaching forms are licensed under **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)** ([legal code](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)). You may copy, share and adapt the covered material for any purpose, including commercially, provided you comply with the licence: give appropriate credit, link to the licence, indicate changes and distribute adaptations under the same or a compatible licence as permitted by its terms.
 
-For future original OSN-authored documentation and educational material, Creative Commons Attribution 4.0 (CC BY 4.0) and Attribution-ShareAlike 4.0 (CC BY-SA 4.0) are options for an explicit policy decision. Neither is adopted by this page. Any subsequent decision must identify the covered works, authorship and exclusions; third-party material and historical notices must remain intact.
+This is not a blanket licence for all files or assets. Existing file-specific notices prevail. Project code retains its software licence; hardware design sources retain their hardware licence. Datasets, recordings, notebooks' executable code, external models, historical archives, third-party illustrations, photographs, graphical assets and logos are not automatically relicensed. Original documentation figures and photographs are covered only where explicitly identified and cleared. Trademarks and certification marks are not granted by this policy. For unclear rights, ask the relevant rights holder before redistribution or adaptation.
+
+The original draft teaching forms and blank logs in the [v1 teaching-resource pack](../assets/downloads/teaching-resources/LICENSE-v1.md) are covered where the project has licensing authority. The licence adoption does not change scientific or classroom readiness, and the original archive bytes remain unchanged.
 
 ## Attribution and reuse
 
-Cite the original Spikeling publication where relevant: Baden et al. (2018), *Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach*, [doi:10.1371/journal.pbio.2006760](https://doi.org/10.1371/journal.pbio.2006760). Cite later contributions and model or dataset sources separately. Citation does not itself grant permission to reproduce third-party content.
+Suggested attribution, adjusted to reflect the actual authors and notices:
 
-When adding resources, record the creator, source, licence or permission, attribution requirements and any modifications. For data and teaching material, also record scientific provenance as described in the [documentation style guide](documentation-style-guide.md).
+> Spikeling documentation, Open Source Neuro and credited contributors, [source](https://github.com/OpenSourceNeuro/Spikeling), licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Adapted: [describe changes, if any].
 
-For clarification, use the [contribution guide](contribute.md) or contact the maintainers through [GitHub](https://github.com/OpenSourceNeuro/Spikeling).
+Retain relevant attribution and notices, and do not imply endorsement. Cite the original Spikeling publication where relevant: Baden et al. (2018), *Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach*, [doi:10.1371/journal.pbio.2006760](https://doi.org/10.1371/journal.pbio.2006760). Cite later contributions and model or dataset sources separately. Citation does not itself grant permission to reproduce third-party content.
+
+When contributing documentation, confirm that you have authority to license it under CC BY-SA 4.0 and record the creator, source, applicable licence or permission, attribution requirements and modifications of external content. See the [contribution guide](contribute.md) and [documentation style guide](documentation-style-guide.md).
+
+For clarification and the full repository licensing policy (`LICENSING.md`), contact the maintainers or visit the [source repository](https://github.com/OpenSourceNeuro/Spikeling).
