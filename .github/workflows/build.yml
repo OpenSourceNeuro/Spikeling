@@ -202,6 +202,20 @@ jobs:
           ref: ${{ github.ref }}
           persist-credentials: false
 
+      # CI1 exposed missing EGL and XCB libraries during PyInstaller analysis.
+      # Install native dependencies before importing or collecting Qt modules.
+      - name: Install Linux Qt system dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 \
+            libxcb-icccm4 libxcb-util1 libxcb-shape0 libxcb-xkb1 \
+            libxcb-cursor0 libxkbcommon-x11-0 libxcb-image0 \
+            libxcb-keysyms1 libxcb-render-util0 \
+            xvfb xauth
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -217,6 +231,32 @@ jobs:
           python -m pip check
           python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
           python -m pip freeze --all
+
+      # Exercise the actual X11 backend, not Qt's offscreen fallback.
+      - name: Verify Linux Qt XCB and PyQtGraph startup
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: xcb
+        run: |
+          set -euo pipefail
+          timeout 60s xvfb-run -a python -u - <<'PYTHON'
+          from PySide6 import QtCore, QtWidgets
+          import pyqtgraph as pg
+
+          app = QtWidgets.QApplication([])
+          assert app.platformName() == "xcb", app.platformName()
+          assert pg.Qt.QT_LIB == "PySide6", pg.Qt.QT_LIB
+          plot = pg.PlotWidget()
+          plot.plot([0, 1, 2], [0, 1, 0])
+          plot.resize(320, 240)
+          plot.show()
+          app.processEvents()
+          assert not plot.grab().isNull(), "Plot rendering failed"
+          QtCore.QTimer.singleShot(100, app.quit)
+          assert app.exec() == 0
+          print("PASS: PySide6 XCB and PyQtGraph plot startup")
+          PYTHON
 
       # Fails in seconds if a theming source was never committed, instead of
       # producing an application whose Settings page silently does nothing.

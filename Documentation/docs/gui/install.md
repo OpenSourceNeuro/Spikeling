@@ -31,6 +31,20 @@ Asset names describe the current workflow; inspect the actual release for availa
 - **macOS:** confirm that the executable architecture is compatible with the host and that the downloaded file came from the official repository. Review any operating-system security warning before authorising a trusted executable; do not disable system security globally. The current workflow packages an executable, not an installer or a documented notarised application bundle.
 - **Linux:** the graphical Qt platform backend requires the relevant system libraries and a graphical session. Check any missing-library error against your distribution's packages. Serial access may require membership of a device-access group or an appropriate udev rule. Do not run the application as root or make serial devices globally writable as a workaround.
 
+The [V2-H8-CI1 development run](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47349045099) produced an ARM64 macOS executable (Apple Silicon). It does not provide an Intel macOS build. Check the architecture of each subsequent asset rather than assuming that a runner label implies universal compatibility.
+
+For Ubuntu/Debian systems reporting missing EGL or XCB libraries, the following package set is a troubleshooting baseline for the libraries identified in CI1 (names may vary by distribution):
+
+```bash
+sudo apt-get update
+sudo apt-get install -y libegl1 libgl1 \
+  libxcb-icccm4 libxcb-util1 libxcb-shape0 libxcb-xkb1 \
+  libxcb-cursor0 libxkbcommon-x11-0 libxcb-image0 \
+  libxcb-keysyms1 libxcb-render-util0
+```
+
+See [Qt for Linux requirements](https://doc.qt.io/qt-6/linux-requirements.html). These native libraries are separate from Python dependencies. A frozen application may bundle some of them but still depend on host graphics libraries; this list is not a complete compatibility guarantee. Xvfb and xauth are used for CI testing, not required for normal desktop use.
+
 The release workflow targets `windows-latest`, `macos-latest` and `ubuntu-latest`. Runner labels are not a minimum OS, CPU architecture or compatibility matrix. For classroom deployments, test the exact asset on a representative machine before distributing it.
 
 ## Install from source
