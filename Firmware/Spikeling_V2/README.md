@@ -1,6 +1,6 @@
 # Spikeling_V2 — PCB V2.0–V2.4
 
-> **M1G compilation accepted; electrical acceptance blocked.** Ordinary compilation is enabled, but do not power or upload to the original 5 V V2.0–V2.4 boards until their electrical interfaces have been reviewed and remediated. The maintainer chose V2.2 for preliminary functional observations; V2.5 acceptance is deferred. This does not resolve the electrical gate.
+> **H7 functional acceptance complete on representative V2.2-class hardware (2026-12-04); electrical acceptance remains blocked.** The maintainer reported 246 PASS and 2 N/A across 248 scheduled checks. The firmware-only migration was tested without the proposed electrical retrofit. This is not approval for powered use of unremediated original 5 V hardware, all PCB revisions or public distribution. Do not power or upload to these boards until their electrical interfaces have been reviewed and remediated. See the [H7 migration acceptance record](../V2-H7-migration-acceptance.md).
 
 ## Provenance
 
@@ -9,7 +9,7 @@
 - Scientific modules and protocol copied unchanged. The V3 entry point was adapted to each target; the temporary M1A–M1G compile guard has been retired. V3's native USB branding `build_opt.h` is intentionally omitted. See the [V3 architecture reference](../Spikeling_V3/README.md) for inherited code; it is not a V2 hardware specification.
 - Original V2.5 firmware: [archived sketch](../../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/).
 
-## Hardware target (compiled; hardware acceptance pending)
+## Hardware target (functional acceptance on representative hardware)
 
 | Item | Specification |
 | --- | --- |
@@ -26,11 +26,37 @@
 | Buzzer | GPIO13; optional physical button GPIO36, disabled by default |
 | Vm LED | Legacy drive on GPIO27, 14, 12; red Vm and white spike; actual topology still to verify |
 | Photodiode | SFH 203 P (RS 654-8671) |
-| Transport | USB-to-UART, provisional 500000 baud |
+| Transport | USB-to-UART, 500000 baud |
 
-The common implementation will be propagated from V2.5 with board-specific settings and calibration. **Electrical limitation:** the original 5 V MCP3208 SPI and mode/button wiring are outside guaranteed ESP32 logic/input specifications. Historical operation does not establish electrical compliance. Compilation support is not electrical validation; do not perform powered hardware acceptance without resolving the interface.
+**Electrical limitation:** the nominal 5 V MCP3208 SPI interfaces and legacy button inputs are outside guaranteed ESP32/MCP3208 logic specifications. In the V2.2c design, 5 V MISO and button signals can exceed the ESP32 input limits; a 3.3 V SPI output also does not guarantee a valid HIGH at a 5 V MCP3208. The proposed retrofit was cancelled, not completed. Firmware cannot correct these electrical limitations. Historical operation and functional testing do not establish electrical compliance.
 
-## Migration status
+## Current migration status
+
+The H2/H5/H6/H7 corrections apply to `Spikeling_V2` only. H8d reported successful compilation of all three firmware targets. H8f.1 reviewed the local V2 source diff, including the new button driver and the absence of the temporary Current-In diagnostic identifiers. V2.5 and V3 sources remained unchanged in that diff. Release preparation is not public release approval.
+
+| Area | Accepted configuration / scope |
+| --- | --- |
+| Numerical model | V3-derived solver, 0.1 ms integration timestep |
+| ADC and DAC | Legacy sequential MCP3208 acquisition, nominal 5 V ADC reference, ESP32 internal DAC |
+| Physical presets | First 12 built-in presets, shared UART/physical selection, 30 ms wall-clock debounce |
+| Mode indicators | Static one-of-twelve Charlieplex driver, break-before-make, high-impedance inactive lines |
+| Current-In | Fixed nominal zero; immediate suppression at raw ADC <= 40 counts; disarm after 20 ms of qualifying low observations (maximum gap 4 ms); 100 ms runtime neutral qualification |
+| Photodiode | 40-count above-baseline normalisation, `I_full = 40.0f`; default adaptation/recovery 0.001/0.025 |
+| GUI speeds | x0.05, x0.10, x0.20; 500, 1000, 2000 nominal updates/s; maximum best-effort, not a measured original V2 rate |
+| Host | Windows RC3: Python 3.12.16, PySide6 6.11.3, PyInstaller 6.17.0; 357 passed, 5 skipped, 114 subtests passed; 40/40 manual checks reported |
+
+### Functional scope and remaining limitations
+
+- H7 covered neuronal dynamics, CC/VC, both synapses and STP, pharmacology, analogue and optical stimulus, control ownership, preset synchronisation, recording/analysis and endurance. Two passive VC parameter controls were N/A. A second board was tested, but its revision was not specified. These are maintainer-reported checks, not independent samples or certification across V2.0–V2.4.
+- The optical scale is empirical, not an irradiance calibration. At the nominal 5 V ADC reference, 40 counts correspond to about 48.8 mV; adaptation changes sustained current. Absolute DAC and ADC transfer calibration and RGB electrical validation remain incomplete.
+- Current-In uses a signal-loss heuristic, not hardware cable detection. Valid inputs at or below 40 counts may be suppressed; a floating input need not remain below the threshold. Sustained non-neutral DC startup remains untested and may not arm until a neutral input is present. Exact loss latency is not independently measured.
+- Reconnection no longer replays the GUI neuron preset. Despite reported H7f functional checks, the source still suppresses operating-state reconciliation during active recording and custom stimulus playback. Do not promise continuous preset synchronisation in these states.
+- The separate [V2.5 acquisition benchmark](../V2-M2.5-acquisition-acceptance.md) is not a measurement of this target. No new high-speed optimisation is planned. The optional buzzer switch remains disabled by default.
+- The electrical gate above remains unresolved. Final commit-based builds, artifact traceability and Linux/macOS qualification are pending.
+
+## Historical migration record (M1–M2)
+
+The following sections preserve the earlier development history, including then-pending checks and superseded optical constants. They are not current configuration instructions. The current H7 configuration above supersedes the earlier candidate values and functional acceptance status.
 
 M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport implemented. M1G: both targets compiled successfully without reported warnings; temporary compile gate retired. M2: physical bring-up pending. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. Scientific solver algorithms remain unchanged; M2.1 corrected GUI modem-line handling. No measured analogue calibration or RGB electrical validation is claimed.
 

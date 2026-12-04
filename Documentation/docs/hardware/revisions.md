@@ -7,8 +7,8 @@ Spikeling hardware generations and PCB revisions are distinct from firmware vers
 | Hardware generation | PCB revision | Status in this manual |
 | --- | --- | --- |
 | V1 | 1.0 | Archived design |
-| V2 | 2.4 | Archived design |
-| V2 | 2.5 | Legacy design with dedicated firmware sources |
+| V2 | 2.0–2.4 | Legacy designs; original V2 firmware target, representative V2.2-class H7 functional checks only |
+| V2 | 2.5 | Separate modernised firmware target; M2.5 acquisition acceptance |
 | V3 | 3.1 | Archived design |
 | V3 | 3.2 | Primary documented design |
 | V4 | Not specified | Future generation; no documented manufacturing target |
@@ -23,6 +23,8 @@ The historical directories are preserved in [Documentation/Archives](https://git
 4. Identify the firmware currently installed, where possible, and record the desktop GUI version separately.
 
 Do not infer the PCB revision from the USB connector alone or from the name of the firmware folder. For example, `Spikeling_V3` is the firmware family, whereas v3.2 is the PCB revision.
+
+The original V2 firmware target uses nominal 5 V MCP3208 ADC circuitry; the genuine V2.5 target uses nominal 3.3 V ADC circuitry. Both use ESP32 internal DACs, unlike V3.2. The V2.2c reference design has legacy 5 V SPI and button interfaces that exceed or do not guarantee relevant logic limits. Firmware-only H7 acceptance does not resolve them, and no retrofit was performed. Consult [Firmware overview](../firmware/index.md) and its target-specific acceptance records before selecting firmware. Do not power or upload to unremediated original 5 V boards; functional observations are not electrical approval.
 
 ## V2.5 and V3.2 comparison
 

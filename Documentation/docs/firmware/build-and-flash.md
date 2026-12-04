@@ -4,8 +4,8 @@ This guide covers compilation, upload, recovery and acceptance of Spikeling firm
 
 The V3 procedures refer to the development source audited at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. The source and board actually being tested take precedence over this snapshot. Do not assume V2 and V3 firmware or advanced features are interchangeable.
 
-!!! warning "V2 modernisation — development only"
-    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) passed M1G compilation against Arduino-ESP32 3.3.12. They are development builds, not released firmware; controlled V2.5 testing requires the [M2 preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md). Do not power original 5 V boards until their electrical interfaces are remediated. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+!!! warning "V2 modernisation — functional acceptance is not electrical approval"
+    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). Genuine V2.5 (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
 
 ## Build
 
@@ -13,8 +13,8 @@ The V3 procedures refer to the development source audited at commit `d0414d929ed
 
 | PCB | Sketch directory | Arduino board | Transport |
 | --- | --- | --- | --- |
-| V2.0–V2.4 (compiled; electrical acceptance blocked) | `Firmware/Spikeling_V2/` | ESP32 Dev Module | UART |
-| V2.5 (compiled; M2 pending) | `Firmware/Spikeling_V2.5/` | ESP32 Dev Module | CP210x USB-to-UART |
+| V2.0–V2.4 (H7 functional acceptance; electrical gate unresolved) | `Firmware/Spikeling_V2/` | ESP32 Dev Module | USB-to-UART |
+| V2.5 (M2.5 acquisition acceptance) | `Firmware/Spikeling_V2.5/` | ESP32 Dev Module | CP210x USB-to-UART |
 | Archived V2.5 (known-good recovery only) | `Documentation/Archives/Spikeling v2.5/Firmware/Spikeling_V2.5/` | ESP32 Dev Module | CP210x USB-to-UART |
 | V3.2 | `Firmware/Spikeling_V3/` | ESP32S3 Dev Module | Native USB Serial/JTAG, hardware CDC |
 
@@ -30,10 +30,21 @@ git diff --check -- Firmware/
 
 A clean diff check is not a compilation test. Retain the previous known-good firmware source or verified binary package and its build settings before updating a working unit.
 
+### Compile-only regression for the modernised V2 targets
+
+The reported H8d regression compiled original V2, genuine V2.5 and V3. For V2 and V2.5 use Arduino CLI 1.6.0, Arduino-ESP32 3.3.12 and FQBN `esp32:esp32:esp32`, dual core, Arduino core 1, Core Debug Level None. From the repository root in PowerShell:
+
+```powershell
+& .\Firmware\compile-v2.ps1 -Target 'Spikeling_V2'
+& .\Firmware\compile-v2.ps1 -Target 'Spikeling_V2.5'
+```
+
+The script selects the bundled MCP_ADC and SerialCommand Advanced libraries and creates build logs; it does not upload. Record the exact source SHA, working-tree changes, build settings and binary hashes. Do not reuse the V2.5 binary on original V2 hardware or vice versa. A passed compile or prior functional test does not waive electrical preflight.
+
 ### Arduino IDE compilation
 
 1. Install the matching ESP32 board package and the individual bundled libraries as described in the [toolchain guide](getting-source-and-toolchain.md).
-2. Open a validated, matching sketch in its original folder: `Spikeling_V3.ino` for V3 or the archived `Spikeling_V2.5.ino` for known-good V2.5 recovery. For the development V2 targets, use the repository's compile-only script; controlled V2.5 bring-up follows the M2 preflight.
+2. Open a validated, matching sketch in its original folder: `Spikeling_V3.ino` for V3 or the archived `Spikeling_V2.5.ino` for known-good V2.5 recovery. For modernised V2 and V2.5, select the board-matched target and use the compile-only procedure above; any powered testing remains subject to electrical preflight.
 3. Select the matching board. For V3.2 use the documented Hardware CDC and JTAG configuration with USB CDC On Boot enabled, 4 MB flash, PSRAM disabled and Arduino running on core 1. The guarded HWCDC configuration requires ESP32 Arduino core **3.3.12** at the audited revision. Record all remaining board menu settings, including the partition scheme.
 4. Enable verbose compilation output in IDE Preferences when investigating dependencies or reproducing a build.
 5. Click **Verify**. Check the first meaningful compiler error, rather than the final generic exit-status message.
@@ -104,7 +115,7 @@ Open the GUI, choose the actual application port, and explicitly connect. Verify
 | Regression | Applicable tests below passed on the actual PCB and GUI combination. |
 | Scientific validation | Quantitative experimental/model criteria, independent reference or documented expected result. |
 
-A pass at one level does not imply a pass at the next. The following proposed regression matrix is based on the V3 development acceptance workflow; run the applicable tests for each changed build. The archived V2.5 implementation uses its own supported controls, PI voltage clamp and protocol. The new V2 targets require separate acceptance after adaptation. Mark unsupported features N/A with a reason, not PASS.
+A pass at one level does not imply a pass at the next. The following proposed regression matrix is based on the V3 development acceptance workflow; run the applicable tests for each changed build. The archived V2.5 implementation uses its own supported controls, PI voltage clamp and protocol. Original V2 has a recorded [H7 baseline](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md); modernised V2.5 has a separate [M2.5 baseline](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md). Repeat applicable checks for changed builds, and distinguish functional results from electrical and scientific qualification. Mark unsupported features N/A with a reason, not PASS.
 
 ### Functional regression matrix
 

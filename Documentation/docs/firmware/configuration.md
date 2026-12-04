@@ -1,6 +1,6 @@
 # Configuration
 
-Spikeling V3 separates user preferences, board-specific mappings, fixed numerical coefficients, initial conditions and mutable experimental state. This reference describes the V3 development source audited at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`, for PCB v3.2. It is not a parameter reference for the earlier V2.5 firmware or a claim about a released binary.
+Spikeling V3 separates user preferences, board-specific mappings, fixed numerical coefficients, initial conditions and mutable experimental state. This reference describes the V3 development source audited at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`, for PCB v3.2. It is not a board-specific parameter reference for the original or modernised V2 targets, or a claim about a released binary. The original V2 H7 configuration is summarised in [Firmware overview](index.md). Keep target-specific ADC references, optical scales, Current-In lifecycle and output mappings separate.
 
 For source organisation and execution order, see [Firmware overview](index.md). For compiler settings and the required ESP32 core, see [Getting source and toolchain](getting-source-and-toolchain.md).
 

@@ -4,8 +4,8 @@ This page establishes a reproducible build environment for Spikeling firmware. F
 
 The reference for this page is the development source at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. A source requirement is not by itself a complete tested toolchain profile or a released firmware version.
 
-!!! warning "V2 modernisation — development only"
-    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) passed M1G compilation against Arduino-ESP32 3.3.12. They are development builds, not released firmware; controlled V2.5 testing requires the [M2 preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md). Do not power original 5 V boards until their electrical interfaces are remediated. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+!!! warning "V2 modernisation — functional acceptance is not electrical approval"
+    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). Genuine V2.5 (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
 
 ## Obtain the source
 
@@ -22,8 +22,8 @@ For an existing checkout, record the current commit and any local modifications 
 
 | Physical PCB | Sketch directory | Arduino board target |
 | --- | --- | --- |
-| V2.0–V2.4 (compiled; electrical acceptance blocked) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2) | ESP32 Dev Module |
-| V2.5 (compiled; M2 pending) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
+| V2.0–V2.4 (H7 functional acceptance; electrical gate unresolved) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2) | ESP32 Dev Module |
+| V2.5 (M2.5 acquisition acceptance) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | Archived V2.5 | [Original sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | V3.2 | [`Firmware/Spikeling_V3/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) | ESP32S3 Dev Module |
 
@@ -82,9 +82,9 @@ The sketch explicitly rejects disabled USB CDC on boot and a single-core configu
 
 Keep `build_opt.h` in the original V3 sketch directory. It defines the USB manufacturer (`Open Source Neuro`), product (`Spikeling`) and serial macro (`__MAC__`). Preserve its escaping and verify the actual USB descriptors if diagnosing enumeration; descriptor text alone does not identify a firmware version.
 
-### V2.5 board settings
+### V2 and V2.5 board settings
 
-Select **ESP32 Dev Module**, not the ESP32-S3 target. V2.5 uses an ESP32 module with a USB-to-UART bridge. Use the actual installed module's flash and board configuration; do not copy the V3 native USB or PSRAM settings to V2.5.
+Select **ESP32 Dev Module**, not the ESP32-S3 target. Both modernised V2 targets use an ESP32-WROOM-32 with a USB-to-UART bridge. Use Arduino-ESP32 3.3.12, dual core, Arduino core 1 and Core Debug Level None for the accepted compile configuration. Use the actual installed module's flash and board configuration; do not copy the V3 native USB or PSRAM settings. For board-specific compile-only commands and binary provenance, see [Build and flash](build-and-flash.md).
 
 ## ESP32‑S3 drivers
 

@@ -13,18 +13,32 @@ Use this section to build, configure, understand and extend the embedded impleme
 
 | Property | V2 — PCB v2.0–v2.4 | V2.5 — PCB v2.5 | V3 — PCB v3.2 |
 | --- | --- | --- | --- |
-| Source | [Spikeling_V2](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2) | [Spikeling_V2.5](https://github.com/OpenSourceNeuro/Spikeling/tree/83b79ebbcd011227ef96cfa19babeb6a8bdc2777/Firmware/Spikeling_V2.5) | [Spikeling_V3](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) |
-| Status | Compiled — electrical acceptance blocked | Compiled — M2 pending | Existing V3 source, unchanged |
+| Source | [Spikeling_V2](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2) | [Spikeling_V2.5](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2.5) | [Spikeling_V3](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) |
+| Status | H7 functional acceptance; electrical gate unresolved | M2.5 acquisition acceptance; broader qualification pending | H8d compile regression; source unchanged |
 | Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
 | Arduino target | ESP32 Dev Module | ESP32 Dev Module | ESP32S3 Dev Module |
-| Serial transport | UART | UART | Native USB Serial/JTAG (hardware CDC) |
+| Serial transport | USB-to-UART, 500000 baud | USB-to-UART, 500000 baud | Native USB Serial/JTAG (hardware CDC) |
 | Analogue acquisition | Two MCP3208, 5 V reference | Two MCP3208, 3.3 V reference | Two MCP3208 |
 | Analogue output | Internal ESP32 DAC | Internal ESP32 DAC | External MCP4922 DAC |
-| Model and clamp | V3-derived; not validated | V3-derived; not validated | Izhikevich or pharmacology-aware CC; passive and active VC |
-| Neuron presets | 12 physical presets planned; all 20 via host | 12 physical presets planned; all 20 via host | Host interface |
+| Model and clamp | V3-derived; H7 functional CC/VC checks | V3-derived; M2.5 functional CC/VC checks | Izhikevich or pharmacology-aware CC; passive and active VC |
+| Neuron presets | 12 physical presets implemented; 20 via host | 12 physical presets planned; 20 via host | Host interface |
 
-!!! warning "V2 modernisation — development only"
-    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) passed M1G compilation against Arduino-ESP32 3.3.12. They are development builds, not released firmware; controlled V2.5 testing requires the [M2 preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md). Do not power original 5 V boards until their electrical interfaces are remediated. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+!!! warning "V2 modernisation — functional acceptance is not electrical approval"
+    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). Genuine V2.5 (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
+
+### Original V2 functional baseline (H7/H8, 4 December 2026)
+
+| Area | Original V2 accepted configuration |
+| --- | --- |
+| Model clock | 0.1 ms integration timestep; requested wall rates 500, 1000, 2000 updates/s (x0.05, x0.10, x0.20); highest rate best-effort |
+| Physical presets | First 12 built-in presets; 30 ms wall-clock debounce; UART and button share preset selection |
+| Mode LEDs | Static Charlieplex display; break-before-make; inactive lines high impedance |
+| Optical input | 40 above-baseline counts, `I_full = 40.0f`, adaptation/recovery defaults 0.001/0.025; empirical tuning, not absolute optical calibration |
+| Current-In | Fixed nominal zero; immediate suppression at raw ADC <= 40; disarm after 20 ms of low observations with gaps no greater than 4 ms; 100 ms runtime neutral qualification |
+| Scientific workflow | Reported CC/VC, STP, both synapses, pharmacology, analogue and optical stimulus, recording and analysis checks; two passive VC controls N/A |
+| GUI | RC3 Windows: 357 tests passed, 5 skipped, 114 subtests passed; 40/40 manual checks reported |
+
+Current-In detection is a heuristic: a valid low input can be suppressed, a floating input can evade the threshold, and a sustained non-neutral startup command may not arm. Exact detection latency and absolute analogue calibration are not established. Reconnect preserves board preset identity rather than replaying the GUI selection; continuous preset reconciliation during recording and custom playback is still restricted in the audited source. No original V2 quantitative maximum-speed result is established. The V2.5 throughput benchmark belongs to V2.5 only. All three firmware targets passed the reported H8d compilation regression; Linux and macOS GUI qualification and final committed release artifacts remain pending.
 
 V4 is reserved for a future generation; no V4 sketch is present in the audited source. Consult [Revisions](../hardware/revisions.md) before working with an archived or mixed-generation board.
 
@@ -87,7 +101,7 @@ The architecture below was inspected in the V3 development source at [commit d04
 - **Model execution:** distinguish baseline CC, pharmacology-aware CC and the VC backend. Passive and active VC are distinct numerical solvers, not physical clamp amplifiers.
 - **Transport:** keep command handling and sample encoding compatible with the host decoder. Optional diagnostics must not be mistaken for normal acquisition frames.
 
-The archived V2.5 implementation retains its earlier architecture, including `Mode_LEDs.h` and a PI-based voltage-clamp path. The new V2 targets inherit the V3 source architecture but their hardware and transport layers are adapted and compiled. Do not infer validated V2 feature parity from compilation.
+The archived V2.5 implementation retains its earlier architecture, including `Mode_LEDs.h` and a PI-based voltage-clamp path. The modernised V2 targets inherit the V3 source architecture with adapted hardware and UART transport. The original V2 H7 and genuine V2.5 M2.5 results are separate functional evidence; neither establishes complete parity with V3.
 
 ## Startup lifecycle
 

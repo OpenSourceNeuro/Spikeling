@@ -1,6 +1,6 @@
 # Spikeling_V2.5 — PCB V2.5
 
-> **M1G compilation accepted; M2 hardware acceptance pending.** Ordinary compilation is enabled. This is a development firmware, not a released or electrically validated build. Controlled V2.5 bring-up requires the [M2 preflight and acceptance record](../V2-M2-bring-up.md).
+> **M2.5 acquisition and communication acceptance recorded (2026-12-02).** This remains development firmware, not a released or electrically validated build. Controlled V2.5 bring-up requires the [M2 preflight](../V2-M2-bring-up.md). See the separate [M2.5 acquisition acceptance record](../V2-M2.5-acquisition-acceptance.md) for the tested configuration and limitations.
 
 ## Provenance
 
@@ -9,7 +9,7 @@
 - Scientific modules and protocol copied unchanged. The V3 entry point was adapted to each target; the temporary M1A–M1G compile guard has been retired. V3's native USB branding `build_opt.h` is intentionally omitted. See the [V3 architecture reference](../Spikeling_V3/README.md) for inherited code; it is not a V2 hardware specification.
 - Original V2.5 firmware: [archived sketch](../../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/).
 
-## Hardware target (compiled; hardware acceptance pending)
+## Hardware target (M2.5 acquisition acceptance; broader qualification pending)
 
 | Item | Specification |
 | --- | --- |
@@ -26,11 +26,17 @@
 | Buzzer | GPIO13; optional physical button GPIO16, disabled by default |
 | Vm LED | Legacy drive on GPIO27, 14, 12; red Vm and white spike; actual topology still to verify |
 | Photodiode | SFH 203 P (RS 654-8671) |
-| Transport | USB-to-UART, provisional 500000 baud |
+| Transport | USB-to-UART, 500000 baud |
 
-V2.5 is the primary migration and hardware acceptance target.
+## Current migration status
 
-## Migration status
+The original V2.0–V2.4 migration is a separate target. Its H2/H5/H6/H7 corrections are not automatically applied to V2.5; the H8f.1 audit found no V2.5 source changes from that migration. H8d reported successful compilation, not a new V2.5 hardware qualification.
+
+M2.5 records 129 reported functional checks across speed selection, rollback, CC/VC, GUI commands and sustained acquisition/recording. The buffered ADC optimisation was rejected following physical-control regression, and the original acquisition path was restored. The nominal CC rates measured on the accepted restored configuration were 500.032, 1000.046 and 1789.481 samples/s at x0.05, x0.10 and x0.20. The highest speed is best-effort; do not transfer these results to original V2 or V3 hardware. Broader electrical verification, calibration, physical preset/indicator qualification and public release qualification are separate.
+
+## Historical migration record (M1)
+
+The following M1 sections preserve the early development history and then-pending acceptance status. They do not supersede the later M2.5 evidence above.
 
 M1A: source initialisation. M1B: hardware definitions and user settings completed. M1C: logical ADC acquisition and all U2/U3 input consumers migrated. M1D: native DAC abstraction and provisional electrical calibration implemented. M1E: peripheral initialisation and minimum indicator integration implemented. M1F: UART transport implemented. M1G: both targets compiled successfully without reported warnings; temporary compile gate retired. M2: physical bring-up pending. Subsequent phases cover hardware bring-up, full indicators and physical mode selection, diagnostics, current clamp, connectivity, voltage clamp, STP/pharmacology, GUI and release regression. No scientific algorithms or GUI code have been changed. No measured analogue calibration or RGB electrical validation is claimed.
 

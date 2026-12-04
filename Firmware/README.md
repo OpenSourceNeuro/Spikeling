@@ -34,7 +34,7 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 
 ## Firmware targets
 
-> **V2 modernisation (M1G compilation accepted):** both targets compiled without reported warnings. Ordinary compilation is enabled; use the [compile-only script](compile-v2.ps1) for regression. Controlled V2.5 testing requires the [M2 electrical preflight](V2-M2-bring-up.md); do not power original 5 V boards pending electrical remediation. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V3 is unchanged.
+> **V2 modernisation — functional acceptance recorded (2026-12-04):** the original V2 target completed the scheduled H7 functional checks on representative V2.2-class hardware (246 PASS, 2 N/A). See the [migration acceptance record](V2-H7-migration-acceptance.md). The separate V2.5 target has [M2.5 acquisition acceptance](V2-M2.5-acquisition-acceptance.md). All three firmware targets passed the reported H8d compilation regression. Neither result establishes electrical compliance or constitutes public release approval. Use the [compile-only script](compile-v2.ps1) for V2 regression; retain the [M2 electrical preflight](V2-M2-bring-up.md). Do not power or upload to original 5 V boards pending electrical remediation. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V2.5 and V3 firmware sources were unchanged by the original V2 migration.
 
 <table align="center">
   <thead>
@@ -57,19 +57,19 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 | --- | --- | --- | --- |
 | Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
 | Sketch | [Spikeling_V2.ino](Spikeling_V2/Spikeling_V2.ino) | [Spikeling_V2.5.ino](Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) |
-| Status | Compiled — electrical acceptance blocked | Compiled — M2 bring-up pending | Existing source, unchanged |
-| Arduino board | ESP32 Dev Module (planned) | ESP32 Dev Module (planned) | ESP32S3 Dev Module |
-| USB transport | USB-to-UART (planned) | USB-to-UART (planned) | Native USB Serial/JTAG (hardware CDC) |
+| Status | H7 functional acceptance on representative V2.2; electrical acceptance blocked | M2.5 acquisition acceptance; broader qualification pending | H8d compile regression; source unchanged |
+| Arduino board | ESP32 Dev Module | ESP32 Dev Module | ESP32S3 Dev Module |
+| USB transport | USB-to-UART, 500000 baud | USB-to-UART, 500000 baud | Native USB Serial/JTAG (hardware CDC) |
 | Analogue acquisition | MCP3208, 5 V reference | MCP3208, 3.3 V reference | MCP3208 |
 | Analogue output | ESP32 internal DAC | ESP32 internal DAC | External MCP4922 DAC |
-| Neuron and clamp model | V3-derived, not yet validated | V3-derived, not yet validated | Izhikevich current clamp and extended voltage-clamp and pharmacology implementations |
+| Neuron and clamp model | V3-derived; H7 functional CC/VC, STP and pharmacology checks | V3-derived; M2.5 functional CC/VC checks | Izhikevich current clamp and extended voltage-clamp and pharmacology implementations |
 
-V4 is reserved for future hardware; no V4 firmware target is present here. The V2 entries describe adapted source and intended hardware, not measured electrical behaviour or released builds. The original 5 V V2.0–V2.4 interfaces exceed or do not guarantee the relevant ESP32/MCP3208 logic specifications; firmware compatibility does not establish electrical compliance. See the [V2 target notes](Spikeling_V2/README.md). Do not flash V3 onto V2 hardware. Follow the M2 preflight before any development upload.
+V4 is reserved for future hardware; no V4 firmware target is present here. The V2 entries describe development firmware and the scope of reported functional tests, not certified electrical behaviour, complete revision coverage or released builds. The original 5 V V2.0–V2.4 interfaces exceed or do not guarantee the relevant ESP32/MCP3208 logic specifications; firmware compatibility does not establish electrical compliance. See the [V2 target notes](Spikeling_V2/README.md). Do not flash V3 onto V2 hardware. Follow the M2 preflight before any development upload.
 
 
 ## Quickstart
 
-1. Identify the PCB revision and select a validated firmware for that board. The new V2 targets are not released builds; controlled V2.5 testing follows the M2 checklist.
+1. Identify the PCB revision and select a validated firmware for that board. The modernised V2 targets remain development candidates; functional acceptance does not waive the electrical preflight or establish suitability for every board.
 2. Install Arduino IDE and the Espressif ESP32 board package.
 3. Install the matching bundled libraries (see [Dependencies](#dependencies)).
 4. Open the `.ino` file with all accompanying headers in its original sketch directory.
@@ -188,7 +188,7 @@ The current V3 firmware is organised into focused headers around the Arduino `se
 
 At each scheduled update, the firmware processes serial commands, reads and conditions physical inputs, updates the two synapses and optional pharmacological state, produces stimulus outputs, resolves the injected currents or clamp command, advances the selected neuronal model, updates output signals and transmits telemetry.
 
-The archived V2.5 sketch has its earlier header organisation and PI-based voltage-clamp implementation. The new V2 and V2.5 source trees inherit the V3 architecture, with adapted GPIO, analogue I/O, indicators and UART. Full compilation passed M1G; hardware acceptance remains pending.
+The archived V2.5 sketch has its earlier header organisation and PI-based voltage-clamp implementation. The new V2 and V2.5 source trees inherit the V3 architecture, with adapted GPIO, analogue I/O, indicators and UART. The original V2 target additionally includes the H2 mode selector/Charlieplex integration, H5 fixed-nominal-zero Current-In lifecycle and H6/H7 optical tuning. See the separate target acceptance records above. The numerical solver algorithms were not changed by these V2-specific corrections.
 
 ## Neuronal models and experimental capabilities
 

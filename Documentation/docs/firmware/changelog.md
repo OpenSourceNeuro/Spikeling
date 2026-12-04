@@ -14,6 +14,10 @@ The current development reference is [`dev_max` at d0414d92](https://github.com/
 
 Both original-ESP32 targets received board mappings, logical ADC/DAC I/O, provisional calibration, V2 indicator startup and capacity-checked 500000-baud UART. The maintainer's second clean compilation after `83b79eb` succeeded on both targets using Arduino CLI 1.6.0 and Arduino-ESP32 3.3.12, without reported warnings. V2.5 used 386623 bytes flash, V2 used 386635 bytes, both reported 24296 bytes global RAM. The temporary build gate has been retired. Physical acceptance starts with V2.5; older 5 V boards require electrical remediation. See the [M2 checklist](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md).
 
+### Original V2 functional modernisation (H2–H8, 4 December 2026)
+
+The original V2 target completed the firmware-only migration on representative V2.2-class hardware: shared UART/physical preset selection, static Charlieplex display, fixed nominal Current-In zero and low-input loss heuristic, and final optical sensitivity (40 counts, `I_full = 40.0f`). H7 recorded 246 PASS and 2 N/A. H8d reported successful builds of all three firmware targets; H8f reviewed the local source diff. The genuine V2.5 and V3 firmware sources were unchanged by these original V2 changes. V2.5 has separate M2.5 acquisition acceptance. Windows RC3 recorded 357 passing tests, 5 skipped, 114 passing subtests and 40/40 manual checks; final committed builds and native Linux/macOS qualification remain pending. Electrical approval of original 5 V interfaces is not established. See [Firmware overview](index.md) and the target acceptance records there.
+
 ### Added and changed in V3
 
 | Area | Current development behaviour | Consequence for users and maintainers |
@@ -77,7 +81,7 @@ Priority here is a proposed maintenance order, not an assigned issue tracker sev
 | Medium | Trigger coalescing, bounded GPIO counters and polled buttons | Test relevant event rates and pulse durations; report overflow separately from missed interrupts. |
 | Medium | BDG has no boot nonce, status replies can be omitted, scientific continuity unverified | Preserve conditional counter deltas and explicit unavailable status; do not infer missing data as zero. |
 | Deferred | FW-19: Wi-Fi parity | Keep disabled until command validation, scheduling, VC and telemetry are reviewed. |
-| In progress (M2) | V2.0–V2.5 migration to current V3 architecture | M1G compilation passed; physical bring-up, independent regression and electrical acceptance remain pending. |
+| Functional acceptance recorded; release pending | Original V2 and genuine V2.5 modernisation | H7 original V2 and M2.5 genuine V2.5 are separate results; original V2 electrical approval, broader V2.5 qualification, final source-based artifacts and cross-platform GUI qualification remain pending. |
 
 Scientific caveats remain: drug concentrations and receptor dynamics are teaching-model parameters; STP and stochastic release are separate phenomenological processes; active VC and pharmacological CC are distinct models; ideal VC is not a physical amplifier. See [Modes and features](modes-and-features.md) and [Hardware calibration](../hardware/calibration.md).
 

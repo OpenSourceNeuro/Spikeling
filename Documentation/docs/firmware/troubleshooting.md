@@ -4,12 +4,21 @@ Use this page to isolate build, upload, connection, numerical and acquisition fa
 
 The V3 procedures below describe the source at `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. They are not a claim that every published firmware binary includes these features. Match firmware, PCB and GUI revisions before comparing results. See the [V3 developer reference](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/README.md).
 
-!!! warning "V2 modernisation — development only"
-    The V3-derived targets `Firmware/Spikeling_V2/` (PCB v2.0–v2.4) and `Firmware/Spikeling_V2.5/` (PCB v2.5) passed M1G compilation against Arduino-ESP32 3.3.12. They are development builds, not released firmware; controlled V2.5 testing requires the [M2 preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md). Do not power original 5 V boards until their electrical interfaces are remediated. The original V2.5 sketch is [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5). Use a known-good, board-matched firmware for recovery. The legacy 5 V interfaces of v2.0–v2.4 are not electrically validated; historical operation does not establish compliance.
+!!! warning "V2 modernisation — functional acceptance is not electrical approval"
+    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). Genuine V2.5 (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
 
 ## Build errors
 
-Select a validated sketch for the actual hardware: ESP32 Dev Module for archived V2.5 recovery, ESP32S3 Dev Module for V3.2. The historical M1A guard has been retired after M1G; retain the ESP32 target and core checks. Keep the `.ino`, accompanying headers and compiler options together. See [getting source and toolchain](getting-source-and-toolchain.md) and [build and flash](build-and-flash.md).
+Select a validated sketch for the actual hardware: ESP32 Dev Module for original V2, genuine V2.5 and archived V2.5 recovery, ESP32S3 Dev Module for V3.2. The historical M1A guard has been retired after M1G; retain the ESP32 target and core checks. Keep the `.ino`, accompanying headers and compiler options together. See [getting source and toolchain](getting-source-and-toolchain.md) and [build and flash](build-and-flash.md).
+
+### Original V2 input and connection limitations
+
+- Current-In uses a fixed nominal zero and must qualify near neutral before arming. A low raw observation (40 counts or less) suppresses external input; persistent low observations disarm it. This is not a physical cable detector, and sustained non-neutral startup may require a return to neutral. Do not interpret the threshold as a calibrated electrical fault boundary.
+- Optical response depends on startup baseline, gain sign, illumination and adaptation. Original V2 uses 40-count normalisation and `I_full = 40.0f`; these are empirical values, not an irradiance measurement. Do not copy them to V2.5 or V3.
+- On Windows, `Access is denied` opening a COM port may indicate port contention or another OS-level access issue. Close serial monitors and duplicate GUI instances, verify enumeration, and test the port independently before changing Python, Qt or firmware. RC3 passed connection cycles after a transient access-denied condition; the precise cause was not established.
+- Reconnection preserves the board preset; the current GUI restricts operating-state reconciliation during recording and custom playback. Do not rely on live selector updates in those states.
+
+### Compiler error reference
 
 | Symptom | Likely cause or next check |
 | --- | --- |
