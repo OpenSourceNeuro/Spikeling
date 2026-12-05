@@ -14,3 +14,10 @@ dist/
 # MkDocs local environment and generated website
 /Documentation/.venv-docs/
 /Documentation/site/
+
+# Jupyter notebook development artefacts
+.ipynb_checkpoints/
+/Untitled.ipynb
+
+# MkDocs generated cache
+/Documentation/.cache/
