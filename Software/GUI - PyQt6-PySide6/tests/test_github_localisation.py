@@ -85,10 +85,14 @@ class GitHubLocalisationTest(TestCase):
                     dialog.exec.return_value = QMessageBox.StandardButton.No.value
                     with (patch.object(github, "can_install", return_value=(True, None)),
                           patch.object(github, "themed_message_box", return_value=dialog) as display,
+                          patch.object(controller, "_open") as open_release,
+                          patch.object(github, "inspect_transaction", return_value=Mock(state="NONE")),
                           patch.object(controller.service, "download") as download):
+                        controller._on_check_finished(release)
+                        self.assertFalse(ui.GitHub_Install_pushButton.isEnabled())
                         controller.InstallUpdate()
-                    self.assertEqual(display.call_args.args[1], "Installer la mise à jour")
-                    self.assertIn(asset.name, display.call_args.args[2])
+                    self.assertIn("L’installation automatique est temporairement désactivée", display.call_args.args[2])
+                    open_release.assert_called_once()
                     download.assert_not_called()
 
                     # Releases without published integrity metadata stay manual-only.
@@ -99,7 +103,7 @@ class GitHubLocalisationTest(TestCase):
                           patch.object(controller.service, "download") as download):
                         controller._on_check_finished(no_manifest)
                         self.assertFalse(ui.GitHub_Install_pushButton.isEnabled())
-                        self.assertIn("No checksum manifest", ui.GitHub_Status_label.text())
+                        self.assertIn("Aucun fichier de sommes de contrôle", ui.GitHub_Status_label.text())
                         controller.InstallUpdate()
                         open_release.assert_called_once()
                         download.assert_not_called()

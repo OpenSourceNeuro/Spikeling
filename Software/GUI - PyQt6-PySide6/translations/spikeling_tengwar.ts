@@ -4497,12 +4497,24 @@ View information →</source>
     <context>
         <name>GitHubPage</name>
         <message>
+            <source>An update recovery workspace exists ({state}). Automatic installation is disabled.</source>
+            <translation>     {state}      </translation>
+        </message>
+        <message>
             <source>Archive contains an unsafe path and was rejected: {filename}</source>
             <translation>         {filename}</translation>
         </message>
         <message>
+            <source>Archive member count is outside the permitted range.</source>
+            <translation>        </translation>
+        </message>
+        <message>
             <source>Ask GitHub for the newest published desktop release. The first visit checks automatically.</source>
             <translation>              </translation>
+        </message>
+        <message>
+            <source>Automatic installation is temporarily disabled. Install releases manually.</source>
+            <translation>         </translation>
         </message>
         <message>
             <source>Browse existing GitHub issues or report a bug.</source>
@@ -4541,16 +4553,44 @@ View information →</source>
             <translation> github.com      </translation>
         </message>
         <message>
+            <source>Checksum manifest is too large.</source>
+            <translation>      </translation>
+        </message>
+        <message>
             <source>Checksum mismatch: the download is corrupt and was discarded.</source>
             <translation>          </translation>
+        </message>
+        <message>
+            <source>Conflicting archive path: {filename}</source>
+            <translation>    {filename}</translation>
+        </message>
+        <message>
+            <source>Could not complete the download: {error}</source>
+            <translation>      {error}</translation>
+        </message>
+        <message>
+            <source>Could not extract update archive: {error}</source>
+            <translation>      {error}</translation>
+        </message>
+        <message>
+            <source>Could not prepare update transaction: {error}</source>
+            <translation>      {error}</translation>
         </message>
         <message>
             <source>Could not reach github.com. Check the network connection, or a proxy if this machine sits behind one.</source>
             <translation>   github.com               </translation>
         </message>
         <message>
+            <source>Could not retrieve checksum manifest: {error}</source>
+            <translation>      {error}</translation>
+        </message>
+        <message>
             <source>Could not start the update helper: {error}</source>
             <translation>       {error}</translation>
+        </message>
+        <message>
+            <source>Could not write the download: {error}</source>
+            <translation>      {error}</translation>
         </message>
         <message>
             <source>Desktop software</source>
@@ -4593,6 +4633,14 @@ Spikeling     
             <translation> {archive}...</translation>
         </message>
         <message>
+            <source>Duplicate archive member: {filename}</source>
+            <translation>    {filename}</translation>
+        </message>
+        <message>
+            <source>Expanded update archive is too large.</source>
+            <translation>       </translation>
+        </message>
+        <message>
             <source>Explore and build</source>
             <translation>  </translation>
         </message>
@@ -4625,6 +4673,10 @@ Spikeling     
             <translation> </translation>
         </message>
         <message>
+            <source>Incomplete archive member: {filename}</source>
+            <translation>    {filename}</translation>
+        </message>
+        <message>
             <source>Install directory does not exist: {directory}</source>
             <translation>      {directory}</translation>
         </message>
@@ -4645,6 +4697,10 @@ Spikeling     
             <translation>  GUI</translation>
         </message>
         <message>
+            <source>Invalid checksum manifest: {error}</source>
+            <translation>    {error}</translation>
+        </message>
+        <message>
             <source>Latest release</source>
             <translation> </translation>
         </message>
@@ -4657,8 +4713,16 @@ Spikeling     
             <translation>   {error}</translation>
         </message>
         <message>
+            <source>No checksum manifest is published. Install this release manually.</source>
+            <translation>          </translation>
+        </message>
+        <message>
             <source>No published release matched the current filter.</source>
             <translation>       </translation>
+        </message>
+        <message>
+            <source>No verified checksum is available for this archive.</source>
+            <translation>        </translation>
         </message>
         <message>
             <source>No write permission for {directory}. Move the application to a writable location, or download the release manually.</source>
@@ -4671,6 +4735,14 @@ Spikeling     
         <message>
             <source>Not checked yet</source>
             <translation>  </translation>
+        </message>
+        <message>
+            <source>Not enough free disk space to extract the update archive.</source>
+            <translation>          </translation>
+        </message>
+        <message>
+            <source>Only a newer release may be installed.</source>
+            <translation>       </translation>
         </message>
         <message>
             <source>Open issues</source>
@@ -4705,8 +4777,16 @@ Spikeling     
             <translation> </translation>
         </message>
         <message>
+            <source>Partial download cleanup failed: {error}</source>
+            <translation>     {error}</translation>
+        </message>
+        <message>
             <source>Platform</source>
             <translation></translation>
+        </message>
+        <message>
+            <source>Preparing qualification update...</source>
+            <translation>     </translation>
         </message>
         <message>
             <source>Read documentation</source>
@@ -4803,16 +4883,40 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
             <translation>            </translation>
         </message>
         <message>
+            <source>The update executable is empty.</source>
+            <translation>     </translation>
+        </message>
+        <message>
             <source>Unexpected response from GitHub.</source>
             <translation>    </translation>
+        </message>
+        <message>
+            <source>Unexpected update payload entry: {filename}</source>
+            <translation>     {filename}</translation>
         </message>
         <message>
             <source>Unknown network error.</source>
             <translation>   </translation>
         </message>
         <message>
+            <source>Unsafe release archive name: {name}</source>
+            <translation>     {name}</translation>
+        </message>
+        <message>
+            <source>Unsafe update workspace: {directory}</source>
+            <translation>    {directory}</translation>
+        </message>
+        <message>
+            <source>Unsupported archive member: {filename}</source>
+            <translation>    {filename}</translation>
+        </message>
+        <message>
             <source>Update failed</source>
             <translation> </translation>
+        </message>
+        <message>
+            <source>Waiting for the update worker...</source>
+            <translation>       </translation>
         </message>
         <message>
             <source>_No release notes provided._</source>
@@ -4821,6 +4925,10 @@ If it does not reappear within a few seconds, launch it from {folder}.</source>
         <message>
             <source>{platform} (running from source)</source>
             <translation>{platform}   </translation>
+        </message>
+        <message>
+            <source>{reason} Partial download cleanup failed: {error}</source>
+            <translation>{reason}      {error}</translation>
         </message>
         <message>
             <source>{received:.1f} / {total:.1f} MB  (%p%)</source>
@@ -9234,8 +9342,8 @@ Adaptation is the last spike interval divided by the first during the active ste
             <translation> STP                                   </translation>
         </message>
         <message>
-            <source>Choose Tonic Spiking and press Apply. The mode sets model parameters that shape the timing of spikes.</source>
-            <translation>                  </translation>
+            <source>Choose Tonic Spiking. The emulator immediately loads the parameters that shape the timing of its spikes.</source>
+            <translation>                 </translation>
         </message>
         <message>
             <source>Choose VC pharmacology, load the reference and comparison CSVs and give them distinct condition names. Select the recorded voltage command as the step-matching source. Set the late-current window so the measurement samples the intended part of each step.</source>
@@ -9930,8 +10038,8 @@ Adaptation is the last spike interval divided by the first during the active ste
             <translation> STP                                              </translation>
         </message>
         <message>
-            <source>Select Tonic Spiking under Neuron Type, then press Apply. This loads the model parameters for that firing pattern.</source>
-            <translation>                    </translation>
+            <source>Select Tonic Spiking under Neuron Type. The board loads the parameters for that firing pattern as soon as you select it.</source>
+            <translation>                      </translation>
         </message>
         <message>
             <source>Select VC in Neuron. Show Vm and Input Current. Switch Patch on before changing Holding Voltage. The command sets the target voltage and the current trace shows the model's clamp response.</source>
@@ -10202,12 +10310,12 @@ Adaptation is the last spike interval divided by the first during the active ste
             <translation>                                    </translation>
         </message>
         <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. For example, select a supplied preset in Data/Neurons. Press Apply to send the selected parameters to the board. A custom file can also set photoreceptor and synapse parameters, so apply a custom preset when you are ready to change those inputs.</source>
-            <translation>       CSV             /                                     </translation>
+            <source>Use Browse to open a compatible neuron CSV, such as a preset in Data/Neurons. The board loads it immediately. A custom file can also set photoreceptor and synapse parameters.</source>
+            <translation>       CSV      /                  </translation>
         </message>
         <message>
-            <source>Use Browse to add a compatible neuron CSV to the list. Select the new entry and press Apply to use its parameters. A custom file can also change the configured defaults for the photoreceptor and synapses.</source>
-            <translation>       CSV                               </translation>
+            <source>Use Browse to open a compatible neuron CSV. The emulator loads it immediately. A custom file can also change the defaults for the photoreceptor and synapses.</source>
+            <translation>       CSV                    </translation>
         </message>
         <message>
             <source>Use Browse under Data Recording and enter a file name. Choose a new name to preserve an existing recording.</source>
@@ -10735,10 +10843,6 @@ What do you want to do?</source>
     <context>
         <name>Spikeling</name>
         <message>
-            <source>Choose a firing pattern or imported neuron.</source>
-            <translation>       </translation>
-        </message>
-        <message>
             <source>	AMPA receptor antagonist</source>
             <translation>	AMPA  </translation>
         </message>
@@ -11088,6 +11192,10 @@ What do you want to do?</source>
         <message>
             <source>Choose a firing pattern or imported neuron, then click Apply.</source>
             <translation>           </translation>
+        </message>
+        <message>
+            <source>Choose a firing pattern or imported neuron.</source>
+            <translation>       </translation>
         </message>
         <message>
             <source>Choose a passive membrane or an active membrane with voltage-dependent currents in voltage clamp.</source>

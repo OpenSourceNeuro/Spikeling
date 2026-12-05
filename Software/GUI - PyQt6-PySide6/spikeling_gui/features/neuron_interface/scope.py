@@ -7,7 +7,7 @@ It handles serial communication, data visualization, and data export.
 
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QTimer, Qt, QSignalBlocker
 from PySide6.QtWidgets import QMessageBox
-from spikeling_gui.widgets.recording import recording_path
+from spikeling_gui.widgets.recording import prepare_recording
 from spikeling_gui.widgets.sliders import SliderBinding
 
 import pyqtgraph as pg
@@ -1028,25 +1028,12 @@ class SpikelingGraph(QObject):
         return box.exec()
 
     def _recording_path(self):
-        """Validate the filename and confirm any replacement."""
-        path = recording_path(self.ui.Spikeling_DataRecording_File_lineEdit.text())
-
-        if path.exists():
-            answer = self._recording_message(
-                self.tr("File already exists"),
-                self.tr(
-                    "{filename} already exists.\n\nReplace it when this recording is saved?\n"
-                    "Choose No to enter another file name."
-                ).format(filename=path.name),
-                question=True,
-            )
-
-            if answer != QMessageBox.StandardButton.Yes:
-                return None
-
-        self.ui.Spikeling_DataRecording_File_lineEdit.setText(path.stem)
-
-        return path
+        """Confirm both the CSV and its checksum-bound sidecar."""
+        destination = prepare_recording(self.parent, self.ui.Spikeling_DataRecording_File_lineEdit.text(),
+                                        (".metadata.json",))
+        if destination is not None:
+            self.ui.Spikeling_DataRecording_File_lineEdit.setText(destination.path.stem)
+        return destination
 
     def _recording_mode(self):
         vc = self.ui.PatchClampMode_toggleButton.isChecked()
@@ -1074,8 +1061,9 @@ class SpikelingGraph(QObject):
                 )
                 return
 
-            if path is not None:
-                self._current_save_path = path
+            if path is not None and self._recording_save_pending and not self.record_flag:
+                self._recording_destination = path
+                self._current_save_path = path.path
                 self.stop_recording()
             else:
                 self._set_recording_ui()
@@ -1111,7 +1099,10 @@ class SpikelingGraph(QObject):
             self._set_recording_ui()
             return
 
-        # Modal dialogs process events, so check the connection again.
+        # Modal dialogs process events, so check the recording state and connection again.
+        if self.record_flag or self._recording_save_pending or self._diagnostic_stop_pending:
+            self._set_recording_ui()
+            return
         if not (
             serial_manager.is_open
             and self.supervisor.state == ConnectionState.CONNECTED
@@ -1128,7 +1119,8 @@ class SpikelingGraph(QObject):
         self._command_voltage = []
         self._voltage_loop_starts = []
         self._voltage_step_channels = [[], [], []]
-        self._current_save_path = path
+        self._recording_destination = path
+        self._current_save_path = path.path
 
         self._recording_mode_at_start = self._recording_mode()
         self._recording_metadata = RecordingMetadata(
@@ -1459,7 +1451,8 @@ class SpikelingGraph(QObject):
                 frame[VOLTAGE_LOOP_COLUMN] = self._voltage_loop_starts
                 channels[VOLTAGE_LOOP_COLUMN] = {"meaning": "first confirmed sample of a voltage protocol loop",
                                                  "encoding": "sample_flag"}
-            write_recording(file_path, frame, self._recording_metadata, channels)
+            write_recording(file_path, frame, self._recording_metadata, channels,
+                            destination=self._recording_destination)
             return True
 
         except (OSError, ValueError, TypeError) as error:

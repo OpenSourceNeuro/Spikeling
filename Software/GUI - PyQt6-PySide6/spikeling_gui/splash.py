@@ -235,6 +235,9 @@ class SplashScreen(QMainWindow):
                 self._profile.record("window_handover", started_at)
                 self._profile.mark("handover_complete")
                 self._profile.finish()
+            confirmation = getattr(self, "_update_startup_confirmation", None)
+            if confirmation is not None:
+                QTimer.singleShot(0, lambda: confirmation(self.main))
         except Exception as error:
             self._startup_failed(error)
 

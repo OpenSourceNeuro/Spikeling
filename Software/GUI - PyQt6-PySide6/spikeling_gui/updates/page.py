@@ -14,7 +14,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -22,10 +22,13 @@ from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.appearance.theme_manager import theme_manager
 from .i18n import Message, tr
 from .installer import (
-    InstallError, can_install, cleanup_staging, launch_installer,
-    new_download_directory, stage_update,
+    InstallError, can_install, cleanup_staging,
+    new_download_directory, prepare_verified_update,
 )
 from .service import ReleaseInfo, UpdateService, UpdateStage, host_platform_key, install_root, is_frozen
+from .transaction import TransactionError, inspect_transaction
+from .qualification import Handoff, installation_enabled
+from .worker import launch_worker
 from spikeling_gui.version import __version__, ISSUES_URL, RELEASES_URL, REPOSITORY_URL
 
 
@@ -60,6 +63,12 @@ class GitHubPage:
         self._progress_bytes = None
         self._archive: Optional[Path] = None
         self._checked_once = False
+        self._installing = False
+        self._requested_release = None
+        self._handoff = None
+        self._handoff_timer = QTimer(parent)
+        self._handoff_timer.setInterval(100)
+        self._handoff_timer.timeout.connect(self._poll_handoff)
 
         self._bind_controls()
 
@@ -158,20 +167,37 @@ class GitHubPage:
 
     def CheckForUpdates(self) -> None:
         """Query GitHub for the newest release."""
+        if self._installing or self.service.busy:
+            return
         self._set_status(Message("Checking github.com for new releases..."))
         self._install_button.setEnabled(False)
         self.service.check_for_updates(
             include_prereleases=self._prerelease_box.isChecked())
+
+    def _installation_permission(self, release):
+        permitted, reason = can_install()
+        if not permitted:
+            return permitted, reason
+        if release.checksums is None:
+            return False, Message("No checksum manifest is published. Install this release manually.")
+        recovery = inspect_transaction(install_root())
+        if recovery.state != "NONE":
+            return False, Message("An update recovery workspace exists ({state}). Automatic installation is disabled.",
+                                  state=recovery.state)
+        if not installation_enabled(install_root(), release):
+            return False, Message("Automatic installation is temporarily disabled. Install releases manually.")
+        if not release.is_newer_than_running:
+            return False, Message("Only a newer release may be installed.")
+        return True, None
 
     def InstallUpdate(self) -> None:
         """Confirm, then download the archive for this platform."""
         if self._latest is None or self._latest.asset is None:
             return
 
-        permitted, reason = can_install()
-        if permitted and self._latest.checksums is None:
-            permitted = False
-            reason = Message("No checksum manifest is published. Install this release manually.")
+        if self._installing or self.service.busy:
+            return
+        permitted, reason = self._installation_permission(self._latest)
         if not permitted:
             themed_message_box(
                 self.parent, tr("Cannot install automatically"),
@@ -198,12 +224,20 @@ class GitHubPage:
         box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         box.setDefaultButton(QMessageBox.StandardButton.No)
 
+        self._requested_release = self._latest
+        self._installing = True
+        self._on_stage_changed(self.service.stage)
         if box.exec() != QMessageBox.StandardButton.Yes.value:
+            self._finish_install_attempt()
             return
 
         try:
+            permitted, reason = self._installation_permission(self._requested_release)
+            if not permitted:
+                raise InstallError(reason)
             destination = new_download_directory()
         except (InstallError, OSError) as error:
+            self._finish_install_attempt()
             self._set_status(Message("Installation could not be prepared: {error}", error=error), bad=True)
             return
 
@@ -212,7 +246,7 @@ class GitHubPage:
         self._progress_bytes = None
         self._refresh_progress_format()
         self._set_status(Message("Downloading {archive}...", archive=self._latest.asset.name))
-        self.service.download(self._latest, destination)
+        self.service.download(self._requested_release, destination)
 
     # ------------------------------------------------------------------
     # Service callbacks
@@ -246,10 +280,7 @@ class GitHubPage:
             ))
             return
 
-        permitted, reason = can_install()
-        if permitted and release.checksums is None:
-            permitted = False
-            reason = Message("No checksum manifest is published. Install this release manually.")
+        permitted, reason = self._installation_permission(release)
         self._install_button.setEnabled(permitted)
         available = Message("{release} is available ({archive}, {size:.1f} MB).", release=release.tag,
                             archive=release.asset.name, size=release.asset.size / (1024 * 1024))
@@ -283,49 +314,72 @@ class GitHubPage:
                                     received=received / (1024 * 1024), total=total / (1024 * 1024)))
 
     def _on_download_finished(self, path: str) -> None:
-        """Stage the archive and hand over to the external installer."""
+        """Accept only the explicitly requested, currently verified archive."""
         self._archive = Path(path)
         self._progress.setVisible(False)
-        self._set_status(Message("Download verified. Preparing installation..."))
-
-        try:
-            plan = stage_update(self._archive)
-        except (InstallError, OSError) as error:
-            self._set_status(Message("Installation could not be prepared: {error}", error=error), bad=True)
-            themed_message_box(self.parent, tr("Update failed"), str(error)).exec()
+        if not self._installing or self._requested_release is None:
+            self._set_status(Message("Automatic installation is temporarily disabled. Install releases manually."))
             return
-
-        if plan.preserved:
-            print(f"Update: preserved {len(plan.preserved)} existing user files.")
-
         try:
-            launch_installer(plan)
-        except InstallError as error:
-            self._set_status(error, bad=True)
-            themed_message_box(self.parent, tr("Update failed"), str(error)).exec()
+            release = self._requested_release
+            permitted, reason = self._installation_permission(release)
+            if not permitted:
+                raise InstallError(reason)
+            archive = self.service.verified_archive
+            if (archive is None or archive.path != self._archive.absolute()
+                    or archive.version != release.tag
+                    or archive.path.name != release.asset.name
+                    or (release.asset.size and archive.size != release.asset.size)):
+                raise TransactionError("Verified download does not match the requested release")
+            self._set_status(Message("Preparing qualification update..."))
+            transaction, _ = prepare_verified_update(archive)
+            process, token = launch_worker(transaction)
+            self._handoff = Handoff(transaction, process, token)
+            self._set_status(Message("Waiting for the update worker..."))
+            self._handoff_timer.start()
+        except Exception as error:
+            self._installation_failed(error)
+
+    def _poll_handoff(self):
+        # Stop the timer before any modal recording dialogs; never re-enter.
+        self._handoff_timer.stop()
+        if self._handoff is None:
             return
+        try:
+            if not installation_enabled(install_root(), self._requested_release):
+                raise TransactionError("Update qualification permission changed")
+            if not self._handoff.poll(self.parent, QApplication.instance()):
+                self._handoff_timer.start()
+        except Exception as error:
+            self._installation_failed(error)
 
-        themed_message_box(
-            self.parent, tr("Restarting"),
-            tr(
-                "Spikeling will now close and reopen on the new version.\n\n"
-                "If it does not reappear within a few seconds, launch it from {folder}.",
-                folder=install_root(),
-            ),
-            QMessageBox.Icon.Information,
-        ).exec()
+    def _finish_install_attempt(self):
+        self._handoff_timer.stop()
+        self._handoff = None
+        self._requested_release = None
+        self._installing = False
+        self._on_stage_changed(self.service.stage)
+        release = self._latest
+        self._install_button.setEnabled(bool(
+            not self.service.busy and release is not None and release.asset is not None
+            and self._installation_permission(release)[0]))
 
-        QApplication.instance().quit()
+    def _installation_failed(self, error):
+        self._finish_install_attempt()
+        self._set_status(Message("Installation could not be prepared: {error}", error=error), bad=True)
+        # No retry or workspace removal: an unauthorised worker may still be alive.
 
     def _on_download_failed(self, reason: Message | str) -> None:
         """Report a failed download."""
         self._progress.setVisible(False)
+        if self._installing:
+            self._finish_install_attempt()
         self._set_status(reason, bad=True)
 
     def _on_stage_changed(self, stage: UpdateStage) -> None:
         """Disable the controls while a request is in flight."""
-        busy = stage in (UpdateStage.CHECKING, UpdateStage.DOWNLOADING,
-                         UpdateStage.VERIFYING)
+        busy = self._installing or stage in (UpdateStage.CHECKING, UpdateStage.DOWNLOADING,
+                                             UpdateStage.VERIFYING)
         self._check_button.setEnabled(not busy)
         self._prerelease_box.setEnabled(not busy)
         if busy:

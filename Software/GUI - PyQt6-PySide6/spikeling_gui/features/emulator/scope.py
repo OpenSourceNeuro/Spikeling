@@ -565,7 +565,8 @@ def ConfigureCurrentAxis(self, voltage_clamp):
 
 def UpdateRecordingState(self):
     """Open a local sample buffer once the recording button has accepted a path."""
-    if self.ui.Emulator_DataRecording_Record_pushButton.isChecked() and not self.recordflag:
+    if (self.ui.Emulator_DataRecording_Record_pushButton.isChecked()
+            and not self.recordflag and not getattr(self, "_emulator_save_pending", False)):
         self.Emulator_RecordingPath = self.ui.Emulator_recording_path
         self._emulator_recording_vc = self.emulator_controls.voltage_clamp
         self._emulator_recording_channels = [[] for _ in range(6)]
@@ -584,14 +585,20 @@ def UpdateRecordingState(self):
 def FinishRecording(self):
     """Save accepted samples atomically, retaining the buffer if saving fails."""
     button = self.ui.Emulator_DataRecording_Record_pushButton
+    # Keep retained samples protected even if UI preparation or serialization
+    # raises an unexpected exception before the normal save-error handler.
+    data = getattr(self, "EmulatorData", None)
+    auxiliary = getattr(self, "_emulator_recording_channels", ())
+    self._emulator_save_pending = bool(
+        (data and any(len(row) for row in data[1:])) or any(len(row) for row in auxiliary)
+    )
     self.recordflag = False
-    self._emulator_save_pending = False
     button.setChecked(False)
     button.setText(QCoreApplication.translate("Emulator", "Record"))
     style_recording_button(button, False)
     file_editor = self.ui.Emulator_DataRecording_File_lineEdit
     folder_button = self.ui.Emulator_DataRecording_Folder_pushButton
-    if not getattr(self, "EmulatorData", None) or not self.EmulatorData[1]:
+    if not self._emulator_save_pending:
         file_editor.setEnabled(True)
         folder_button.setEnabled(True)
         RefreshRecordingText(self)
@@ -608,6 +615,8 @@ def FinishRecording(self):
             "Synapse 2 Vm (mV)", f"Synapse 2 Input ({unit})", "Trigger",
         ]
         count = len(self.EmulatorData[1])
+        if not count or any(len(row) != count for row in self.EmulatorData[1:]):
+            raise ValueError("Recorded channels have different sample counts.")
         frame = {"Time (ms)": np.arange(count, dtype=float) * EMULATOR_SAMPLE_INTERVAL_MS}
         frame.update(zip(columns, self.EmulatorData[1:]))
         command = "Command voltage (mV)" if vc else "Command current (a.u.)"
@@ -623,7 +632,8 @@ def FinishRecording(self):
         }
         save_step_channels(frame, channels, self._emulator_recording_channels[3:],
                            "scheduled step at emulator integration sample")
-        write_recording(path, frame, self._emulator_recording_metadata, channels)
+        write_recording(path, frame, self._emulator_recording_metadata, channels,
+                        destination=self._emulator_recording_destination)
     except (OSError, ValueError, TypeError) as error:
         self._emulator_save_pending = True
         RefreshRecordingText(self)
@@ -640,6 +650,7 @@ def FinishRecording(self):
     for row in (*self.EmulatorData, *self._emulator_recording_channels):
         row.clear()
     self._emulator_saved_sample_count = count
+    self._emulator_save_pending = False
     RefreshRecordingText(self)
     self.ui.Emulator_DataRecording_Record_label_2.setText(path.name)
     file_editor.setEnabled(True)

@@ -7,6 +7,8 @@ from unittest.mock import patch
 from PySide6.QtCore import QCoreApplication, QSettings
 from PySide6.QtWidgets import QApplication
 
+from spikeling_gui.recording_publication import RecordingDestination
+
 
 class EmulatorLocalisationTest(TestCase):
     def test_switch_running_emulator_and_retry_in_another_language(self):
@@ -23,7 +25,9 @@ class EmulatorLocalisationTest(TestCase):
             record = root / "emulator.csv"
             with (patch.object(settings_page, "preference_store", return_value=settings),
                   patch.object(theme_manager, "apply_and_save"),
-                  patch.object(page, "prepare_recording", return_value=record)):
+                  patch.object(page, "prepare_recording",
+                               side_effect=lambda *args: RecordingDestination.capture(
+                                   record, (".metadata.json",)))):
                 initialise_language(app, settings)
                 window = MainWindow()
                 try:

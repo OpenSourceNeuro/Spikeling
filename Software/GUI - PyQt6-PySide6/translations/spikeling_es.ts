@@ -4,6 +4,10 @@
     <context>
         <name>MainWindow</name>
         <message>
+            <source>Review and acknowledge the failed session before closing.</source>
+            <translation>Revise y reconozca el fallo de la sesión antes de cerrar.</translation>
+        </message>
+        <message>
             <source>Spikeling not responding</source>
             <translation>Spikeling no responde</translation>
         </message>
@@ -7914,6 +7918,114 @@ li.checked::marker { content: "\2612"; }
     <context>
         <name>GitHubPage</name>
         <message>
+            <source>An update recovery workspace exists ({state}). Automatic installation is disabled.</source>
+            <translation>Existe un directorio de recuperación de actualización ({state}). La instalación automática está desactivada.</translation>
+        </message>
+        <message>
+            <source>Archive member count is outside the permitted range.</source>
+            <translation>El número de entradas del archivo está fuera del intervalo permitido.</translation>
+        </message>
+        <message>
+            <source>Automatic installation is temporarily disabled. Install releases manually.</source>
+            <translation>La instalación automática está desactivada temporalmente. Instale las versiones manualmente.</translation>
+        </message>
+        <message>
+            <source>Checksum manifest is too large.</source>
+            <translation>El archivo de sumas de comprobación es demasiado grande.</translation>
+        </message>
+        <message>
+            <source>Conflicting archive path: {filename}</source>
+            <translation>Ruta de archivo en conflicto: {filename}</translation>
+        </message>
+        <message>
+            <source>Could not complete the download: {error}</source>
+            <translation>No se pudo completar la descarga: {error}</translation>
+        </message>
+        <message>
+            <source>Could not extract update archive: {error}</source>
+            <translation>No se pudo extraer el archivo de actualización: {error}</translation>
+        </message>
+        <message>
+            <source>Could not prepare update transaction: {error}</source>
+            <translation>No se pudo preparar la transacción de actualización: {error}</translation>
+        </message>
+        <message>
+            <source>Could not retrieve checksum manifest: {error}</source>
+            <translation>No se pudo obtener el archivo de sumas de comprobación: {error}</translation>
+        </message>
+        <message>
+            <source>Could not write the download: {error}</source>
+            <translation>No se pudo escribir la descarga: {error}</translation>
+        </message>
+        <message>
+            <source>Duplicate archive member: {filename}</source>
+            <translation>Entrada de archivo duplicada: {filename}</translation>
+        </message>
+        <message>
+            <source>Expanded update archive is too large.</source>
+            <translation>El archivo de actualización descomprimido es demasiado grande.</translation>
+        </message>
+        <message>
+            <source>Incomplete archive member: {filename}</source>
+            <translation>Entrada de archivo incompleta: {filename}</translation>
+        </message>
+        <message>
+            <source>Invalid checksum manifest: {error}</source>
+            <translation>Archivo de sumas de comprobación no válido: {error}</translation>
+        </message>
+        <message>
+            <source>No checksum manifest is published. Install this release manually.</source>
+            <translation>No se ha publicado un archivo de sumas de comprobación. Instale esta versión manualmente.</translation>
+        </message>
+        <message>
+            <source>No verified checksum is available for this archive.</source>
+            <translation>No hay una suma de comprobación verificada para este archivo.</translation>
+        </message>
+        <message>
+            <source>Not enough free disk space to extract the update archive.</source>
+            <translation>No hay suficiente espacio libre en disco para extraer el archivo de actualización.</translation>
+        </message>
+        <message>
+            <source>Only a newer release may be installed.</source>
+            <translation>Solo se puede instalar una versión más reciente.</translation>
+        </message>
+        <message>
+            <source>Partial download cleanup failed: {error}</source>
+            <translation>No se pudo limpiar la descarga parcial: {error}</translation>
+        </message>
+        <message>
+            <source>Preparing qualification update...</source>
+            <translation>Preparando la actualización de prueba...</translation>
+        </message>
+        <message>
+            <source>The update executable is empty.</source>
+            <translation>El ejecutable de actualización está vacío.</translation>
+        </message>
+        <message>
+            <source>Unexpected update payload entry: {filename}</source>
+            <translation>Entrada inesperada en el paquete de actualización: {filename}</translation>
+        </message>
+        <message>
+            <source>Unsafe release archive name: {name}</source>
+            <translation>Nombre no seguro del archivo de la versión: {name}</translation>
+        </message>
+        <message>
+            <source>Unsafe update workspace: {directory}</source>
+            <translation>Directorio de trabajo de actualización no seguro: {directory}</translation>
+        </message>
+        <message>
+            <source>Unsupported archive member: {filename}</source>
+            <translation>Entrada de archivo no compatible: {filename}</translation>
+        </message>
+        <message>
+            <source>Waiting for the update worker...</source>
+            <translation>Esperando al proceso de actualización...</translation>
+        </message>
+        <message>
+            <source>{reason} Partial download cleanup failed: {error}</source>
+            <translation>{reason} No se pudo limpiar la descarga parcial: {error}</translation>
+        </message>
+        <message>
             <source>Archive contains an unsafe path and was rejected: {filename}</source>
             <translation>Se rechazó el paquete porque contiene una ruta insegura: {filename}</translation>
         </message>
@@ -11901,6 +12013,38 @@ no disponible</translation>
     </context>
     <context>
         <name>ExtracellularScope</name>
+        <message>
+            <source>Partial session location (if present): %1</source>
+            <translation>Ubicación de la sesión parcial (si existe): %1</translation>
+        </message>
+        <message>
+            <source>No partial session found at: %1</source>
+            <translation>No se encontró ninguna sesión parcial en: %1</translation>
+        </message>
+        <message>
+            <source>Partial session: %1</source>
+            <translation>Sesión parcial: %1</translation>
+        </message>
+        <message>
+            <source>Accepted rows: %1</source>
+            <translation>Filas aceptadas: %1</translation>
+        </message>
+        <message>
+            <source>Review and acknowledge the failed session before recording or updating.</source>
+            <translation>Revise y reconozca el fallo de la sesión antes de grabar o actualizar.</translation>
+        </message>
+        <message>
+            <source>Session failure acknowledged · see details</source>
+            <translation>Fallo de sesión reconocido · ver detalles</translation>
+        </message>
+        <message>
+            <source>The session did not finish successfully. Some samples may be lost. Acknowledging this failure does not repair or delete the session. Keep any partial session for recovery or offline inspection. Continue?</source>
+            <translation>La sesión no terminó correctamente. Es posible que se hayan perdido algunas muestras. Reconocer este fallo no repara ni elimina la sesión. Conserve cualquier sesión parcial para su recuperación o inspección sin conexión. ¿Continuar?</translation>
+        </message>
+        <message>
+            <source>Acknowledge failed session</source>
+            <translation>Reconocer el fallo de la sesión</translation>
+        </message>
         <message>
             <source>  Scope</source>
             <translation>  Trazas en directo</translation>

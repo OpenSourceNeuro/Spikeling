@@ -4,6 +4,10 @@
     <context>
         <name>MainWindow</name>
         <message>
+            <source>Review and acknowledge the failed session before closing.</source>
+            <translation>Examinez la session en échec et prenez acte de cet échec avant de fermer l’application.</translation>
+        </message>
+        <message>
             <source>Spikeling not responding</source>
             <translation>Spikeling ne répond pas</translation>
         </message>
@@ -7930,6 +7934,114 @@ li.checked::marker { content: "\2612"; }
     <context>
         <name>GitHubPage</name>
         <message>
+            <source>An update recovery workspace exists ({state}). Automatic installation is disabled.</source>
+            <translation>Un espace de récupération de mise à jour existe ({state}). L’installation automatique est désactivée.</translation>
+        </message>
+        <message>
+            <source>Archive member count is outside the permitted range.</source>
+            <translation>Le nombre d’entrées de l’archive est hors des limites autorisées.</translation>
+        </message>
+        <message>
+            <source>Automatic installation is temporarily disabled. Install releases manually.</source>
+            <translation>L’installation automatique est temporairement désactivée. Installez les versions manuellement.</translation>
+        </message>
+        <message>
+            <source>Checksum manifest is too large.</source>
+            <translation>Le fichier de sommes de contrôle est trop volumineux.</translation>
+        </message>
+        <message>
+            <source>Conflicting archive path: {filename}</source>
+            <translation>Conflit de chemin dans l’archive : {filename}</translation>
+        </message>
+        <message>
+            <source>Could not complete the download: {error}</source>
+            <translation>Impossible de terminer le téléchargement : {error}</translation>
+        </message>
+        <message>
+            <source>Could not extract update archive: {error}</source>
+            <translation>Impossible d’extraire l’archive de mise à jour : {error}</translation>
+        </message>
+        <message>
+            <source>Could not prepare update transaction: {error}</source>
+            <translation>Impossible de préparer la transaction de mise à jour : {error}</translation>
+        </message>
+        <message>
+            <source>Could not retrieve checksum manifest: {error}</source>
+            <translation>Impossible de récupérer le fichier de sommes de contrôle : {error}</translation>
+        </message>
+        <message>
+            <source>Could not write the download: {error}</source>
+            <translation>Impossible d’écrire le fichier téléchargé : {error}</translation>
+        </message>
+        <message>
+            <source>Duplicate archive member: {filename}</source>
+            <translation>Entrée d’archive en double : {filename}</translation>
+        </message>
+        <message>
+            <source>Expanded update archive is too large.</source>
+            <translation>L’archive de mise à jour décompressée est trop volumineuse.</translation>
+        </message>
+        <message>
+            <source>Incomplete archive member: {filename}</source>
+            <translation>Entrée d’archive incomplète : {filename}</translation>
+        </message>
+        <message>
+            <source>Invalid checksum manifest: {error}</source>
+            <translation>Fichier de sommes de contrôle non valide : {error}</translation>
+        </message>
+        <message>
+            <source>No checksum manifest is published. Install this release manually.</source>
+            <translation>Aucun fichier de sommes de contrôle n’a été publié. Installez cette version manuellement.</translation>
+        </message>
+        <message>
+            <source>No verified checksum is available for this archive.</source>
+            <translation>Aucune somme de contrôle vérifiée n’est disponible pour cette archive.</translation>
+        </message>
+        <message>
+            <source>Not enough free disk space to extract the update archive.</source>
+            <translation>L’espace disque libre est insuffisant pour extraire l’archive de mise à jour.</translation>
+        </message>
+        <message>
+            <source>Only a newer release may be installed.</source>
+            <translation>Seule une version plus récente peut être installée.</translation>
+        </message>
+        <message>
+            <source>Partial download cleanup failed: {error}</source>
+            <translation>Échec du nettoyage du téléchargement partiel : {error}</translation>
+        </message>
+        <message>
+            <source>Preparing qualification update...</source>
+            <translation>Préparation de la mise à jour de qualification…</translation>
+        </message>
+        <message>
+            <source>The update executable is empty.</source>
+            <translation>L’exécutable de mise à jour est vide.</translation>
+        </message>
+        <message>
+            <source>Unexpected update payload entry: {filename}</source>
+            <translation>Entrée inattendue dans le paquet de mise à jour : {filename}</translation>
+        </message>
+        <message>
+            <source>Unsafe release archive name: {name}</source>
+            <translation>Nom d’archive de version non sûr : {name}</translation>
+        </message>
+        <message>
+            <source>Unsafe update workspace: {directory}</source>
+            <translation>Espace de travail de mise à jour non sûr : {directory}</translation>
+        </message>
+        <message>
+            <source>Unsupported archive member: {filename}</source>
+            <translation>Entrée d’archive non prise en charge : {filename}</translation>
+        </message>
+        <message>
+            <source>Waiting for the update worker...</source>
+            <translation>En attente du processus de mise à jour…</translation>
+        </message>
+        <message>
+            <source>{reason} Partial download cleanup failed: {error}</source>
+            <translation>{reason} Échec du nettoyage du téléchargement partiel : {error}</translation>
+        </message>
+        <message>
             <source>Archive contains an unsafe path and was rejected: {filename}</source>
             <translation>L’archive a été rejetée. Elle contient un chemin non sûr : {filename}</translation>
         </message>
@@ -11917,6 +12029,38 @@ indisponible</translation>
     </context>
     <context>
         <name>ExtracellularScope</name>
+        <message>
+            <source>Partial session location (if present): %1</source>
+            <translation>Emplacement de la session partielle (si présente) : %1</translation>
+        </message>
+        <message>
+            <source>No partial session found at: %1</source>
+            <translation>Aucune session partielle trouvée à l’emplacement : %1</translation>
+        </message>
+        <message>
+            <source>Partial session: %1</source>
+            <translation>Session partielle : %1</translation>
+        </message>
+        <message>
+            <source>Accepted rows: %1</source>
+            <translation>Lignes acceptées : %1</translation>
+        </message>
+        <message>
+            <source>Review and acknowledge the failed session before recording or updating.</source>
+            <translation>Examinez la session en échec et prenez acte de cet échec avant d’enregistrer ou de mettre à jour.</translation>
+        </message>
+        <message>
+            <source>Session failure acknowledged · see details</source>
+            <translation>Échec de la session pris en compte · voir les détails</translation>
+        </message>
+        <message>
+            <source>The session did not finish successfully. Some samples may be lost. Acknowledging this failure does not repair or delete the session. Keep any partial session for recovery or offline inspection. Continue?</source>
+            <translation>La session ne s’est pas terminée correctement. Certains échantillons ont pu être perdus. Prendre acte de cet échec ne répare ni ne supprime la session. Conservez toute session partielle pour une récupération ou une inspection hors ligne. Continuer ?</translation>
+        </message>
+        <message>
+            <source>Acknowledge failed session</source>
+            <translation>Prendre acte de l’échec de la session</translation>
+        </message>
         <message>
             <source>  Scope</source>
             <translation>  Tracés en direct</translation>

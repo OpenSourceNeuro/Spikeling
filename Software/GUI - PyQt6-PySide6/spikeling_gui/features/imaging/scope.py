@@ -33,14 +33,13 @@ import datetime
 import json
 import math
 from pathlib import Path
-from shutil import copyfile
-from tempfile import TemporaryDirectory
 from time import monotonic
 
 from spikeling_gui.appearance.palette import DarkSolarized
 from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.widgets.recording import prepare_recording, style_recording_button
 from spikeling_gui.recording_metadata import stream_digest
+from spikeling_gui.recording_publication import publish_recording, recording_stage
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.features.imaging.controls import (
     IMAGING_SLIDERS, MODEL_FRAME_RATE_HZ, SAMPLE_INTERVAL,
@@ -1204,17 +1203,20 @@ class ImagingGraph(QObject):
 
         filename = self.ui.Imaging_DataRecording_File_lineEdit.text()
         source_at_click = self.source_mode
-        if not self._save_pending or filename != self._recording_filename:
-            path = prepare_recording(self.parent, filename, SIDECAR_SUFFIXES)
-            if path is None:
-                self._update_record_button()
-                return
-            self._recording_path = path
-            self._recording_filename = filename
-        if self._save_pending:
+        was_pending = self._save_pending
+        destination = prepare_recording(self.parent, filename, SIDECAR_SUFFIXES)
+        if destination is None or self.record_flag or self._save_pending != was_pending:
+            self._update_record_button()
+            return
+        if not was_pending and (not self._ready or self.source_mode != source_at_click):
+            self._update_record_button()
+            return
+        self._recording_destination = destination
+        self._recording_path = destination.path
+        self._recording_filename = filename
+        if was_pending:
             self.stop_recording()
             return
-
         self._drain_hardware()
         self._samples = []
         self._frames = []
@@ -1281,21 +1283,30 @@ class ImagingGraph(QObject):
     def stop_recording(self, reason=None, *, drain=True):
         if self.record_flag and drain:
             self._drain_hardware()
+            # A clamp-mode boundary in the drained packets can itself stop
+            # the recording. Do not retry a failed nested save implicitly.
+            if not self.record_flag:
+                return not self._save_pending
         if not self.record_flag and not self._save_pending:
             return True
         if self.record_flag:
             self._rec_meta["stop_reason"] = reason or "Stopped"
             self._rec_meta["recording_stop_iso"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+        count = len(self._samples)
+        # Publish the pending state before leaving acquisition or touching UI
+        # or disk. Unexpected errors must not make retained samples look saved.
+        self._save_pending = bool(count or self._frames)
         self.record_flag = False
         status = self.ui.Imaging_DataRecording_Record_label
-        count = len(self._samples)
-        if not count:
+        if not count and not self._frames:
             self._set_record_status("Stopped: no samples received")
             self._update_record_button()
             return True
         try:
+            if not count:
+                raise ValueError("Recorded camera frames have no corresponding model samples.")
             self._export_csv()
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, TypeError) as error:
             self._save_pending = True
             self._update_record_button()
             self._set_record_status("Save failed: samples retained")
@@ -1305,9 +1316,9 @@ class ImagingGraph(QObject):
                 + "\n\n" + str(error),
             ).exec()
             return False
-        self._save_pending = False
         self._samples.clear()
         self._frames.clear()
+        self._save_pending = False
         self.ui.Imaging_DataRecording_Record_label_2.setText(self._recording_path.name)
         self._set_record_status("Saved {count} samples", count=count)
         status.setToolTip(str(self._recording_path))
@@ -1340,11 +1351,11 @@ class ImagingGraph(QObject):
         path = self._recording_path
         frames_path, meta_path = (path.with_name(path.stem + suffix) for suffix in SIDECAR_SUFFIXES)
         metadata = dict(self._rec_meta, n_samples=len(self._samples), n_frames=len(self._frames))
-        with TemporaryDirectory(dir=path.parent) as staging:
-            temporary = Path(staging)
-            sample_tmp = temporary / path.name
-            frame_tmp = temporary / frames_path.name
-            meta_tmp = temporary / meta_path.name
+        expected = self._recording_destination.verify((path, frames_path, meta_path))
+        with recording_stage(path.parent) as temporary:
+            sample_tmp = temporary / "samples.csv"
+            frame_tmp = temporary / "frames.csv"
+            meta_tmp = temporary / "metadata.json"
             pd.DataFrame(self._samples, columns=SAMPLE_COLUMNS).to_csv(sample_tmp, index=False)
             pd.DataFrame(self._frames, columns=FRAME_COLUMNS).to_csv(frame_tmp, index=False)
             with sample_tmp.open("rb") as handle:
@@ -1356,26 +1367,7 @@ class ImagingGraph(QObject):
             }
             meta_tmp.write_text(json.dumps(metadata, indent=2, allow_nan=False), encoding="utf-8")
             files = ((sample_tmp, path), (frame_tmp, frames_path), (meta_tmp, meta_path))
-            backups = {}
-            for index, (_, destination) in enumerate(files):
-                if destination.exists():
-                    backup = temporary / f".previous-{index}"
-                    copyfile(destination, backup)
-                    backups[destination] = backup
-
-            published = []
-            try:
-                # Publish metadata last and roll back any replacements if a later write fails.
-                for staged, destination in files:
-                    staged.replace(destination)
-                    published.append(destination)
-            except OSError:
-                for destination in reversed(published):
-                    if destination in backups:
-                        backups[destination].replace(destination)
-                    else:
-                        destination.unlink()
-                raise
+            publish_recording(temporary, files, expected=expected)
 
     def _refresh_imaging_params(self):
         """Cache accepted slider values in the model's units."""

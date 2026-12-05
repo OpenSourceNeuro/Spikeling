@@ -50,8 +50,9 @@ from uuid import uuid4
 import csv
 import json
 import os
-import shutil
-from tempfile import mkdtemp
+from spikeling_gui.recording_publication import (
+    PublicationRolledBack, RecordingDestination, publish_recording, recording_stage, target_identities,
+)
 
 from PySide6.QtCore import QObject, QTimer, Qt
 from PySide6.QtWidgets import QSizePolicy, QVBoxLayout
@@ -1926,25 +1927,29 @@ class ExtraCellularGraph(QObject):
 
     @classmethod
     def _output_identity(cls, path):
-        identities = []
-        for output in cls._output_paths(path):
-            try:
-                info = output.stat()
-            except FileNotFoundError:
-                identities.append(None)
-            else:
-                identities.append((info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns))
-        return tuple(identities)
+        return target_identities(cls._output_paths(path))
+
+    @classmethod
+    def _approved_destination(cls, path):
+        # Direct programmatic callers can supply a path as explicit approval;
+        # GUI callers supply the snapshot captured before the dialog.
+        destination = (path if isinstance(path, RecordingDestination)
+                       else RecordingDestination.capture(path, ("_meta.json",)))
+        destination.verify(cls._output_paths(destination.path))
+        return destination
 
     def start_recording(self, path):
-        if self.recording_state not in ("idle", "saved", "empty", "session_failed") or not self.source_ready():
+        if (self.recording_state not in ("idle", "saved", "empty", "session_acknowledged")
+                or self.session_recording.writer is not None or self.session_recording.close_requested
+                or not self.source_ready()):
             return False
         # Process the pre-click hardware backlog for display/detector continuity
         # while capture is still idle. Only later processed blocks are recorded.
         while self.source_mode == "spikeling" and self._rx_queue:
             self._process_rx_queue()
-        self.recording_path = path
-        self._recording_targets = self._output_identity(path)
+        destination = self._approved_destination(path)
+        self.recording_path = destination.path
+        self._recording_targets = destination.expected
         self._rec_dropped_at_start = self.dropped_packets
         self._rec_metadata = {
             "signal_mode": self.signal_mode,
@@ -1965,7 +1970,9 @@ class ExtraCellularGraph(QObject):
         return True
 
     def start_session_recording(self, path):
-        if self.recording_state not in ("idle", "saved", "empty", "session_failed") or not self.source_ready():
+        if (self.recording_state not in ("idle", "saved", "empty", "session_acknowledged")
+                or self.session_recording.writer is not None or self.session_recording.close_requested
+                or not self.source_ready()):
             return False
         self._drain_before_settings()
         self.session_recording.start(path)
@@ -1994,9 +2001,10 @@ class ExtraCellularGraph(QObject):
 
         self._set_recording_state("saving")
         try:
-            if path is not None and path != self.recording_path:
-                self._recording_targets = self._output_identity(path)
-                self.recording_path = path
+            if path is not None:
+                destination = self._approved_destination(path)
+                self._recording_targets = destination.expected
+                self.recording_path = destination.path
             self._export_csv()
         except (OSError, ValueError, csv.Error) as error:
             self._set_recording_state("error", str(error))
@@ -2056,11 +2064,8 @@ class ExtraCellularGraph(QObject):
             "Event": self._rec["event"],
         })
         metadata = dict(self._rec_metadata, sample_count=len(frame))
-        stage = Path(mkdtemp(prefix=".extracellular-", dir=path.parent))
-        staged_csv, staged_json = stage / "samples.csv", stage / "metadata.json"
-        backup = stage / "previous.csv"
-        preserve_backup = False
-        try:
+        with recording_stage(path.parent) as stage:
+            staged_csv, staged_json = stage / "samples.csv", stage / "metadata.json"
             with staged_csv.open("w", encoding="utf-8", newline="") as handle:
                 frame.to_csv(handle, index=False)
                 handle.flush()
@@ -2084,31 +2089,12 @@ class ExtraCellularGraph(QObject):
                     or verified_metadata != metadata):
                 raise ValueError("Staged recording failed validation.")
 
-            if self._output_identity(path) != self._recording_targets:
-                raise FileExistsError("Destination changed since confirmation. Use a different filename.")
-            if path.exists():
-                shutil.copy2(path, backup)
-            os.replace(staged_csv, path)
             try:
-                os.replace(staged_json, sidecar)
-            except OSError:
-                try:
-                    if backup.exists():
-                        os.replace(backup, path)
-                    else:
-                        path.unlink()
-                    self._recording_targets = self._output_identity(path)
-                except OSError as rollback_error:
-                    preserve_backup = True
-                    raise OSError(
-                        f"CSV was published but metadata and rollback failed. "
-                        f"Recovery files are in {stage}. Save to a different filename. "
-                        f"{rollback_error}"
-                    ) from rollback_error
+                publish_recording(stage, ((staged_csv, path), (staged_json, sidecar)),
+                                  expected=self._recording_targets)
+            except PublicationRolledBack as error:
+                self._recording_targets = error.restored_identities
                 raise
-        finally:
-            if not preserve_backup:
-                shutil.rmtree(stage, ignore_errors=True)
 
     # -------------------------------------------------------------------------
     # UI Helpers

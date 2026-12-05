@@ -12,6 +12,7 @@ from spikeling_gui.features.imaging import scope
 from spikeling_gui.features.settings import page as settings_page
 from spikeling_gui.main_window import MainWindow
 from spikeling_gui.preferences import LANGUAGE_KEY, initialise_language
+from spikeling_gui.recording_publication import RecordingDestination
 
 
 class ImagingSimulationLocalisationTest(TestCase):
@@ -44,7 +45,9 @@ class ImagingSimulationLocalisationTest(TestCase):
                     graph._update_record_button()
                     graph._set_source_status("Receiving · timing interrupted", "Missing samples")
                     ui.Imaging_DataRecording_File_lineEdit.setText("session-01")
-                    with patch.object(scope, "prepare_recording", return_value=Path(folder) / "session-01.csv"):
+                    with patch.object(scope, "prepare_recording",
+                                      side_effect=lambda *args: RecordingDestination.capture(
+                                          Path(folder) / "session-01.csv", scope.SIDECAR_SUFFIXES)):
                         ui.Imaging_DataRecording_Record_pushButton.click()
                     self.assertTrue(graph.record_flag)
                     curve = graph.Fluocurve1

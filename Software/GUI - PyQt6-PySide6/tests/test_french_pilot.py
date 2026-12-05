@@ -7,6 +7,8 @@ from unittest.mock import PropertyMock, patch
 from PySide6.QtCore import QSettings, QSignalBlocker, QTimer
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
 
+from spikeling_gui.recording_publication import RecordingDestination
+
 
 def check_language_switch(test, tmp_path):
     from spikeling_gui.appearance.theme_manager import theme_manager
@@ -29,7 +31,8 @@ def check_language_switch(test, tmp_path):
     model = ui.Spikeling_PatchClamp_MembraneModel_comboBox
     file_editor = ui.Spikeling_DataRecording_File_lineEdit
     output = tmp_path / "pilot.csv"
-    test.enter_patch(patch.object(graph, "_recording_path", return_value=output))
+    test.enter_patch(patch.object(graph, "_recording_path",
+        side_effect=lambda: RecordingDestination.capture(output, (".metadata.json",))))
 
     def apply_language(code):
         languages.setCurrentIndex(languages.findData(code))

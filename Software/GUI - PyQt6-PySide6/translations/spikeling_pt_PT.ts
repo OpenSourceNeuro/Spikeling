@@ -4,6 +4,10 @@
     <context>
         <name>MainWindow</name>
         <message>
+            <source>Review and acknowledge the failed session before closing.</source>
+            <translation>Reveja a sessão que falhou e tome conhecimento da falha antes de fechar a aplicação.</translation>
+        </message>
+        <message>
             <source>Spikeling not responding</source>
             <translation>O Spikeling não está a responder</translation>
         </message>
@@ -4918,6 +4922,238 @@ O tempo no CSV é reconstruído a partir da contagem de amostras. Ainda não é 
     <context>
         <name>GitHubPage</name>
         <message>
+            <source>An update recovery workspace exists ({state}). Automatic installation is disabled.</source>
+            <translation>Existe um diretório de recuperação da atualização ({state}). A instalação automática está desativada.</translation>
+        </message>
+        <message>
+            <source>Archive contains an unsafe path and was rejected: {filename}</source>
+            <translation>O arquivo contém um caminho não seguro e foi rejeitado: {filename}</translation>
+        </message>
+        <message>
+            <source>Archive member count is outside the permitted range.</source>
+            <translation>O número de entradas do arquivo está fora dos limites permitidos.</translation>
+        </message>
+        <message>
+            <source>Automatic installation is temporarily disabled. Install releases manually.</source>
+            <translation>A instalação automática está temporariamente desativada. Instale as versões manualmente.</translation>
+        </message>
+        <message>
+            <source>Cannot write to {directory}: {error}</source>
+            <translation>Não foi possível escrever em {directory}: {error}</translation>
+        </message>
+        <message>
+            <source>Check failed</source>
+            <translation>Falha na verificação</translation>
+        </message>
+        <message>
+            <source>Checking github.com for new releases...</source>
+            <translation>A procurar novas versões em github.com...</translation>
+        </message>
+        <message>
+            <source>Checksum manifest is too large.</source>
+            <translation>O ficheiro de somas de verificação é demasiado grande.</translation>
+        </message>
+        <message>
+            <source>Checksum mismatch: the download is corrupt and was discarded.</source>
+            <translation>A soma de verificação não corresponde: o ficheiro transferido está corrompido e foi eliminado.</translation>
+        </message>
+        <message>
+            <source>Conflicting archive path: {filename}</source>
+            <translation>Conflito de caminhos no arquivo: {filename}</translation>
+        </message>
+        <message>
+            <source>Could not complete the download: {error}</source>
+            <translation>Não foi possível concluir a transferência: {error}</translation>
+        </message>
+        <message>
+            <source>Could not extract update archive: {error}</source>
+            <translation>Não foi possível extrair o arquivo de atualização: {error}</translation>
+        </message>
+        <message>
+            <source>Could not prepare update transaction: {error}</source>
+            <translation>Não foi possível preparar a transação de atualização: {error}</translation>
+        </message>
+        <message>
+            <source>Could not reach github.com. Check the network connection, or a proxy if this machine sits behind one.</source>
+            <translation>Não foi possível estabelecer ligação a github.com. Verifique a ligação à rede ou o proxy, caso este computador utilize um.</translation>
+        </message>
+        <message>
+            <source>Could not retrieve checksum manifest: {error}</source>
+            <translation>Não foi possível obter o ficheiro de somas de verificação: {error}</translation>
+        </message>
+        <message>
+            <source>Could not write the download: {error}</source>
+            <translation>Não foi possível escrever o ficheiro transferido: {error}</translation>
+        </message>
+        <message>
+            <source>Download completed with no destination recorded.</source>
+            <translation>A transferência terminou sem um destino registado.</translation>
+        </message>
+        <message>
+            <source>Download is incomplete and was discarded.</source>
+            <translation>A transferência está incompleta e foi eliminada.</translation>
+        </message>
+        <message>
+            <source>Download {archive} ({size:.1f} MB) and install it in {folder}?
+
+Spikeling will close and reopen automatically. Recordings, neuron models and stimuli already on disk are preserved.
+
+Stop any running acquisition before continuing.</source>
+            <translation>Transferir {archive} ({size:.1f} MB) e instalar em {folder}?
+
+O Spikeling irá fechar e reabrir automaticamente. As gravações, os modelos neuronais e os estímulos já existentes no disco são preservados.
+
+Pare todas as aquisições em curso antes de continuar.</translation>
+        </message>
+        <message>
+            <source>Downloading {archive}...</source>
+            <translation>A transferir {archive}...</translation>
+        </message>
+        <message>
+            <source>Duplicate archive member: {filename}</source>
+            <translation>Entrada duplicada no arquivo: {filename}</translation>
+        </message>
+        <message>
+            <source>Expanded update archive is too large.</source>
+            <translation>O arquivo de atualização descomprimido é demasiado grande.</translation>
+        </message>
+        <message>
+            <source>GitHub rate limit reached for this network. Try again in an hour, or open the releases page manually.</source>
+            <translation>Foi atingido o limite de pedidos ao GitHub nesta rede. Tente novamente dentro de uma hora ou abra manualmente a página das versões.</translation>
+        </message>
+        <message>
+            <source>Incomplete archive member: {filename}</source>
+            <translation>Entrada incompleta no arquivo: {filename}</translation>
+        </message>
+        <message>
+            <source>Install directory does not exist: {directory}</source>
+            <translation>O diretório de instalação não existe: {directory}</translation>
+        </message>
+        <message>
+            <source>Invalid checksum manifest: {error}</source>
+            <translation>Ficheiro de somas de verificação inválido: {error}</translation>
+        </message>
+        <message>
+            <source>Malformed response from GitHub: {error}</source>
+            <translation>Resposta do GitHub com formato inválido: {error}</translation>
+        </message>
+        <message>
+            <source>Network error: {error}</source>
+            <translation>Erro de rede: {error}</translation>
+        </message>
+        <message>
+            <source>No checksum manifest is published. Install this release manually.</source>
+            <translation>Não foi publicado um ficheiro de somas de verificação. Instale esta versão manualmente.</translation>
+        </message>
+        <message>
+            <source>No published release matched the current filter.</source>
+            <translation>Nenhuma versão publicada corresponde ao filtro atual.</translation>
+        </message>
+        <message>
+            <source>No verified checksum is available for this archive.</source>
+            <translation>Não está disponível uma soma de verificação validada para este arquivo.</translation>
+        </message>
+        <message>
+            <source>No write permission for {directory}. Move the application to a writable location, or download the release manually.</source>
+            <translation>Sem permissão de escrita em {directory}. Mova a aplicação para um local com permissão de escrita ou transfira a versão manualmente.</translation>
+        </message>
+        <message>
+            <source>None found</source>
+            <translation>Nenhuma encontrada</translation>
+        </message>
+        <message>
+            <source>Not enough free disk space to extract the update archive.</source>
+            <translation>Não há espaço livre suficiente no disco para extrair o arquivo de atualização.</translation>
+        </message>
+        <message>
+            <source>Only a newer release may be installed.</source>
+            <translation>Só é possível instalar uma versão mais recente.</translation>
+        </message>
+        <message>
+            <source>Partial download cleanup failed: {error}</source>
+            <translation>Não foi possível limpar a transferência parcial: {error}</translation>
+        </message>
+        <message>
+            <source>Preparing qualification update...</source>
+            <translation>A preparar a atualização de qualificação...</translation>
+        </message>
+        <message>
+            <source>Repository or release not found. Check the configured repository.</source>
+            <translation>Repositório ou versão não encontrados. Verifique o repositório configurado.</translation>
+        </message>
+        <message>
+            <source>Running from source: update the working copy with git instead of installing a release archive.</source>
+            <translation>Execução a partir do código-fonte: atualize a cópia de trabalho com git em vez de instalar um arquivo de versão.</translation>
+        </message>
+        <message>
+            <source>Secure connection failed. This build may be missing its Qt TLS plugin; please report it with your platform.</source>
+            <translation>Falha na ligação segura. Poderá faltar o módulo TLS do Qt neste executável; comunique o problema e indique a sua plataforma.</translation>
+        </message>
+        <message>
+            <source>The downloaded archive does not contain {binary}; it may have been built for a different platform.</source>
+            <translation>O arquivo transferido não contém {binary}; poderá ter sido criado para outra plataforma.</translation>
+        </message>
+        <message>
+            <source>The update executable is empty.</source>
+            <translation>O executável da atualização está vazio.</translation>
+        </message>
+        <message>
+            <source>Unexpected response from GitHub.</source>
+            <translation>Resposta inesperada do GitHub.</translation>
+        </message>
+        <message>
+            <source>Unexpected update payload entry: {filename}</source>
+            <translation>Entrada inesperada no pacote de atualização: {filename}</translation>
+        </message>
+        <message>
+            <source>Unknown network error.</source>
+            <translation>Erro de rede desconhecido.</translation>
+        </message>
+        <message>
+            <source>Unsafe release archive name: {name}</source>
+            <translation>Nome não seguro do arquivo da versão: {name}</translation>
+        </message>
+        <message>
+            <source>Unsafe update workspace: {directory}</source>
+            <translation>Diretório de trabalho da atualização não seguro: {directory}</translation>
+        </message>
+        <message>
+            <source>Unsupported archive member: {filename}</source>
+            <translation>Entrada do arquivo não suportada: {filename}</translation>
+        </message>
+        <message>
+            <source>Waiting for the update worker...</source>
+            <translation>A aguardar pelo processo de atualização...</translation>
+        </message>
+        <message>
+            <source>_No release notes provided._</source>
+            <translation>_Não foram fornecidas notas da versão._</translation>
+        </message>
+        <message>
+            <source>{platform} (running from source)</source>
+            <translation>{platform} (execução a partir do código-fonte)</translation>
+        </message>
+        <message>
+            <source>{reason} Partial download cleanup failed: {error}</source>
+            <translation>{reason} Não foi possível limpar a transferência parcial: {error}</translation>
+        </message>
+        <message>
+            <source>{received:.1f} / {total:.1f} MB  (%p%)</source>
+            <translation>{received:.1f} / {total:.1f} MB  (%p%)</translation>
+        </message>
+        <message>
+            <source>{release} (pre-release)</source>
+            <translation>{release} (pré-lançamento)</translation>
+        </message>
+        <message>
+            <source>{release} is available ({archive}, {size:.1f} MB).</source>
+            <translation>A versão {release} está disponível ({archive}, {size:.1f} MB).</translation>
+        </message>
+        <message>
+            <source>{release} is available but publishes no {platform} build. Open the release page to check manually.</source>
+            <translation>A versão {release} está disponível, mas não inclui um executável para {platform}. Abra a página da versão para verificar manualmente.</translation>
+        </message>
+        <message>
             <source>Cannot install automatically</source>
             <translation>Não é possível instalar automaticamente</translation>
         </message>
@@ -6193,6 +6429,38 @@ O tempo no CSV é reconstruído a partir da contagem de amostras. Ainda não é 
     </context>
     <context>
         <name>ExtracellularScope</name>
+        <message>
+            <source>Partial session location (if present): %1</source>
+            <translation>Localização da sessão parcial (se existir): %1</translation>
+        </message>
+        <message>
+            <source>No partial session found at: %1</source>
+            <translation>Não foi encontrada nenhuma sessão parcial em: %1</translation>
+        </message>
+        <message>
+            <source>Partial session: %1</source>
+            <translation>Sessão parcial: %1</translation>
+        </message>
+        <message>
+            <source>Accepted rows: %1</source>
+            <translation>Linhas aceites: %1</translation>
+        </message>
+        <message>
+            <source>Review and acknowledge the failed session before recording or updating.</source>
+            <translation>Reveja a sessão que falhou e tome conhecimento da falha antes de registar ou atualizar.</translation>
+        </message>
+        <message>
+            <source>Session failure acknowledged · see details</source>
+            <translation>Falha da sessão reconhecida · ver detalhes</translation>
+        </message>
+        <message>
+            <source>The session did not finish successfully. Some samples may be lost. Acknowledging this failure does not repair or delete the session. Keep any partial session for recovery or offline inspection. Continue?</source>
+            <translation>A sessão não terminou com êxito. Algumas amostras poderão ter-se perdido. Tomar conhecimento desta falha não repara nem elimina a sessão. Conserve qualquer sessão parcial para recuperação ou inspeção offline. Continuar?</translation>
+        </message>
+        <message>
+            <source>Acknowledge failed session</source>
+            <translation>Tomar conhecimento da falha da sessão</translation>
+        </message>
         <message>
             <source>  Scope</source>
             <translation>  Osciloscópio</translation>

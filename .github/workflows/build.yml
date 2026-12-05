@@ -30,8 +30,12 @@ on:
           - prerelease  # force pre-release
           - stable      # force full release
 
+concurrency:
+  group: spikeling-release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
-  contents: write   # allow creating/updating releases
+  contents: read   # only the final tag publication job can write releases
 
 env:
   GUI_DIR: "Software/GUI - PyQt6-PySide6"
@@ -83,7 +87,7 @@ jobs:
             echo ""
             echo "| Setting | Value |"
             echo "| --- | --- |"
-            echo "| Ref | \`${{ github.ref }}\` |"
+            echo "| Ref | \`${GITHUB_REF}\` |"
             echo "| Version label | \`${RELEASE_VERSION}\` |"
             echo "| Publishes a release | ${{ startsWith(github.ref, 'refs/tags/') && 'yes' || 'no (artifacts only)' }} |"
             echo "| Pre-release | ${IS_PRERELEASE} |"
@@ -128,6 +132,15 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "All required sources present."
 
+      - name: Validate release version
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
+          python tools/package_release.py check --version="$RELEASE_VERSION" "${args[@]}"
+
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
         run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-mac.spec
@@ -144,46 +157,19 @@ jobs:
           if-no-files-found: ignore
 
       - name: Package macOS build
+        shell: bash
+        working-directory: ${{ env.GUI_DIR }}
         run: |
-          version="${RELEASE_VERSION}"
-          zipName="Spikeling-${version}-macOS.zip"
-
           set -euo pipefail
-          mkdir -p release/Data
-          cp "${{ env.GUI_DIR }}/dist/Spikeling" release/
-          chmod +x release/Spikeling
+          python tools/package_release.py package --version="$RELEASE_VERSION" \
+            --platform macOS --binary dist/Spikeling --output release-assets
 
-          # Export only committed data, never private or ignored local recordings.
-          git archive --format=tar "HEAD:${GUI_DIR}/Data" | tar -xf - -C release/Data
-          rm -f release/Data/.gitignore
-          mkdir -p release/Data/{Neurons,Stimuli,Recordings,Tutorials}
-
-          zip -r "$zipName" release/Spikeling release/Data
-          python -c "import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit('Corrupt archive member: ' + bad if bad else 0)" "$zipName"
-          mkdir -p "${{ env.GUI_DIR }}/macOS"
-          mv "$zipName" "${{ env.GUI_DIR }}/macOS/"
-          rm -rf release
-
-      # Branch runs end here: the zip is downloadable from the run summary.
-      - name: Upload macOS archive as workflow artifact
+      - name: Upload macOS package as workflow artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Spikeling-${{ env.RELEASE_VERSION }}-macOS
-          path: ${{ env.GUI_DIR }}/macOS/Spikeling-${{ env.RELEASE_VERSION }}-macOS.zip
+          name: spikeling-package-macos
+          path: ${{ env.GUI_DIR }}/release-assets/Spikeling-*.zip
           if-no-files-found: error
-
-      # Publishing is restricted to tag refs, so a branch test build can never
-      # overwrite or create a public release. make_latest is suppressed for a
-      # pre-release: a release candidate must not become the download the
-      # project page offers by default.
-      - name: Upload macOS artifact to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
-          files: ${{ env.GUI_DIR }}/macOS/Spikeling-${{ github.ref_name }}-macOS.zip
 
       - name: Cleanup
         if: always()
@@ -281,6 +267,15 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "All required sources present."
 
+      - name: Validate release version
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
+          python tools/package_release.py check --version="$RELEASE_VERSION" "${args[@]}"
+
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
         run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-linux.spec
@@ -297,46 +292,19 @@ jobs:
           if-no-files-found: ignore
 
       - name: Package Linux build
+        shell: bash
+        working-directory: ${{ env.GUI_DIR }}
         run: |
-          version="${RELEASE_VERSION}"
-          zipName="Spikeling-${version}-Linux.zip"
-
           set -euo pipefail
-          mkdir -p release/Data
-          cp "${{ env.GUI_DIR }}/dist/Spikeling" release/
-          chmod +x release/Spikeling
+          python tools/package_release.py package --version="$RELEASE_VERSION" \
+            --platform Linux --binary dist/Spikeling --output release-assets
 
-          # Export only committed data, never private or ignored local recordings.
-          git archive --format=tar "HEAD:${GUI_DIR}/Data" | tar -xf - -C release/Data
-          rm -f release/Data/.gitignore
-          mkdir -p release/Data/{Neurons,Stimuli,Recordings,Tutorials}
-
-          zip -r "$zipName" release/Spikeling release/Data
-          python -c "import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit('Corrupt archive member: ' + bad if bad else 0)" "$zipName"
-          mkdir -p "${{ env.GUI_DIR }}/Linux"
-          mv "$zipName" "${{ env.GUI_DIR }}/Linux/"
-          rm -rf release
-
-      # Branch runs end here: the zip is downloadable from the run summary.
-      - name: Upload Linux archive as workflow artifact
+      - name: Upload Linux package as workflow artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Spikeling-${{ env.RELEASE_VERSION }}-Linux
-          path: ${{ env.GUI_DIR }}/Linux/Spikeling-${{ env.RELEASE_VERSION }}-Linux.zip
+          name: spikeling-package-linux
+          path: ${{ env.GUI_DIR }}/release-assets/Spikeling-*.zip
           if-no-files-found: error
-
-      # Publishing is restricted to tag refs, so a branch test build can never
-      # overwrite or create a public release. make_latest is suppressed for a
-      # pre-release: a release candidate must not become the download the
-      # project page offers by default.
-      - name: Upload Linux artifact to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
-          files: ${{ env.GUI_DIR }}/Linux/Spikeling-${{ github.ref_name }}-Linux.zip
 
       - name: Cleanup
         if: always()
@@ -394,9 +362,41 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "All required sources present."
 
+      - name: Validate release version
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
+          python tools/package_release.py check --version="$RELEASE_VERSION" "${args[@]}"
+
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
         run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-win.spec
+
+      - name: Build independent recovery executable
+        working-directory: ${{ env.GUI_DIR }}
+        run: python -m PyInstaller --clean --log-level=INFO Spikeling-recovery-win.spec
+
+      - name: Qualify frozen recovery executable
+        working-directory: ${{ env.GUI_DIR }}
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONPATH: .
+        run: |
+          python -m pip install pytest==9.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:SPIKELING_RECOVERY_EXE = (Resolve-Path dist/Spikeling-Recovery.exe).Path
+          $report = Join-Path $env:RUNNER_TEMP "spikeling-frozen-recovery.xml"
+          python -m pytest tests/frozen_recovery_smoke.py tests/test_update_process_death.py -q -rs --tb=short "--junitxml=$report"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [xml]$result = Get-Content -Raw -LiteralPath $report
+          $cases = @($result.SelectNodes('//testcase'))
+          if ($cases.Count -lt 16 -or $result.SelectNodes('//skipped|//failure|//error').Count -ne 0) {
+            throw "Frozen recovery qualification is incomplete"
+          }
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
@@ -410,56 +410,23 @@ jobs:
           if-no-files-found: ignore
 
       - name: Package Windows build
-        shell: powershell
+        shell: bash
+        working-directory: ${{ env.GUI_DIR }}
         run: |
-          $version = "${{ env.RELEASE_VERSION }}"
-          $zipName = "Spikeling-$version-Windows.zip"
+          set -euo pipefail
+          python tools/package_release.py package --version="$RELEASE_VERSION" \
+            --platform Windows --binary dist/Spikeling.exe --output release-assets
+          python tools/package_release.py package-recovery --version="$RELEASE_VERSION" \
+            --binary dist/Spikeling-Recovery.exe --output release-assets
 
-          $ErrorActionPreference = "Stop"
-          New-Item -ItemType Directory -Force -Path release/Data | Out-Null
-          Copy-Item -Path "${{ env.GUI_DIR }}/dist/Spikeling.exe" -Destination release/
-
-          # Export only committed data; use a temporary tar to avoid binary PowerShell pipes.
-          git archive --format=tar --output=release-data.tar "HEAD:${env:GUI_DIR}/Data"
-          if ($LASTEXITCODE -ne 0) { throw "Data export failed" }
-          tar -xf release-data.tar -C release/Data
-          if ($LASTEXITCODE -ne 0) { throw "Data extraction failed" }
-          Remove-Item release-data.tar
-          if (Test-Path release/Data/.gitignore) { Remove-Item release/Data/.gitignore -Force }
-          foreach ($folder in @("Neurons", "Stimuli", "Recordings", "Tutorials")) {
-              New-Item -ItemType Directory -Force -Path "release/Data/$folder" | Out-Null
-          }
-
-          New-Item -ItemType Directory -Force -Path "${{ env.GUI_DIR }}/Windows" | Out-Null
-          $archive = "${{ env.GUI_DIR }}/Windows/$zipName"
-          # zipfile preserves empty directories and the existing root-level archive layout.
-          python -m zipfile -c "$archive" release/Spikeling.exe release/Data
-          if ($LASTEXITCODE -ne 0) { throw "ZIP creation failed" }
-          python -c "import sys, zipfile; bad = zipfile.ZipFile(sys.argv[1]).testzip(); sys.exit('Corrupt archive member: ' + bad if bad else 0)" "$archive"
-          if ($LASTEXITCODE -ne 0) { throw "ZIP verification failed" }
-
-          Remove-Item -Recurse -Force release
-
-      # Branch runs end here: the zip is downloadable from the run summary.
-      - name: Upload Windows archive as workflow artifact
+      - name: Upload Windows package as workflow artifact
         uses: actions/upload-artifact@v6
         with:
-          name: Spikeling-${{ env.RELEASE_VERSION }}-Windows
-          path: ${{ env.GUI_DIR }}/Windows/Spikeling-${{ env.RELEASE_VERSION }}-Windows.zip
+          name: spikeling-package-windows
+          path: |
+            ${{ env.GUI_DIR }}/release-assets/Spikeling-*.zip
+            ${{ env.GUI_DIR }}/release-assets/Spikeling-Recovery-*.exe
           if-no-files-found: error
-
-      # Publishing is restricted to tag refs, so a branch test build can never
-      # overwrite or create a public release. make_latest is suppressed for a
-      # pre-release: a release candidate must not become the download the
-      # project page offers by default.
-      - name: Upload Windows artifact to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
-          files: ${{ env.GUI_DIR }}/Windows/Spikeling-${{ github.ref_name }}-Windows.zip
 
       - name: Cleanup
         if: always()
@@ -468,3 +435,88 @@ jobs:
           Remove-Item -Recurse -Force "${{ env.GUI_DIR }}/build" -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force "${{ env.GUI_DIR }}/dist" -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force "${{ env.GUI_DIR }}/__pycache__" -ErrorAction SilentlyContinue
+
+  assemble-release:
+    name: Verify all platform packages and generate checksums
+    runs-on: ubuntu-latest
+    needs: [build-macos, build-linux, build-windows]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: spikeling-package-*
+          path: release-assets
+          merge-multiple: true
+      - name: Validate complete release and create manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
+          python "$GUI_DIR/tools/package_release.py" manifest \
+            --directory release-assets --version="$RELEASE_VERSION" "${args[@]}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: spikeling-complete-release
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish complete release from verified assets
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: assemble-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: spikeling-complete-release
+          path: release-assets
+      - name: Create draft with all assets, then publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          # Only the assembled contract's four assets and manifest are eligible.
+          shopt -s nullglob
+          assets=(Spikeling-*.zip Spikeling-Recovery-*.exe)
+          [[ ${#assets[@]} == 4 ]] || exit 1
+          [[ $(find . -mindepth 1 -maxdepth 1 | wc -l) == 5 ]] || exit 1
+          sha256sum --strict --check SHA256SUMS.txt
+          expected=$(printf '%s\n' "${assets[@]}" | sort)
+          actual=$(awk '{print $2}' SHA256SUMS.txt | sort)
+          [[ "$expected" == "$actual" ]] || exit 1
+          # Fail closed on API errors and on existing published or draft releases.
+          count=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" |
+            jq -s --arg tag "$GITHUB_REF_NAME" '[.[][] | select(.tag_name == $tag)] | length')
+          [[ "$count" == 0 ]] || { echo "Release already exists; review it manually." >&2; exit 1; }
+          # Failed upload leaves a draft for explicit maintainer review.
+          flags=()
+          latest=true
+          if [[ "$IS_PRERELEASE" == true ]]; then
+            flags+=(--prerelease)
+            latest=false
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "$GITHUB_REF_NAME" --generate-notes "${flags[@]}" \
+            "${assets[@]}" SHA256SUMS.txt
+          # Check the draft's remote asset inventory before making it public.
+          draft=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" |
+            jq -se --arg tag "$GITHUB_REF_NAME" '[.[][] | select(.tag_name == $tag)] | select(length == 1) | .[0] | select(.draft)')
+          remote=$(jq -r '.assets[] | select(.state == "uploaded") | [.name, .size] | @tsv' <<< "$draft" | sort)
+          local=$(for file in "${assets[@]}" SHA256SUMS.txt; do
+            printf '%s\t%s\n' "$file" "$(wc -c < "$file" | tr -d '[:space:]')"
+          done | sort)
+          [[ "$remote" == "$local" ]] || { echo "Draft asset inventory differs." >&2; exit 1; }
+          [[ $(jq '.assets | length' <<< "$draft") == 5 ]] || exit 1
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest="$latest"

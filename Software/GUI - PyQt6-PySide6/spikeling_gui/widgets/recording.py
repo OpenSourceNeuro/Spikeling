@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QLineEdit, QMessageBox
 from spikeling_gui.appearance.dialogs import themed_message_box
 from spikeling_gui.appearance.theme_manager import theme_manager
 from spikeling_gui.paths import recordings_directory
+from spikeling_gui.recording_publication import confirm_destination
 
 
 def _tr(text):
@@ -66,16 +67,8 @@ def recording_path(filename):
 
 
 def prepare_recording(parent, filename, sidecar_suffixes=()):
-    """Resolve the destination at record start and confirm existing outputs."""
-    try:
-        path = recording_path(filename)
-    except (OSError, ValueError) as error:
-        themed_message_box(parent, _tr("Cannot start recording"), str(error)).exec()
-        return None
-
-    outputs = (path, *(path.with_name(path.stem + suffix) for suffix in sidecar_suffixes))
-    existing = [output.name for output in outputs if output.exists()]
-    if existing:
+    """Return the complete approved destination, including all sidecars."""
+    def confirm(existing):
         box = themed_message_box(
             parent, _tr("Recording files already exist"),
             _tr("Replace existing recording files when saving?") + "\n\n" + "\n".join(existing),
@@ -83,10 +76,13 @@ def prepare_recording(parent, filename, sidecar_suffixes=()):
         )
         box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
         box.setDefaultButton(QMessageBox.StandardButton.No)
-        if box.exec() != QMessageBox.StandardButton.Yes:
-            return None
-    return path
+        return box.exec() == QMessageBox.StandardButton.Yes
 
+    try:
+        return confirm_destination(recording_path(filename), sidecar_suffixes, confirm)
+    except (OSError, ValueError) as error:
+        themed_message_box(parent, _tr("Cannot start recording"), str(error)).exec()
+        return None
 
 def style_recording_button(button, active):
     """Mirror the physical Spikeling recorder's red/green theme-aware button."""

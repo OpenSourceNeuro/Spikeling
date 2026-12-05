@@ -4,6 +4,10 @@
     <context>
         <name>MainWindow</name>
         <message>
+            <source>Review and acknowledge the failed session before closing.</source>
+            <translation>Ελέγξτε και επιβεβαιώστε την αποτυχημένη συνεδρία πριν από το κλείσιμο.</translation>
+        </message>
+        <message>
             <source>Spikeling not responding</source>
             <translation>Το Σπάικλινγκ δεν αποκρίνεται</translation>
         </message>
@@ -7971,6 +7975,114 @@ li.checked::marker { content: "\2612"; }
     <context>
         <name>GitHubPage</name>
         <message>
+            <source>An update recovery workspace exists ({state}). Automatic installation is disabled.</source>
+            <translation>Υπάρχει χώρος εργασίας ανάκτησης ενημέρωσης ({state}). Η αυτόματη εγκατάσταση είναι απενεργοποιημένη.</translation>
+        </message>
+        <message>
+            <source>Archive member count is outside the permitted range.</source>
+            <translation>Ο αριθμός των στοιχείων του αρχείου είναι εκτός των επιτρεπόμενων ορίων.</translation>
+        </message>
+        <message>
+            <source>Automatic installation is temporarily disabled. Install releases manually.</source>
+            <translation>Η αυτόματη εγκατάσταση είναι προσωρινά απενεργοποιημένη. Εγκαταστήστε τις εκδόσεις χειροκίνητα.</translation>
+        </message>
+        <message>
+            <source>Checksum manifest is too large.</source>
+            <translation>Το αρχείο αθροισμάτων ελέγχου είναι πολύ μεγάλο.</translation>
+        </message>
+        <message>
+            <source>Conflicting archive path: {filename}</source>
+            <translation>Σύγκρουση διαδρομής στο αρχείο: {filename}</translation>
+        </message>
+        <message>
+            <source>Could not complete the download: {error}</source>
+            <translation>Δεν ήταν δυνατή η ολοκλήρωση της λήψης: {error}</translation>
+        </message>
+        <message>
+            <source>Could not extract update archive: {error}</source>
+            <translation>Δεν ήταν δυνατή η αποσυμπίεση του αρχείου ενημέρωσης: {error}</translation>
+        </message>
+        <message>
+            <source>Could not prepare update transaction: {error}</source>
+            <translation>Δεν ήταν δυνατή η προετοιμασία της συναλλαγής ενημέρωσης: {error}</translation>
+        </message>
+        <message>
+            <source>Could not retrieve checksum manifest: {error}</source>
+            <translation>Δεν ήταν δυνατή η λήψη του αρχείου αθροισμάτων ελέγχου: {error}</translation>
+        </message>
+        <message>
+            <source>Could not write the download: {error}</source>
+            <translation>Δεν ήταν δυνατή η εγγραφή της λήψης: {error}</translation>
+        </message>
+        <message>
+            <source>Duplicate archive member: {filename}</source>
+            <translation>Διπλότυπο στοιχείο του αρχείου: {filename}</translation>
+        </message>
+        <message>
+            <source>Expanded update archive is too large.</source>
+            <translation>Το αποσυμπιεσμένο αρχείο ενημέρωσης είναι πολύ μεγάλο.</translation>
+        </message>
+        <message>
+            <source>Incomplete archive member: {filename}</source>
+            <translation>Ελλιπές στοιχείο του αρχείου: {filename}</translation>
+        </message>
+        <message>
+            <source>Invalid checksum manifest: {error}</source>
+            <translation>Μη έγκυρο αρχείο αθροισμάτων ελέγχου: {error}</translation>
+        </message>
+        <message>
+            <source>No checksum manifest is published. Install this release manually.</source>
+            <translation>Δεν έχει δημοσιευτεί αρχείο αθροισμάτων ελέγχου. Εγκαταστήστε αυτή την έκδοση χειροκίνητα.</translation>
+        </message>
+        <message>
+            <source>No verified checksum is available for this archive.</source>
+            <translation>Δεν υπάρχει επαληθευμένο άθροισμα ελέγχου για αυτό το αρχείο.</translation>
+        </message>
+        <message>
+            <source>Not enough free disk space to extract the update archive.</source>
+            <translation>Δεν υπάρχει αρκετός ελεύθερος χώρος στον δίσκο για την αποσυμπίεση της ενημέρωσης.</translation>
+        </message>
+        <message>
+            <source>Only a newer release may be installed.</source>
+            <translation>Μπορεί να εγκατασταθεί μόνο νεότερη έκδοση.</translation>
+        </message>
+        <message>
+            <source>Partial download cleanup failed: {error}</source>
+            <translation>Αποτυχία εκκαθάρισης της μερικής λήψης: {error}</translation>
+        </message>
+        <message>
+            <source>Preparing qualification update...</source>
+            <translation>Προετοιμασία ενημέρωσης δοκιμής...</translation>
+        </message>
+        <message>
+            <source>The update executable is empty.</source>
+            <translation>Το εκτελέσιμο αρχείο ενημέρωσης είναι κενό.</translation>
+        </message>
+        <message>
+            <source>Unexpected update payload entry: {filename}</source>
+            <translation>Μη αναμενόμενο στοιχείο του πακέτου ενημέρωσης: {filename}</translation>
+        </message>
+        <message>
+            <source>Unsafe release archive name: {name}</source>
+            <translation>Μη ασφαλές όνομα αρχείου έκδοσης: {name}</translation>
+        </message>
+        <message>
+            <source>Unsafe update workspace: {directory}</source>
+            <translation>Μη ασφαλής χώρος εργασίας ενημέρωσης: {directory}</translation>
+        </message>
+        <message>
+            <source>Unsupported archive member: {filename}</source>
+            <translation>Μη υποστηριζόμενο στοιχείο του αρχείου: {filename}</translation>
+        </message>
+        <message>
+            <source>Waiting for the update worker...</source>
+            <translation>Αναμονή της διεργασίας ενημέρωσης...</translation>
+        </message>
+        <message>
+            <source>{reason} Partial download cleanup failed: {error}</source>
+            <translation>{reason} Αποτυχία εκκαθάρισης της μερικής λήψης: {error}</translation>
+        </message>
+        <message>
             <source>Archive contains an unsafe path and was rejected: {filename}</source>
             <translation>Το πακέτο απορρίφθηκε επειδή περιέχει μη ασφαλή διαδρομή: {filename}</translation>
         </message>
@@ -11958,6 +12070,38 @@ unavailable</source>
     </context>
     <context>
         <name>ExtracellularScope</name>
+        <message>
+            <source>Partial session location (if present): %1</source>
+            <translation>Θέση μερικής συνεδρίας (εάν υπάρχει): %1</translation>
+        </message>
+        <message>
+            <source>No partial session found at: %1</source>
+            <translation>Δεν βρέθηκε μερική συνεδρία στη θέση: %1</translation>
+        </message>
+        <message>
+            <source>Partial session: %1</source>
+            <translation>Μερική συνεδρία: %1</translation>
+        </message>
+        <message>
+            <source>Accepted rows: %1</source>
+            <translation>Αποδεκτές γραμμές: %1</translation>
+        </message>
+        <message>
+            <source>Review and acknowledge the failed session before recording or updating.</source>
+            <translation>Ελέγξτε και επιβεβαιώστε την αποτυχημένη συνεδρία πριν από την καταγραφή ή την ενημέρωση.</translation>
+        </message>
+        <message>
+            <source>Session failure acknowledged · see details</source>
+            <translation>Η αποτυχία της συνεδρίας επιβεβαιώθηκε · δείτε λεπτομέρειες</translation>
+        </message>
+        <message>
+            <source>The session did not finish successfully. Some samples may be lost. Acknowledging this failure does not repair or delete the session. Keep any partial session for recovery or offline inspection. Continue?</source>
+            <translation>Η συνεδρία δεν ολοκληρώθηκε με επιτυχία. Ορισμένα δείγματα ενδέχεται να έχουν χαθεί. Η επιβεβαίωση αυτής της αποτυχίας δεν επιδιορθώνει ούτε διαγράφει τη συνεδρία. Διατηρήστε τυχόν μερική συνεδρία για ανάκτηση ή επιθεώρηση εκτός σύνδεσης. Συνέχεια;</translation>
+        </message>
+        <message>
+            <source>Acknowledge failed session</source>
+            <translation>Επιβεβαίωση αποτυχημένης συνεδρίας</translation>
+        </message>
         <message>
             <source>  Scope</source>
             <translation>  Ζωντανά ίχνη</translation>

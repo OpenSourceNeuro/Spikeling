@@ -5,10 +5,11 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from PySide6.QtCore import QSignalBlocker, Qt
+from PySide6.QtWidgets import QMessageBox
 
 
 from spikeling_gui.widgets.recording import prepare_recording, recording_path, style_recording_button
-from spikeling_gui.appearance.dialogs import show_popup
+from spikeling_gui.appearance.dialogs import show_popup, themed_message_box
 from spikeling_gui.widgets.sliders import SliderBinding
 
 from .i18n import tr
@@ -125,17 +126,17 @@ class Scope():
     def RecordButton(self):
         graph = self.parent.extracellular_graph
         self.refresh_recording()
+        if graph.recording_state == "session_failed":
+            self._acknowledge_session_failure()
+            return
         if graph.recording_active:
             graph.stop_recording()
             return
 
         filename = self.ui.ExtraCellular_DataRecording_RecordFolder_value.text()
         if graph.recording_state == "error":
-            if filename == self._recording_filename:
-                graph.stop_recording(retry=True)
-                return
             path = prepare_recording(self.parent, filename, ("_meta.json",))
-            if path is not None:
+            if path is not None and graph.recording_state == "error":
                 self._recording_filename = filename
                 graph.stop_recording(retry=True, path=path)
             return
@@ -169,6 +170,23 @@ class Scope():
                 self._recording_filename = filename
         except OSError as error:
             show_popup(self.parent, Title=tr("Cannot start recording"), Text=str(error))
+
+    def _acknowledge_session_failure(self):
+        session = self.parent.extracellular_graph.session_recording
+        if not session.can_acknowledge_failure:
+            return
+        failure = session.failure
+        box = themed_message_box(
+            self.parent, tr("Acknowledge failed session"),
+            tr("The session did not finish successfully. Some samples may be lost. "
+               "Acknowledging this failure does not repair or delete the session. "
+               "Keep any partial session for recovery or offline inspection. Continue?")
+            + "\n\n" + failure.detail(), QMessageBox.Icon.Warning,
+        )
+        box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        box.setDefaultButton(QMessageBox.StandardButton.No)
+        if box.exec() == QMessageBox.StandardButton.Yes:
+            session.acknowledge_failure(failure)
 
     def _show_source_required(self):
         show_popup(
@@ -213,12 +231,14 @@ class Scope():
         state = graph.recording_state
         locked = graph.recording_active or state == "saving"
         scientific_locked = locked and graph.session_recording.writer is None
-        self.ui.ExtraCellular_RecordingFormat_comboBox.setEnabled(not locked and state != "error")
+        self.ui.ExtraCellular_RecordingFormat_comboBox.setEnabled(not locked and state not in ("error", "session_failed"))
         button = self.ui.ExtraCellular_DataRecording_Record_pushButton
         button.setChecked(graph.recording_active)
-        button.setEnabled(state != "saving")
+        button.setEnabled(state != "saving" and (state != "session_failed"
+                          or graph.session_recording.can_acknowledge_failure))
         label = {"armed": tr("Stop recording"), "recording": tr("Stop recording"),
-                 "saving": tr("Saving…"), "error": tr("Retry save")}.get(state, tr("Save recording"))
+                 "saving": tr("Saving…"), "error": tr("Retry save"),
+                 "session_failed": tr("Acknowledge failed session")}.get(state, tr("Save recording"))
         button.setText(label)
         style_recording_button(button, graph.recording_active)
 
@@ -237,6 +257,7 @@ class Scope():
             "empty": tr("Stopped · no samples recorded"),
             "error": tr("Save failed · samples retained"),
             "session_failed": tr("Session failed · see details"),
+            "session_acknowledged": tr("Session failure acknowledged · see details"),
         }.get(state, tr("Ready to record")))
         reason = graph.recording_stop_reason
         if reason in ("Hardware disconnected", "Emulator stopped"):
@@ -249,17 +270,17 @@ class Scope():
         button.setToolTip(
             tr("Correct the destination or enter another filename, then retry saving.")
             + "\n" + graph.recording_detail if state == "error" else
-            graph.recording_detail if state == "session_failed" else
+            tr("Review and acknowledge the failed session before recording or updating.")
+            + "\n" + graph.recording_detail if state == "session_failed" else
             tr("Stop collecting samples and finalise the recording.") if graph.recording_active else
             tr("Wait for the recording to finish saving.") if state == "saving" else
             tr("Start a recording in the selected format. Connect the Scope and start its source first.")
         )
 
-        for widget in (
-            self.ui.ExtraCellular_DataRecording_RecordFolder_value,
-            self.ui.ExtraCellular_DataRecording_RecordFolderDir_pushButton,
-        ):
-            widget.setEnabled(not locked)
+        self.ui.ExtraCellular_DataRecording_RecordFolder_value.setEnabled(
+            not locked and state != "session_failed")
+        # Keep the existing folder-opening action available for inspection.
+        self.ui.ExtraCellular_DataRecording_RecordFolderDir_pushButton.setEnabled(not locked)
         for widget in (
             self.ui.ExtraCellular_SignalMode_toggleButton,
             self.ui.ExtraCellular_CAR_toggleButton,

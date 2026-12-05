@@ -25,10 +25,9 @@ import platform
 import re
 import sys
 import tempfile
-from dataclasses import dataclass
 from enum import Enum, auto
 from pathlib import Path
-from typing import Iterable, List, Optional, Tuple
+from typing import Optional
 
 from PySide6.QtCore import QByteArray, QObject, QUrl, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
@@ -36,6 +35,10 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 from spikeling_gui.paths import application_directory
 from spikeling_gui.version import GITHUB_OWNER, GITHUB_REPO, __version__
 from .i18n import Message
+from .releases import (ReleaseAsset, ReleaseInfo, is_newer, parse_version,
+                       release_from_payload as _parse_release, select_release)
+from .transaction import TransactionError, VerifiedArchive
+from .space import require_free
 
 import json
 
@@ -51,16 +54,11 @@ API_HEADERS = {
     b"X-GitHub-Api-Version": b"2022-11-28",
 }
 
-#: Token substrings identifying the platform an asset was built for, in the
-#: naming scheme used by the release workflow (``Spikeling-v1.2.3-Linux.zip``).
-PLATFORM_TOKENS = {
-    "Windows": ("windows", "win"),
-    "Darwin": ("macos", "darwin", "osx", "mac"),
-    "Linux": ("linux",),
-}
-
-CHECKSUM_ASSET_NAMES = ("SHA256SUMS.txt", "SHA256SUMS")
+MAX_RELEASE_LIST_BYTES = 4 * 1024 * 1024
 MAX_CHECKSUM_MANIFEST_BYTES = 1024 * 1024
+# Keep the transfer within the signed 32-bit Qt progress signal range.
+MAX_ARCHIVE_DOWNLOAD_BYTES = 2**31 - 1
+DOWNLOAD_READ_BYTES = 64 * 1024
 
 
 def _manifest_digest(data: bytes, wanted: str) -> str:
@@ -92,71 +90,6 @@ RESERVED_ASSET_STEMS = frozenset({"CON", "PRN", "AUX", "NUL"} |
 
 
 # =============================================================================
-# Version ordering
-# =============================================================================
-
-_VERSION_PATTERN = re.compile(
-    r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-+](.*))?$", re.IGNORECASE
-)
-
-
-def parse_version(tag: str) -> Optional[Tuple[int, int, int, Tuple]]:
-    """
-    Parse a release tag into a sortable key.
-
-    Pre-release ordering follows semantic versioning: a tag carrying a
-    suffix precedes the same numeric version without one, so ``v2.1.0-rc.1``
-    sorts below ``v2.1.0``. Suffix components compare numerically when both
-    are numeric and lexically otherwise, which orders ``rc.2`` after ``rc.1``
-    rather than treating ``10`` as smaller than ``9``.
-
-    Parameters
-    ----------
-    tag : str
-        Git tag, with or without a leading ``v``.
-
-    Returns
-    -------
-    tuple or None
-        ``(major, minor, patch, suffix_key)``, or ``None`` when the tag does
-        not look like a version at all.
-    """
-    match = _VERSION_PATTERN.match(str(tag).strip())
-    if match is None:
-        return None
-
-    major, minor, patch, suffix = match.groups()
-    numbers = (int(major), int(minor or 0), int(patch or 0))
-
-    if not suffix:
-        # Empty tuple sorts after any populated one at equal numbers, which
-        # is exactly the "release outranks its candidates" rule.
-        return numbers + ((1,),)
-
-    parts: List = [0]
-    for chunk in re.split(r"[.\-+]", suffix):
-        if not chunk:
-            continue
-        parts.append((0, int(chunk)) if chunk.isdigit() else (1, chunk.lower()))
-    return numbers + (tuple(parts),)
-
-
-def is_newer(candidate: str, current: str) -> bool:
-    """
-    Return ``True`` when ``candidate`` is a strictly later version.
-
-    An unparseable current version is treated as "older than everything", so
-    a locally modified build still sees updates rather than silently
-    refusing them.
-    """
-    candidate_key = parse_version(candidate)
-    if candidate_key is None:
-        return False
-    current_key = parse_version(current)
-    return current_key is None or candidate_key > current_key
-
-
-# =============================================================================
 # Release model
 # =============================================================================
 
@@ -175,103 +108,12 @@ def install_root() -> Path:
     return application_directory()
 
 
-@dataclass(frozen=True)
-class ReleaseAsset:
-    """
-    One downloadable file attached to a release.
-
-    Attributes
-    ----------
-    name : str
-        File name as published.
-    url : str
-        Browser download URL; GitHub redirects it to object storage.
-    size : int
-        Size in bytes, used for the progress bar and a sanity check.
-    """
-
-    name: str
-    url: str
-    size: int
-
-
-@dataclass(frozen=True)
-class ReleaseInfo:
-    """
-    A published release and the asset matching this host.
-
-    Attributes
-    ----------
-    tag : str
-        Git tag, for example ``v2.1.0``.
-    title : str
-        Release title, falling back to the tag when blank.
-    notes : str
-        Markdown release body.
-    url : str
-        Public release page.
-    published_at : str
-        ISO-8601 publication timestamp.
-    prerelease : bool
-        Whether GitHub flagged this as a pre-release.
-    asset : ReleaseAsset or None
-        Archive for the host platform, ``None`` when the release carries no
-        build for it.
-    checksums : ReleaseAsset or None
-        ``SHA256SUMS`` asset when the release publishes one.
-    """
-
-    tag: str
-    title: str
-    notes: str
-    url: str
-    published_at: str
-    prerelease: bool
-    asset: Optional[ReleaseAsset]
-    checksums: Optional[ReleaseAsset]
-
-    @property
-    def is_newer_than_running(self) -> bool:
-        """Whether this release supersedes the running build."""
-        return is_newer(self.tag, __version__)
-
-
-def _select_platform_asset(assets: Iterable[dict]) -> Optional[ReleaseAsset]:
-    """Pick the archive built for the host platform, if present."""
-    tokens = PLATFORM_TOKENS.get(host_platform_key(), ())
-    for entry in assets:
-        name = str(entry.get("name", ""))
-        lowered = name.lower()
-        if lowered.endswith(".zip") and any(token in lowered for token in tokens):
-            return ReleaseAsset(name, str(entry.get("browser_download_url", "")),
-                                int(entry.get("size", 0)))
-    return None
-
-
-def _select_checksum_asset(assets: Iterable[dict]) -> Optional[ReleaseAsset]:
-    """Pick the published checksum manifest, if any."""
-    for entry in assets:
-        if str(entry.get("name", "")) in CHECKSUM_ASSET_NAMES:
-            return ReleaseAsset(str(entry["name"]),
-                                str(entry.get("browser_download_url", "")),
-                                int(entry.get("size", 0)))
-    return None
-
-
 def release_from_payload(payload: dict) -> ReleaseInfo:
-    """Build a :class:`ReleaseInfo` from one GitHub API release object."""
-    assets = payload.get("assets") or []
-    tag = str(payload.get("tag_name", ""))
-    return ReleaseInfo(
-        tag=tag,
-        title=str(payload.get("name") or tag),
-        notes=str(payload.get("body") or ""),
-        url=str(payload.get("html_url", "")),
-        published_at=str(payload.get("published_at", "")),
-        prerelease=bool(payload.get("prerelease", False)),
-        asset=_select_platform_asset(assets),
-        checksums=_select_checksum_asset(assets),
-    )
+    """Build release metadata using the current runtime's compatibility policy."""
+    return _parse_release(payload, host_platform_key(), platform.machine(),
+                          64 if sys.maxsize > 2**32 else 32,
+                          archive_limit=MAX_ARCHIVE_DOWNLOAD_BYTES,
+                          manifest_limit=MAX_CHECKSUM_MANIFEST_BYTES)
 
 
 # =============================================================================
@@ -338,7 +180,11 @@ class UpdateService(QObject):
         self._handle = None
         self._digest = None
         self._expected_sha256: Optional[str] = None
+        self._manifest_data = bytearray()
+        self._release_data = bytearray()
+        self._archive_received = 0
         self._pending_release: Optional[ReleaseInfo] = None
+        self._verified_archive: Optional[VerifiedArchive] = None
 
     # ------------------------------------------------------------------
     # State
@@ -348,6 +194,11 @@ class UpdateService(QObject):
     def stage(self) -> UpdateStage:
         """Current lifecycle stage."""
         return self._stage
+
+    @property
+    def verified_archive(self) -> Optional[VerifiedArchive]:
+        """Metadata for the current completed, digest-verified download."""
+        return self._verified_archive if self.stage is UpdateStage.READY else None
 
     @property
     def busy(self) -> bool:
@@ -390,26 +241,56 @@ class UpdateService(QObject):
             return
 
         url = f"{API_ROOT}/repos/{self._owner}/{self._repo}/releases?per_page=30"
+        self._release_data.clear()
         reply = self._network.get(self._request(url))
         self._reply = reply
+        reply.setReadBufferSize(DOWNLOAD_READ_BYTES)
+        reply.readyRead.connect(lambda: self._on_release_chunk(reply))
         reply.finished.connect(lambda: self._on_check_finished(reply, include_prereleases))
         self._set_stage(UpdateStage.CHECKING)
 
+    def _on_release_chunk(self, reply: QNetworkReply) -> None:
+        """Bound the release-list body before reading or storing surplus bytes."""
+        if reply is not self._reply:
+            return
+        while reply.bytesAvailable() > 0:
+            remaining = MAX_RELEASE_LIST_BYTES - len(self._release_data)
+            if reply.bytesAvailable() > remaining:
+                self._fail_check(Message("Malformed response from GitHub: {error}",
+                                         error="Release list exceeds size limit"))
+                return
+            chunk = bytes(reply.read(min(DOWNLOAD_READ_BYTES, remaining)))
+            if not chunk or len(chunk) > remaining:
+                self._fail_check(Message("Malformed response from GitHub: {error}",
+                                         error="Invalid response read"))
+                return
+            self._release_data.extend(chunk)
+
+    def _fail_check(self, reason: Message) -> None:
+        self._abort_reply()
+        self._release_data.clear()
+        self._set_stage(UpdateStage.FAILED)
+        self.checkFailed.emit(reason)
+
     def _on_check_finished(self, reply: QNetworkReply, include_prereleases: bool) -> None:
-        """Parse the release list and emit the newest candidate."""
+        """Parse the bounded release list and emit the newest candidate."""
+        if reply is not self._reply:
+            return
+        if reply.error() != QNetworkReply.NoError:
+            reason = self._describe_error(reply)
+            self._finish_reply(reply)
+            self._fail_check(reason)
+            return
+
+        self._on_release_chunk(reply)
         if not self._finish_reply(reply):
             return
-
-        if reply.error() != QNetworkReply.NoError:
-            self._set_stage(UpdateStage.FAILED)
-            self.checkFailed.emit(self._describe_error(reply))
-            return
-
+        data = bytes(self._release_data)
+        self._release_data.clear()
         try:
-            payload = json.loads(bytes(reply.readAll().data()).decode("utf-8"))
-        except (ValueError, UnicodeDecodeError) as error:
-            self._set_stage(UpdateStage.FAILED)
-            self.checkFailed.emit(Message("Malformed response from GitHub: {error}", error=error))
+            payload = json.loads(data.decode("utf-8"))
+        except (ValueError, RecursionError) as error:
+            self._fail_check(Message("Malformed response from GitHub: {error}", error=error))
             return
 
         if not isinstance(payload, list):
@@ -417,21 +298,20 @@ class UpdateService(QObject):
             self.checkFailed.emit(Message("Unexpected response from GitHub."))
             return
 
-        releases = [
-            release_from_payload(entry) for entry in payload
-            if not entry.get("draft", False)
-        ]
-        if not include_prereleases:
-            releases = [r for r in releases if not r.prerelease]
-
-        ranked = sorted(
-            (r for r in releases if parse_version(r.tag) is not None),
-            key=lambda r: parse_version(r.tag),
-            reverse=True,
-        )
+        try:
+            release = select_release(
+                payload, include_prereleases, host_platform_key(), platform.machine(),
+                64 if sys.maxsize > 2**32 else 32,
+                archive_limit=MAX_ARCHIVE_DOWNLOAD_BYTES,
+                manifest_limit=MAX_CHECKSUM_MANIFEST_BYTES,
+            )
+        except ValueError as error:
+            self._set_stage(UpdateStage.FAILED)
+            self.checkFailed.emit(Message("Malformed response from GitHub: {error}", error=error))
+            return
 
         self._set_stage(UpdateStage.IDLE)
-        self.checkFinished.emit(ranked[0] if ranked else None)
+        self.checkFinished.emit(release)
 
     @staticmethod
     def _describe_error(reply: QNetworkReply) -> Message:
@@ -479,6 +359,7 @@ class UpdateService(QObject):
         if self.busy or release.asset is None:
             return
 
+        self._verified_archive = None
         name = release.asset.name
         # The release workflow publishes simple, portable ZIP basenames.
         # Reject paths, Windows device names and alternate data streams.
@@ -490,7 +371,13 @@ class UpdateService(QObject):
         if release.checksums is None:
             self._fail_download(Message("No checksum manifest is published. Install this release manually."))
             return
-        if release.checksums.size > MAX_CHECKSUM_MANIFEST_BYTES:
+        if (type(release.asset.size) is not int
+                or not 0 < release.asset.size <= MAX_ARCHIVE_DOWNLOAD_BYTES):
+            self._fail_download(Message("Could not complete the download: {error}",
+                                        error="Invalid or unsupported archive size"))
+            return
+        if (type(release.checksums.size) is not int
+                or not 0 <= release.checksums.size <= MAX_CHECKSUM_MANIFEST_BYTES):
             self._fail_download(Message("Checksum manifest is too large."))
             return
 
@@ -500,6 +387,7 @@ class UpdateService(QObject):
             destination = destination_dir / name
             if destination.exists() or destination.is_symlink():
                 raise FileExistsError(destination)
+            require_free(destination_dir, release.asset.size, phase="archive download", entries=1)
         except OSError as error:
             self._fail_download(Message("Cannot write to {directory}: {error}",
                                         directory=destination_dir, error=error))
@@ -508,29 +396,55 @@ class UpdateService(QObject):
         self._pending_release = release
         self._destination = destination
         self._expected_sha256 = None
+        self._manifest_data.clear()
+        self._archive_received = 0
 
         reply = self._network.get(self._request(release.checksums.url))
         self._reply = reply
+        reply.setReadBufferSize(DOWNLOAD_READ_BYTES)
+        reply.readyRead.connect(lambda: self._on_checksum_chunk(reply))
         reply.finished.connect(lambda: self._on_checksums_fetched(reply))
         self._set_stage(UpdateStage.VERIFYING)
 
+    def _on_checksum_chunk(self, reply: QNetworkReply) -> None:
+        """Drain the manifest incrementally, before allocating oversized data."""
+        if reply is not self._reply:
+            return
+        while reply.bytesAvailable() > 0:
+            remaining = MAX_CHECKSUM_MANIFEST_BYTES - len(self._manifest_data)
+            if reply.bytesAvailable() > remaining:
+                self._fail_download(Message("Checksum manifest is too large."))
+                return
+            chunk = bytes(reply.read(min(DOWNLOAD_READ_BYTES, remaining)))
+            if not chunk or len(chunk) > remaining:
+                self._fail_download(Message("Invalid checksum manifest: {error}",
+                                            error="Invalid response read"))
+                return
+            self._manifest_data.extend(chunk)
+
     def _on_checksums_fetched(self, reply: QNetworkReply) -> None:
         """Reject missing, malformed or unavailable integrity information."""
-        if not self._finish_reply(reply):
+        if reply is not self._reply:
             return
         if reply.error() != QNetworkReply.NoError:
+            reason = self._describe_error(reply)
+            self._finish_reply(reply)
             self._fail_download(Message("Could not retrieve checksum manifest: {error}",
-                                        error=self._describe_error(reply)))
+                                        error=reason))
+            return
+        self._on_checksum_chunk(reply)
+        if not self._finish_reply(reply):
             return
         release = self._pending_release
         if release is None or release.asset is None:
             self._fail_download(Message("Download completed with no destination recorded."))
             return
         try:
-            self._expected_sha256 = _manifest_digest(bytes(reply.readAll().data()), release.asset.name)
+            self._expected_sha256 = _manifest_digest(bytes(self._manifest_data), release.asset.name)
         except (ValueError, UnicodeError) as error:
             self._fail_download(Message("Invalid checksum manifest: {error}", error=error))
             return
+        self._manifest_data.clear()
         self._start_asset_download()
 
     def _start_asset_download(self) -> None:
@@ -543,6 +457,8 @@ class UpdateService(QObject):
             return
 
         try:
+            require_free(self._destination.parent, release.asset.size,
+                         phase="archive download", entries=1)
             self._handle = tempfile.NamedTemporaryFile(
                 mode="wb", prefix=".download-", suffix=".part",
                 dir=self._destination.parent, delete=False,
@@ -554,8 +470,10 @@ class UpdateService(QObject):
             return
 
         self._digest = hashlib.sha256()
+        self._archive_received = 0
         reply = self._network.get(self._request(release.asset.url))
         self._reply = reply
+        reply.setReadBufferSize(DOWNLOAD_READ_BYTES)
         reply.readyRead.connect(lambda: self._on_chunk(reply))
         reply.downloadProgress.connect(lambda received, total: self._on_download_progress(
             reply, received, total))
@@ -563,18 +481,34 @@ class UpdateService(QObject):
         self._set_stage(UpdateStage.DOWNLOADING)
 
     def _on_download_progress(self, reply, received, total):
-        if reply is self._reply:
-            self.downloadProgress.emit(received, total)
+        release = self._pending_release
+        if reply is self._reply and release is not None and release.asset is not None:
+            # Untrusted HTTP totals must not overflow Qt's signed int signal.
+            # Published asset size is already validated before starting the transfer.
+            expected = release.asset.size
+            self.downloadProgress.emit(max(0, min(received, expected)), expected)
 
     def _on_chunk(self, reply: QNetworkReply) -> None:
         """Append received bytes; a stale callback cannot write a new transfer."""
         if reply is not self._reply or self._handle is None:
             return
         try:
-            chunk = bytes(reply.readAll().data())
-            if self._handle.write(chunk) != len(chunk):
-                raise OSError("Short write")
-            self._digest.update(chunk)
+            release = self._pending_release
+            if release is None or release.asset is None:
+                raise OSError("Missing archive size")
+            while reply.bytesAvailable() > 0:
+                remaining = release.asset.size - self._archive_received
+                if reply.bytesAvailable() > remaining:
+                    self._fail_download(Message("Could not complete the download: {error}",
+                                                error="Archive exceeds published size"))
+                    return
+                chunk = bytes(reply.read(min(DOWNLOAD_READ_BYTES, remaining)))
+                if not chunk or len(chunk) > remaining:
+                    raise OSError("Invalid response read")
+                if self._handle.write(chunk) != len(chunk):
+                    raise OSError("Short write")
+                self._digest.update(chunk)
+                self._archive_received += len(chunk)
         except OSError as error:
             self._fail_download(Message("Could not write the download: {error}", error=error))
 
@@ -606,19 +540,22 @@ class UpdateService(QObject):
                     "Checksum mismatch: the download is corrupt and was discarded."))
                 return
             expected_size = release.asset.size
-            if expected_size and partial.stat().st_size != expected_size:
+            actual_size = partial.stat().st_size
+            if actual_size != expected_size or self._archive_received != expected_size:
                 self._fail_download(Message("Download is incomplete and was discarded."))
                 return
             # Same-directory rename in this attempt's private workspace.
             # Never replace an already existing completed archive.
             if path.exists() or path.is_symlink():
                 raise FileExistsError(path)
+            verified = VerifiedArchive(path, actual, actual_size, release.tag)
             partial.rename(path)
-        except OSError as error:
+        except (OSError, TransactionError) as error:
             self._fail_download(Message("Could not complete the download: {error}", error=error))
             return
 
         self._clear_download_state()
+        self._verified_archive = verified
         self._set_stage(UpdateStage.READY)
         self.downloadFinished.emit(str(path))
 
@@ -644,6 +581,8 @@ class UpdateService(QObject):
         self._digest = None
         self._expected_sha256 = None
         self._pending_release = None
+        self._manifest_data.clear()
+        self._archive_received = 0
 
     def _discard_partial(self) -> str:
         """Clean only this attempt's partial file and report cleanup failures."""
@@ -673,7 +612,9 @@ class UpdateService(QObject):
 
     def cancel(self) -> None:
         """Cancel check, manifest or archive requests without removing a ready ZIP."""
+        self._verified_archive = None
         self._abort_reply()
+        self._release_data.clear()
         cleanup_error = self._discard_partial()
         if cleanup_error:
             self._set_stage(UpdateStage.FAILED)

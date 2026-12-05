@@ -244,9 +244,23 @@ class MainWindow(QMainWindow):
         ).exec()
 
     def closeEvent(self, event):
+        from spikeling_gui.updates.shutdown import guard_close
+
+        guard_close(self, event, self._recording_aware_close)
+
+    def _recording_aware_close(self, event):
         extracellular = getattr(self, "extracellular_graph", None)
         if extracellular is not None and extracellular.session_recording.defer_close():
             event.ignore()
+            return
+        if extracellular is not None and extracellular.recording_state == "session_failed":
+            event.ignore()
+            self.extracellular_page.ShowPage()
+            themed_message_box(
+                self, self.tr("Extracellular recording could not be saved"),
+                self.tr("Review and acknowledge the failed session before closing.")
+                + "\n\n" + extracellular.recording_detail,
+            ).exec()
             return
         if extracellular is not None and not extracellular.stop_recording("Window closed"):
             event.ignore()

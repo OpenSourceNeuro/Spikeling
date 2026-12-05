@@ -1,5 +1,6 @@
 """Deterministic update download lifecycle tests; no live network or installation."""
 import hashlib
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -28,6 +29,19 @@ class Reply:
         self.code = QNetworkReply.NetworkError.NoError
         self.aborted = False
         self.deleted = False
+        self.read_buffer_size = None
+        self.read_sizes = []
+
+    def setReadBufferSize(self, size):
+        self.read_buffer_size = size
+
+    def bytesAvailable(self):
+        return len(self.buffer)
+
+    def read(self, size):
+        self.read_sizes.append(size)
+        data, self.buffer = self.buffer[:size], self.buffer[size:]
+        return data
 
     def readAll(self):
         data, self.buffer = self.buffer, b""
@@ -130,7 +144,11 @@ def test_publish_after_final_drain(client, tmp_path):
     assert client.service.stage is module.UpdateStage.READY
     client.ready.assert_called_once_with(str(path))
     client.failed.assert_not_called()
+    verified = client.service.verified_archive
+    assert verified.path == path and verified.sha256 == digest
+    assert verified.size == 6 and verified.version == rel.tag
     client.service.cancel()
+    assert client.service.verified_archive is None
     assert path.read_bytes() == b"abcdef"
     assert all(r.transferTimeout() == module.TRANSFER_TIMEOUT_MS for r in client.network.requests)
 
@@ -297,3 +315,183 @@ def test_manifest_accepts_binary_marker_and_uppercase_digest(client, tmp_path):
     client.network.replies[-1].complete(f"{digest} *{rel.asset.name}\r\n".encode())
     client.network.replies[-1].complete(b"abcdef")
     client.ready.assert_called_once_with(str(tmp_path / rel.asset.name))
+
+
+@pytest.mark.parametrize("phase", ["readyRead", "finished"])
+def test_manifest_stream_overrun(client, tmp_path, monkeypatch, phase):
+    monkeypatch.setattr(module, "MAX_CHECKSUM_MANIFEST_BYTES", 128)
+    client.service.download(release(), tmp_path)
+    reply = client.network.replies[-1]
+    reply.chunk(b" " * 128)
+    assert client.service.stage is module.UpdateStage.VERIFYING
+    assert len(client.service._manifest_data) == 128
+    reads = list(reply.read_sizes)
+    (reply.chunk if phase == "readyRead" else reply.complete)(b"x")
+    assert_failed(client, tmp_path)
+    assert reply.aborted and reply.deleted
+    assert reply.read_sizes == reads  # Reject surplus without reading it.
+    assert not client.service._manifest_data
+    assert len(client.network.replies) == 1
+
+
+@pytest.mark.parametrize("phase", ["readyRead", "finished"])
+def test_archive_stream_overrun(client, tmp_path, phase):
+    rel = verified_download(client, tmp_path)
+    reply = client.network.replies[-1]
+    reply.chunk(b"abc")
+    handle = Mock(wraps=client.service._handle)
+    client.service._handle = handle
+    reads = list(reply.read_sizes)
+    (reply.chunk if phase == "readyRead" else reply.complete)(b"defX")
+    assert_failed(client, tmp_path)
+    assert reply.aborted and reply.deleted
+    assert reply.read_sizes == reads
+    handle.write.assert_not_called()
+    assert not (tmp_path / rel.asset.name).exists()
+    assert client.service._archive_received == 0
+
+
+@pytest.mark.parametrize("size", [0, -1, True, 1.5, 2**31])
+def test_invalid_archive_size_refused_before_network(client, tmp_path, size):
+    rel = release()
+    rel = replace(rel, asset=replace(rel.asset, size=size))
+    client.service.download(rel, tmp_path)
+    assert_failed(client, tmp_path)
+    assert not client.network.replies
+
+
+@pytest.mark.parametrize("size", [-1, True, 1.5, 1024 * 1024 + 1])
+def test_invalid_manifest_size_refused_before_network(client, tmp_path, size):
+    rel = release()
+    rel = replace(rel, checksums=replace(rel.checksums, size=size))
+    client.service.download(rel, tmp_path)
+    assert_failed(client, tmp_path)
+    assert not client.network.replies
+
+
+def test_bounded_reads_and_exact_size(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(module, "DOWNLOAD_READ_BYTES", 7)
+    payload = b"abcdef" * 5
+    rel = release(payload)
+    client.service.download(rel, tmp_path)
+    manifest = client.network.replies[-1]
+    data = f"{hashlib.sha256(payload).hexdigest()}  {rel.asset.name}\n".encode()
+    monkeypatch.setattr(module, "MAX_CHECKSUM_MANIFEST_BYTES", len(data))
+    manifest.chunk(data[:20])
+    manifest.complete(data[20:])
+    archive = client.network.replies[-1]
+    archive.chunk(payload[:17])
+    archive.complete(payload[17:])
+    assert client.service.stage is module.UpdateStage.READY
+    assert (tmp_path / rel.asset.name).read_bytes() == payload
+    for reply in (manifest, archive):
+        assert reply.read_buffer_size == 7
+        assert max(reply.read_sizes) <= 7
+
+
+def test_cancel_clears_manifest_buffer(client, tmp_path):
+    client.service.download(release(), tmp_path)
+    old = client.network.replies[-1]
+    old.chunk(b"partial manifest")
+    assert client.service._manifest_data
+    client.service.cancel()
+    assert not client.service._manifest_data
+    verified_download(client, tmp_path)
+    old.chunk(b"stale")
+    client.network.replies[-1].complete(b"abcdef")
+    assert client.service.stage is module.UpdateStage.READY
+
+
+def test_progress_uses_validated_size(client, tmp_path):
+    verified_download(client, tmp_path)
+    reply = client.network.replies[-1]
+    reply.downloadProgress.emit(2, 2**40)
+    client.progress.assert_called_with(2, 6)
+    reply.downloadProgress.emit(2**40, 2**40)
+    client.progress.assert_called_with(6, 6)
+    reply.complete(b"abcdef")
+    assert client.service.stage is module.UpdateStage.READY
+
+
+def test_release_discovery_selects_exact_target(client, monkeypatch):
+    import json
+    monkeypatch.setattr(module, "host_platform_key", lambda: "Windows")
+    monkeypatch.setattr(module.platform, "machine", lambda: "AMD64")
+    monkeypatch.setattr(module.sys, "maxsize", 2**63 - 1)
+    names = ["Spikeling-v3.3.0-Windows-arm64.zip", "Spikeling-v3.3.0-Windows.zip",
+             "Spikeling-v3.3.0-Windows-x86_64.zip", "SHA256SUMS.txt"]
+    assets = [dict(name=name, size=32, browser_download_url="https://example.invalid/" + name)
+              for name in names]
+    client.service.check_for_updates()
+    client.network.replies[-1].complete(json.dumps([dict(tag_name="v3.3.0", assets=assets)]).encode())
+    client.checked.assert_called_once()
+    release_info = client.checked.call_args.args[0]
+    assert release_info.asset.name == names[2]
+    assert release_info.checksums.name == names[3]
+    assert client.service.stage is module.UpdateStage.IDLE
+    client.check_failed.assert_not_called()
+
+
+@pytest.mark.parametrize("payload", [[None], [{"tag_name": "v3.3.0", "assets": [42]}],
+                                     [{"tag_name": "v3.3.0", "prerelease": "false"}]])
+def test_release_discovery_malformed_metadata(client, payload):
+    import json
+    client.service.check_for_updates()
+    client.network.replies[-1].complete(json.dumps(payload).encode())
+    client.check_failed.assert_called_once()
+    client.checked.assert_not_called()
+    assert client.service.stage is module.UpdateStage.FAILED
+
+
+@pytest.mark.parametrize("final", [False, True])
+def test_release_list_limit(client, monkeypatch, final):
+    monkeypatch.setattr(module, "MAX_RELEASE_LIST_BYTES", 8)
+    client.service.check_for_updates()
+    reply = client.network.replies[-1]
+    reply.chunk(b"[       ")
+    assert len(client.service._release_data) == 8
+    sizes = list(reply.read_sizes)
+    (reply.complete if final else reply.chunk)(b"]")
+    assert reply.read_sizes == sizes
+    assert client.service.stage is module.UpdateStage.FAILED
+    assert not client.service._release_data
+    client.check_failed.assert_called_once()
+    client.checked.assert_not_called()
+    client.failed.assert_not_called()
+
+
+def test_release_list_exact_limit(client, monkeypatch):
+    monkeypatch.setattr(module, "MAX_RELEASE_LIST_BYTES", 8)
+    monkeypatch.setattr(module, "DOWNLOAD_READ_BYTES", 3)
+    client.service.check_for_updates()
+    reply = client.network.replies[-1]
+    reply.chunk(b"[   ")
+    reply.complete(b"   ]")
+    assert max(reply.read_sizes) <= 3
+    assert reply.read_buffer_size == 3
+    client.checked.assert_called_once_with(None)
+    assert not client.service._release_data
+
+
+def test_release_list_cancel_clears_buffer(client):
+    client.service.check_for_updates()
+    reply = client.network.replies[-1]
+    reply.chunk(b"partial")
+    assert client.service._release_data
+    client.service.cancel()
+    assert not client.service._release_data
+    client.service.check_for_updates()
+    reply.complete(b"old")
+    client.network.replies[-1].complete(b"[]")
+    client.checked.assert_called_once_with(None)
+    client.check_failed.assert_not_called()
+
+
+@pytest.mark.parametrize("body", [b"\xff", b"[" * 2000 + b"]" * 2000])
+def test_release_list_invalid_encoding_or_depth(client, body):
+    client.service.check_for_updates()
+    client.network.replies[-1].complete(body)
+    client.check_failed.assert_called_once()
+    client.checked.assert_not_called()
+    assert not client.service._release_data
+    assert client.service.stage is module.UpdateStage.FAILED

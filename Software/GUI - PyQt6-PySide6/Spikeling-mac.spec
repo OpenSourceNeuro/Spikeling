@@ -1,14 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os, sys
+from runpy import run_path
 from PySide6 import QtCore
 from PyInstaller.building.datastruct import Tree
 
 block_cipher = None
 
-try:
-    spec_dir = SPECPATH
-except NameError:
-    spec_dir = os.path.abspath(SPECPATH)
+spec_dir = os.path.abspath(SPECPATH)
+contract = run_path(os.path.join(spec_dir, 'tools', 'frozen_contract.py'))
+required = contract['required_modules'](spec_dir)
 
 # Qt resolves HTTPS through a TLS backend plugin loaded at runtime. Omitting
 # the 'tls' directory produces a binary where every network request fails
@@ -40,19 +40,7 @@ translation_dir = os.path.join(spec_dir, 'translations')
 if os.path.isdir(translation_dir):
     app_datas.append((translation_dir, 'translations'))
 
-hidden_imports = [
-    'PySide6.QtCore',
-    'PySide6.QtGui',
-    'PySide6.QtWidgets',
-    'PySide6.QtNetwork',
-    'spikeling_gui.appearance.theme_manager',
-    'spikeling_gui.features.settings.page',
-    'spikeling_gui.preferences',
-    'spikeling_gui.updates.page',
-    'spikeling_gui.updates.service',
-    'spikeling_gui.updates.installer',
-    'spikeling_gui.version',
-]
+hidden_imports = required + ['PySide6.' + name for name in contract['QT_MODULES']]
 
 a = Analysis(
     [os.path.join(spec_dir, 'Main.py')],
@@ -95,21 +83,8 @@ a = Analysis(
     noarchive=False,
 )
 
-# --- Bundle sanity check --------------------------------------------------
-# A missing module here produces an application that launches normally and
-# then does nothing on the Settings page, which is far more expensive to
-# diagnose than a red CI job.
-_required_modules = {'spikeling_gui.appearance.theme_manager', 'spikeling_gui.features.settings.page', 'spikeling_gui.features.electrophysiology_data_analysis.page',
-                     'spikeling_gui.updates.page', 'spikeling_gui.updates.service', 'spikeling_gui.updates.installer', 'spikeling_gui.version'}
-
-_bundled_modules = {entry[0] for entry in a.pure}
-_missing_modules = _required_modules - _bundled_modules
-if _missing_modules:
-    raise SystemExit(
-        f"[spec] These modules were not collected into the bundle: "
-        f"{sorted(_missing_modules)}. Check that they live next to Main.py "
-        f"and are imported at module level."
-    )
+# Validate the complete updater and networking collection before freezing.
+contract['verify_collection'](a, required)
 
 a.datas += Tree(
     os.path.join(spec_dir, 'resources'),

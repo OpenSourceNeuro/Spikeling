@@ -5,7 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from spikeling_gui.recording_publication import publish_recording, recording_stage, target_identities
 
 import pandas as pd
 
@@ -71,55 +71,29 @@ class RecordingMetadata:
         return document
 
 
-def write_recording(path, frame, metadata, channels=None):
-    """Stage both files before replacement. A stale sidecar fails the digest check."""
+def write_recording(path, frame, metadata, channels=None, *, destination=None):
+    """Stage the CSV and checksum-bound sidecar, then publish as a set."""
     path = Path(path)
     channels = channels or {}
-    temporary = []
-    try:
-        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=path.parent,
-                                prefix=f".{path.stem}_", suffix=".tmp", delete=False) as handle:
-            csv_temp = Path(handle.name)
-            temporary.append(csv_temp)
+    sidecar = metadata_path(path)
+    expected = (destination.verify((path, sidecar)) if destination is not None
+                else target_identities((path, sidecar)))
+    with recording_stage(path.parent) as stage:
+        csv_temp = stage / "samples.csv"
+        json_temp = stage / "metadata.json"
+        with csv_temp.open("w", encoding="utf-8", newline="") as handle:
             pd.DataFrame(frame).to_csv(handle, index=False)
             handle.flush()
             os.fsync(handle.fileno())
         with csv_temp.open("rb") as handle:
             checksum = stream_digest(handle)
         document = metadata.document(checksum, len(frame["Time (ms)"]), channels)
-        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", dir=path.parent,
-                                prefix=f".{path.stem}_", suffix=".tmp", delete=False) as handle:
-            json_temp = Path(handle.name)
-            temporary.append(json_temp)
+        with json_temp.open("w", encoding="utf-8", newline="") as handle:
             json.dump(document, handle, ensure_ascii=False, indent=2, allow_nan=False)
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
-        sidecar = metadata_path(path)
-        backup = None
-        if sidecar.is_file():
-            with NamedTemporaryFile(dir=path.parent, prefix=f".{path.stem}_", suffix=".tmp",
-                                    delete=False) as handle:
-                backup = Path(handle.name)
-                temporary.append(backup)
-            os.replace(sidecar, backup)
-        try:
-            os.replace(csv_temp, path)
-        except OSError:
-            if backup is not None:
-                # Restore the earlier pair when the CSV commit itself failed.
-                temporary.remove(backup)
-                os.replace(backup, sidecar)
-            raise
-        # A failed sidecar commit leaves the new CSV usable as a legacy file.
-        # The earlier sidecar cannot be associated with it, even for identical CSV bytes.
-        os.replace(json_temp, sidecar)
-    finally:
-        for name in temporary:
-            try:
-                name.unlink(missing_ok=True)
-            except OSError:
-                pass
+        publish_recording(stage, ((csv_temp, path), (json_temp, sidecar)), expected=expected)
 
 
 def read_metadata(path, checksum, sample_count, clamp_mode):

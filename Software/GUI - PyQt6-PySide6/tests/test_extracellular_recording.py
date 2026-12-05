@@ -15,6 +15,7 @@ from PySide6.QtWidgets import QApplication
 
 from spikeling_gui.features.extracellular import scope
 from spikeling_gui.main_window import MainWindow
+from spikeling_gui.recording_publication import RecordingDestination
 
 
 APP = QApplication.instance() or QApplication([])
@@ -52,7 +53,8 @@ class ExtracellularRecordingTests(unittest.TestCase):
         self.button = self.ui.ExtraCellular_DataRecording_Record_pushButton
         stack.enter_context(patch("spikeling_gui.features.extracellular.page.show_popup"))
         module = "spikeling_gui.features.extracellular.page"
-        self.choose_path = stack.enter_context(patch(module + ".prepare_recording", return_value=self.path))
+        self.choose_path = stack.enter_context(patch(module + ".prepare_recording",
+            side_effect=lambda *args: RecordingDestination.capture(self.path, ("_meta.json",))))
         stack.enter_context(patch.object(self.graph, "_apply_bandpass_block", side_effect=lambda block: block))
 
     def tearDown(self):
@@ -113,10 +115,10 @@ class ExtracellularRecordingTests(unittest.TestCase):
                 self.assertEqual(meta["sample_count"], 23)
 
     def test_empty_denied_and_source_loss_during_confirmation(self):
-        self.choose_path.return_value = None
+        self.choose_path.side_effect = lambda *args: None
         self.button.click()
         self.assertFalse(self.graph.recording_active)
-        self.choose_path.return_value = self.path
+        self.choose_path.side_effect = lambda *args: RecordingDestination.capture(self.path, ("_meta.json",))
         self.button.click()
         self.assertEqual(self.graph.recording_state, "armed")
         self.assertFalse(self.window.tetrode_window.isEnabled())
@@ -124,7 +126,8 @@ class ExtracellularRecordingTests(unittest.TestCase):
         self.assertEqual(self.graph.recording_state, "empty")
         self.assertFalse(self.path.exists())
         self.assertTrue(self.window.tetrode_window.isEnabled())
-        self.choose_path.side_effect = lambda *args: (self.graph.on_emulator_stopped(), self.path)[1]
+        self.choose_path.side_effect = lambda *args: (self.graph.on_emulator_stopped(),
+            RecordingDestination.capture(self.path, ("_meta.json",)))[1]
         with patch.object(self.window.extracellular_page, "_show_source_required") as unavailable:
             self.button.click()
         unavailable.assert_called_once()
@@ -221,8 +224,35 @@ class ExtracellularRecordingTests(unittest.TestCase):
         self.assertEqual(self.graph.recording_state, "error")
         alternate = self.path.with_name("retry.csv")
         self.ui.ExtraCellular_DataRecording_RecordFolder_value.setText("retry")
-        self.choose_path.return_value = alternate
+        self.choose_path.side_effect = lambda *args: RecordingDestination.capture(alternate, ("_meta.json",))
         self.button.click()
         self.assertEqual(self.graph.recording_state, "saved")
         self.assertTrue(alternate.exists())
         self.assertEqual(self.path.read_text(), "another capture")
+
+    def test_confirmed_destination_changed_before_arming(self):
+        def changed(*args):
+            destination = RecordingDestination.capture(self.path, ("_meta.json",))
+            self.sidecar.write_text("competing metadata", encoding="utf-8")
+            return destination
+        self.choose_path.side_effect = changed
+        self.button.click()
+        self.assertFalse(self.graph.recording_active)
+        self.assertEqual(self.sidecar.read_text(), "competing metadata")
+        self.assertFalse(self.path.exists())
+
+    def test_same_name_retry_requires_new_confirmation(self):
+        self.button.click()
+        self.one_event()
+        self.sidecar.write_text("competing metadata", encoding="utf-8")
+        self.button.click()
+        self.assertEqual(self.graph.recording_state, "error")
+        self.choose_path.side_effect = lambda *args: None
+        self.button.click()
+        self.assertEqual(self.graph.recording_state, "error")
+        self.assertEqual(self.sidecar.read_text(), "competing metadata")
+        self.assertFalse(self.path.exists())
+        self.choose_path.side_effect = lambda *args: RecordingDestination.capture(self.path, ("_meta.json",))
+        self.button.click()
+        self.assertEqual(self.graph.recording_state, "saved")
+        self.assertEqual([row["Event"] for row in self.rows()], ["0", "1"])

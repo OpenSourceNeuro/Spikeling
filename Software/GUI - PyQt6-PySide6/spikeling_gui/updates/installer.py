@@ -28,6 +28,7 @@ Safety properties
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import stat
@@ -43,6 +44,10 @@ from typing import List, Optional
 
 from .i18n import Message
 from .service import host_platform_key, install_root, is_frozen
+from .transaction import PreparationTransaction, TransactionError, VerifiedArchive, inspect_transaction
+from .data_merge import record_inventory
+from .space import ENTRY_ALLOWANCE
+from spikeling_gui.version import __version__
 
 
 STAGING_DIRNAME = ".spikeling_update"
@@ -199,6 +204,9 @@ def _preflight_members(bundle: zipfile.ZipFile, destination: Path):
             raise InstallError(Message("Archive contains an unsafe path and was rejected: {filename}",
                                        filename=member.filename))
         validated.append((member, target))
+    # Include implicit directories and per-entry allocation overhead.
+    if total + len(paths) * ENTRY_ALLOWANCE + EXTRA_DISK_RESERVE_BYTES > shutil.disk_usage(destination.parent).free:
+        raise InstallError(Message("Not enough free disk space to extract the update archive."))
     return validated
 
 
@@ -306,7 +314,8 @@ def new_download_directory(install_dir: Optional[Path] = None) -> Path:
     return _new_workspace(directory, "download-")
 
 
-def stage_update(archive: Path, install_dir: Optional[Path] = None) -> InstallPlan:
+def stage_update(archive: Path, install_dir: Optional[Path] = None, *,
+                 prune_existing: bool = True) -> InstallPlan:
     """
     Extract and prepare a downloaded archive for installation.
 
@@ -366,7 +375,9 @@ def stage_update(archive: Path, install_dir: Optional[Path] = None) -> InstallPl
         os.chmod(payload / binary, os.stat(payload / binary).st_mode | stat.S_IEXEC
                  | stat.S_IXGRP | stat.S_IXOTH)
 
-        preserved = _prune_existing_user_data(payload, install_dir)
+        # Transactional preparation retains the full verified tree. Existing
+        # files are protected at merge time, not by an early snapshot.
+        preserved = _prune_existing_user_data(payload, install_dir) if prune_existing else []
 
         return InstallPlan(
             payload_dir=payload,
@@ -385,6 +396,46 @@ def stage_update(archive: Path, install_dir: Optional[Path] = None) -> InstallPl
             raise InstallError(Message("Could not extract update archive: {error}",
                                        error=error)) from error
         raise
+
+
+def prepare_verified_update(archive: VerifiedArchive, install_dir: Optional[Path] = None):
+    """Bind a verified archive to an exclusive preparation transaction.
+
+    Nothing in the active installation is replaced. Failure retains the lock
+    and journal; only the owner may explicitly abandon preparation.
+    """
+    directory = Path(install_dir or install_root()).resolve()
+    permitted, reason = can_install(directory)
+    if not permitted:
+        raise InstallError(reason)
+    transaction = None
+    try:
+        transaction = PreparationTransaction.begin(directory, archive, __version__)
+        snapshot = transaction.snapshot(archive)
+        plan = stage_update(snapshot, directory, prune_existing=False)
+        with (plan.payload_dir / plan.executable_name).open("rb") as binary:
+            checksum = hashlib.sha256()
+            while chunk := binary.read(1024 * 1024):
+                checksum.update(chunk)
+            digest = checksum.hexdigest()
+        inventory_digest = record_inventory(transaction, plan.payload_dir, plan.executable_name)
+        transaction.transition("STAGED", snapshot=snapshot.name, plan={
+            "staging_dir": plan.staging_dir.relative_to(directory).as_posix(),
+            "payload_dir": plan.payload_dir.relative_to(directory).as_posix(),
+            "executable_name": plan.executable_name, "binary_sha256": digest,
+            "data_inventory_sha256": inventory_digest,
+        })
+        return transaction, plan
+    except Exception as error:
+        if transaction is not None:
+            try:
+                transaction.transition("FAILED", error=str(error))
+            except (OSError, ValueError, TransactionError):
+                # Preserve the last durable state if journal persistence fails.
+                pass
+        if isinstance(error, InstallError):
+            raise
+        raise InstallError(Message("Could not prepare update transaction: {error}", error=error)) from error
 
 
 # =============================================================================
@@ -499,58 +550,14 @@ def _write_helper(plan: InstallPlan) -> Path:
 
 
 def launch_installer(plan: InstallPlan) -> None:
-    """
-    Start the detached helper that applies ``plan``.
-
-    The caller must quit immediately afterwards: the helper blocks until this
-    process exits, then performs the swap and relaunches the application.
-
-    Parameters
-    ----------
-    plan : InstallPlan
-        Result of :func:`stage_update`.
-
-    Raises
-    ------
-    InstallError
-        If the helper cannot be started.
-    """
-    helper = _write_helper(plan)
-    arguments = [
-        str(os.getpid()),
-        str(plan.payload_dir),
-        str(plan.install_dir),
-        plan.executable_name,
-        str(plan.staging_dir),
-    ]
-
-    try:
-        if host_platform_key() == "Windows":
-            # DETACHED_PROCESS keeps the helper alive past our exit, and
-            # CREATE_NO_WINDOW suppresses the console flash.
-            subprocess.Popen(
-                ["cmd.exe", "/c", str(helper), *arguments],
-                close_fds=True,
-                creationflags=0x00000008 | 0x08000000,
-            )
-        else:
-            # start_new_session detaches from the process group, so the
-            # helper is not killed along with the application.
-            subprocess.Popen(
-                ["/bin/sh", str(helper), *arguments],
-                close_fds=True,
-                start_new_session=True,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-    except OSError as error:
-        raise InstallError(Message("Could not start the update helper: {error}", error=error)) from error
+    """Fail closed until the transactional replacement helper is qualified."""
+    raise InstallError(Message("Automatic installation is temporarily disabled. Install releases manually."))
 
 
 def cleanup_staging(install_dir: Optional[Path] = None) -> None:
-    """Retain interrupted update state until recovery-aware cleanup exists.
-
-    Startup may overlap a detached helper, so directory age or existence is
-    not proof of ownership. This compatibility hook intentionally does not
-    delete anything, including when running from source.
-    """
+    """Inspect recovery state at startup without deleting or resuming anything."""
+    if not is_frozen():
+        return
+    recovery = inspect_transaction(Path(install_dir or install_root()))
+    if recovery.state != "NONE":
+        print(f"Update recovery: {recovery.state}; workspace retained.")

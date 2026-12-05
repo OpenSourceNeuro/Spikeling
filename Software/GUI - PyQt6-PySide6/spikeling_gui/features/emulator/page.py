@@ -31,12 +31,13 @@ class Emulator():
     def RecordButton(self):
         button = self.ui.Emulator_DataRecording_Record_pushButton
         if getattr(self, "_emulator_save_pending", False):
-            path = prepare_recording(self, self.ui.Emulator_DataRecording_File_lineEdit.text())
-            if path is None:
-                button.setChecked(False)
+            path = prepare_recording(self, self.ui.Emulator_DataRecording_File_lineEdit.text(), (".metadata.json",))
+            if path is None or not getattr(self, "_emulator_save_pending", False) or self.recordflag:
+                button.setChecked(self.recordflag)
                 style_recording_button(button, False)
                 return
-            self.Emulator_RecordingPath = path
+            self._emulator_recording_destination = path
+            self.Emulator_RecordingPath = path.path
             scope.FinishRecording(self)
             return
         if not button.isChecked():
@@ -49,11 +50,18 @@ class Emulator():
             show_popup(self, title, message)
             return
         filename = self.ui.Emulator_DataRecording_File_lineEdit
-        path = prepare_recording(self, filename.text())
+        path = prepare_recording(self, filename.text(), (".metadata.json",))
         if path is None:
             button.setChecked(False)
             return
-        self.ui.Emulator_recording_path = path
+        if self.recordflag or getattr(self, "_emulator_save_pending", False):
+            button.setChecked(self.recordflag)
+            return
+        if not getattr(self.ui, "EmulatorConnectedFlag", False):
+            button.setChecked(False)
+            return
+        self._emulator_recording_destination = path
+        self.ui.Emulator_recording_path = path.path
         style_recording_button(button, True)
         filename.setEnabled(False)
         self.ui.Emulator_DataRecording_Folder_pushButton.setEnabled(False)
