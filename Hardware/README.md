@@ -198,3 +198,7 @@ Hardware contributions are welcome, including schematic and PCB improvements, re
 ## Licence and attribution
 
 Spikeling hardware is licensed under the [CERN Open Hardware Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0)](../LICENSES/CERN-OHL-S-2.0.txt). Retain applicable design notices and source-location information. The software and firmware use [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt), subject to file-level and third-party notices. See the [main README](../) for scientific citation and contributor attribution.
+
+Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt); design files, software, firmware and third-party materials retain their own terms. See the [repository licensing policy](../LICENSING.md).
+
+Principal hardware developer: Maxime J. Y. Zimmermann. See [authors and contributors](../AUTHORS.md) and [project provenance](../PROVENANCE.md) for historical development and artwork credits.

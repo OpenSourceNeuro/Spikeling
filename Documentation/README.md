@@ -232,12 +232,8 @@ The [documentation style guide](docs/community/documentation-style-guide.md) def
 
 ## Licence and attribution
 
-Spikeling software and firmware are licensed under [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt). Hardware designs use the [CERN Open Hardware Licence – Strongly Reciprocal v2.0](../LICENSES/CERN-OHL-S-2.0.txt). These component licences do not automatically determine the terms of every archived document, photograph, teaching resource or third-party asset. Preserve individual notices; the documentation-specific licensing policy remains to be clarified in the [licence reference](docs/community/license.md).
+Spikeling software and firmware are licensed under [GPL-3.0-or-later](../LICENSES/GPL-3.0-or-later.txt). Hardware designs use the [CERN Open Hardware Licence – Strongly Reciprocal v2.0](../LICENSES/CERN-OHL-S-2.0.txt). Original maintained documentation and teaching material that the project is entitled to license are distributed under [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt). Archives, datasets, code, third-party assets and material with uncertain rights retain their applicable terms. See the [repository licensing policy](../LICENSING.md) and [licence reference](docs/community/license.md) for scope and attribution.
 
 Cite the original Spikeling publication when appropriate: [Baden et al. (2018), *Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach*](https://doi.org/10.1371/journal.pbio.2006760). See [scientific provenance and citation](../#scientific-provenance-and-citation) and the [Teaching Hub sources](docs/teaching-hub/sources.md) for further context. The original publication does not independently validate every later platform extension.
 
-<p align="right">
-  Developed by M.J.Y. Zimmermann<br>
-  Maintained by P. Rignanese &amp; A. Koumoundourou<br>
-  Based on an original idea by T. Baden
-</p>
+Educational documentation is developed by Maxime J. Y. Zimmermann and Artemis Koumoundourou, with teaching and testing feedback from Lucia Zanetti and the wider community. See [authors and contributors](../AUTHORS.md), [project provenance](../PROVENANCE.md) and [citation metadata](../CITATION.cff).

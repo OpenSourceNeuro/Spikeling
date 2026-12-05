@@ -319,4 +319,6 @@ See the [repository](../), [Software](../Software/), [Hardware](../Hardware/) an
 
 Spikeling firmware is distributed under **GPL-3.0-or-later**; see [licence text](../LICENSES/GPL-3.0-or-later.txt) and individual source notices. Bundled third-party libraries retain their own licences and attribution. Hardware design files are licensed separately under CERN-OHL-S-2.0.
 
-Developed by M. J. Y. Zimmermann; maintained by P. Rignanese and A. Koumoundourou; based on an original idea by T. Baden. See source headers and repository history for contributor attribution.
+Principal developer: Maxime J. Y. Zimmermann. Spikeling originated in the collaborative Baden Lab project initiated by Tom Baden. See [authors and contributors](../AUTHORS.md), [project provenance](../PROVENANCE.md) and applicable source headers for attribution.
+
+Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt); design files, software, firmware and third-party materials retain their own terms. See the [repository licensing policy](../LICENSING.md).

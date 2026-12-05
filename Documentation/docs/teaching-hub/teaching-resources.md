@@ -262,6 +262,8 @@ The individual Markdown links below are readable web pages. Use the complete ZIP
 | [Station log CSV](../assets/downloads/teaching-resources/v1/station-log.csv) | One row per station/check; initial NOT TESTED |
 | [Assessment log CSV](../assets/downloads/teaching-resources/v1/assessment-log.csv) | Individual criterion profile; initial NE |
 
+**Licence:** the original rights-cleared teaching forms and blank log templates are now covered by CC BY-SA 4.0. See the [v1 pack licence notice](../assets/downloads/teaching-resources/LICENSE-v1.md). The published v1 ZIP and source masters are unchanged; licensing approval is separate from scientific and instructor validation.
+
 Markdown forms can be printed from a suitable viewer or copied into a word processor. CSV logs are editable administrative/analysis records, not acquisition files. Empty fields mean not yet recorded, not zero; keep learner identifiers pseudonymous and records local. No new dataset licence, experimental pass or instructor-ready claim is made by the resource pack. The full module specifications and rubrics govern local adaptation; the concise forms do not supersede them.
 
 ## Prioritised reference-data backlog

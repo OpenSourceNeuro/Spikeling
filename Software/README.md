@@ -293,3 +293,7 @@ Further resources: [Teaching Hub](../Documentation/docs/teaching-hub/index.md) Â
 ## Licence
 
 Project software is distributed under [GNU General Public License v3.0 or later (GPL-3.0-or-later)](../LICENSES/GPL-3.0-or-later.txt), subject to file-level and third-party notices. Hardware is licensed separately under CERN-OHL-S-2.0. See the [main README](../) for attribution and citation guidance.
+
+Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt); design files, software, firmware and third-party materials retain their own terms. See the [repository licensing policy](../LICENSING.md).
+
+Principal desktop GUI developer: Maxime J. Y. Zimmermann, with software contributions by Paul Rignanese. See [authors and contributors](../AUTHORS.md) and the [preliminary third-party register](../THIRD_PARTY_NOTICES.md).

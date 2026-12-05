@@ -1,6 +1,7 @@
 site_name: Spikeling Documentation
 site_description: Open hardware and software for hands-on neuroscience education
 site_url: https://opensourceneuro.github.io/Spikeling
+copyright: 'Original rights-cleared documentation: Open Source Neuro and credited contributors · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://opensourceneuro.github.io/Spikeling/community/license/">Licence scope and exclusions</a>'
 repo_url: https://github.com/OpenSourceNeuro/Spikeling
 
 

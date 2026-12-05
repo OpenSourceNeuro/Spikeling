@@ -119,11 +119,10 @@ def test_launch_fixture_is_consistent():
 def test_line_integral_units_and_current_sign():
     # 1 nA uniformly distributed from z=-10 to +10 µm, observed 20 µm away.
     # Exact transfer is asinh(10/20)/(10 µm), times the SI unit conversion.
-    from tools.extracellular_reference.build_bank import Reference
+    from tools.extracellular_reference.line_integral import finite_line_potential
 
-    reference = Reference.__new__(Reference)
-    reference.segments = np.array([[[0, 0, -10], [0, 0, 10]]])
-    reference.resampled = np.array([[1., -1.]])
+    segments = np.array([[[0, 0, -10], [0, 0, 10]]])
+    currents = np.array([[1., -1.]])
     expected = (1000 / (4 * np.pi * .3)) * np.arcsinh(.5) / 10
-    np.testing.assert_allclose(reference.independent([[20, 0, 0]]), [[expected, -expected]],
-                               atol=1e-12, rtol=0)
+    np.testing.assert_allclose(finite_line_potential(segments, currents, [[20, 0, 0]]),
+                               [[expected, -expected]], atol=1e-12, rtol=0)

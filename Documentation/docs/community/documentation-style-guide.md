@@ -140,7 +140,7 @@ For analysis pages, specify detection thresholds and polarity, filtering and ref
 
 Use primary publications and established neuroscience methods for biological claims, exact project source and recorded tests for implementation claims, and official tool documentation for third-party workflows. Cite authors, title, year and DOI or stable URL; include version/commit or edition and verified section when useful. Use the [Teaching Hub sources](../teaching-hub/sources.md) and [scope and evidence](../teaching-hub/scope-and-evidence.md) as starting points, checking whether implementation statements are still current. Never invent citations, page numbers or measurements.
 
-Preserve file-level notices and follow the [licence reference](license.md). Do not apply component software or hardware licences automatically to educational resources. Do not redistribute third-party figures or datasets without an applicable permission.
+Preserve file-level notices and follow the [licence reference](license.md). Original maintained documentation and teaching prose are CC BY-SA 4.0 where rights are held; record authority to license new contributions, and use `SPDX-License-Identifier: CC-BY-SA-4.0` where practical. Do not apply documentation licensing automatically to code, hardware designs, photographs, figures, datasets, archives or third-party assets. Document attribution and applicable permissions before redistribution.
 
 ## Review checklist
 
@@ -148,6 +148,7 @@ Preserve file-level notices and follow the [licence reference](license.md). Do n
 - [ ] Technical commands, controls, units and file formats match the reference source.
 - [ ] Claims have evidence labels and relevant sources; limits and untested cases are explicit.
 - [ ] Data and figure provenance, permissions and conditions are recorded.
+- [ ] Original documentation is covered by CC BY-SA 4.0; specific notices, attribution and exclusions are preserved. New downloadable packages include relevant licence notices and updated integrity metadata.
 - [ ] Internal links, anchors, equations, images and code examples work.
 - [ ] Strict build passes, and the rendered page is checked in light/dark and narrow layouts.
 - [ ] Experimental and teaching material passes its additional validation gates before being labelled ready to run.
