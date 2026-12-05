@@ -14,8 +14,8 @@ pre-release suffix, for example ``v2.1.0`` or ``v2.1.0-rc.1``.
 from __future__ import annotations
 
 #: Version of this build. Bump together with the git tag.
-__version__ = "v3.2.0"
-RELEASE_DATE = "2026-11-10"
+__version__ = "v3.2.1-rc.1"
+RELEASE_DATE = "2026-12-05"
 
 #: Repository queried for updates. Must match the public GitHub path.
 GITHUB_OWNER = "OpenSourceNeuro"
