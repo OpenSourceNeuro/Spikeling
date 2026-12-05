@@ -163,7 +163,7 @@ This source audit does not establish rendered accessibility or runtime appearanc
 
 ## Language support
 
-The language selector supports English (`en`), French (`fr`), Greek (`el`), Italian (`it`), Spanish (`es`), German (`de`) and Tengwar (`tengwar`).
+The language selector supports English (`en`), French (`fr`), Greek (`el`), Italian (`it`), Spanish (`es`), German (`de`), European Portuguese (`pt_PT`) and Tengwar (`tengwar`).
 English is the source language; the other options use Qt translation catalogues. Tengwar is a script-transcription option rather than a translation into another natural language.
 
 ### Translation resources and coverage
@@ -180,7 +180,9 @@ The following inventory records the published source at `68c805ef` (not a releas
 | `de` | 3458 | 1931 | 1931 |
 | `tengwar` | Not verified | Not verified | Not verified |
 
-Counts exclude obsolete and vanished messages, and count XML message entries rather than distinct English strings. The inspected German TS has 1527 nonempty finished entries (44.2%); it should be described as partial. The four other inspected natural-language catalogues have no empty or unfinished entries, but their message inventories differ. A completed entry does not prove that the current source is covered, the translation is correct, or its layout is usable. The Tengwar TS exceeded the source retrieval limit during this audit; its TS and QM files and the font are present in the repository tree, but completeness was not assessed. The compiled QM files were not independently decoded or regenerated.
+The table above records an earlier source audit, not the current coverage. The subsequent G2d native compiler reported 1,585 German, 1,764 European Portuguese, 3,488 Greek, 3,476 Spanish, 3,475 French and 3,476 Italian translations. German had 1,909 untranslated entries ignored by the compiler; Portuguese lacked 1,730 keys relative to the combined inventory. The union is not a definitive active-source inventory. The 63 updater messages and nine recording acknowledgement messages are covered in all six natural languages. General catalogue reconciliation and the nine incremental Tengwar segments are deferred; compilation is not proof of complete coverage or visual correctness.
+
+The historical table excludes obsolete and vanished messages, and counts XML message entries rather than distinct English strings. The German TS at that historical revision has 1527 nonempty finished entries (44.2%); it should be described as partial. The four other inspected natural-language catalogues have no empty or unfinished entries, but their message inventories differ. A completed entry does not prove that the current source is covered, the translation is correct, or its layout is usable. The Tengwar TS exceeded the source retrieval limit during this audit; its TS and QM files and the font are present in the repository tree, but completeness was not assessed. The compiled QM files were not independently decoded or regenerated in that earlier audit.
 
 ### Runtime language lifecycle
 

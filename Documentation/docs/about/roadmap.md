@@ -17,6 +17,9 @@ This roadmap outlines planned improvements for Spikeling. It is aspirational and
 - **GUI usability**
   - Improve responsiveness during long sessions (buffering/decimation best practices).
   - Presets for common lab protocols (steps, ramps, pulse trains, noise).
+- **Release qualification**
+  - Validate the revised artifact-only multiplatform build and production HTTPS installation before controlled Windows updater activation.
+  - Complete deferred general localisation and Tengwar maintenance separately.
 - **Firmware robustness**
   - Clear version handshake between GUI ↔ firmware.
   - More explicit error reporting for streaming and configuration.

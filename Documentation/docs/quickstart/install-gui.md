@@ -24,17 +24,17 @@ The Spikeling Desktop GUI is a shared application for connecting to a physical m
 ### Download the correct archive
 
 1. Open [Latest GUI release](https://github.com/OpenSourceNeuro/Spikeling/releases/latest), or [All GUI releases](https://github.com/OpenSourceNeuro/Spikeling/releases) to select a specific version.
-2. Expand the **Assets** section. Select the Spikeling ZIP for your operating system, rather than the automatically generated **Source code** archives.
+2. Expand the **Assets** section. Select the Spikeling ZIP for your operating system and CPU architecture, rather than the automatically generated **Source code** archives.
 3. Check the release notes, operating-system and processor compatibility. The platform name alone does not guarantee compatibility with every processor architecture or operating-system version. Use the same approved release across teaching stations.
 4. Extract the complete archive into a directory you own and can write to. Keep the executable and associated files together. Do not launch directly from the ZIP viewer.
 
 | Platform | Typical distribution filename | Executable |
 | --- | --- | --- |
-| Windows | `Spikeling-<version>-Windows.zip` | `Spikeling.exe` |
-| macOS | `Spikeling-<version>-macOS.zip` | `Spikeling` |
-| Linux | `Spikeling-<version>-Linux.zip` | `Spikeling` |
+| Windows | `Spikeling-<version>-Windows-<arch>.zip` | `Spikeling.exe` |
+| macOS | `Spikeling-<version>-macOS-<arch>.zip` | `Spikeling` |
+| Linux | `Spikeling-<version>-Linux-<arch>.zip` | `Spikeling` |
 
-The current development workflow builds a portable executable, not an installer or a macOS `.app` bundle. Older assets may differ. If the release provides a checksum, compare it with the downloaded archive before extracting.
+The current development workflow builds a portable executable, not an installer or a macOS `.app` bundle. New filenames include `x86_64` or `arm64`; older assets may differ. Match the CPU architecture and verify the exact archive entry in the published `SHA256SUMS.txt` before extracting when supplied. The separate Windows recovery EXE is not the ordinary GUI download.
 
 ### Launch the application
 
@@ -77,7 +77,7 @@ The current development workflow builds a portable executable, not an installer 
 
 ### Keep the portable data directory
 
-Current development archives contain the complete committed teaching data and standard working directories beside the executable. The following tree represents the extracted application directory, regardless of whether the archive has an outer `release/` folder:
+Current development archives contain reviewed committed teaching data and standard working directories beside the executable, with `Data/Recordings/` distributed empty. The following tree represents the extracted application directory, regardless of whether the archive has an outer `release/` folder:
 
 ```text
 Spikeling application directory/
@@ -188,18 +188,16 @@ Continue with [First experiment](first-experiment.md). Launching the GUI or obse
 
 ## Updating Spikeling
 
-### Built-in updater (where available)
+### Checking for updates
 
-The current packaged application includes a GitHub/updates page for checking published releases, viewing release notes and installing an available compatible platform asset. Source installations do not use the in-place binary installer.
+The GitHub/updates page checks published releases, displays release notes and provides access to release downloads. Automatic installation remains disabled in the current development configuration despite successful scoped Windows frozen qualification; production release CI and complete HTTPS installation remain unqualified. Source installations use the normal Git workflow, not binary replacement.
 
-1. Back up the complete application data directory and stop any acquisition or recording. Disconnect hardware.
+1. Back up the complete application data directory, including complete recording sets and recordings stored elsewhere. Stop acquisition, confirm that all saves have finished, resolve failed or partial sessions, and disconnect hardware.
 2. Open the GitHub page and its updates section. Review the installed and available version, release notes, platform and destination. Leave pre-releases excluded for routine teaching unless intentionally testing one.
-3. Check for updates and choose the installation action when available. Review the confirmation before allowing the application to download and stage the update. The installation helper replaces the executable and restarts the application.
+3. Open the release page and follow the manual procedure below. Verify the archive against the published SHA-256 manifest where available and check OS and CPU architecture compatibility.
 4. Confirm the displayed version and repeat the first-run checks. Verify that personal data remain accessible.
 
-The current installer protects existing files in `Data/Recordings/`, `Data/Neurons/` and `Data/Stimuli/` (and the equivalent legacy top-level directories). New distributed files can be added there, but existing same-path files are retained. `Data/Tutorials/` is not covered by that protection, and distributed tutorial files can be replaced. The protection applies to the current implementation; it is not a substitute for a backup.
-
-Automatic updating requires a writable installation location, network access and a usable release asset. Asset selection is based on the host operating system, so check architecture compatibility separately. If automatic installation is unavailable, use the manual procedure below.
+Do not enable the development qualification gate on an operational installation. Maintainers can consult the [transactional updater qualification and recovery procedure](../gui/updater-qualification.md). It records the accepted Windows qualification and remaining production gates; use manual installation for routine use.
 
 ### Manual update
 
@@ -223,7 +221,7 @@ See [Troubleshooting](troubleshooting.md) for the broader diagnostic workflow.
 
 ## Validation record and sources
 
-This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or CPU architecture compatibility matrix are established here.
+This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or complete CPU architecture compatibility matrix are established here. Subsequent G2d scoped native Windows update and recovery acceptance is recorded in [Updater qualification and recovery](../gui/updater-qualification.md); it does not qualify public release installation.
 
 Implementation references at the reviewed commit:
 
@@ -231,7 +229,7 @@ Implementation references at the reviewed commit:
 - [Runtime dependencies](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/requirements.txt) and [entry point](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/Main.py)
 - [Build and archive workflow](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/.github/workflows/build.yml)
 - [Portable data-path implementation](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py)
-- [Update implementation](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/updates)
+- Current transactional updater implementation and validation: [Updater qualification and recovery](../gui/updater-qualification.md) and [Packaging](../gui/packaging.md).
 
 ## Next steps
 

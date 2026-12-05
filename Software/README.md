@@ -35,7 +35,7 @@ The **Spikeling Desktop GUI** is a cross-platform experimental environment for n
 
 ## Install and launch
 
-Download the archive for your operating system from [GitHub Releases](https://github.com/OpenSourceNeuro/Spikeling/releases/latest). Windows, macOS and Linux builds are produced by the [release workflow](../.github/workflows/build.yml); check the selected release for the actual assets and platform requirements.
+Download the archive for your operating system and CPU architecture from [GitHub Releases](https://github.com/OpenSourceNeuro/Spikeling/releases/latest). Windows, macOS and Linux builds are produced by the [release workflow](../.github/workflows/build.yml); check the selected release for the actual assets and platform requirements.
 
 1. Extract the archive into a writable directory.
 2. Launch the Spikeling executable. On macOS or Linux, if the extracted executable lacks permission to run, use `chmod +x Spikeling` in its directory, then `./Spikeling`.
@@ -228,7 +228,7 @@ Keep event handling and scientific processing in the relevant feature or shared 
 
 ## Data and resources
 
-Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Development and release archives produced by the build workflow include the committed contents of `Data/` beside the executable. The workflow also creates the standard `Neurons`, `Stimuli`, `Recordings` and `Tutorials` directories when empty. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
+Spikeling uses a portable `Data/` directory beside `Main.py` or the packaged executable. Development and release archives produced by the build workflow include approved committed contents of `Data/` beside the executable, excluding every entry below `Data/Recordings/`. The workflow also creates the standard `Neurons`, `Stimuli`, `Recordings` and `Tutorials` directories when empty. The portable directory is distinct from bundled read-only resources, which are resolved through [`paths.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py).
 
 | Directory or format | Use |
 | --- | --- |
@@ -274,9 +274,9 @@ python -m PyInstaller --clean Spikeling-mac.spec   # macOS
 python -m PyInstaller --clean Spikeling-linux.spec # Linux
 ```
 
-Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) for the exact packaging and archive steps. The workflow archives the executable together with the portable `Data/` directory, exporting only files committed to Git and excluding `Data/.gitignore`. Ignored or uncommitted personal recordings are not shipped. To distribute new teaching files, explicitly allow them in `Data/.gitignore` and commit them after reviewing their provenance and contents. PyInstaller alone builds the executable; the workflow performs the separate archive assembly. Internal application resources remain bundled. The updater preserves existing files in `Data/Recordings/`, `Data/Neurons/` and `Data/Stimuli/`; distributed tutorial files may be refreshed. Test the extracted archive in a writable directory before tagging a new release.
+Run only the command for your current platform. PyInstaller builds are platform-specific. See the [build workflow](../.github/workflows/build.yml) and [packaging guide](../Documentation/docs/gui/packaging.md). `tools/package_release.py` builds architecture-labelled archives from the executable and committed teaching data, excluding even tracked recording contents. Distributed recordings must instead be reviewed teaching assets in an appropriate non-recording directory. Updates never publish into current or legacy recording namespaces; other managed data, including tutorials, are add-only.
 
-The workflow is configured to build Windows, macOS and Linux archives and publish releases from version tags. Match the tag to [`version.py`](GUI%20-%20PyQt6-PySide6/spikeling_gui/version.py); distinguish stable releases, pre-releases and development build artifacts. Validate assets, writable paths, Qt resources, translation catalogues and hardware connection from the extracted package, not only from the source environment.
+The workflow assembles three platform ZIPs, an independent Windows recovery executable and `SHA256SUMS.txt`. Branch dispatch produces artifacts only; tag builds enforce embedded-version identity and publish a complete verified draft. Test extracted packages and review the exact candidate before tagging. The transactional updater has passed scoped native Windows frozen acceptance, but production installation remains disabled. See [Updater qualification and recovery](../Documentation/docs/gui/updater-qualification.md) for acceptance evidence, recovery and remaining release gates.
 
 ## Android application
 

@@ -15,13 +15,22 @@ We follow a simple structure per release:
 ## **Unreleased**
 
 ### **Added**
-- TODO
+- Transactional desktop updater with verified downloads, worker/owner handoff, startup confirmation, rollback and archived transaction history.
+- Architecture-aware release packages, SHA-256 manifest and independent Windows recovery executable.
+- Recording destination identity checks, complete CSV recording-set publication and explicit acknowledgement of failed extracellular sessions.
 
 ### **Changed**
-- TODO
+- Release workflow assembles and verifies the complete platform asset set before tag-only draft publication; branch dispatch remains artifact-only.
+- Update data merge is add-only, including tutorials; current and legacy recording namespaces are never populated by update payloads. New packages exclude all contents of `Data/Recordings/`.
+- Automatic installation remains disabled pending production release qualification. Scoped Windows frozen qualification and full GUI regression are recorded in [Updater qualification and recovery](../gui/updater-qualification.md).
 
 ### **Fixed**
-- TODO
+- Update download/staging ownership, interrupted installation recovery and recording-aware shutdown guards.
+- Localisation test fixtures updated for the recording destination contract; nine recording acknowledgement messages translated and compiled in all six natural-language catalogues.
+
+### **Known limitations**
+- Production HTTPS archive installation, revised multiplatform release CI, live publication and non-native-Windows-x86-64 automatic installation remain unqualified.
+- General catalogue completion and incremental Tengwar updates are deferred.
 
 ## **v3.0.1**
 

@@ -3,9 +3,15 @@
 Save the observations, experimental commands and contextual information needed to interpret an investigation after acquisition has ended. Spikeling supports three different recording architectures; choose the appropriate one before starting an experiment.
 
 !!! info "Applicability and evidence"
-    This guide describes the development implementation at commit `b8657ae6f069321f6cc683c34aa8d6272b151798` (GUI v3.2 development). Board features depend on hardware revision and compatible firmware. Older releases can use different controls, columns and file formats. Source-reviewed; the procedures still require runtime acceptance. These are recordings of model systems, not biological tissue measurements.
+    The scientific file-format descriptions use the development baseline `b8657ae6f069321f6cc683c34aa8d6272b151798` (GUI v3.2 development). The recording-protection section records subsequent G2d changes. Board features depend on hardware revision and compatible firmware. Older releases can use different controls, columns and file formats. Source-reviewed; the procedures still require runtime acceptance. These are recordings of model systems, not biological tissue measurements.
 
 Start with the [first experiment](../quickstart/first-experiment.md) if you have not yet acquired a recording. For domain-specific controls, see the [Neuron Interface](neuron-interface.md), [Neuron Emulator](emulator-mode.md), [Calcium imaging simulation](fluorescence-imaging-sim.md) and [Extracellular recording simulation](extracellular-simulation.md).
+
+## Recording protection before an update
+
+The G2d development recording backend approves the complete destination set before recording (including metadata and imaging frames), records the expected filesystem identities and rejects changed destinations rather than silently replacing newly created or changed files. For the CSV-based workspaces, the publication helper stages the complete set and attempts to restore prior files if publication fails. Individual file replacements are atomic, not an atomic multi-file transaction or power-loss recovery guarantee. Preserve recovery evidence if restoration fails.
+
+Finish recording and verify every companion file before closing or updating. A failed save can leave samples pending for retry; do not assume that closing a recording dialog has saved the data. A failed extracellular session may retain a partial session directory and requires explicit acknowledgement before update shutdown can proceed; acknowledgement is not proof of completeness or scientific validity. Preserve the entire partial session for inspection. The update close guard rejects pending recording/protocol finalisation. Back up files independently even though the updater protects the current and legacy recording namespaces. See [Updater qualification and recovery](../gui/updater-qualification.md) for accepted Windows scenarios and limitations.
 
 ## What gets recorded
 

@@ -10,11 +10,11 @@ Use [GitHub Releases](https://github.com/OpenSourceNeuro/Spikeling/releases) to 
 
 | Platform | Release asset | Launch from the extracted archive |
 | --- | --- | --- |
-| Windows | `Spikeling-<version>-Windows.zip` | `Spikeling.exe` |
-| macOS | `Spikeling-<version>-macOS.zip` | `./Spikeling` |
-| Linux | `Spikeling-<version>-Linux.zip` | `./Spikeling` |
+| Windows | `Spikeling-<version>-Windows-<arch>.zip` | `Spikeling.exe` |
+| macOS | `Spikeling-<version>-macOS-<arch>.zip` | `./Spikeling` |
+| Linux | `Spikeling-<version>-Linux-<arch>.zip` | `./Spikeling` |
 
-Asset names describe the current workflow; inspect the actual release for availability, architecture and system requirements. A frozen application does not require the user to install Python or the Python requirements separately.
+New asset names include `x86_64` or `arm64` architecture; older releases may have OS-only names. Inspect the actual release and match OS and CPU architecture. Verify the archive against the published `SHA256SUMS.txt` where supplied. The independent Windows recovery executable is not the normal GUI installer. A frozen application does not require the user to install Python or the Python requirements separately.
 
 1. Extract the complete archive to a writable directory. Keep the executable and its sibling `Data/` directory together. If the archive contains a `release/` directory, open that directory after extraction.
 2. Launch the executable from the extracted files, not from inside the ZIP archive. On macOS or Linux, restore execute permission with `chmod +x Spikeling` if necessary, then run `./Spikeling` in its directory.
@@ -178,9 +178,11 @@ The source and frozen application share the path helpers in [`paths.py`](https:/
 | `Data/Recordings/` | Default recording destination | Default recording destination |
 | Preferences | Qt user-scope INI settings | Same user-scope settings mechanism |
 
-The release workflow packages committed `Data/` content alongside the executable and creates the standard `Neurons`, `Stimuli`, `Recordings` and `Tutorials` directories. Do not confuse these writable directories with the internal bundled assets, and do not assume that a one-file PyInstaller executable includes your personal recordings or creates a portable archive by itself. Protect existing experimental data before replacing a checkout or release directory. A writable destination may also be selected in the application.
+The revised release workflow packages reviewed committed `Data/` content alongside the executable, excluding all contents of `Data/Recordings/`, and creates the standard `Neurons`, `Stimuli`, `Recordings` and `Tutorials` directories. Do not confuse these writable directories with the internal bundled assets, and do not assume that a one-file PyInstaller executable includes your personal recordings or creates a portable archive by itself. Protect existing experimental data before replacing a checkout or release directory. A writable destination may also be selected in the application.
 
 User preferences are not confined to the portable data directory. Source and frozen builds using the same Qt settings identifiers may share preferences on the same host; a clean Python environment alone is not necessarily a clean application-settings environment. Record the selected theme and language when investigating UI defects.
+
+For updates, follow the [manual update procedure](../quickstart/install-gui.md#manual-update). The Windows transactional updater has passed scoped frozen qualification, but production installation remains disabled. See [Updater qualification and recovery](updater-qualification.md).
 
 ## Installation troubleshooting
 

@@ -169,6 +169,7 @@ nav:
       - Desktop software:
           - Overview: gui/index.md
           - Install: gui/install.md
+          - Updater qualification and recovery: gui/updater-qualification.md
           - Features: gui/features.md
           - Settings (theme, language): gui/settings-themes-language.md
           - Performance tips: gui/performance-tips.md
