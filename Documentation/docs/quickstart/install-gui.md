@@ -190,7 +190,7 @@ Continue with [First experiment](first-experiment.md). Launching the GUI or obse
 
 ### Checking for updates
 
-The GitHub/updates page checks published releases, displays release notes and provides access to release downloads. The development candidate enables user-confirmed installation for eligible native Windows x86-64 frozen applications with a newer stable release, a compatible archive and a checksum manifest. The published qualification pre-release has installation disabled. CI and scoped HTTPS installation have passed; ordinary unscoped stable installation remains to be qualified. Until an approved stable enabled build is available, use the manual procedure below. Source installations use the normal Git workflow, not binary replacement.
+The GitHub/updates page checks published releases, displays release notes and provides access to release downloads. Stable v3.2.1 enables user-confirmed installation for eligible native Windows x86-64 frozen applications with a newer stable release, a compatible archive and a checksum manifest. The ordinary production HTTPS update from CI #114 (v3.2.0) to stable v3.2.1 passed qualification. Older gate-disabled builds, including v3.2.1-rc.1, and unsupported platforms use the manual procedure below. Source installations use the normal Git workflow, not binary replacement.
 
 1. Back up the complete application data directory, including complete recording sets and recordings stored elsewhere. Stop acquisition, confirm that all saves have finished, resolve failed or partial sessions, and disconnect hardware.
 2. Open the GitHub page and its updates section. Review the installed and available version, release notes, platform and destination. Leave pre-releases excluded for routine teaching unless intentionally testing one.
@@ -221,7 +221,7 @@ See [Troubleshooting](troubleshooting.md) for the broader diagnostic workflow.
 
 ## Validation record and sources
 
-This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or complete CPU architecture compatibility matrix are established here. Subsequent CI-produced Windows runtime acceptance and scoped public HTTPS pre-release installation are recorded in [Updater qualification and recovery](../gui/updater-qualification.md); ordinary unscoped stable installation remains outstanding.
+This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or complete CPU architecture compatibility matrix are established here. Subsequent CI-produced Windows runtime acceptance, scoped public HTTPS pre-release installation and unscoped stable HTTPS installation to v3.2.1 are recorded in [Updater qualification and recovery](../gui/updater-qualification.md).
 
 Implementation references at the reviewed commit:
 

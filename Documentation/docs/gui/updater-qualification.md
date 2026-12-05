@@ -1,7 +1,7 @@
 # Transactional updater: qualification and recovery
 
-!!! warning "Production activation candidate, not yet a qualified stable release"
-    The development candidate enables `PRODUCTION_INSTALLATION_ENABLED = True` for native Windows x86-64 frozen applications only. The published qualification pre-release `v3.2.1-rc.1` retains the disabled gate. The revised CI, tagged publication and scoped production HTTPS update have passed; gate-enabled frozen CI and a normal, unscoped stable HTTPS update remain to be qualified. Routine users should follow [manual update](../quickstart/install-gui.md#manual-update) until an approved stable build is available. Linux, macOS, Windows ARM64 and emulated x86-64 installation remain manual.
+!!! note "Native Windows x86-64 production qualification complete"
+    Stable [v3.2.1](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1) enables user-confirmed automatic installation for native Windows x86-64 frozen applications only. The final unscoped update from CI #114 (embedded v3.2.0) to v3.2.1 passed all 15 acceptance criteria on 5 December 2026. The earlier qualification pre-release v3.2.1-rc.1 retains its disabled gate. Use [manual update](../quickstart/install-gui.md#manual-update) for older gate-disabled builds, unsupported platforms or ineligible releases. Linux, macOS, Windows ARM64 and emulated x86-64 installation remain manual.
 
 ## Acceptance record
 
@@ -23,7 +23,7 @@ Six source tests were skipped for Windows symbolic-link permissions and four for
 
 ### G2e release and production activation record
 
-Evidence recorded on 5 December 2026. CI outcomes and release metadata were inspected remotely; local runtime and transaction acceptance are operator-reported. These results refer to distinct source identities and must not be interpreted as a full regression of a future stable release.
+Evidence recorded on 5 December 2026. CI outcomes and release metadata were inspected remotely; local runtime and transaction acceptance are operator-reported. These results refer to distinct source identities and must not be interpreted as a full regression of every published platform binary.
 
 | Programme | Source / distribution | Observed result |
 | --- | --- | --- |
@@ -35,8 +35,19 @@ Evidence recorded on 5 December 2026. CI outcomes and release metadata were insp
 | Tagged qualification publication | [`#113`](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47524731804), `d045030`, [`v3.2.1-rc.1`](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1-rc.1) | 10/10 publication checks; 16 frozen recovery tests passed; all five assets published as pre-release |
 | Scoped production HTTPS installation | CI #112 to `v3.2.1-rc.1` | 15/15 operator-reported; `COMMITTED`, CSV and metadata preserved byte-for-byte, ordinary restart archived the transaction |
 | Gate-enabled source updater regression | Local candidate based on `8ca0547` | 717 passed, 5 skipped, 31 modules, 66.03 s; exit 0 |
+| Gate activation and documentation | `bb2eb8a`, `92f0353` | Production switch enabled; nine intended files committed; dev_max synchronised |
+| Gate-enabled artifact-only CI | [#114](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47528513872), `92f0353` | Three platform builds and assembly passed, publication skipped; 16 frozen recovery tests passed in 22.37 s |
+| Gate-enabled Windows runtime | CI #114, embedded `v3.2.0` | 10/10 operator-reported, including rejection of older stable and newer pre-release targets without overrides |
+| Stable release publication | [#116](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47535688881), `3df5bc5`, [v3.2.1](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1) | Five jobs passed; 16 frozen recovery tests passed in 19.13 s; all five expected assets uploaded; latest stable designation verified |
+| Unscoped production HTTPS installation | CI #114 to v3.2.1 | 15/15 operator-reported, no qualification variables; COMMITTED; recordings preserved byte-for-byte; ordinary restart archived the transaction |
 
-The five updater skips concern unavailable directory symlinks or Windows symlink creation permissions. The Windows archive used for the HTTPS test has published size 173,833,307 bytes and SHA-256 `f17925df9d88a809afd2aa8ef7b97fa34722a8cbc040a8db83e23e87622880c9`. The source and target both had the production gate disabled; the exact-directory/exact-tag override authorised the test. The local repeat of the CI recovery suite and the post-correction local byte-identical manifest comparison were not supplied as console evidence; do not count them as independently observed passes. Linux XCB/PyQtGraph startup passed in CI, but complete native frozen Linux and macOS runtime acceptance is outstanding.
+The five updater skips concern unavailable directory symlinks or Windows symlink creation permissions. The Windows archive used for the earlier scoped HTTPS test has published size 173,833,307 bytes and SHA-256 `f17925df9d88a809afd2aa8ef7b97fa34722a8cbc040a8db83e23e87622880c9`. For that scoped test, the source and target both had the production gate disabled; the exact-directory/exact-tag override authorised the test. The local repeat of the CI recovery suite and the post-correction local byte-identical manifest comparison were not supplied as console evidence; do not count them as independently observed passes. Linux XCB/PyQtGraph startup passed in CI, but complete native frozen Linux and macOS runtime acceptance is outstanding.
+
+### Final production evidence
+
+The stable Windows archive `Spikeling-v3.2.1-Windows-x86_64.zip` has published size 173,833,248 bytes and SHA-256 `eb4c6dc010dd336ff0712c3b1e887e2ab672d71494152c86be3b6df98154b900`. The tagged source differs from CI #114 only in version and release-date metadata. The operator supplied the source executable and recording baseline hashes, recovery state NONE and confirmation that both qualification variables were absent. All S1–S15 acceptance items were subsequently reported PASS, including published archive digest, COMMITTED transaction, original recording and metadata hashes, scientific functionality and archival. The final transaction ID, journal digest, worker/activation logs and installed/backup executable hashes were not supplied separately; the 15/15 outcome is operator-reported rather than independent inspection of those local files. The CI #114 local artifact digest and regenerated manifest comparison were likewise not supplied as console evidence. The final version-metadata source regression output was not supplied separately. The latest full GUI regression predates the final gate change; the 717-test updater regression is the reported gate-enabled source regression, not a new complete GUI run.
+
+The development documentation validation run [#68](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47528293078) passed its strict build and generated-site verification. Production Pages publication was skipped on dev_max; public documentation deployment is separate.
 
 ## Safety model
 
@@ -92,4 +103,4 @@ The `GitHubPage` context owns the literal updater messages. From the GUI directo
 
 ## Remaining release gates
 
-Before approving a stable gate-enabled release, run the final artifact-only CI build, verify the downloaded assets and native Windows runtime, and confirm the ordinary production policy with both qualification variables absent. A newer stable release is required for the final unscoped HTTPS installation test; document its actual publication and transaction evidence separately. The existing pre-release is not that stable target. Maintain manual installation for unqualified platforms, including Windows ARM64 and emulated x86-64. Signing/notarisation, history retention policy, and native behaviour for a live unresponsive replacement remain outstanding. Review any later production gate change separately with new build evidence.
+The G2e Windows production acceptance programme is complete. Repeat appropriate release qualification for subsequent versions, retain evidence, and test any later gate changes separately. The successful update used a CI-produced v3.2.0 source and the public stable v3.2.1 target; it is not evidence that older published binaries support automatic migration. Maintain manual installation for unqualified platforms, including Windows ARM64 and emulated x86-64. Signing/notarisation, history retention policy, and native behaviour for a live unresponsive replacement remain outstanding. Review any later production gate change separately with new build evidence.

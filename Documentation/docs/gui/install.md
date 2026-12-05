@@ -182,7 +182,7 @@ The revised release workflow packages reviewed committed `Data/` content alongsi
 
 User preferences are not confined to the portable data directory. Source and frozen builds using the same Qt settings identifiers may share preferences on the same host; a clean Python environment alone is not necessarily a clean application-settings environment. Record the selected theme and language when investigating UI defects.
 
-For updates, see [Updating Spikeling](../quickstart/install-gui.md#updating-spikeling). The development candidate enables user-confirmed installation for eligible native Windows x86-64 frozen builds; the published qualification pre-release retains the disabled gate. Until an approved stable build is available, use manual installation. See [Updater qualification and recovery](updater-qualification.md).
+For updates, see [Updating Spikeling](../quickstart/install-gui.md#updating-spikeling). Stable v3.2.1 enables user-confirmed installation of newer compatible stable releases for eligible native Windows x86-64 frozen builds. Ordinary production HTTPS installation was qualified from the CI-produced v3.2.0 candidate to v3.2.1. Use manual installation on unsupported platforms or when automatic installation is unavailable, including older gate-disabled builds. See [Updater qualification and recovery](updater-qualification.md).
 
 ## Installation troubleshooting
 

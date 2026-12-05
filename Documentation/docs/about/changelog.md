@@ -12,7 +12,9 @@ We follow a simple structure per release:
 - **Removed**: removed features
 - **Security**: security-related changes
 
-## **Unreleased**
+## **v3.2.1** — 5 December 2026
+
+[Stable release](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1). This entry records the updater and distribution changes; it is not an exhaustive inventory of all changes since v3.1.4.
 
 ### **Added**
 - Transactional desktop updater with verified downloads, worker/owner handoff, startup confirmation, rollback and archived transaction history.
@@ -22,7 +24,7 @@ We follow a simple structure per release:
 ### **Changed**
 - Release workflow assembles and verifies the complete platform asset set before tag-only draft publication; branch dispatch remains artifact-only.
 - Update data merge is add-only, including tutorials; current and legacy recording namespaces are never populated by update payloads. New packages exclude all contents of `Data/Recordings/`.
-- Development candidate enables user-confirmed automatic installation for native Windows x86-64 frozen applications with a newer compatible stable release and checksum manifest. The published qualification pre-release retains the disabled gate. See [Updater qualification and recovery](../gui/updater-qualification.md) for the completed scoped HTTPS and CI acceptance.
+- User-confirmed automatic installation enabled for native Windows x86-64 frozen applications with a newer compatible stable release and checksum manifest. Gate-enabled CI and the ordinary production HTTPS update from CI #114 to v3.2.1 passed. See [Updater qualification and recovery](../gui/updater-qualification.md).
 
 ### **Fixed**
 - Update download/staging ownership, interrupted installation recovery and recording-aware shutdown guards.
@@ -30,7 +32,7 @@ We follow a simple structure per release:
 - Localisation test fixtures updated for the recording destination contract; nine recording acknowledgement messages translated and compiled in all six natural-language catalogues.
 
 ### **Known limitations**
-- Gate-enabled frozen CI and ordinary unscoped stable HTTPS installation remain outstanding. Scoped production HTTPS installation and tagged pre-release publication passed. Automatic installation on platforms other than native Windows x86-64 remains unsupported.
+- Automatic installation on platforms other than native Windows x86-64 remains unsupported. Full native frozen Linux/macOS runtime acceptance, signing/notarisation, history retention policy and native behaviour for a live unresponsive replacement remain outstanding.
 - General catalogue completion and incremental Tengwar updates are deferred.
 
 ## **v3.0.1**
