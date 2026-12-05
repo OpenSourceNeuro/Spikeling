@@ -190,14 +190,14 @@ Continue with [First experiment](first-experiment.md). Launching the GUI or obse
 
 ### Checking for updates
 
-The GitHub/updates page checks published releases, displays release notes and provides access to release downloads. Automatic installation remains disabled in the current development configuration despite successful scoped Windows frozen qualification; production release CI and complete HTTPS installation remain unqualified. Source installations use the normal Git workflow, not binary replacement.
+The GitHub/updates page checks published releases, displays release notes and provides access to release downloads. The development candidate enables user-confirmed installation for eligible native Windows x86-64 frozen applications with a newer stable release, a compatible archive and a checksum manifest. The published qualification pre-release has installation disabled. CI and scoped HTTPS installation have passed; ordinary unscoped stable installation remains to be qualified. Until an approved stable enabled build is available, use the manual procedure below. Source installations use the normal Git workflow, not binary replacement.
 
 1. Back up the complete application data directory, including complete recording sets and recordings stored elsewhere. Stop acquisition, confirm that all saves have finished, resolve failed or partial sessions, and disconnect hardware.
 2. Open the GitHub page and its updates section. Review the installed and available version, release notes, platform and destination. Leave pre-releases excluded for routine teaching unless intentionally testing one.
-3. Open the release page and follow the manual procedure below. Verify the archive against the published SHA-256 manifest where available and check OS and CPU architecture compatibility.
+3. If an approved enabled build offers **Install update**, review and explicitly confirm the destination. Allow the application to close and reopen normally; do not terminate its update worker. Otherwise open the release page and follow the manual procedure below. Verify manually downloaded archives against the published SHA-256 manifest where available and check OS and CPU architecture compatibility.
 4. Confirm the displayed version and repeat the first-run checks. Verify that personal data remain accessible.
 
-Do not enable the development qualification gate on an operational installation. Maintainers can consult the [transactional updater qualification and recovery procedure](../gui/updater-qualification.md). It records the accepted Windows qualification and remaining production gates; use manual installation for routine use.
+Never set maintainer qualification environment variables on an operational installation. Automatic updates preserve existing recordings and other existing managed data files; new managed files may be added. If installation fails, retain the previous installation and transaction evidence rather than deleting the hidden updater directory. Maintainers can consult the [transactional updater qualification and recovery procedure](../gui/updater-qualification.md). Use manual installation on unsupported platforms or if the application does not offer an eligible update.
 
 ### Manual update
 
@@ -221,7 +221,7 @@ See [Troubleshooting](troubleshooting.md) for the broader diagnostic workflow.
 
 ## Validation record and sources
 
-This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or complete CPU architecture compatibility matrix are established here. Subsequent G2d scoped native Windows update and recovery acceptance is recorded in [Updater qualification and recovery](../gui/updater-qualification.md); it does not qualify public release installation.
+This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or complete CPU architecture compatibility matrix are established here. Subsequent CI-produced Windows runtime acceptance and scoped public HTTPS pre-release installation are recorded in [Updater qualification and recovery](../gui/updater-qualification.md); ordinary unscoped stable installation remains outstanding.
 
 Implementation references at the reviewed commit:
 

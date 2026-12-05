@@ -182,7 +182,7 @@ The revised release workflow packages reviewed committed `Data/` content alongsi
 
 User preferences are not confined to the portable data directory. Source and frozen builds using the same Qt settings identifiers may share preferences on the same host; a clean Python environment alone is not necessarily a clean application-settings environment. Record the selected theme and language when investigating UI defects.
 
-For updates, follow the [manual update procedure](../quickstart/install-gui.md#manual-update). The Windows transactional updater has passed scoped frozen qualification, but production installation remains disabled. See [Updater qualification and recovery](updater-qualification.md).
+For updates, see [Updating Spikeling](../quickstart/install-gui.md#updating-spikeling). The development candidate enables user-confirmed installation for eligible native Windows x86-64 frozen builds; the published qualification pre-release retains the disabled gate. Until an approved stable build is available, use manual installation. See [Updater qualification and recovery](updater-qualification.md).
 
 ## Installation troubleshooting
 

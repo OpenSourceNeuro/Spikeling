@@ -2,7 +2,7 @@
 
 Spikeling is distributed as a portable desktop application for Windows, Linux and macOS. This page documents how to construct and validate the application bundle. For ordinary installation and source execution, see [Installation](install.md); for the application layout, see [Developer notes](developer-notes.md).
 
-The reference environment below retains the V2-H8e Windows packaging correction. The release and updater sections describe the G2d working-tree implementation based on `c735ae7`, including uncommitted changes. See [Updater qualification and recovery](updater-qualification.md) for the operator-reported acceptance and outstanding release gates. This is not a declaration of current public release availability.
+The reference environment below retains the V2-H8e Windows packaging correction. The release and updater sections describe the integrated G2d implementation and G2e production activation candidate; see the qualification record for exact source identities. See [Updater qualification and recovery](updater-qualification.md) for the operator-reported acceptance and outstanding release gates. This is not a declaration of current public release availability.
 
 ## Reference build environment
 
@@ -22,7 +22,7 @@ The GUI directory retains the historical name `Software/GUI - PyQt6-PySide6`, bu
 
 `requirements.txt` contains the six runtime dependencies. `requirements-build.txt` includes that file and adds the three build-tool pins. All three release jobs install from `requirements-build.txt`. These are not a complete transitive lockfile: Python patch versions, indirect dependencies, operating-system libraries and runner images can vary. Matching these pins is necessary for the reference build, but does not establish bit-for-bit reproducibility.
 
-The V2-H8e RC2 Windows candidate passed local source and frozen startup, live acquisition and ten connection/disconnection cycles in each application using Python 3.12.16 and the versions above. This is operator-reported acceptance of the local candidate, not cross-platform release qualification. PyInstaller 6.17.0 addresses the vendored Setuptools dependency collection issue encountered with 6.15; use a clean, PySide6-only build environment rather than adding arbitrary `backports` packages to a shared interpreter. Subsequent G2d native Windows frozen qualification passed; the revised multiplatform CI pipeline still requires an artifact-only run.
+The V2-H8e RC2 Windows candidate passed local source and frozen startup, live acquisition and ten connection/disconnection cycles in each application using Python 3.12.16 and the versions above. This is operator-reported acceptance of the local candidate, not cross-platform release qualification. PyInstaller 6.17.0 addresses the vendored Setuptools dependency collection issue encountered with 6.15; use a clean, PySide6-only build environment rather than adding arbitrary `backports` packages to a shared interpreter. Subsequent native Windows frozen qualification and the revised artifact-only CI run #112 passed; tagged pre-release run #113 also passed.
 
 ### Local build on Windows
 
@@ -238,9 +238,9 @@ flowchart TD
 
 Each build checks out the selected ref, installs pinned dependencies, checks required source files and the release label, builds its native specification, packages with `tools/package_release.py` and uploads artifacts. Warning reports are uploaded before cleanup. Linux retains its pre-build XCB/PyQtGraph smoke check. Windows also builds `Spikeling-Recovery.exe` and requires at least 16 passing frozen recovery/process-death cases with no skips, failures or errors in that test report.
 
-The assembly job validates exactly one archive per platform and one Windows recovery executable of matching architecture, and generates `SHA256SUMS.txt`. It uploads `spikeling-complete-release`. A branch dispatch ends at artifacts. On tags only, the publication job verifies checksums, refuses an existing release for the tag, creates a draft with all five files, compares remote uploaded asset names, sizes and count with the local inventory, then publishes. Only this final job has release-write permission. A failed upload or inventory check can leave a draft for explicit review; remote assets are not re-downloaded and rehashed by this step.
+The assembly job validates exactly one archive per platform and one Windows recovery executable of matching architecture, and generates `SHA256SUMS.txt`. The checksum manifest is ordered by case-sensitive filename strings, independent of host path ordering. All four source checkouts are pinned to the triggering commit. It uploads `spikeling-complete-release`. A branch dispatch ends at artifacts. On tags only, the publication job verifies checksums, refuses an existing release for the tag, creates a draft with all five files, compares remote uploaded asset names, sizes and count with the local inventory, then publishes. Only this final job has release-write permission. A failed upload or inventory check can leave a draft for explicit review; remote assets are not re-downloaded and rehashed by this step.
 
-The historical CI1 run at `8f94d1d` produced three platform builds but reported Linux dependency problems and built macOS for ARM64 only. It is not evidence that the revised G2d pipeline or the native Linux/macOS applications have passed. Runner labels are not CPU-architecture guarantees.
+The historical CI1 run at `8f94d1d` produced three platform builds but reported Linux dependency problems and built macOS for ARM64 only. The revised pipeline subsequently passed in runs #112 and #113. These built macOS ARM64, Linux x86-64 and Windows x86-64; complete native Linux/macOS application runtime acceptance remains outstanding. Runner labels are not CPU-architecture guarantees.
 
 ### Archive names and layout
 
@@ -289,7 +289,7 @@ This read-only preflight assumes the current double-quoted version assignment fo
 | R7 | Draft contains exactly five uploaded assets before publication; published inventory checked |
 | R8 | Running GUI version and architecture match candidate metadata and recorded hashes |
 
-These are release gates, not results from an executed G2d CI run. A tag dispatch publishes; use a branch dispatch first. Do not create or move a tag merely to exercise the build. Inspect a failed draft before any retry.
+These checks apply to every candidate; see [Updater qualification and recovery](updater-qualification.md) for completed CI and tagged pre-release evidence. A tag dispatch publishes; use a branch dispatch first. Do not create or move a tag merely to exercise the build. Inspect a failed draft before any retry.
 
 ## Application updates and installation lifecycle
 
@@ -330,7 +330,7 @@ Authorisation requires a successful recording-aware close and actual owner exit.
 
 ### Installation policy
 
-`PRODUCTION_INSTALLATION_ENABLED` remains `False` in the qualified working tree. Routine users must follow [manual update](../quickstart/install-gui.md#manual-update). Source mode cannot replace a binary. A separately authorised production build would restrict installation to native Windows x86-64 frozen `Spikeling.exe`, a newer stable tag, a matching archive and manifest; emulated/unknown architectures and prereleases are excluded. Qualification overrides are scoped to a disposable directory and exact tag, not a security boundary or public feature. See [Updater qualification and recovery](updater-qualification.md) for recorded results and recovery instructions.
+The G2e development candidate sets `PRODUCTION_INSTALLATION_ENABLED = True`; the published `v3.2.1-rc.1` qualification pre-release has the gate disabled. The enabled policy permits only native Windows x86-64 frozen `Spikeling.exe` in its actual installation directory, a newer stable tag, a matching archive and manifest. Source mode, emulated/unknown architectures and prereleases are excluded from normal production permission. Installation requires explicit user confirmation. Final gate-enabled frozen CI and an unscoped stable HTTPS update remain outstanding. Use [manual update](../quickstart/install-gui.md#manual-update) until an approved enabled release is available, or whenever eligibility checks fail. Qualification overrides are scoped to a disposable directory and exact tag, not a security boundary or public feature. See [Updater qualification and recovery](updater-qualification.md) for recorded results and recovery instructions.
 
 ## Release reproducibility and handover
 
@@ -348,8 +348,8 @@ Compare each digest with the exact basename entry in the published `SHA256SUMS.t
 
 ### Outstanding release qualification
 
-- Execute and inspect the revised artifact-only multiplatform workflow; validate native Linux and macOS startup and scientific smoke checks separately.
-- Qualify complete production HTTPS archive installation and live release publication before enabling the Windows production gate.
+- Qualify the final gate-enabled artifact-only CI build and native Windows runtime; validate native frozen Linux and macOS startup and scientific smoke checks separately.
+- Scoped production HTTPS installation and tagged pre-release publication passed. Qualify an ordinary unscoped stable HTTPS installation and record the stable publication separately.
 - Retain transaction evidence and backups; automatic retention/pruning and independent publisher signatures are not implemented.
 - Keep incomplete general localisation and incremental Tengwar work recorded as deferred; see [Settings, themes and language](settings-themes-language.md).
 

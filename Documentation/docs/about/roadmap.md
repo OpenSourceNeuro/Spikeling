@@ -18,7 +18,7 @@ This roadmap outlines planned improvements for Spikeling. It is aspirational and
   - Improve responsiveness during long sessions (buffering/decimation best practices).
   - Presets for common lab protocols (steps, ramps, pulse trains, noise).
 - **Release qualification**
-  - Validate the revised artifact-only multiplatform build and production HTTPS installation before controlled Windows updater activation.
+  - Complete final gate-enabled CI and native Windows runtime acceptance, then qualify an ordinary unscoped stable HTTPS update. Artifact-only CI, tagged pre-release publication and scoped production HTTPS installation have passed.
   - Complete deferred general localisation and Tengwar maintenance separately.
 - **Firmware robustness**
   - Clear version handshake between GUI ↔ firmware.

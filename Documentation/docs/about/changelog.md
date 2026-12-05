@@ -22,14 +22,15 @@ We follow a simple structure per release:
 ### **Changed**
 - Release workflow assembles and verifies the complete platform asset set before tag-only draft publication; branch dispatch remains artifact-only.
 - Update data merge is add-only, including tutorials; current and legacy recording namespaces are never populated by update payloads. New packages exclude all contents of `Data/Recordings/`.
-- Automatic installation remains disabled pending production release qualification. Scoped Windows frozen qualification and full GUI regression are recorded in [Updater qualification and recovery](../gui/updater-qualification.md).
+- Development candidate enables user-confirmed automatic installation for native Windows x86-64 frozen applications with a newer compatible stable release and checksum manifest. The published qualification pre-release retains the disabled gate. See [Updater qualification and recovery](../gui/updater-qualification.md) for the completed scoped HTTPS and CI acceptance.
 
 ### **Fixed**
 - Update download/staging ownership, interrupted installation recovery and recording-aware shutdown guards.
+- Release CI shell compatibility, immutable source checkouts and deterministic cross-platform manifest ordering.
 - Localisation test fixtures updated for the recording destination contract; nine recording acknowledgement messages translated and compiled in all six natural-language catalogues.
 
 ### **Known limitations**
-- Production HTTPS archive installation, revised multiplatform release CI, live publication and non-native-Windows-x86-64 automatic installation remain unqualified.
+- Gate-enabled frozen CI and ordinary unscoped stable HTTPS installation remain outstanding. Scoped production HTTPS installation and tagged pre-release publication passed. Automatic installation on platforms other than native Windows x86-64 remains unsupported.
 - General catalogue completion and incremental Tengwar updates are deferred.
 
 ## **v3.0.1**

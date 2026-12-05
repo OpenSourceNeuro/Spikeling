@@ -1,7 +1,7 @@
 # Transactional updater: qualification and recovery
 
-!!! warning "Production installation is disabled"
-    The G2d development implementation has passed native Windows frozen qualification, including successive updates and independent recovery. `PRODUCTION_INSTALLATION_ENABLED = False` remains in effect. Routine users should follow [manual update](../quickstart/install-gui.md#manual-update). Linux, macOS and ARM64 automatic installation, production HTTPS archive installation and revised release CI are not qualified.
+!!! warning "Production activation candidate, not yet a qualified stable release"
+    The development candidate enables `PRODUCTION_INSTALLATION_ENABLED = True` for native Windows x86-64 frozen applications only. The published qualification pre-release `v3.2.1-rc.1` retains the disabled gate. The revised CI, tagged publication and scoped production HTTPS update have passed; gate-enabled frozen CI and a normal, unscoped stable HTTPS update remain to be qualified. Routine users should follow [manual update](../quickstart/install-gui.md#manual-update) until an approved stable build is available. Linux, macOS, Windows ARM64 and emulated x86-64 installation remain manual.
 
 ## Acceptance record
 
@@ -20,6 +20,23 @@ The following results are operator-reported for the G2d development working tree
 | Independent frozen recovery/process-death tests | 16/16 |
 
 Six source tests were skipped for Windows symbolic-link permissions and four for unavailable external tutorial installers. They are not passes. The recurring qualification used disposable loopback releases v3.2.0 → v3.2.1 → v3.2.2, with two distinct committed histories retained byte-for-byte, no manual recovery intervention and preserved fixture data. These are test versions, not an announcement of published releases. The final full regression preceded the catalogue-only synchronisation; native compilation and audit of the 54 new natural-language translations passed subsequently. Full localisation coverage and the nine incremental Tengwar messages remain deferred.
+
+### G2e release and production activation record
+
+Evidence recorded on 5 December 2026. CI outcomes and release metadata were inspected remotely; local runtime and transaction acceptance are operator-reported. These results refer to distinct source identities and must not be interpreted as a full regression of a future stable release.
+
+| Programme | Source / distribution | Observed result |
+| --- | --- | --- |
+| Integrated source | `060224d` | Integrated regression reported passed; local and remote aligned |
+| Artifact-only CI | [`#112`](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47515474341), `266645a` | macOS ARM64, Linux x86-64 and Windows x86-64 builds; publication skipped; 16 frozen recovery tests passed |
+| Downloaded artifact integrity | `dev-112` | Outer artifact SHA-256 and all four binary digests matched; independent package validation passed |
+| Deterministic manifest | `8ca0547` | Ordering corrected; four checksum entries previously confirmed semantically equivalent on Windows and Linux |
+| Native Windows runtime | CI #112, embedded `v3.2.0` | 19/19 manual checks; final transaction state `NONE` |
+| Tagged qualification publication | [`#113`](https://github.com/OpenSourceNeuro/Spikeling/actions/runs/47524731804), `d045030`, [`v3.2.1-rc.1`](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1-rc.1) | 10/10 publication checks; 16 frozen recovery tests passed; all five assets published as pre-release |
+| Scoped production HTTPS installation | CI #112 to `v3.2.1-rc.1` | 15/15 operator-reported; `COMMITTED`, CSV and metadata preserved byte-for-byte, ordinary restart archived the transaction |
+| Gate-enabled source updater regression | Local candidate based on `8ca0547` | 717 passed, 5 skipped, 31 modules, 66.03 s; exit 0 |
+
+The five updater skips concern unavailable directory symlinks or Windows symlink creation permissions. The Windows archive used for the HTTPS test has published size 173,833,307 bytes and SHA-256 `f17925df9d88a809afd2aa8ef7b97fa34722a8cbc040a8db83e23e87622880c9`. The source and target both had the production gate disabled; the exact-directory/exact-tag override authorised the test. The local repeat of the CI recovery suite and the post-correction local byte-identical manifest comparison were not supplied as console evidence; do not count them as independently observed passes. Linux XCB/PyQtGraph startup passed in CI, but complete native frozen Linux and macOS runtime acceptance is outstanding.
 
 ## Safety model
 
@@ -75,4 +92,4 @@ The `GitHubPage` context owns the literal updater messages. From the GUI directo
 
 ## Remaining release gates
 
-Before controlled production activation, qualify the revised artifact-only multiplatform workflow and complete production HTTPS archive installation, review the intended publication path and run appropriate native smoke tests on the candidate. Live publication remains unqualified. Maintain manual installation for unqualified platforms, including Windows ARM64 and emulated x86-64. Signing/notarisation, history retention policy, and native behaviour for a live unresponsive replacement remain outstanding. Record any later production gate change as a separate reviewed change with new build evidence.
+Before approving a stable gate-enabled release, run the final artifact-only CI build, verify the downloaded assets and native Windows runtime, and confirm the ordinary production policy with both qualification variables absent. A newer stable release is required for the final unscoped HTTPS installation test; document its actual publication and transaction evidence separately. The existing pre-release is not that stable target. Maintain manual installation for unqualified platforms, including Windows ARM64 and emulated x86-64. Signing/notarisation, history retention policy, and native behaviour for a live unresponsive replacement remain outstanding. Review any later production gate change separately with new build evidence.
