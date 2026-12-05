@@ -28,7 +28,7 @@ The [runtime requirements](Software/GUI%20-%20PyQt6-PySide6/requirements.txt) an
 
 ## Scientific and visual resources
 
-- Hay et al. (2011), ModelDB 139653: upstream model and morphology rights and derived spatial-bank redistribution remain unresolved; the current provisional manifest marks release false. Do not remove the release restriction without evidence.
+- The experimental Hay et al. (2011) / ModelDB 139653 offline workflow and provisional results have been retired from the maintained tree. No Hay-derived bank was integrated into the live Scope or packaged in the runtime bank directory at the reviewed revision. Historical work remains in Git history, and this retirement does not resolve or grant rights in the upstream model or derived results. Do not restore or redistribute a Hay-derived bank without separate rights and scientific acceptance evidence. The model-independent spatial-bank reader, synthetic fixtures and independent finite-line integral remain available for testing.
 - GECI preview PNGs: Paul Rignanese contributed the offline PyMOL rendering workflow; structural coordinates are fetched from the PDB (see [wwPDB usage policy](https://www.wwpdb.org/about/usage-policies)). Record the exact PyMOL edition and confirm rights in the rendered images. No new licence is asserted for those PNGs here.
 - Alcarin Tengwar font: Toshi Omagari, SIL Open Font License 1.1; [bundled notice](Software/GUI%20-%20PyQt6-PySide6/resources/fonts/Alcarin-OFL.txt). Verify notice accessibility in releases.
 - Generated teaching datasets and notebook code: distinct rights and manifests; review separately from documentation prose.

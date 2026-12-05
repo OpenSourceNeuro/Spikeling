@@ -12,7 +12,7 @@ Spikeling originated as a collaborative neuroscience education project in the Ba
 | Lucia Zanetti | Teaching user, beta testing and practical feedback |
 | A. Berenger | Logo and acrylic cover artwork contributions |
 
-André Maia Chagas contributed repository documentation and metadata updates. We thank the wider community of educators, students, testers and collaborators for feedback and practical use.
+We thank the wider community of educators, students, testers and collaborators for feedback and practical use.
 
 ## Original scientific project
 
