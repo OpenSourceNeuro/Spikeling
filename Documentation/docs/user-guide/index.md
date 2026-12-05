@@ -1,75 +1,82 @@
-# **User guide**
+# User guide
 
-This section explains how to **use Spikeling day-to-day**: what the signals mean, how the hardware inputs/outputs map to the GUI, how to record/export data, and how to run common classroom workflows.
+Use this guide to operate the Spikeling platform, design controlled investigations and interpret its signals. It covers three complementary experimental domains: electrophysiology, calcium imaging and extracellular recording. The physical board is a computational model neuron, not a biological preparation; the imaging and extracellular workspaces simulate additional measurement processes.
 
-If you are still setting up the device (drivers, firmware, first connection), start with **[Quickstart](../quickstart/index.md)**.
+If you have not installed the application, identified your board or completed an initial recording, start with [Getting started](../quickstart/index.md). The [First experiment](../quickstart/first-experiment.md) provides both hardware and software-only pathways.
 
----
+## What you will learn here
 
-## **What you will learn here**
+By working through the guide you will learn to select an experimental workspace, establish an appropriate baseline, control one variable at a time, recognise the relevant signals, save a recording and choose a suitable analysis. Distinguish the model's internal state, the electrical or simulated measurement, the displayed trace and the recorded data. These are related but not interchangeable.
 
-By working through the User guide you will be able to:
+## Choose an experimental workspace
 
-- interpret the main traces (**Vm**, **total input current**, stimulus, synaptic channels)
-- understand how inputs (current, stimulus, light, synapses, noise) combine to drive the neuron
-- use the GUI efficiently (neuron modes, parameter panels, stimulus tools, patch clamp control)
-- record sessions and export clean CSV files for analysis
-- use emulator mode for teaching, development, and reproducible demonstrations
-- apply common workflows (threshold, F–I curves, adaptation, sensory stimulation, synaptic integration)
+<div class="grid cards" markdown>
 
----
+-   **Electrophysiology — physical board**
 
-## **Recommended reading order**
+    ---
 
-If you are new, follow this sequence once. After that, use the pages as reference while running labs.
+    Use a USB-connected Spikeling in Neuron Interface, with physical inputs and GUI overrides. Investigate current clamp, voltage clamp, excitability and synaptic coupling.
 
-1. **[Concepts](concepts.md)**  
-   The minimum neuroscience concepts needed to use Spikeling effectively (current clamp logic, threshold, adaptation, synapses, noise, light pathway).
+    [Neuron Interface](neuron-interface.md) · [Device overview](device-overview.md) · [Controls and I/O](controls-and-io.md)
 
-2. **[Device overview](device-overview.md)**  
-   What is on the board, what each control affects, and how signals flow from inputs to outputs.
+-   **Electrophysiology — software only**
 
-3. **[Controls and I/O](controls-and-io.md)**  
-   TRS (3.5 mm) connectors, cable conventions, and the three most common wiring patterns:
-   stimulus → LED/photodiode, stimulus → current injection, axon → synapse.
+    ---
 
-4. **[GUI overview](gui-overview.md)**  
-   How to navigate the interface, configure neuron modes, use the right-hand parameter panel (including patch clamp), and manage recording.
+    Use Neuron Emulator to investigate model dynamics without a board, and explore auxiliary neuronal inputs and controlled protocols.
 
-5. **[Recording and export](recording-and-export.md)**  
-   How to record reliably, what is inside the CSV file, and how to avoid common logging mistakes.
+    [Neuron Emulator](emulator-mode.md) · [Electrophysiology analysis](../data-analysis/index.md)
 
-Then continue with the two “bridge” topics:
+-   **Calcium imaging**
 
-- **[Fluorescence imaging simulation](fluorescence-imaging-sim.md)**  
-  Connect Vm dynamics to calcium/fluorescence-style readouts used in imaging.
+    ---
 
-- **[Emulator mode](emulator-mode.md)**  
-  Use Spikeling without hardware, teach remotely, and emulate network interactions.
+    Use Imaging Simulation to transform neuronal activity into simulated calcium and fluorescence signals. Explore indicator kinetics, sampling and the limits of spike inference.
 
-Finally, use the task-oriented reference:
+    [Calcium imaging simulation](fluorescence-imaging-sim.md) · [Imaging analysis](../data-analysis/fluorescence-analysis.md)
 
-- **[Common workflows](common-workflows.md)**  
-  High-frequency workflows written as reproducible mini-protocols (threshold, F–I, adaptation, noise, light input, synapses, networks, record → analyse).
+-   **Extracellular recording**
 
----
+    ---
 
-## **When to use emulator vs hardware**
+    Use the Extracellular workspace to explore simulated multichannel potentials, probe geometry, references, filtering and event detection. No physical extracellular electrode is required.
 
-- Use **hardware** when you want the full physical experience: knobs, cables, LED/buzzer feedback, and real classroom variability.
-- Use **emulator mode** when you want a controlled baseline for teaching, rapid iteration, and demonstrations without devices.
+    [Extracellular simulation](extracellular-simulation.md) · [Extracellular analysis](../data-analysis/extracellular-analysis.md)
 
----
+</div>
 
-## **Where to go next**
+## Recommended reading order
 
-- Ready-to-run protocols with expected outcomes: **[Experiments](../experiments/index.md)**
-- Teaching resources (curriculum catalogue, course pathways and class preparation): **[Teaching Hub](../teaching-hub/index.md)**
-- Data analysis starter workflows: **[Data analysis](../data-analysis/index.md)**
+| Step | Page | Outcome |
+| --- | --- | --- |
+| 1 | [Concepts](concepts.md) | Distinguish neuronal dynamics, stimuli, measurement models and timebases. |
+| 2 | [Device overview](device-overview.md) | Identify the physical controls and signal pathways, if using a board. |
+| 3 | [Controls and I/O](controls-and-io.md) | Connect the appropriate output to the intended input, when required. |
+| 4 | [GUI overview](gui-overview.md) | Navigate the application and understand shared controls. |
+| 5 | The workspace guide above | Configure the appropriate experimental model or source. |
+| 6 | [Recording and export](recording-and-export.md) | Preserve the recording, metadata and experimental conditions. |
+| 7 | [Common workflows](common-workflows.md) | Apply the controls to a scientific question and select an analysis. |
 
----
+## When to use emulator vs hardware
 
-## **Quick help**
+| Objective | Recommended starting point |
+| --- | --- |
+| Explore intrinsic model dynamics or prepare a class without equipment | Neuron Emulator |
+| Investigate physical controls, USB acquisition or inter-unit electrical coupling | Neuron Interface |
+| Compare the relationship between spikes and an optical readout | Imaging Simulation, with a running compatible source |
+| Explore probe position, reference and event detection | Extracellular simulation, with a running compatible source |
+| Reanalyse a previously recorded experiment | The corresponding data analysis workspace |
 
-- If something looks wrong in the traces, start with **[Quickstart → Troubleshooting](../quickstart/troubleshooting.md)**.
-- If you are teaching a large group, consider starting with **[Emulator mode](emulator-mode.md)** for a consistent baseline before introducing hardware variability.
+The emulator and physical board share model concepts, but their inputs, acquisition timing and execution constraints differ. A result obtained in one does not automatically validate the other. Likewise, simulated fluorescence and extracellular signals are not measurements from biological tissue.
+
+## Where to go next
+
+- [Data analysis](../data-analysis/index.md): choose a workflow appropriate to the recorded signals and timebase.
+- [Experiments](../experiments/index.md): investigate a scientific question with an explicit protocol and expected outcomes; check each page's validation status.
+- [Teaching Hub](../teaching-hub/index.md): prepare classes, choose curriculum modules and define learning outcomes.
+- [Hardware revisions](../hardware/revisions.md): identify generation-specific applicability before following electrical or firmware instructions.
+
+## Quick help
+
+Use [Troubleshooting](../quickstart/troubleshooting.md) for startup, USB, recording and unexpected trace behaviour. Record the GUI release or commit, firmware and board revision (if relevant), workspace, source, clamp mode and settings before reporting a problem. The [documentation style guide](../community/documentation-style-guide.md) defines evidence and validation conventions used throughout the website.

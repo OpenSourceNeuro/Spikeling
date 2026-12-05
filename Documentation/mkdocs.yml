@@ -1,6 +1,7 @@
 site_name: Spikeling Documentation
-site_description: A hardware implementation of spiking neurons for neuroscience teaching and outreach
+site_description: Open hardware and software for hands-on neuroscience education
 site_url: https://opensourceneuro.github.io/Spikeling
+copyright: 'Original rights-cleared documentation: Open Source Neuro and credited contributors · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://opensourceneuro.github.io/Spikeling/community/license/">Licence scope and exclusions</a>'
 repo_url: https://github.com/OpenSourceNeuro/Spikeling
 
 
@@ -8,10 +9,13 @@ theme:
   name: material
   custom_dir: docs/overrides
   logo: assets/images/SpikyLogo.png
-  favicon: assets/favicon.png
+  favicon: assets/images/favicon.png
   features:
     - navigation.instant
     - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    - search.highlight
 
   palette:
     # Default: Solarized Dark
@@ -41,6 +45,8 @@ markdown_extensions:
       permalink: true
   - pymdownx.details
   - pymdownx.superfences
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.tabbed:
       alternate_style: true
   - pymdownx.tasklist:
@@ -64,12 +70,7 @@ plugins:
 nav:
   - Home: index.md
 
-  - About:
-      - Overview: about/index.md
-      - Changelog: about/changelog.md
-      - Roadmap: about/roadmap.md
-
-  - Quickstart:
+  - Getting started:
       - Overview: quickstart/index.md
       - What you need: quickstart/what-you-need.md
       - Hardware setup: quickstart/hardware-setup.md
@@ -84,10 +85,24 @@ nav:
       - Device overview: user-guide/device-overview.md
       - Controls and I/O: user-guide/controls-and-io.md
       - GUI overview: user-guide/gui-overview.md
+      - Neuron Interface: user-guide/neuron-interface.md
       - Recording and export: user-guide/recording-and-export.md
       - Emulator mode: user-guide/emulator-mode.md
-      - Fluorescence imaging simulation: user-guide/fluorescence-imaging-sim.md
+      - Calcium imaging simulation: user-guide/fluorescence-imaging-sim.md
+      - Extracellular recording simulation: user-guide/extracellular-simulation.md
       - Common workflows: user-guide/common-workflows.md
+
+  - Data analysis:
+      - Overview: data-analysis/index.md
+      - CSV format: data-analysis/csv-format.md
+      - Python quickstart: data-analysis/python-quickstart.md
+      - Example notebooks: data-analysis/example-notebooks.md
+      - Spike detection: data-analysis/spike-detection.md
+      - Alignment and averaging: data-analysis/alignment-and-averaging.md
+      - Step measurements and response curves: data-analysis/step-measurements.md
+      - Comparative experimental analysis: data-analysis/comparative-analysis.md
+      - Calcium imaging analysis: data-analysis/fluorescence-analysis.md
+      - Extracellular analysis: data-analysis/extracellular-analysis.md
 
   - Experiments:
       - Overview: experiments/index.md
@@ -97,6 +112,7 @@ nav:
       - Synapses and inputs: experiments/synapses-and-inputs.md
       - Network with two units: experiments/network-two-units.md
       - Stimulus recipes: experiments/stimulus-recipes.md
+      - Extracellular practicals: experiments/extracellular-practicals.md
 
   - Teaching Hub:
       - Teaching Hub: teaching-hub/index.md
@@ -119,82 +135,74 @@ nav:
           - Experimental methodology: teaching-hub/modules/experimental-methodology.md
           - Epistemology and scientific reasoning: teaching-hub/modules/epistemology.md
           - Outreach and educator practice: teaching-hub/modules/educator-practice.md
-      - Selected module specifications:
+      - Pilot student worksheets:
           - Getting started: teaching-hub/lab-handouts/lab-01-getting-started.md
           - F–I curves: teaching-hub/lab-handouts/lab-02-f-i-curves.md
           - Synapses: teaching-hub/lab-handouts/lab-03-synapses.md
           - Imaging simulation: teaching-hub/lab-handouts/lab-04-imaging.md
       - Scope and development:
+          - Experimental acceptance: teaching-hub/experimental-acceptance.md
           - Scope, evidence and limits: teaching-hub/scope-and-evidence.md
           - Assessment and learner evidence: teaching-hub/assessment-rubrics.md
           - Development status: teaching-hub/development-status.md
           - Troubleshooting at scale: teaching-hub/troubleshooting-at-scale.md
           - Sources and references: teaching-hub/sources.md
 
-  - Hardware:
-      - Overview: hardware/index.md
-      - Bill of materials: hardware/bom.md
-      - Assembly: hardware/assembly.md
-      - Calibration: hardware/calibration.md
-      - Mechanical mounting: hardware/mechanical-mounting.md
-      - Revisions: hardware/revisions.md
-      - Known hardware issues: hardware/known-hardware-issues.md
-      - Safety and handling: hardware/safety-and-handling.md
+  - Technical documentation:
+      - Hardware:
+          - Overview: hardware/index.md
+          - Bill of materials: hardware/bom.md
+          - Assembly: hardware/assembly.md
+          - Calibration: hardware/calibration.md
+          - Mechanical mounting: hardware/mechanical-mounting.md
+          - Revisions: hardware/revisions.md
+          - Known hardware issues: hardware/known-hardware-issues.md
+          - Safety and handling: hardware/safety-and-handling.md
+      - Firmware:
+          - Overview: firmware/index.md
+          - Getting source and toolchain: firmware/getting-source-and-toolchain.md
+          - Build and flash: firmware/build-and-flash.md
+          - Serial protocol: firmware/serial-protocol.md
+          - Modes and features: firmware/modes-and-features.md
+          - Configuration: firmware/configuration.md
+          - Troubleshooting: firmware/troubleshooting.md
+          - Changelog: firmware/changelog.md
+      - Desktop software:
+          - Overview: gui/index.md
+          - Install: gui/install.md
+          - Updater qualification and recovery: gui/updater-qualification.md
+          - Features: gui/features.md
+          - Settings (theme, language): gui/settings-themes-language.md
+          - Performance tips: gui/performance-tips.md
+          - Packaging: gui/packaging.md
+          - Developer notes: gui/developer-notes.md
+      - Extending:
+          - Overview: extending/index.md
+          - Add a new stimulus: extending/add-new-stimulus.md
+          - Add a new neuron model: extending/add-new-neuron-model.md
+          - Multi-unit networking: extending/multi-unit-networking.md
+          - Custom sensors: extending/custom-sensors.md
 
-  - Firmware:
-      - Overview: firmware/index.md
-      - Getting source and toolchain: firmware/getting-source-and-toolchain.md
-      - Build and flash: firmware/build-and-flash.md
-      - Serial protocol: firmware/serial-protocol.md
-      - Modes and features: firmware/modes-and-features.md
-      - Configuration: firmware/configuration.md
-      - Troubleshooting: firmware/troubleshooting.md
-      - Changelog: firmware/changelog.md
-
-  - GUI (Python):
-      - Overview: gui/index.md
-      - Install: gui/install.md
-      - Features: gui/features.md
-      - Settings (theme, language): gui/settings-themes-language.md
-      - Performance tips: gui/performance-tips.md
-      - Packaging: gui/packaging.md
-      - Developer notes: gui/developer-notes.md
-
-  - Data analysis:
-      - Overview: data-analysis/index.md
-      - CSV format: data-analysis/csv-format.md
-      - Python quickstart: data-analysis/python-quickstart.md
-      - Example notebooks: data-analysis/example-notebooks.md
-      - Spike detection: data-analysis/spike-detection.md
-      - Fluorescence analysis: data-analysis/fluorescence-analysis.md
-
-  - Extending:
-      - Overview: extending/index.md
-      - Add a new stimulus: extending/add-new-stimulus.md
-      - Add a new neuron model: extending/add-new-neuron-model.md
-      - Multi-unit networking: extending/multi-unit-networking.md
-      - Custom sensors: extending/custom-sensors.md
-
-  - Reference:
-      - Overview: reference/index.md
-      - Glossary: reference/glossary.md
-      - Specs: reference/specs.md
-      - Pinout and connectors: reference/pinout-and-connectors.md
-      - GUI controls: reference/gui-controls-reference.md
-      - FAQ: reference/faq.md
-
-  - Community:
-      - Overview: community/index.md
-      - How to contribute: community/contribute.md
-      - Issue reporting: community/issue-templates.md
-      - Docs style guide: community/documentation-style-guide.md
-      - License: community/license.md
+  - Reference and community:
+      - Reference:
+          - Overview: reference/index.md
+          - Glossary: reference/glossary.md
+          - Specs: reference/specs.md
+          - Pinout and connectors: reference/pinout-and-connectors.md
+          - GUI controls: reference/gui-controls-reference.md
+          - FAQ: reference/faq.md
+      - Community:
+          - Overview: community/index.md
+          - How to contribute: community/contribute.md
+          - Issue reporting: community/issue-templates.md
+          - Docs style guide: community/documentation-style-guide.md
+          - License: community/license.md
+      - About:
+          - Overview: about/index.md
+          - Changelog: about/changelog.md
+          - Roadmap: about/roadmap.md
 
 extra:
-  version:
-    provider: mike
-    default: latest
-    alias: true
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/OpenSourceNeuro/Spikeling
@@ -204,3 +212,8 @@ extra:
 
 extra_css:
   - stylesheets/solarized.css
+  - stylesheets/documentation.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js

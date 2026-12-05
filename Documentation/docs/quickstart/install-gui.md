@@ -1,149 +1,238 @@
-# **Install the GUI**
+# Install the GUI
 
-This page explains how to install and run the Spikeling desktop GUI. The GUI is used to connect to Spikeling hardware (or the emulator), visualize signals in real time, run protocols, and record/export data.
+The Spikeling Desktop GUI is a shared application for connecting to a physical model neuron, running software-only simulations, recording signals and analysing data. Most learners and educators should use a packaged application rather than install Python dependencies.
 
-## **Choose an installation method**
+## Applicability and prerequisites
 
-There are two common ways to install the GUI:
+- A Windows, macOS or Linux computer compatible with the selected release asset, a graphical desktop and a writable directory for the application and experimental data.
+- For hardware operation, an assembled Spikeling with compatible firmware, a USB data cable and any required serial driver. See [What you need](what-you-need.md) and [Hardware setup](hardware-setup.md).
+- For the Neuron Emulator and other software-only simulation workspaces, no board or firmware upload is required.
 
-1. **Install from a pre-built release (recommended for most users)**  
-   Best for teaching, outreach, and classroom use.
+!!! note "Development documentation and published releases"
+    This page describes the current desktop development implementation, reviewed against commit `b8657ae6f069321f6cc683c34aa8d6272b151798` (GUI source version `v3.2.0`). The latest stable release at the time of review (30 November 2026) was `v3.1.4`. Older releases can have different controls, data-folder layouts and workspace availability. Verify the selected release before preparing a class. A development build is not a published stable release.
 
-2. **Install from source (recommended for developers and contributors)**  
-   Best if you want to modify the GUI, test changes, or run the latest code from the repository.
+## Choose an installation method
 
----
+| Method | Intended use | Python required? |
+| --- | --- | --- |
+| Packaged release | Learning, teaching and everyday operation | No separate Python installation |
+| Development build artifact | Testing recent changes before release | No separate Python installation |
+| Run from source | Software development or testing a specific source revision | Yes; Python 3.12 is the reference GUI build environment |
 
-## **Option A — Install from a pre-built release (recommended)**
+## Option A — Install from a pre-built release (recommended)
 
-If you have a packaged GUI release (installer or pre-built application):
+### Download the correct archive
 
-Use **[Latest GUI release](https://github.com/OpenSourceNeuro/Spikeling/releases/latest)** to find GitHub's most recently published release, or browse **[All GUI releases](https://github.com/OpenSourceNeuro/Spikeling/releases)** to select a specific version. "Latest" means newest publication; it does not by itself confirm compatibility with your hardware and firmware. For managed teaching deployments, use the version approved for your equipment.
+1. Open [Latest GUI release](https://github.com/OpenSourceNeuro/Spikeling/releases/latest), or [All GUI releases](https://github.com/OpenSourceNeuro/Spikeling/releases) to select a specific version.
+2. Expand the **Assets** section. Select the Spikeling ZIP for your operating system and CPU architecture, rather than the automatically generated **Source code** archives.
+3. Check the release notes, operating-system and processor compatibility. The platform name alone does not guarantee compatibility with every processor architecture or operating-system version. Use the same approved release across teaching stations.
+4. Extract the complete archive into a directory you own and can write to. Keep the executable and associated files together. Do not launch directly from the ZIP viewer.
 
-1. Download the clearly versioned asset for your operating system.
-2. Extract / install it.
-3. Launch the application.
+| Platform | Typical distribution filename | Executable |
+| --- | --- | --- |
+| Windows | `Spikeling-<version>-Windows-<arch>.zip` | `Spikeling.exe` |
+| macOS | `Spikeling-<version>-macOS-<arch>.zip` | `Spikeling` |
+| Linux | `Spikeling-<version>-Linux-<arch>.zip` | `Spikeling` |
 
-### **First-run checklist**
+The current development workflow builds a portable executable, not an installer or a macOS `.app` bundle. New filenames include `x86_64` or `arm64`; older assets may differ. Match the CPU architecture and verify the exact archive entry in the published `SHA256SUMS.txt` before extracting when supplied. The separate Windows recovery EXE is not the ordinary GUI download.
 
-- The GUI opens without errors.
-- You can open the **Port / Connection** menu and see a list of serial ports.
-- If you are using Spikeling hardware:
-  - **v2.x**: you installed the **CP210x driver** and the board appears as a COM/serial port.
-  - **v3.x**: the board appears as a USB serial device (typically no driver needed).
+### Launch the application
 
-If the GUI launches but the device does not appear, see **[Troubleshooting](troubleshooting.md)**.
+=== "Windows"
 
----
+    1. Right-click the ZIP and select **Extract All…**.
+    2. Open the extracted directory, or its `release` subdirectory if present.
+    3. Double-click `Spikeling.exe`.
 
-## **Option B — Install from source (developers)**
+    If Windows reports that the publisher is unrecognised, check that the archive came from the official repository and verify the release information. Do not disable SmartScreen or antivirus protection; follow your institution's software approval procedure if necessary.
 
-This option runs the GUI using Python. It is cross-platform and convenient for development, but requires installing dependencies.
+=== "macOS"
 
-### **1) Prerequisites**
+    1. Extract the ZIP using Archive Utility or an equivalent tool.
+    2. Open Terminal in the directory containing `Spikeling` (usually `release/` in current builds).
+    3. Run:
 
-- **Python 3.10+** (recommended)
-- **Git** (recommended)
-- (Optional) A virtual environment to isolate dependencies
+        ```bash
+        chmod u+x Spikeling
+        ./Spikeling
+        ```
 
-### **2) Get the source code**
+    The first command is needed only if the executable permission was lost during extraction. If macOS blocks the launch, verify the source, release compatibility and any signing information; consult your administrator or the [official Apple guidance](https://support.apple.com/102445) for approved software. Do not disable Gatekeeper.
 
-Clone the repository and enter it:
+=== "Linux"
 
+    1. Extract the ZIP into a writable location.
+    2. Open a terminal in the directory containing `Spikeling` (usually `release/` in current builds).
+    3. Run:
+
+        ```bash
+        chmod u+x Spikeling
+        ./Spikeling
+        ```
+
+    If the application reports a missing system library or a Qt platform-plugin error, record the terminal output. The packaged application still depends on a compatible operating system and graphical environment. Use a distribution-appropriate solution rather than running the GUI as root.
+
+!!! tip "Serial drivers are separate from installation"
+    A packaged GUI can launch successfully even when a physical board is not detected. CP210x drivers may be needed for V2; V3 normally uses native USB serial. Follow [Hardware setup](hardware-setup.md) if the operating system cannot see the board.
+
+### Keep the portable data directory
+
+Current development archives contain reviewed committed teaching data and standard working directories beside the executable, with `Data/Recordings/` distributed empty. The following tree represents the extracted application directory, regardless of whether the archive has an outer `release/` folder:
+
+```text
+Spikeling application directory/
+├── Spikeling.exe       # Windows; Spikeling on macOS/Linux
+└── Data/
+    ├── Neurons/        # Neuron parameter sets
+    ├── Stimuli/        # Stimulus protocols
+    ├── Recordings/     # Default experimental recording location
+    └── Tutorials/      # Distributed tutorial resources
 ```
-git clone https://github.com/OpenSourceNeuro/Spikeling.git
+
+The number and names of distributed datasets depend on the build. Some folders may be empty. Older archives may omit the directory entirely; do not infer missing teaching resources from a successful executable launch.
+
+The current application resolves `Data/` relative to the executable, or to `Main.py` when running from source, rather than the terminal's working directory. Do not move the executable away from its companion directory. In the current shared recording controls, files are saved in `Data/Recordings/`; **Open folder** opens that directory rather than selecting another one. Older releases may offer a separate folder selector.
+
+Keep personal recordings backed up outside the application folder. Tutorial data are distributed resources, not a safe location for personal recordings or edited originals. When analysing a provided dataset, preserve its original file and save derived results separately.
+
+## Development build artifacts
+
+Development archives are generated by the [GitHub Actions build workflow](https://github.com/OpenSourceNeuro/Spikeling/actions/workflows/build.yml). They are intended for acceptance testing, not routine classroom deployment.
+
+1. Choose a successful build of the intended branch and commit.
+2. Sign in to GitHub if required, and download the artifact for your platform from the run's **Artifacts** section. Artifacts expire according to the run's retention policy.
+3. Extract the outer artifact ZIP, then extract the distribution ZIP inside it if present.
+4. Follow the same launch and data-directory instructions as for a packaged release. Use a separate directory from your stable installation.
+5. Record the workflow run, source commit and displayed GUI version when reporting results.
+
+## Option B — Install from source (developers)
+
+The current source uses PySide6, despite its historical directory name `GUI - PyQt6-PySide6`. The GUI build workflow uses Python 3.12; the separate MkDocs environment is not the GUI environment. Use a dedicated Python 3.12 environment and the checked-out GUI requirements file. PyInstaller is a build dependency, not necessary for running `Main.py` from source.
+
+The commands below clone the current development branch into a new directory. For a reproducible investigation, use the exact commit or tag appropriate to the code being investigated and record `git rev-parse HEAD`. If you already have a checkout, use that directory and do not clone over or reset local work. Earlier release tags may have different source layouts.
+
+### Get the source code
+
+```bash
+git clone --branch dev_max https://github.com/OpenSourceNeuro/Spikeling.git
 cd Spikeling
+git rev-parse HEAD
 ```
 
-### **3) Create and activate a virtual environment**
+### Create a separate environment and launch
 
-Windows (PowerShell):
+Run the appropriate commands from the repository root. Stop if installation or `pip check` fails.
 
-```
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+=== "Windows (Python)"
 
-macOS / Linux:
+    ```powershell
+    Set-Location "Software/GUI - PyQt6-PySide6"
+    py -3.12 -m venv .venv
+    $python = ".\.venv\Scripts\python.exe"
+    & $python -m pip install -r requirements.txt
+    & $python -m pip check
+    & $python Main.py
+    ```
 
-```
-python3 -m venv .venv
-source .venv/bin/activate
-```
+    If `py` is unavailable, use the full path to an installed Python 3.12 interpreter or the Conda alternative below.
 
-### **4) Install dependencies**
+=== "Windows (Conda)"
 
-Install from the project `requirements.txt`:
+    ```powershell
+    # Use the actual path of your Conda installation if not on PATH.
+    $conda = "$env:USERPROFILE\anaconda3\Scripts\conda.exe"
+    & $conda create -n spikeling-gui python=3.12 pip -y
+    Set-Location "Software/GUI - PyQt6-PySide6"
+    & $conda run -n spikeling-gui python -m pip install -r requirements.txt
+    & $conda run -n spikeling-gui python -m pip check
+    & $conda run --no-capture-output -n spikeling-gui python Main.py
+    ```
 
-```
-pip install -r requirements.txt
-```
+    Choose an unused environment name for a clean installation. Do not recreate an existing working development environment. Anaconda's installation path is an example; substitute yours as necessary.
 
-For reference, the GUI depends on the following pinned versions:
+=== "macOS / Linux"
 
-- PySide6==6.9.2
-- numpy==2.3.2
-- pandas==2.3.2
-- pyinstaller==6.15
-- pyqtgraph==0.13.7
-- scipy==1.16.1
+    ```bash
+    cd "Software/GUI - PyQt6-PySide6"
+    python3.12 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+    .venv/bin/python -m pip check
+    .venv/bin/python Main.py
+    ```
 
-### **5) Run the GUI**
+The explicit interpreter avoids activation and PATH ambiguity. Native Qt libraries and operating-system serial permissions may still require platform-specific configuration. Use [Desktop software development notes](../gui/developer-notes.md) for later development procedures.
 
-Run the GUI entry point used by the repository (a common pattern is `main.py`):
+## Verify the GUI is working
 
-```
-python main.py
-```
+### First-run checklist
 
-If your GUI lives in a subfolder (for example `GUI/`), run it from there:
+- [ ] The application opens and displays its main window.
+- [ ] The installed version is identified in the application (GitHub/updates page where available) or from the release used.
+- [ ] A writable recording directory can be selected.
+- [ ] The required workspaces for the intended teaching activity are present.
 
-```
-cd GUI
-python main.py
-```
+### Connect to hardware
 
----
+1. Follow [Hardware setup](hardware-setup.md) and identify the serial port.
+2. Open **Neuron Interface**, select the port and explicitly click **Connect** in the current implementation.
+3. Confirm live membrane-potential traces and response to a controlled input.
+4. Stop recording before clicking **Disconnect** and unplugging the board.
 
-## **Verify the GUI is working**
+### Use emulator mode (no hardware)
 
-### **Connect to hardware**
+1. Open **Neuron Emulator** and start the simulation using the workspace controls.
+2. Select a neuron preset and check that model activity is plotted.
+3. Record a short session into a writable location; stop the recording and confirm that its data file is present and readable.
 
-1. Plug in your Spikeling board and confirm the serial port is visible (see **[Hardware setup](hardware-setup.md)**).
-2. In the GUI, select the correct port and connect.
-3. Run a basic stimulus and confirm you see live Vm data.
+Continue with [First experiment](first-experiment.md). Launching the GUI or observing a plot is a functional check, not scientific validation of a protocol.
 
-### **Use emulator mode (no hardware)**
+## Updating Spikeling
 
-1. Switch the GUI to **Emulator** mode.
-2. Start the simulation.
-3. Confirm plots update smoothly and recording/export works.
+### Checking for updates
 
----
+The GitHub/updates page checks published releases, displays release notes and provides access to release downloads. Stable v3.2.1 enables user-confirmed installation for eligible native Windows x86-64 frozen applications with a newer stable release, a compatible archive and a checksum manifest. The ordinary production HTTPS update from CI #114 (v3.2.0) to stable v3.2.1 passed qualification. Older gate-disabled builds, including v3.2.1-rc.1, and unsupported platforms use the manual procedure below. Source installations use the normal Git workflow, not binary replacement.
 
-## **Common issues**
+1. Back up the complete application data directory, including complete recording sets and recordings stored elsewhere. Stop acquisition, confirm that all saves have finished, resolve failed or partial sessions, and disconnect hardware.
+2. Open the GitHub page and its updates section. Review the installed and available version, release notes, platform and destination. Leave pre-releases excluded for routine teaching unless intentionally testing one.
+3. If an approved enabled build offers **Install update**, review and explicitly confirm the destination. Allow the application to close and reopen normally; do not terminate its update worker. Otherwise open the release page and follow the manual procedure below. Verify manually downloaded archives against the published SHA-256 manifest where available and check OS and CPU architecture compatibility.
+4. Confirm the displayed version and repeat the first-run checks. Verify that personal data remain accessible.
 
-### **The GUI does not start**
+Never set maintainer qualification environment variables on an operational installation. Automatic updates preserve existing recordings and other existing managed data files; new managed files may be added. If installation fails, retain the previous installation and transaction evidence rather than deleting the hidden updater directory. Maintainers can consult the [transactional updater qualification and recovery procedure](../gui/updater-qualification.md). Use manual installation on unsupported platforms or if the application does not offer an eligible update.
 
-- Confirm your Python version is supported.
-- If using a virtual environment, confirm it is activated.
-- Reinstall dependencies:
+### Manual update
 
-```
-pip install -r requirements.txt
-```
+Download and extract the desired release into a **new** directory. Keep the previous installation until the new version has passed its launch and recording checks. Copy your personal files into the corresponding new data folders without blindly overwriting distributed files; resolve name collisions deliberately. Preserve a backup of the original recording files.
 
-### **No ports appear / cannot connect**
+Do not update firmware merely because a GUI release is available. Check the requirements of your board and intended experiment before deciding whether [firmware flashing](flash-firmware.md) is necessary.
 
-- **v2.x**: confirm CP210x driver installation and use a known-good USB data cable.
-- **v3.x**: try a different USB-C data cable and port.
-- Close Arduino Serial Monitor and any serial terminal that might own the port.
+## Common issues
 
-See **[Troubleshooting](troubleshooting.md)** for step-by-step triage.
+| Symptom | First checks |
+| --- | --- |
+| Packaged application does not start | Verify complete extraction, OS/architecture compatibility, permissions and any security message. Try launching from a terminal to capture the error. |
+| `py` or `python` not recognised | Only relevant to source installation; use the appropriate installed interpreter or Conda path. |
+| Missing Python module in source mode | Confirm the dedicated GUI interpreter, correct GUI directory and successful requirements installation. |
+| No serial port | Check USB data cable, board detection, driver requirements and port permissions. |
+| Port present but connection fails | Close other serial applications and check GUI/firmware compatibility. |
+| Cannot save or open teaching data | Confirm the application directory is writable, `Data/` remains beside the executable and the required file was included in the selected archive. |
+| Update not available or fails | Check network access, published asset, release compatibility and write permissions; retain the working installation. |
 
----
+See [Troubleshooting](troubleshooting.md) for the broader diagnostic workflow.
 
-## **Next steps**
+## Validation record and sources
 
-- If you need to update firmware: **[Flash firmware](flash-firmware.md)**
-- Run your first protocol: **[First experiment](first-experiment.md)**
+This page is a source-reviewed guide, not a new platform acceptance test. A Windows packaged application was reported to launch successfully during the development acceptance process, and portable data packaging was subsequently reported to work. macOS and Linux compilation passed in the release workflow; their standalone launch and complete functionality have not been independently confirmed. No minimum OS versions or complete CPU architecture compatibility matrix are established here. Subsequent CI-produced Windows runtime acceptance, scoped public HTTPS pre-release installation and unscoped stable HTTPS installation to v3.2.1 are recorded in [Updater qualification and recovery](../gui/updater-qualification.md).
+
+Implementation references at the reviewed commit:
+
+- [Desktop source and README](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Software)
+- [Runtime dependencies](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/requirements.txt) and [entry point](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/Main.py)
+- [Build and archive workflow](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/.github/workflows/build.yml)
+- [Portable data-path implementation](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/paths.py)
+- Current transactional updater implementation and validation: [Updater qualification and recovery](../gui/updater-qualification.md) and [Packaging](../gui/packaging.md).
+
+## Next steps
+
+- For a physical board, complete [Hardware setup](hardware-setup.md) if not already done.
+- If compatible firmware is not installed, follow [Flash firmware](flash-firmware.md).
+- Run the [First experiment](first-experiment.md) with a board or the emulator.

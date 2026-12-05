@@ -661,7 +661,7 @@
       {
         "filename": "Spikeling_V2.5.kicad_sch",
         "name": "Spikeling_V2.5",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "e63e39d7-6ac0-4ffd-8aa3-1841a4541b55"
       }
     ],
     "used_designators": "",
@@ -670,7 +670,7 @@
   "sheets": [
     [
       "e63e39d7-6ac0-4ffd-8aa3-1841a4541b55",
-      "Root"
+      "Spikeling_V2.5"
     ]
   ],
   "text_variables": {},

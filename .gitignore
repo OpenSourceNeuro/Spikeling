@@ -8,3 +8,16 @@ __pycache__/
 # Build / packaging artifacts (scoped to GUI folder)
 build/
 dist/
+# Local PCB design history and backups
+.history/
+
+# MkDocs local environment and generated website
+/Documentation/.venv-docs/
+/Documentation/site/
+
+# Jupyter notebook development artefacts
+.ipynb_checkpoints/
+/Untitled.ipynb
+
+# MkDocs generated cache
+/Documentation/.cache/

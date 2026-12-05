@@ -1,0 +1,7 @@
+channel,model_time_ms,reference_kind
+1,500,constructed_calcium_event
+1,1300,constructed_calcium_event
+2,500,constructed_calcium_event
+2,1300,constructed_calcium_event
+3,500,constructed_calcium_event
+3,1300,constructed_calcium_event

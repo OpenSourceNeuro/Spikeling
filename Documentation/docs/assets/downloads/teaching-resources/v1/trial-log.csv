@@ -1,0 +1,1 @@
+module_id,protocol_revision,station_code,source_id,unit_id,trial_id,condition_id,planned_command,actual_command,command_unit,clock_kind,window_start,window_end,time_unit,attempt_status,eligibility,exclusion_reason,endpoint_name,endpoint_value,endpoint_unit,event_rule,source_file_id,notes

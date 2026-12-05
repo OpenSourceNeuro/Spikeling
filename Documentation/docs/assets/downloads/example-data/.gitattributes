@@ -1,0 +1,8 @@
+# D8J teaching data: exact LF bytes are required by the published SHA-256 manifests.
+# Scope: text resources in this directory and its descendants; binary data unaffected.
+.gitattributes text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.ipynb text eol=lf

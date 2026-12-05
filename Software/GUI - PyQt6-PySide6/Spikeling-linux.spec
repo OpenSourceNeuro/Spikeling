@@ -1,14 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os, sys
+from runpy import run_path
 from PySide6 import QtCore
 from PyInstaller.building.datastruct import Tree
 
 block_cipher = None
 
-try:
-    spec_dir = SPECPATH
-except NameError:
-    spec_dir = os.path.abspath(SPECPATH)
+spec_dir = os.path.abspath(SPECPATH)
+contract = run_path(os.path.join(spec_dir, 'tools', 'frozen_contract.py'))
+required = contract['required_modules'](spec_dir)
 
 # Qt resolves HTTPS through a TLS backend plugin loaded at runtime. Omitting
 # the 'tls' directory produces a binary where every network request fails
@@ -24,22 +24,16 @@ for plugin_type in ['platforms', 'imageformats', 'tls', 'networkinformation']:
 
 
 app_datas = []
-icon_file = os.path.join(spec_dir, 'Spikeling.ico')
-if os.path.exists(icon_file):
-    app_datas.append((icon_file, '.'))
 
-hidden_imports = [
-    'PySide6.QtCore',
-    'PySide6.QtGui',
-    'PySide6.QtWidgets',
-    'PySide6.QtNetwork',
-    'theme_manager',
-    'Page_Settings',
-    'Page_GitHub',
-    'update_service',
-    'update_installer',
-    'version',
-]
+app_datas.append((
+    os.path.join(spec_dir, 'spikeling_gui', 'ui', 'forms', 'UI_Spikeling.ui'),
+    'spikeling_gui/ui/forms',
+))
+translation_dir = os.path.join(spec_dir, 'translations')
+if os.path.isdir(translation_dir):
+    app_datas.append((translation_dir, 'translations'))
+
+hidden_imports = required + ['PySide6.' + name for name in contract['QT_MODULES']]
 
 a = Analysis(
     [os.path.join(spec_dir, 'Main.py')],
@@ -50,7 +44,11 @@ a = Analysis(
     hookspath=[],
     runtime_hooks=[],
     excludes=[
-        'geometry_view',
+        # Spikeling exclusively uses PySide6.
+        'PyQt5',
+        'PyQt6',
+        'PySide2',
+
         'PySide6.QtQml',
         'PySide6.QtQuick',
         'PySide6.QtQuickControls2',
@@ -78,21 +76,8 @@ a = Analysis(
     noarchive=False,
 )
 
-# --- Bundle sanity check --------------------------------------------------
-# A missing module here produces an application that launches normally and
-# then does nothing on the Settings page, which is far more expensive to
-# diagnose than a red CI job.
-_required_modules = {'theme_manager', 'Page_Settings', 'Page_Spikeling_DataAnalysis',
-                     'Page_GitHub', 'update_service', 'update_installer', 'version'}
-
-_bundled_modules = {entry[0] for entry in a.pure}
-_missing_modules = _required_modules - _bundled_modules
-if _missing_modules:
-    raise SystemExit(
-        f"[spec] These modules were not collected into the bundle: "
-        f"{sorted(_missing_modules)}. Check that they live next to Main.py "
-        f"and are imported at module level."
-    )
+# Validate the complete updater and networking collection before freezing.
+contract['verify_collection'](a, required)
 
 # Linux runners are case-sensitive: "Resources/" or "Spiky1.PNG" will build
 # clean on Windows/macOS and silently ship nothing here.

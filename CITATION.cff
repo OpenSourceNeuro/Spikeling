@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use Spikeling, please cite the original scientific publication and identify the hardware revision, firmware and software release or commit used."
+title: Spikeling
+type: software
+authors:
+  - family-names: Zimmermann
+    given-names: Maxime J. Y.
+  - family-names: Rignanese
+    given-names: Paul
+repository-code: "https://github.com/OpenSourceNeuro/Spikeling"
+url: "https://www.opensourceneuro.com/"
+abstract: "Open-source hardware and software platform for hands-on neuroscience teaching and outreach. See AUTHORS.md for educational, artistic, testing and original scientific contributions, and LICENSING.md for component-specific licences."
+preferred-citation:
+  type: article
+  title: "Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach"
+  authors:
+    - family-names: Baden
+      given-names: Tom
+    - family-names: James
+      given-names: Ben
+    - family-names: Zimmermann
+      given-names: Maxime J. Y.
+    - family-names: Bartel
+      given-names: Phillip
+    - family-names: Grijseels
+      given-names: Dorieke
+    - family-names: Euler
+      given-names: Thomas
+    - family-names: Lagnado
+      given-names: Leon
+    - family-names: Maravall
+      given-names: Miguel
+  journal: PLOS Biology
+  year: 2018
+  volume: 16
+  issue: 10
+  doi: "10.1371/journal.pbio.2006760"

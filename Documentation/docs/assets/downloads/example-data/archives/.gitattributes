@@ -1,0 +1,2 @@
+# Preserve the original teaching ZIP archives exactly.
+*.zip binary

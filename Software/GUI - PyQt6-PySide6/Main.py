@@ -1,262 +1,122 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-########################################################################
-#                          Libraries import                            #
-
 import sys
+from time import perf_counter
+
+_ENTRY_STARTED_AT = perf_counter()
+
+# Explicit offline recovery must run before ordinary instance acquisition.
+if __name__ == "__main__" and "--update-recovery" in sys.argv:
+    if (not getattr(sys, "frozen", False) or sys.argv[1] != "--update-recovery"
+            or "--update-worker" in sys.argv or "--update-startup" in sys.argv):
+        sys.exit(1)
+    from pathlib import Path
+    from spikeling_gui.updates.recovery import recovery_command
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    _recovery_app = QApplication([sys.argv[0]])
+    try:
+        result = recovery_command(Path(sys.executable).resolve().parent, sys.argv[2:])
+    except Exception as error:
+        QMessageBox.warning(None, "Spikeling recovery", str(error))
+        sys.exit(1)
+    QMessageBox.information(None, "Spikeling recovery", result)
+    sys.exit(0)
+
+# Internal frozen updater mode must never initialise Qt or acquisition.
+if __name__ == "__main__" and "--update-worker" in sys.argv:
+    from spikeling_gui.updates.worker import worker_main
+
+    sys.exit(worker_main(sys.argv[2:]) if sys.argv[1] == "--update-worker" else 1)
+
+_update_startup = None
+if __name__ == "__main__" and "--update-startup" in sys.argv:
+    from spikeling_gui.updates.health import startup_context
+    from spikeling_gui.version import __version__
+
+    try:
+        if sys.argv[1] != "--update-startup":
+            raise ValueError("Invalid startup invocation")
+        _update_startup = startup_context(sys.argv[2:], __version__)
+    except Exception:
+        sys.exit(1)
+    sys.argv[:] = sys.argv[:1]
 
 if "--help" in sys.argv:
     print("Spikeling - GUI simulator while packaging with PyInstaller")
     sys.exit(0)
 
-from PySide6 import QtWidgets
-from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtGui import QColor,QIcon
-from PySide6.QtWidgets import QMainWindow, QGraphicsDropShadowEffect, QApplication, QSizeGrip
+# Keep the lease alive until process exit, not merely until the last window
+# closes: teardown may still be using installation resources.
+_instance_lease = None
+if __name__ == "__main__" and getattr(sys, "frozen", False):
+    from pathlib import Path
+    from spikeling_gui.updates.instance import acquire_gui
 
-# Import GUI .ui file
-from UI_Spikeling import Ui_Spikeling
-from UI_SplashScreen import Ui_SplashScreen
-from UI_NeuronParameters import Ui_AdvancedParameters
-from Tetrode import TetrodeGeometryWindow
+    try:
+        _instance_lease = acquire_gui(Path(sys.executable).resolve().parent, _update_startup,
+                                      archive_completed=True)
+    except Exception as error:
+        from PySide6.QtWidgets import QApplication, QMessageBox
 
-# Import Functions and navigation buttons
-import Parameters_ToggleButtons as ToggleButtons
-import Parameters_NavigationButtons as NavigationButtons
-import Parameters_Sliders as Sliders
-from resource_path import resource_path
-from theme_manager import theme_manager
-from Page_Settings import SettingsPage
-from Page_GitHub import GitHubPage
+        _error_app = QApplication(sys.argv)
+        QMessageBox.warning(None, "Spikeling", str(error))
+        sys.exit(1)
 
-GlobalState = 0
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QApplication
 
-
-
-########################################################################
-#                      SplashScreen window class                       #
-########################################################################
-
-counter = 0
-class SplashScreen(QMainWindow):
-    def __init__(self):
-        QMainWindow.__init__(self)
-        self.ui = Ui_SplashScreen()
-        self.ui.setupUi(self)
-
-        # Remove title bar
-        self.setWindowFlag(Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-
-        # Drop shadow effect
-        self.shadow = QGraphicsDropShadowEffect(self)
-        self.shadow.setBlurRadius(20)
-        self.shadow.setXOffset(0)
-        self.shadow.setYOffset(0)
-        self.shadow.setColor(QColor(0, 0, 0, 60))
-        self.ui.SplashFrame.setGraphicsEffect(self.shadow)
-
-        # QTimer - Start
-        self.timer = QTimer()
-        self.timer.timeout.connect(self.progress)
-        # Timer in milliseconds
-        self.timer.start(20)
+from spikeling_gui.appearance.theme_manager import theme_manager
+from spikeling_gui.paths import resource_path
+from spikeling_gui.preferences import initialise_language
+from spikeling_gui.splash import SplashScreen
 
 
-        # Change Texts
-        QTimer.singleShot(1000, lambda: self.ui.Status_Label.setText("<strong>Loading</strong> Database"))
-        QTimer.singleShot(2000, lambda: self.ui.Status_Label.setText("<strong>Loading</strong> User interface"))
+def create_main_window(profile=None):
+    # Defer the scientific modules and generated UI until the splash is painted.
+    started_at = profile.now() if profile is not None else None
+    from spikeling_gui.main_window import MainWindow
 
-        ## Display
-        ########################################################################
-        self.show()
+    if profile is None:
+        return MainWindow(defer_initialisation=True)
+    profile.record("main_module_import", started_at)
+    return profile.call("main_window_allocation", MainWindow,
+                        defer_initialisation=True, startup_profile=profile)
 
-
-    def progress(self):
-
-        global counter
-
-        # Set value to progress bar
-        self.ui.Loading_ProgressBar.setValue(counter)
-
-        # Close splash screen and open GUI
-        if counter > 100:
-            # QTimer - Stop
-            self.timer.stop()
-
-            # Display Main Window
-            self.main = MainWindow()
-            self.main.show()
-
-            # Close Splash Screen
-            self.close()
-
-        # Increase counter
-        counter += 1
-
-
-
-########################################################################
-#                          Main window class                           #
-########################################################################
-
-class MainWindow(QMainWindow):
-    def __init__(self):
-        QMainWindow.__init__(self)
-        self.ui = Ui_Spikeling()
-        self.ui.setupUi(self)
-
-        self.setWindowIcon(QIcon(str(resource_path("Spikeling.ico"))))
-
-        self.aux_window = QtWidgets.QMainWindow()
-        self.ui_aux = Ui_AdvancedParameters()
-        self.ui_aux.setupUi(self.aux_window)
-
-        self.tetrode_window = TetrodeGeometryWindow(self)
-
-        # Remove title bar
-        self.setWindowFlag(Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-
-
-        # Define Maximise/Restore function
-        def maximise_restore(self):
-            global GlobalState
-            status = GlobalState
-
-            # If not maximised
-            if status == 0:
-                self.showMaximized()
-                self.ui.expand_pushButton.setIcon(self.icon_reduce)
-
-                # Set global to 1
-                GlobalState = 1
-                self.ui.expand_pushButton.setToolTip("Restore")
-
-            else:
-                GlobalState = 0
-                self.showNormal()
-                self.ui.expand_pushButton.setIcon(self.icon_expand)
-                self.resize(self.width() + 1, self.height() + 1)
-                self.ui.expand_pushButton.setToolTip("Maximize")
-
-        ## Return Status id window is maximised or restored
-        def returnStatus():
-            return GlobalState
-
-        # Maximise / Restore
-        self.ui.expand_pushButton.clicked.connect(lambda: maximise_restore(self))
-
-        # Minimise / Restore
-        self.ui.reduce_pushButton.clicked.connect(lambda: self.showMinimized())
-
-        # Close
-        self.ui.exit_pushButton.clicked.connect(lambda: self.close())
-
-        # Custom Navigation bar buttons
-        self.icon_expand = QIcon()
-        self.icon_expand.addFile(u":/resources/resources/Expand.png", QSize(), QIcon.Normal, QIcon.Off)
-        self.icon_reduce = QIcon()
-        self.icon_reduce.addFile(u":/resources/resources/Reduce.png", QSize(), QIcon.Normal, QIcon.Off)
-
-        # Create size grip to resize window
-        self.sizegrip = QSizeGrip(self.ui.sizegrip)
-        self.sizegrip.setToolTip("Resize Window")
-
-        # Move window
-        def moveWindow(event):
-            # Restore before moving
-            if returnStatus() == 1:
-                maximise_restore(self)
-
-            # If left-clicked, move window
-            if event.buttons() == Qt.LeftButton:
-                self.move(self.pos() + event.globalPosition().toPoint() - self.dragPos)
-                self.dragPos = event.globalPosition().toPoint()
-                event.accept()
-
-        # Custom Navigation bar movement
-        self.ui.header_widget.mouseMoveEvent = moveWindow
-
-        # Replace sliders with TickSliders
-        Sliders.configure_sliders(self)
-
-        # Put both speed sliders on the shared ladder at the same rung. Runs
-        # before NavigationButtons.Buttons connects valueChanged, so seeding
-        # the default cannot emit a serial write to a closed port.
-        import speed_model
-        speed_model.apply_speed_sliders(self.ui)
-
-        # Generate toggle buttons
-        ToggleButtons.Buttons(self)
-
-        # Generate Navigation Buttons associated with Spikeling functions
-        NavigationButtons.Buttons(self)
-
-        # Theme: register every window so inline style sheets, plot canvases and
-        # animated toggles are all re-themed, then expose the Settings controller.
-        self.settings_page = SettingsPage(self, theme_manager)
-
-        theme_manager.bind(app=QApplication.instance(), window=self)
-        theme_manager.bind(window=self.aux_window)
-        theme_manager.bind(window=self.tetrode_window)
-        theme_manager.repaint()
-
-        self.settings_page = SettingsPage(self, theme_manager)
-        self.github_page = GitHubPage(self)
-
-        self.spikeling_graph.supervisor.manual_action_required.connect(
-            lambda text: QtWidgets.QMessageBox.information(self, "Spikeling not responding", text)
-        )
-
-        from protein_hover import GeciHoverController
-
-        self.geci_hover = GeciHoverController(self.ui.Imaging_GECI_comboBox, self)
-
-        self.SerialFlag = False
-        self.ui.NeuronRecordFolderFlag = False
-
-        self.EmulatorConnectionFlag = False
-        self.ui.EmulatorRecordFolderFlag = False
-        self.ui.StimCus_Flag = False
-        self.ui.EmulatorConnectedFlag = False
-
-        self.ImagingConnectionFlag = False
-        self.ui.ImagingRecordFolderFlag = False
-
-        self.MultipleImagingConnectionFlag = False
-        self.ui.MultipleImagingFolderFlag = False
-
-        self.ui.Exercise1_OpeningFlag = True
-        self.ui.Exercise2_OpeningFlag = True
-        self.ui.Exercise3_OpeningFlag = True
-        self.ui.Exercise4_OpeningFlag = True
-        self.ui.Exercise5_OpeningFlag = True
-
-    # Display
-        self.show()
-    ## GUI events
-    def mousePressEvent(self, event):
-        self.dragPos = event.globalPosition().toPoint()
-
-
-
-########################################################################
-## Execute GUI
-########################################################################
 
 if __name__ == "__main__":
+    profile = None
+    detailed_designer = "--profile-designer" in sys.argv
+    if "--profile-startup" in sys.argv or detailed_designer:
+        from spikeling_gui.startup_profile import StartupProfile
+
+        sys.argv[:] = [arg for arg in sys.argv
+                       if arg not in ("--profile-startup", "--profile-designer")]
+        profile = StartupProfile(_ENTRY_STARTED_AT, detailed_designer=detailed_designer)
+        profile.mark("bootstrap_imports_complete")
+
     app = QApplication(sys.argv)
-
-    # Fusion honours QPalette and QSS identically on all three platforms; the
-    # native Windows style ignores the palette for most widgets, which would
-    # leave the custom theme half-applied on the Windows build only.
     app.setStyle("Fusion")
-
-    # Load the stored palette before any widget exists, so toggles, sliders
-    # and plot pens are constructed with the user's colours and trace width.
+    initialise_language(app)
     theme_manager.apply(app=app)
+    app.setWindowIcon(QIcon(str(resource_path("resources", "Spikeling.ico"))))
 
-    app.setWindowIcon(QIcon(str(resource_path("Spikeling.ico"))))
-    window = SplashScreen()
+    if profile is not None:
+        profile.mark("application_setup_complete")
+        window = SplashScreen(lambda: create_main_window(profile), profile=profile)
+    else:
+        window = SplashScreen(create_main_window)
+    if _update_startup is not None:
+        from spikeling_gui.updates.health import acknowledge_startup
+
+        def confirm_startup(main):
+            # A failed acknowledgement must not force-close an active GUI.
+            try:
+                if main.isVisible():
+                    acknowledge_startup(_update_startup)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+
+        window._update_startup_confirmation = confirm_startup
     sys.exit(app.exec())

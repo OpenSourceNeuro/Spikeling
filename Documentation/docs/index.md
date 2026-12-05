@@ -1,31 +1,55 @@
 # **Spikeling Documentation**
 
-Welcome to the Spikeling documentation. Spikeling is an open hardware + software platform for hands-on neuroscience teaching and outreach, built to make spiking neuron dynamics interactive, measurable, and reproducible.
+Welcome to the Spikeling documentation. Spikeling is an open hardware and software platform for hands-on neuroscience teaching and outreach, built to make spiking neuron dynamics interactive, measurable, and reproducible.
 
 This site covers:
 
 - **Getting started** (hardware setup, GUI install, firmware flashing)
 - **Using Spikeling** for patch-clamp-style experiments and teaching labs
 - **Fluorescence imaging simulation** driven by the membrane potential (Vm)
-- **Recording/export** (CSV) and starter **data analysis** workflows
+- **Extracellular recording simulation**, from probe geometry to multichannel signals
+- **Recording and data analysis** for electrophysiology, calcium imaging and extracellular simulation
 - **Hardware / Firmware / GUI** reference and developer extension points
 
 ## **Start here**
 
-- New to Spikeling: **[Quickstart → First experiment](quickstart/first-experiment.md)**
-- Installing and configuring: **[Quickstart overview](quickstart/index.md)**
-- Learning workflows and concepts: **[User guide overview](user-guide/index.md)**
-- Ready-to-run activities: **[Experiments](experiments/index.md)**
-- Curriculum catalogue, course pathways and practical resources: **[Teaching Hub](teaching-hub/index.md)**
+<div class="grid cards spk-home-cards" markdown>
+
+-   **[Getting started](quickstart/index.md)**
+
+    Identify your board, install the desktop application and run a [first experiment](quickstart/first-experiment.md).
+
+-   **[User guide](user-guide/index.md)**
+
+    Work with the physical neuron, the emulator and the simulation workspaces.
+
+-   **[Data analysis](data-analysis/index.md)**
+
+    Interpret neuronal, fluorescence and extracellular recordings; retain data and acquisition context.
+
+-   **[Experiments](experiments/index.md)**
+
+    Explore experimental protocols, expected outcomes and scientific limitations.
+
+-   **[Teaching Hub](teaching-hub/index.md)**
+
+    Plan classes and explore curriculum modules, course pathways and assessment resources.
+
+-   **[Technical documentation](hardware/revisions.md)**
+
+    Identify hardware generations and find [firmware](firmware/index.md), [desktop software](gui/index.md) and [extension](extending/index.md) resources.
+
+</div>
 
 ## **What Spikeling is**
 
-Spikeling is designed to let students and instructors run electrophysiology-inspired experiments without a full patch-clamp rig. A compact hardware device streams signals to a desktop GUI for real-time visualization and interaction. Users can apply stimuli, observe membrane potential dynamics and spiking behavior, and record sessions for later analysis.
+Spikeling is designed to let students and instructors run electrophysiology-inspired experiments without a full patch-clamp rig. A compact hardware device streams signals to a desktop GUI for real-time visualisation and interaction. Users can apply stimuli, observe membrane potential dynamics and spiking behaviour, and record sessions for later analysis.
 
 Spikeling also includes:
 
 - A **software emulator** for demonstrations, remote teaching, and development without hardware.
-- A **fluorescence imaging simulation** that transforms Vm into a simulated calcium trace and fluorescence readout, bridging electrophysiology and imaging concepts.
+- A **[calcium imaging simulation](user-guide/fluorescence-imaging-sim.md)** that transforms Vm into simulated calcium and fluorescence readouts.
+- An **[extracellular recording simulation](user-guide/extracellular-simulation.md)** for exploring electrode geometry, referencing, filtering and spike detection. These are simulated signals, not biological recordings.
 
 ## **Three-step quickstart**
 
@@ -47,7 +71,8 @@ By following this documentation, you will be able to:
 - Run standard protocols (steps, pulse trains, noise) and interpret Vm/spiking responses
 - Record and export data, then perform basic analysis (plots, spike features, F–I curves)
 - Use emulator mode for rapid iteration or teaching without devices
-- Understand how the fluorescence simulation relates to the underlying Vm dynamics
+- Understand how fluorescence simulation relates to the underlying Vm dynamics
+- Explore how electrode geometry and signal processing affect simulated extracellular recordings
 - Extend Spikeling by adding stimuli, models, or multi-unit/network experiments (advanced)
 
 ## **Who this documentation is for**

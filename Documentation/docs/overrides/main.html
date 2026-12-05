@@ -13,6 +13,7 @@
 {% block site_nav %}
   <!-- Navigation -->
   {% if nav %}
+    {% set hidden = "" %}
     {% if page.meta and page.meta.hide %}
       {% set hidden = "hidden" if "navigation" in page.meta.hide %}
     {% endif %}
@@ -28,7 +29,7 @@
 
           <div class="spk-buy">
             <a class="spk-buy__btn" href="https://www.opensourceneuro.com/index.php/product/spikeling-v3-2-unit/" target="_blank" rel="noopener">
-              Buy one Spikeling unit units
+              Buy a Spikeling unit
             </a>
           </div>
 
@@ -39,6 +40,7 @@
 
   <!-- Table of contents -->
   {% if "toc.integrate" not in features %}
+    {% set hidden = "" %}
     {% if page.meta and page.meta.hide %}
       {% set hidden = "hidden" if "toc" in page.meta.hide %}
     {% endif %}

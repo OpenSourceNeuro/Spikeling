@@ -30,11 +30,17 @@ on:
           - prerelease  # force pre-release
           - stable      # force full release
 
+concurrency:
+  group: spikeling-release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
-  contents: write   # allow creating/updating releases
+  contents: read   # only the final tag publication job can write releases
 
 env:
   GUI_DIR: "Software/GUI - PyQt6-PySide6"
+  QT_API: pyside6
+  PYQTGRAPH_QT_LIB: PySide6
 
   # Archive label. A tag push uses the tag itself; a manual run uses the typed
   # value, or a dev-<run number> fallback. Without this, a manual run would
@@ -65,10 +71,10 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       # Written to the run summary so the release channel is visible before
@@ -81,23 +87,27 @@ jobs:
             echo ""
             echo "| Setting | Value |"
             echo "| --- | --- |"
-            echo "| Ref | \`${{ github.ref }}\` |"
+            echo "| Ref | \`${GITHUB_REF}\` |"
             echo "| Version label | \`${RELEASE_VERSION}\` |"
             echo "| Publishes a release | ${{ startsWith(github.ref, 'refs/tags/') && 'yes' || 'no (artifacts only)' }} |"
             echo "| Pre-release | ${IS_PRERELEASE} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install Python dependencies
         working-directory: ${{ env.GUI_DIR }}
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.9.2 pyinstaller==6.15
-          pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
+          python -m pip install --no-cache-dir -r requirements-build.txt
+          python -m pip check
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
+          python -m pip freeze --all
 
       # Fails in seconds if a theming source was never committed, instead of
       # producing an application whose Settings page silently does nothing.
@@ -107,9 +117,13 @@ jobs:
         run: |
           set -euo pipefail
           missing=0
-          for f in Main.py theme_manager.py Page_Settings.py \
-                   Page_Spikeling_DataAnalysis.py Parameters_Sliders.py \
-                   Parameters_ToggleButtons.py Spikeling-mac.spec; do
+          for f in Main.py \
+              spikeling_gui/appearance/theme_manager.py \
+              spikeling_gui/features/settings/page.py \
+              spikeling_gui/features/electrophysiology_data_analysis/page.py \
+              spikeling_gui/widgets/sliders.py \
+              spikeling_gui/widgets/toggle_buttons.py \
+              Spikeling-mac.spec; do
             if [ ! -f "$f" ]; then
               echo "::error file=$f::Required source file is missing from ${{ env.GUI_DIR }}"
               missing=1
@@ -118,58 +132,46 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "All required sources present."
 
+      - name: Validate release version
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python tools/package_release.py check --version="$RELEASE_VERSION" --tagged
+          else
+            python tools/package_release.py check --version="$RELEASE_VERSION"
+          fi
+
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
-        run: pyinstaller --clean --log-level=DEBUG Spikeling-mac.spec
+        run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-mac.spec
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
       # exactly when the report is needed.
       - name: Upload PyInstaller warning report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
-          path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
+          path: ${{ env.GUI_DIR }}/build/**/warn-*.txt
           if-no-files-found: ignore
 
       - name: Package macOS build
+        shell: bash
+        working-directory: ${{ env.GUI_DIR }}
         run: |
-          version="${RELEASE_VERSION}"
-          zipName="Spikeling-${version}-macOS.zip"
+          set -euo pipefail
+          python tools/package_release.py package --version="$RELEASE_VERSION" \
+            --platform macOS --binary dist/Spikeling --output release-assets
 
-          mkdir -p release
-          cp "${{ env.GUI_DIR }}/dist/Spikeling" release/
-          chmod +x release/Spikeling
-          cp -r "${{ env.GUI_DIR }}/Recordings" release/
-          cp -r "${{ env.GUI_DIR }}/Neurons" release/
-          cp -r "${{ env.GUI_DIR }}/Stimuli" release/
-
-          zip -r "$zipName" release/*
-          mkdir -p "${{ env.GUI_DIR }}/macOS"
-          mv "$zipName" "${{ env.GUI_DIR }}/macOS/"
-          rm -rf release
-
-      # Branch runs end here: the zip is downloadable from the run summary.
-      - name: Upload macOS archive as workflow artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload macOS package as workflow artifact
+        uses: actions/upload-artifact@v6
         with:
-          name: Spikeling-${{ env.RELEASE_VERSION }}-macOS
-          path: ${{ env.GUI_DIR }}/macOS/Spikeling-${{ env.RELEASE_VERSION }}-macOS.zip
+          name: spikeling-package-macos
+          path: ${{ env.GUI_DIR }}/release-assets/Spikeling-*.zip
           if-no-files-found: error
-
-      # Publishing is restricted to tag refs, so a branch test build can never
-      # overwrite or create a public release. make_latest is suppressed for a
-      # pre-release: a release candidate must not become the download the
-      # project page offers by default.
-      - name: Upload macOS artifact to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
-          files: ${{ env.GUI_DIR }}/macOS/Spikeling-${{ github.ref_name }}-macOS.zip
 
       - name: Cleanup
         if: always()
@@ -182,23 +184,67 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
+      # CI1 exposed missing EGL and XCB libraries during PyInstaller analysis.
+      # Install native dependencies before importing or collecting Qt modules.
+      - name: Install Linux Qt system dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 \
+            libxcb-icccm4 libxcb-util1 libxcb-shape0 libxcb-xkb1 \
+            libxcb-cursor0 libxkbcommon-x11-0 libxcb-image0 \
+            libxcb-keysyms1 libxcb-render-util0 \
+            xvfb xauth
+
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install Python dependencies
         working-directory: ${{ env.GUI_DIR }}
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.9.2 pyinstaller==6.15
-          pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
+          python -m pip install --no-cache-dir -r requirements-build.txt
+          python -m pip check
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
+          python -m pip freeze --all
+
+      # Exercise the actual X11 backend, not Qt's offscreen fallback.
+      - name: Verify Linux Qt XCB and PyQtGraph startup
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: xcb
+        run: |
+          set -euo pipefail
+          timeout 60s xvfb-run -a python -u - <<'PYTHON'
+          from PySide6 import QtCore, QtWidgets
+          import pyqtgraph as pg
+
+          app = QtWidgets.QApplication([])
+          assert app.platformName() == "xcb", app.platformName()
+          assert pg.Qt.QT_LIB == "PySide6", pg.Qt.QT_LIB
+          plot = pg.PlotWidget()
+          plot.plot([0, 1, 2], [0, 1, 0])
+          plot.resize(320, 240)
+          plot.show()
+          app.processEvents()
+          assert not plot.grab().isNull(), "Plot rendering failed"
+          QtCore.QTimer.singleShot(100, app.quit)
+          assert app.exec() == 0
+          print("PASS: PySide6 XCB and PyQtGraph plot startup")
+          PYTHON
 
       # Fails in seconds if a theming source was never committed, instead of
       # producing an application whose Settings page silently does nothing.
@@ -208,9 +254,13 @@ jobs:
         run: |
           set -euo pipefail
           missing=0
-          for f in Main.py theme_manager.py Page_Settings.py \
-                   Page_Spikeling_DataAnalysis.py Parameters_Sliders.py \
-                   Parameters_ToggleButtons.py Spikeling-linux.spec; do
+          for f in Main.py \
+              spikeling_gui/appearance/theme_manager.py \
+              spikeling_gui/features/settings/page.py \
+              spikeling_gui/features/electrophysiology_data_analysis/page.py \
+              spikeling_gui/widgets/sliders.py \
+              spikeling_gui/widgets/toggle_buttons.py \
+              Spikeling-linux.spec; do
             if [ ! -f "$f" ]; then
               echo "::error file=$f::Required source file is missing from ${{ env.GUI_DIR }}"
               missing=1
@@ -219,58 +269,46 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "All required sources present."
 
+      - name: Validate release version
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python tools/package_release.py check --version="$RELEASE_VERSION" --tagged
+          else
+            python tools/package_release.py check --version="$RELEASE_VERSION"
+          fi
+
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
-        run: pyinstaller --clean --log-level=DEBUG Spikeling-linux.spec
+        run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-linux.spec
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
       # exactly when the report is needed.
       - name: Upload PyInstaller warning report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
-          path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
+          path: ${{ env.GUI_DIR }}/build/**/warn-*.txt
           if-no-files-found: ignore
 
       - name: Package Linux build
+        shell: bash
+        working-directory: ${{ env.GUI_DIR }}
         run: |
-          version="${RELEASE_VERSION}"
-          zipName="Spikeling-${version}-Linux.zip"
+          set -euo pipefail
+          python tools/package_release.py package --version="$RELEASE_VERSION" \
+            --platform Linux --binary dist/Spikeling --output release-assets
 
-          mkdir -p release
-          cp "${{ env.GUI_DIR }}/dist/Spikeling" release/
-          chmod +x release/Spikeling
-          cp -r "${{ env.GUI_DIR }}/Recordings" release/
-          cp -r "${{ env.GUI_DIR }}/Neurons" release/
-          cp -r "${{ env.GUI_DIR }}/Stimuli" release/
-
-          zip -r "$zipName" release/*
-          mkdir -p "${{ env.GUI_DIR }}/Linux"
-          mv "$zipName" "${{ env.GUI_DIR }}/Linux/"
-          rm -rf release
-
-      # Branch runs end here: the zip is downloadable from the run summary.
-      - name: Upload Linux archive as workflow artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload Linux package as workflow artifact
+        uses: actions/upload-artifact@v6
         with:
-          name: Spikeling-${{ env.RELEASE_VERSION }}-Linux
-          path: ${{ env.GUI_DIR }}/Linux/Spikeling-${{ env.RELEASE_VERSION }}-Linux.zip
+          name: spikeling-package-linux
+          path: ${{ env.GUI_DIR }}/release-assets/Spikeling-*.zip
           if-no-files-found: error
-
-      # Publishing is restricted to tag refs, so a branch test build can never
-      # overwrite or create a public release. make_latest is suppressed for a
-      # pre-release: a release candidate must not become the download the
-      # project page offers by default.
-      - name: Upload Linux artifact to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
-          files: ${{ env.GUI_DIR }}/Linux/Spikeling-${{ github.ref_name }}-Linux.zip
 
       - name: Cleanup
         if: always()
@@ -283,23 +321,27 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
       - name: Install Python dependencies
         working-directory: ${{ env.GUI_DIR }}
+        shell: bash
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
-          pip install --no-cache-dir PySide6==6.9.2 pyinstaller==6.15
-          pip install --no-cache-dir numpy==2.3.2 scipy==1.16.1 pandas==2.3.2 pyqtgraph==0.13.7 pyserial==3.5
+          python -m pip install --no-cache-dir -r requirements-build.txt
+          python -m pip check
+          python -c "import importlib.util as u; assert u.find_spec('PySide6') is not None; assert not any(u.find_spec(m) is not None for m in ('PyQt5', 'PyQt6', 'PySide2')), 'Unexpected alternative Qt binding'"
+          python -m pip freeze --all
 
       # Runs under Git Bash, which ships with windows-latest, so this check is
       # byte-identical to the macOS and Linux jobs and cannot drift from them.
@@ -309,9 +351,13 @@ jobs:
         run: |
           set -euo pipefail
           missing=0
-          for f in Main.py theme_manager.py Page_Settings.py \
-                   Page_Spikeling_DataAnalysis.py Parameters_Sliders.py \
-                   Parameters_ToggleButtons.py Spikeling-win.spec; do
+          for f in Main.py \
+              spikeling_gui/appearance/theme_manager.py \
+              spikeling_gui/features/settings/page.py \
+              spikeling_gui/features/electrophysiology_data_analysis/page.py \
+              spikeling_gui/widgets/sliders.py \
+              spikeling_gui/widgets/toggle_buttons.py \
+              Spikeling-win.spec; do
             if [ ! -f "$f" ]; then
               echo "::error file=$f::Required source file is missing from ${{ env.GUI_DIR }}"
               missing=1
@@ -320,58 +366,73 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "All required sources present."
 
+      - name: Validate release version
+        working-directory: ${{ env.GUI_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python tools/package_release.py check --version="$RELEASE_VERSION" --tagged
+          else
+            python tools/package_release.py check --version="$RELEASE_VERSION"
+          fi
+
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
-        run: pyinstaller --clean --log-level=DEBUG Spikeling-win.spec
+        run: python -m PyInstaller --clean --log-level=DEBUG Spikeling-win.spec
+
+      - name: Build independent recovery executable
+        working-directory: ${{ env.GUI_DIR }}
+        run: python -m PyInstaller --clean --log-level=INFO Spikeling-recovery-win.spec
+
+      - name: Qualify frozen recovery executable
+        working-directory: ${{ env.GUI_DIR }}
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONPATH: .
+        run: |
+          python -m pip install pytest==9.2.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:SPIKELING_RECOVERY_EXE = (Resolve-Path dist/Spikeling-Recovery.exe).Path
+          $report = Join-Path $env:RUNNER_TEMP "spikeling-frozen-recovery.xml"
+          python -m pytest tests/frozen_recovery_smoke.py tests/test_update_process_death.py -q -rs --tb=short "--junitxml=$report"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [xml]$result = Get-Content -Raw -LiteralPath $report
+          $cases = @($result.SelectNodes('//testcase'))
+          if ($cases.Count -lt 16 -or $result.SelectNodes('//skipped|//failure|//error').Count -ne 0) {
+            throw "Frozen recovery qualification is incomplete"
+          }
 
       # Lists every module PyInstaller could not resolve. Uploaded here, before
       # the Cleanup step removes build/, and on failure too since that is
       # exactly when the report is needed.
       - name: Upload PyInstaller warning report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: pyinstaller-warnings-${{ runner.os }}
-          path: ${{ env.GUI_DIR }}/build/Spikeling/warn-Spikeling.txt
+          path: ${{ env.GUI_DIR }}/build/**/warn-*.txt
           if-no-files-found: ignore
 
       - name: Package Windows build
-        shell: powershell
+        shell: bash
+        working-directory: ${{ env.GUI_DIR }}
         run: |
-          $version = "${{ env.RELEASE_VERSION }}"
-          $zipName = "Spikeling-$version-Windows.zip"
+          set -euo pipefail
+          python tools/package_release.py package --version="$RELEASE_VERSION" \
+            --platform Windows --binary dist/Spikeling.exe --output release-assets
+          python tools/package_release.py package-recovery --version="$RELEASE_VERSION" \
+            --binary dist/Spikeling-Recovery.exe --output release-assets
 
-          New-Item -ItemType Directory -Force -Path release | Out-Null
-          Copy-Item -Path "${{ env.GUI_DIR }}/dist/Spikeling.exe" -Destination release/
-          Copy-Item -Path "${{ env.GUI_DIR }}/Recordings" -Destination release/ -Recurse
-          Copy-Item -Path "${{ env.GUI_DIR }}/Neurons" -Destination release/ -Recurse
-          Copy-Item -Path "${{ env.GUI_DIR }}/Stimuli" -Destination release/ -Recurse
-
-          New-Item -ItemType Directory -Force -Path "${{ env.GUI_DIR }}/Windows" | Out-Null
-          Compress-Archive -Path "release\*" -DestinationPath "${{ env.GUI_DIR }}/Windows/$zipName" -Force
-
-          Remove-Item -Recurse -Force release
-
-      # Branch runs end here: the zip is downloadable from the run summary.
-      - name: Upload Windows archive as workflow artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload Windows package as workflow artifact
+        uses: actions/upload-artifact@v6
         with:
-          name: Spikeling-${{ env.RELEASE_VERSION }}-Windows
-          path: ${{ env.GUI_DIR }}/Windows/Spikeling-${{ env.RELEASE_VERSION }}-Windows.zip
+          name: spikeling-package-windows
+          path: |
+            ${{ env.GUI_DIR }}/release-assets/Spikeling-*.zip
+            ${{ env.GUI_DIR }}/release-assets/Spikeling-Recovery-*.exe
           if-no-files-found: error
-
-      # Publishing is restricted to tag refs, so a branch test build can never
-      # overwrite or create a public release. make_latest is suppressed for a
-      # pre-release: a release candidate must not become the download the
-      # project page offers by default.
-      - name: Upload Windows artifact to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          prerelease: ${{ env.IS_PRERELEASE == 'true' }}
-          make_latest: ${{ env.IS_PRERELEASE != 'true' }}
-          files: ${{ env.GUI_DIR }}/Windows/Spikeling-${{ github.ref_name }}-Windows.zip
 
       - name: Cleanup
         if: always()
@@ -380,3 +441,91 @@ jobs:
           Remove-Item -Recurse -Force "${{ env.GUI_DIR }}/build" -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force "${{ env.GUI_DIR }}/dist" -ErrorAction SilentlyContinue
           Remove-Item -Recurse -Force "${{ env.GUI_DIR }}/__pycache__" -ErrorAction SilentlyContinue
+
+  assemble-release:
+    name: Verify all platform packages and generate checksums
+    runs-on: ubuntu-latest
+    needs: [build-macos, build-linux, build-windows]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: spikeling-package-*
+          path: release-assets
+          merge-multiple: true
+      - name: Validate complete release and create manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python "$GUI_DIR/tools/package_release.py" manifest \
+              --directory release-assets --version="$RELEASE_VERSION" --tagged
+          else
+            python "$GUI_DIR/tools/package_release.py" manifest \
+              --directory release-assets --version="$RELEASE_VERSION"
+          fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: spikeling-complete-release
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish complete release from verified assets
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: assemble-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: spikeling-complete-release
+          path: release-assets
+      - name: Create draft with all assets, then publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          # Only the assembled contract's four assets and manifest are eligible.
+          shopt -s nullglob
+          assets=(Spikeling-*.zip Spikeling-Recovery-*.exe)
+          [[ ${#assets[@]} == 4 ]] || exit 1
+          [[ $(find . -mindepth 1 -maxdepth 1 | wc -l) == 5 ]] || exit 1
+          sha256sum --strict --check SHA256SUMS.txt
+          expected=$(printf '%s\n' "${assets[@]}" | sort)
+          actual=$(awk '{print $2}' SHA256SUMS.txt | sort)
+          [[ "$expected" == "$actual" ]] || exit 1
+          # Fail closed on API errors and on existing published or draft releases.
+          count=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" |
+            jq -s --arg tag "$GITHUB_REF_NAME" '[.[][] | select(.tag_name == $tag)] | length')
+          [[ "$count" == 0 ]] || { echo "Release already exists; review it manually." >&2; exit 1; }
+          # Failed upload leaves a draft for explicit maintainer review.
+          flags=()
+          latest=true
+          if [[ "$IS_PRERELEASE" == true ]]; then
+            flags+=(--prerelease)
+            latest=false
+          fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "$GITHUB_REF_NAME" --generate-notes "${flags[@]}" \
+            "${assets[@]}" SHA256SUMS.txt
+          # Check the draft's remote asset inventory before making it public.
+          draft=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" |
+            jq -se --arg tag "$GITHUB_REF_NAME" '[.[][] | select(.tag_name == $tag)] | select(length == 1) | .[0] | select(.draft)')
+          remote=$(jq -r '.assets[] | select(.state == "uploaded") | [.name, .size] | @tsv' <<< "$draft" | sort)
+          local=$(for file in "${assets[@]}" SHA256SUMS.txt; do
+            printf '%s\t%s\n' "$file" "$(wc -c < "$file" | tr -d '[:space:]')"
+          done | sort)
+          [[ "$remote" == "$local" ]] || { echo "Draft asset inventory differs." >&2; exit 1; }
+          [[ $(jq '.assets | length' <<< "$draft") == 5 ]] || exit 1
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest="$latest"

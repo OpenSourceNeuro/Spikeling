@@ -17,6 +17,9 @@ This roadmap outlines planned improvements for Spikeling. It is aspirational and
 - **GUI usability**
   - Improve responsiveness during long sessions (buffering/decimation best practices).
   - Presets for common lab protocols (steps, ramps, pulse trains, noise).
+- **Release qualification**
+  - Native Windows x86-64 production updater qualification completed with stable v3.2.1. Retain release evidence and extend native Linux/macOS runtime qualification separately; investigate signing/notarisation and transaction history retention.
+  - Complete deferred general localisation and Tengwar maintenance separately.
 - **Firmware robustness**
   - Clear version handshake between GUI ↔ firmware.
   - More explicit error reporting for streaming and configuration.

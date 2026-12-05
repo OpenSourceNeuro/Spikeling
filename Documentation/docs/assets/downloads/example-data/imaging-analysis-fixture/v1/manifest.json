@@ -1,0 +1,225 @@
+{
+  "package_schema": "spikeling.teaching-data/1",
+  "dataset_id": "imaging-analysis-fixture",
+  "version": "v1",
+  "origin": "constructed arithmetic fixture; not production emulator or hardware capture",
+  "maturity": "source-reviewed and independent numerical/standalone-script checked; instructor and maintainer release review pending",
+  "purpose": "optical frame clock, background correction, peak and alignment analysis, and QC",
+  "limitations": [
+    "not a coupled calcium or GECI model",
+    "not physical or production emulator acquisition",
+    "not biological ground truth",
+    "no independent experimental units",
+    "QC variant is derived from clean observations; not independent evaluation data",
+    "not validated for deconvolution or ROI segmentation"
+  ],
+  "modules": {
+    "DAT-02": "observation QC",
+    "IMG-01": "partial: distinguish event and optical observation",
+    "IMG-02": "sample and frame clocks only",
+    "IMG-03": "baseline and background correction",
+    "IMG-05": "partial: distinguish optical peak and reference event; no inference benchmark",
+    "EPI-01": "evidence layers"
+  },
+  "source": {
+    "repository": "OpenSourceNeuro/Spikeling",
+    "reviewed_commit": "1f290b0bcc1b1584e3972e5a9cea7e5e63a2f5c8",
+    "generator": "analysis/generate_fixture.py",
+    "board_revision": null,
+    "firmware": null,
+    "gui_build": null
+  },
+  "protocol": {
+    "conditions": "protocol/conditions.csv",
+    "construction": "independent artificial event marker, piecewise-linear calcium and optical pulses",
+    "stimulus_duration_ms": 20,
+    "optical_rise_ms": 100,
+    "optical_fall_ms": 100,
+    "calcium_rise_ms": 20,
+    "calcium_fall_ms": 100,
+    "corrected_baseline_au": [
+      100,
+      100,
+      100
+    ],
+    "additive_background_au": 10,
+    "optical_peak_delta_au": [
+      20,
+      40,
+      60
+    ],
+    "noise": "none",
+    "random_seed": null,
+    "deterministic": true,
+    "ownership": "not applicable: numerical fixture"
+  },
+  "recording_format": {
+    "format": "schema-2 imaging triplets",
+    "source_field": "emulator (required compatibility value only)",
+    "actual_acquisition": false,
+    "fixture_origin_field": "independent artificial teaching data"
+  },
+  "clocks": {
+    "model_interval_ms": 1,
+    "frame_interval_ms": 10,
+    "frame_rate_hz": 100,
+    "kind": "constructed independent model and frame grids, aligned on integer model rows",
+    "wall_clock": null,
+    "eph04": "not applicable to artificial grid; physical timing not tested"
+  },
+  "units": {
+    "time": "ms",
+    "voltage": "mV (illustrative)",
+    "calcium": "µM (illustrative)",
+    "fluorescence": "a.u.",
+    "dff": "percent",
+    "trigger_and_events": "binary",
+    "Stim": "dimensionless constructed marker"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "role": "instructions",
+      "bytes": 8394,
+      "sha256": "013f49c360623536d7dadf827f49eb675056c40c141ad520dfd1c476489bb655"
+    },
+    {
+      "path": "analysis/generate_fixture.py",
+      "role": "generator",
+      "bytes": 5702,
+      "sha256": "d7251117ea1a6dd7e76acc8fba234adff16f3c001377d12859584c51d974a2fe"
+    },
+    {
+      "path": "expected/checks.json",
+      "role": "independent analytical expectations",
+      "bytes": 1021,
+      "sha256": "49f4929893658791117299a97e13d92a4dfd2979c6d9a1c07346aea73780a0b6"
+    },
+    {
+      "path": "expected/clean_peaks.csv",
+      "role": "independent peak reference",
+      "bytes": 146,
+      "sha256": "29eceb248e6a1656a204ee7b13aefc2fbd8b4fd5c52247e809c0d73ef9dae720"
+    },
+    {
+      "path": "expected/reference_events.csv",
+      "role": "constructed model event reference",
+      "bytes": 232,
+      "sha256": "784489d033e089afdc47c58935265de58a1a9ab44edfdee128378525b14e21ea"
+    },
+    {
+      "path": "expected/validation.json",
+      "role": "executed check record",
+      "bytes": 3205,
+      "sha256": "e3866ce954d852f900e72b20789deb6a5ab1bdf68929fd0a46f456cd5e4db3c3"
+    },
+    {
+      "path": "protocol/conditions.csv",
+      "role": "condition definitions",
+      "bytes": 107,
+      "sha256": "16184429e232e618dd2723c522ae7ce94deb2f5399ca29e40948b933a8ec61dc"
+    },
+    {
+      "path": "raw/imaging_clean.csv",
+      "role": "clean model observations",
+      "bytes": 149208,
+      "sha256": "e1ba823be0eefaf98560338c03bf74d17855fe687797ba14700dee88b699a9b3"
+    },
+    {
+      "path": "raw/imaging_clean_frames.csv",
+      "role": "clean camera observations",
+      "bytes": 7665,
+      "sha256": "fc631a86a1095b87f8fdd585f8b097f5acb1e6605dc38a7b33d8382752c688f6"
+    },
+    {
+      "path": "raw/imaging_clean_meta.json",
+      "role": "clean metadata",
+      "bytes": 1516,
+      "sha256": "6e0d70349d2d51a7acc036008941fc8d2e50a383dc5ea0cdcb63f105f338b56a"
+    },
+    {
+      "path": "raw/imaging_qc_only.csv",
+      "role": "QC-only model observations",
+      "bytes": 148932,
+      "sha256": "7bdfa85dcbac26c14edcd57e4f58ddf4414158d088cc95d875297788fe0c8ade"
+    },
+    {
+      "path": "raw/imaging_qc_only_frames.csv",
+      "role": "QC-only camera observations",
+      "bytes": 7606,
+      "sha256": "35bb841ac775c140241008f415b6f4037c8d8896faf9160a6cb80653f72a3e51"
+    },
+    {
+      "path": "raw/imaging_qc_only_meta.json",
+      "role": "QC-only metadata",
+      "bytes": 1622,
+      "sha256": "d471fbf23010e27bbc869f5bcdb43d8228c557b73f3b121bcf910520a6c07fed"
+    }
+  ],
+  "reference_events": {
+    "kind": "constructed protocol calcium events",
+    "path": "expected/reference_events.csv",
+    "channels": [
+      1,
+      2,
+      3
+    ],
+    "not_native_gui_truth": true
+  },
+  "coverage": {
+    "clean_model_rows": 2001,
+    "clean_frames": 201,
+    "qc_model_rows": 1998,
+    "qc_frames": 200,
+    "qc_removed_model_times_ms": [
+      251,
+      252,
+      253
+    ],
+    "qc_omitted_frame_time_ms": 600,
+    "qc_missing_frame_channel": 2,
+    "qc_missing_frame_time_ms": 1400
+  },
+  "splits": {
+    "calibration_evaluation": "not applicable; public labels and QC derivative share timeline"
+  },
+  "analysis": {
+    "recipe": "README.md",
+    "script_git_blob": "d7d0d542e12b1bbe73a054880eaaebb54d70817c",
+    "environment": "expected/validation.json",
+    "settings": {
+      "percentile": 20,
+      "background": 10,
+      "prominence": 5,
+      "separation_ms": 150,
+      "pre_ms": 100,
+      "post_ms": 500,
+      "source": "trigger"
+    }
+  },
+  "expected_results": {
+    "peaks": "expected/clean_peaks.csv",
+    "checks": "expected/checks.json",
+    "absolute_tolerance": 1e-08,
+    "undefined": "blank CSV fields or explicit null; never zero-fill"
+  },
+  "rights": {
+    "data": "original constructed fixture; proposed CC0-1.0, maintainer confirmation pending",
+    "code": "proposed GPL-3.0-or-later, maintainer confirmation pending",
+    "redistribution_status": "draft pending maintainer release review",
+    "third_party_assets": false
+  },
+  "privacy": "no personal data or actual subject recordings",
+  "citation": "Spikeling imaging-analysis-fixture v1, identify manifest SHA-256 and reviewed repository revision",
+  "validation": {
+    "record": "expected/validation.json",
+    "DS-01": "PASS (local payload identity and completeness)",
+    "DS-02": "NOT TESTED (rights approval pending)",
+    "DS-03": "PASS (artificial schema/grid only)",
+    "DS-04": "PASS (constructed reference provenance)",
+    "DS-05": "PASS (independent numerical and standalone script checks)",
+    "DS-06": "N/A: public non-blinded exercise, no independent evaluation claim",
+    "DS-07": "partial: byte-identical regeneration and CLI pass; fresh-environment download not tested",
+    "DS-08": "NOT TESTED"
+  }
+}
