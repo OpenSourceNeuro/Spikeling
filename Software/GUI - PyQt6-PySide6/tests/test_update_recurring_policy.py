@@ -136,8 +136,13 @@ def policy(tmp_path, monkeypatch):
     return tmp_path, release
 
 
-def test_production_switch_is_closed(policy):
-    assert q.PRODUCTION_INSTALLATION_ENABLED is False
+def test_production_switch_is_enabled(policy):
+    assert q.PRODUCTION_INSTALLATION_ENABLED is True
+    assert q.installation_enabled(*policy, environ={})
+
+
+def test_production_switch_can_be_closed(policy, monkeypatch):
+    monkeypatch.setattr(q, "PRODUCTION_INSTALLATION_ENABLED", False)
     assert not q.installation_enabled(*policy, environ={})
 
 

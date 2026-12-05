@@ -14,8 +14,9 @@ from .releases import matches_archive
 DIRECTORY_ENV = "SPIKELING_UPDATE_QUALIFY_DIR"
 TAG_ENV = "SPIKELING_UPDATE_QUALIFY_TAG"
 READY_TIMEOUT = 90
-# Keep closed until recurring frozen updates and production release CI qualify.
-PRODUCTION_INSTALLATION_ENABLED = False
+# Enabled after recurring frozen updates, release CI and scoped HTTPS qualification.
+# The production path remains restricted to native Windows x86-64 stable releases.
+PRODUCTION_INSTALLATION_ENABLED = True
 _STABLE_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 
 
