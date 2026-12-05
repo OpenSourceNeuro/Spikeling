@@ -110,8 +110,31 @@ def test_complete_manifest(gui, tmp_path):
     archives = [build(gui, out, target, "arm64" if target == "macOS" else "x86_64") for target in pack.PLATFORMS]
     archives.append(build_recovery(gui, out))
     manifest = pack.manifest(out, __version__, tagged=True)
-    assert set(manifest.read_text().splitlines()) == {
-        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}" for path in archives}
+    assert manifest.read_bytes() == "".join(
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+        for path in sorted(archives, key=lambda path: path.name)
+    ).encode("ascii")
+
+
+def test_manifest_order_ignores_path_comparison(gui, tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    archives = [build(gui, out, target) for target in pack.PLATFORMS]
+    archives.append(build_recovery(gui, out))
+
+    class CaseInsensitivePath(type(out)):
+        def __lt__(self, other):
+            return str(self).casefold() < str(other).casefold()
+
+    # Exercise Windows-style path comparison even on a POSIX test runner.
+    paths = list(CaseInsensitivePath(out).iterdir())
+    assert all(isinstance(path, CaseInsensitivePath) for path in paths)
+    assert [path.name for path in sorted(paths)] != sorted(path.name for path in paths)
+    monkeypatch.setattr(pack, "Path", CaseInsensitivePath)
+    expected = "".join(
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+        for path in sorted(archives, key=lambda path: path.name)
+    ).encode("ascii")
+    assert pack.manifest(out, __version__, tagged=True).read_bytes() == expected
 
 
 def test_incomplete_manifest(gui, tmp_path):

@@ -245,7 +245,8 @@ def package_recovery(binary, label, output, *, tagged=False, host=None):
 def manifest(directory, label, *, tagged=False):
     check_version(label, tagged=tagged)
     directory = Path(directory)
-    files = sorted(directory.iterdir())
+    # Sort filename strings, not platform-dependent Path objects.
+    files = sorted(directory.iterdir(), key=lambda path: path.name)
     if len(files) != len(PLATFORMS) + 1 or any(not p.is_file() or p.is_symlink() for p in files):
         raise ValueError("Expected exactly one archive per platform and one Windows recovery executable")
     targets = {}
