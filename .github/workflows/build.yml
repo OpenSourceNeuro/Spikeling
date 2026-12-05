@@ -74,7 +74,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       # Written to the run summary so the release channel is visible before
@@ -137,9 +137,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=()
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
-          python tools/package_release.py check --version="$RELEASE_VERSION" "${args[@]}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python tools/package_release.py check --version="$RELEASE_VERSION" --tagged
+          else
+            python tools/package_release.py check --version="$RELEASE_VERSION"
+          fi
 
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
@@ -185,7 +187,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       # CI1 exposed missing EGL and XCB libraries during PyInstaller analysis.
@@ -272,9 +274,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=()
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
-          python tools/package_release.py check --version="$RELEASE_VERSION" "${args[@]}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python tools/package_release.py check --version="$RELEASE_VERSION" --tagged
+          else
+            python tools/package_release.py check --version="$RELEASE_VERSION"
+          fi
 
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
@@ -320,7 +324,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Python
@@ -367,9 +371,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=()
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
-          python tools/package_release.py check --version="$RELEASE_VERSION" "${args[@]}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python tools/package_release.py check --version="$RELEASE_VERSION" --tagged
+          else
+            python tools/package_release.py check --version="$RELEASE_VERSION"
+          fi
 
       - name: Build with PyInstaller
         working-directory: ${{ env.GUI_DIR }}
@@ -443,7 +449,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -457,10 +463,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          args=()
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then args+=(--tagged); fi
-          python "$GUI_DIR/tools/package_release.py" manifest \
-            --directory release-assets --version="$RELEASE_VERSION" "${args[@]}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            python "$GUI_DIR/tools/package_release.py" manifest \
+              --directory release-assets --version="$RELEASE_VERSION" --tagged
+          else
+            python "$GUI_DIR/tools/package_release.py" manifest \
+              --directory release-assets --version="$RELEASE_VERSION"
+          fi
       - uses: actions/upload-artifact@v6
         with:
           name: spikeling-complete-release
