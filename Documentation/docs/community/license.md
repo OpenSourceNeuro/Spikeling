@@ -29,3 +29,5 @@ Retain relevant attribution and notices, and do not imply endorsement. Cite the 
 When contributing documentation, confirm that you have authority to license it under CC BY-SA 4.0 and record the creator, source, applicable licence or permission, attribution requirements and modifications of external content. See the [contribution guide](contribute.md) and [documentation style guide](documentation-style-guide.md).
 
 For clarification and the full repository licensing policy (`LICENSING.md`), contact the maintainers or visit the [source repository](https://github.com/OpenSourceNeuro/Spikeling).
+
+Historical credits and inherited licence information are recorded in `AUTHORS.md`, `PROVENANCE.md` and `THIRD_PARTY_NOTICES.md` in the [source repository](https://github.com/OpenSourceNeuro/Spikeling). These records do not override existing notices or imply that all third-party rights have been resolved.

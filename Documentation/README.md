@@ -236,8 +236,4 @@ Spikeling software and firmware are licensed under [GPL-3.0-or-later](../LICENSE
 
 Cite the original Spikeling publication when appropriate: [Baden et al. (2018), *Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach*](https://doi.org/10.1371/journal.pbio.2006760). See [scientific provenance and citation](../#scientific-provenance-and-citation) and the [Teaching Hub sources](docs/teaching-hub/sources.md) for further context. The original publication does not independently validate every later platform extension.
 
-<p align="right">
-  Developed by M.J.Y. Zimmermann<br>
-  Maintained by P. Rignanese &amp; A. Koumoundourou<br>
-  Based on an original idea by T. Baden
-</p>
+Educational documentation is developed by Maxime J. Y. Zimmermann and Artemis Koumoundourou, with teaching and testing feedback from Lucia Zanetti and the wider community. See [authors and contributors](../AUTHORS.md), [project provenance](../PROVENANCE.md) and [citation metadata](../CITATION.cff).

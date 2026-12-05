@@ -39,3 +39,7 @@ Contributors should submit original documentation under CC BY-SA 4.0 unless a di
 Before publishing or packaging resources, record the creator, source URL or revision, applicable licence, copyright notice, permissions and exclusions. Mark new first-party documentation with `SPDX-License-Identifier: CC-BY-SA-4.0` where practical. For downloadable resources, include the appropriate licence notice in new archives and verify any associated manifests and checksums; do not silently change released archives. Maintain separate licence declarations for software, hardware, data and documentation.
 
 For questions or unclear rights, contact the maintainers through [GitHub](https://github.com/OpenSourceNeuro/Spikeling). See the [published documentation licence reference](Documentation/docs/community/license.md) for user-facing guidance.
+
+## Historical and third-party evidence
+
+See [authors and contributors](AUTHORS.md), [project provenance](PROVENANCE.md) and the [preliminary third-party register](THIRD_PARTY_NOTICES.md). The original Baden Lab [MIT notice](LICENSES/MIT.txt) and the archived [CERN-OHL v1.2 text](LICENSES/CERN-OHL-1.2.txt) are preserved for applicable inherited material; they do not replace the current component-specific licences. Respect all existing notices and unresolved rights. The register is not yet a complete binary redistribution notice.
