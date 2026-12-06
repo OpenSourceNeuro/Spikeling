@@ -14,8 +14,8 @@ pre-release suffix, for example ``v2.1.0`` or ``v2.1.0-rc.1``.
 from __future__ import annotations
 
 #: Version of this build. Bump together with the git tag.
-__version__ = "v3.2.2-rc.1"
-# For this unpublished prerelease, the date records candidate preparation.
+__version__ = "v3.2.1"
+# Release preparation date.
 RELEASE_DATE = "2026-12-06"
 
 #: Repository queried for updates. Must match the public GitHub path.
