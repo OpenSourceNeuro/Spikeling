@@ -1,210 +1,190 @@
-# **Troubleshooting**
+# Troubleshooting
 
-This page helps you quickly diagnose and fix the most common Spikeling setup issues.
-Start with the symptom that best matches what you see.
+Diagnose the first failed stage rather than changing several settings at once. This page covers the desktop application, USB connection, model controls, recording and introductory simulations. It is based on the current development implementation; older releases may use different controls.
 
-## **Quick triage checklist (do this first)**
+!!! warning "Electrical safety"
+    Disconnect power if the board is unusually hot, damaged or smells of burning. Do not connect outputs together, bypass electrical protections, use unverified power supplies or connect Spikeling to a living preparation. Consult the revision-specific design before attaching external instrumentation.
 
-- [ ] Use a **known-good USB data cable** (charge-only cables are the #1 cause of failures)
-- [ ] Try a different USB port (or a **powered USB hub**)
-- [ ] Close anything that can own the serial port (Arduino Serial Monitor, PlatformIO monitor, PuTTY, CoolTerm, etc.)
-- [ ] Confirm you selected the **correct port** in the GUI (unplug/plug trick)
-- [ ] Confirm your board family:
-  - v2.x: mini-USB + CP210x driver
-  - v3.x: USB-C + native USB CDC (usually no driver)
+## Quick triage checklist (do this first)
 
----
+- Identify the board revision, firmware and GUI version.
+- If the application does not launch, start with [application startup](#application-does-not-launch).
+- If using hardware, test a known-good USB data cable, one board and no external signal cables. Close other serial applications.
+- If using software only, use Neuron Emulator; do not attempt to repair USB or flash firmware to run it.
+- Reproduce the problem with a simple tonic-spiking CC configuration and save your data before resetting or updating anything.
 
-## **Symptom A — The device does not appear as a serial/COM port**
+| Symptom | First diagnostic step |
+| --- | --- |
+| Application will not start | [Application startup](#application-does-not-launch) |
+| Board absent from OS serial list | [USB enumeration](#no-serial-port) |
+| Port visible but connection fails | [Port access](#port-present-but-cannot-connect) |
+| Port opened but no samples | [Telemetry handshake](#port-opened-but-sent-no-data) |
+| Live trace not responding | [Current clamp and controls](#flat-traces-or-no-response) |
+| Spikes absent or unexpected | [Excitability and preset](#no-spikes-or-unexpected-firing) |
+| Unstable baseline | [Noise and inputs](#noisy-signal-or-unstable-baseline) |
+| Slow or frozen display | [Speed and performance](#slow-or-unresponsive-application) |
+| Cannot save or reopen data | [Recording](#recording-and-analysis-problems) |
+| Optical or other simulations fail | [Optical and simulation checks](#optical-stimulation-and-simulation) |
+| Compilation or upload fails | [Firmware flashing](#firmware-build-or-upload-fails) |
 
-### **A1) You are using v2.x (mini-USB, CP210x)**
+## Application does not launch
 
-Most likely causes:
-- CP210x driver not installed
-- bad/charge-only cable
-- insufficient USB power
+1. Verify the selected archive is for your operating system and compatible processor architecture. Extract the entire distribution to a writable directory; do not run the executable inside the ZIP or move it away from `Data/`.
+2. On macOS/Linux, check executable permissions and launch from a terminal to capture errors. Follow the operating system's security guidance; do not disable protections globally or run as administrator/root as a workaround.
+3. If running from source, use a dedicated Python 3.12 GUI environment, install the GUI directory's `requirements.txt`, run `python -m pip check` and launch `Main.py` from that directory. The MkDocs environment is separate.
+4. Preserve the error output and the archive/release identity. Reinstall into a fresh directory if extraction was incomplete. Keep recordings backed up.
 
-Fix:
-1. Install the CP210x driver:
-   - https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers
-2. Unplug/replug the board.
-3. Check again:
-   - Windows: Device Manager → Ports (COM & LPT) → “Silicon Labs CP210x … (COMx)”
-   - macOS: `/dev/tty.SLAB_USBtoUART`
-   - Linux: `/dev/ttyUSB0` (or another `ttyUSB*`)
+See [Install the GUI](install-gui.md). A successful launch does not establish serial compatibility.
 
-If still missing:
-- try another USB cable
-- try a powered hub
+## No serial port
 
-### **A2) You are using v3.x (USB-C, ESP32-S3 native USB)**
+1. Check the board is powered and try a known-good USB **data** cable, another direct USB port or a suitable powered hub.
+2. Compare the operating-system serial list before and after plugging in the board.
+3. For PCB v2.5 (mini-USB), check whether the [CP210x driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) is needed. For PCB v3.2 (USB-C), native USB CDC normally requires no CP210x driver.
 
-Most likely causes:
-- bad/charge-only USB-C cable (very common)
-- problematic USB port/hub
+| OS | Where to check | Illustrative devices |
+| --- | --- | --- |
+| Windows | Device Manager, Ports (COM & LPT) | COM3, COM5 |
+| macOS | `ls /dev/cu.* /dev/tty.* 2>/dev/null` | `cu.SLAB_USBtoUART`, `cu.usbmodem...` |
+| Linux | `ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null` | `/dev/ttyUSB0`, `/dev/ttyACM0` |
 
-Fix:
-1. Swap the USB-C cable (use a verified **data** cable).
-2. Try a different USB port (or a powered hub).
-3. Check again:
-   - Windows: Device Manager → Ports (COM & LPT) → “USB Serial Device (COMx)” (name may vary)
-   - macOS: `/dev/tty.usbmodem*` or `/dev/cu.usbmodem*`
-   - Linux: `/dev/ttyACM0` (or another `ttyACM*`)
+If no device appears, the problem precedes the GUI. See [Hardware setup](hardware-setup.md). After a firmware upload, check whether native USB has enumerated under a different port. Do not install unrelated drivers on V3.
 
----
+## Port present but cannot connect
 
-## **Symptom B — The port exists but the GUI cannot connect**
+- Select the correct device in **Neuron Interface** and explicitly press the connection button. Selecting a port alone does not connect.
+- Close Arduino Serial Monitor, other serial terminals and other GUI instances. Check Linux device ownership and group permissions according to your distribution (often `dialout`); use normal user access, not root or globally permissive device settings.
+- Disconnect the existing session before choosing another device. Reconnect the intended board and check the newly enumerated port.
 
-Most likely causes:
-- another application is using the port
-- wrong port selected
-- intermittent USB cable/power
+If the board is visible in the OS but absent from the GUI list, record its device description and the GUI version. Do not assume every serial device is a Spikeling.
 
-Fix (in order):
-1. Close Arduino Serial Monitor / PlatformIO monitor / any serial terminal.
-2. In the GUI, refresh the port list and reconnect.
-3. Use the “unplug/plug trick”:
-   - unplug the board
-   - note the port list
-   - plug it back in
-   - select the **new** port that appears
-4. Swap USB cable and/or use a powered hub.
+## Serial command transmission uncertain
 
----
+!!! warning "Reset before reconnecting"
+    In the corrected desktop source, a partial command
+    transmission or related transport fault can interrupt
+    an experiment and disable automatic reconnection.
+    The board may still be operating.
 
-## **Symptom C — The GUI connects, but plots are flat / not updating**
+    Stop the experiment and safely disconnect the affected
+    setup. Fully reset the affected board, accounting for
+    any independent power supply, before confirming the
+    reset and attempting another manual connection.
 
-First, distinguish between “flat but updating” and “not updating”.
+    Reopening the serial port, restarting the application
+    or sending another command is not evidence that the
+    board's command parser has been reset.
 
-### **C1) The plot is updating (time moves), but Vm is flat**
+Preserve any interrupted recording and its metadata. Note
+the operating context, stimulus protocol and reason for
+interruption. A recording that was stopped by a transport
+fault is not a completed experimental repetition.
 
-This can be normal at baseline. To confirm the system responds:
+The application's reset confirmation relies on the operator.
+It is not independent proof of electrical output cessation
+or a verified device reboot.
 
-1. Go to the board’s **current injection potentiometer** (bottom-left, on the pipette graphic).
-2. Confirm it is at the **center detent** (0 current).
-3. Turn **left** from center → Vm should **hyperpolarize**.
-4. Return to center.
-5. Turn **right** from center → Vm should **depolarize** and may spike.
+## Port opened but sent no data
 
-If Vm does not respond:
-- confirm you are viewing the correct trace (Vm)
-- confirm the GUI is in hardware mode (not emulator-only, if applicable)
-- consider reflashing firmware (see [Flash firmware](flash-firmware.md))
+The current connection supervisor waits for valid telemetry; a serial port opening is not sufficient. An error such as `COM5 opened but sent no data` indicates that the expected handshake did not complete, not necessarily that the USB cable or board is defective.
 
-### **C2) The plot is not updating at all**
+1. End the connection session with the Disconnect control if available. Ensure no recording is active before unplugging.
+2. Check the correct port and compatible board/firmware/GUI combination. Retry the explicit connection after reconnecting USB.
+3. If the board remains unresponsive, reset it using its designated reset control, allow it to boot, reselect the port if it changes, and reconnect. Record whether reset was necessary.
+4. If repeated failures remain, preserve the full console log, firmware identity and reproduction steps. Check V3 native USB settings in [Flash firmware](flash-firmware.md) only if firmware mismatch or upload configuration is suspected.
 
-Most likely causes:
-- streaming is not started/enabled in the GUI
-- the GUI is connected but not receiving data
-- a performance issue is freezing updates
+During an explicitly started connection session the supervisor may attempt recovery after unexpected loss. Explicit disconnection ends that session. After any interruption, check whether the recording was finalised and start a new recording if necessary; never assume missing samples were recovered.
 
-Fix:
-1. Look for a **Start/Stop streaming** control in the GUI and ensure streaming is enabled.
-2. Disconnect and reconnect.
-3. Reduce load:
-   - close other heavy applications
-   - try a powered hub
-4. If the GUI becomes unresponsive, see “Symptom F — GUI is slow or freezes”.
+## Flat traces or no response
 
----
+A stable flat baseline can be normal. Distinguish a moving live display with constant values from a frozen plot or a hidden channel.
 
-## **Symptom D — I can depolarize/hyperpolarize, but I cannot reach spikes**
+| Check | Expected action |
+| --- | --- |
+| Correct workspace | Neuron Interface for hardware, Neuron Emulator for software |
+| Simulation or connection | Start the emulator or connect to the board |
+| Channel visibility | Enable Vm and the relevant CC current trace |
+| Clamp mode | Select CC for current injection; VC controls holding voltage instead |
+| Hardware Patch knob | Centre the knob and turn off the GUI Patch override before testing physical control |
+| GUI Patch command | Enable Patch before adjusting Injected Current; in the emulator, switch off to restore zero |
 
-Most likely causes:
-- knob range not reaching threshold due to configuration/calibration
-- you are not observing the correct channel
-- firmware mismatch for your board family
+Follow the [first experiment](first-experiment.md) with small negative and positive inputs. If the current responds but Vm does not, check clamp mode, model parameters and the display range. If the physical knob fails while GUI injection works, report that distinction; it helps separate control-source problems from model integration problems.
 
-Fix:
-1. Confirm you are looking at the correct Vm channel.
-2. Move slowly to the right (depolarizing direction) and hold for a few seconds.
-3. If still no spikes:
-   - confirm the firmware you flashed matches your board family (v2.x vs v3.x)
-   - reflash firmware with a clean upload (see [Flash firmware](flash-firmware.md))
+## No spikes or unexpected firing
 
----
+Use Tonic Spiking in CC and apply the preset if the installed release has an Apply button. Minimise noise and other drives, then increase positive current gradually. Some presets are silent, phasic or bursting and do not produce continuous firing at every current level. Active pharmacology, altered model parameters, synaptic input and noise can change excitability. Restore a known simple configuration rather than treating every unexpected pattern as a software fault.
 
-## **Symptom E — Very noisy signal / unstable baseline**
+If visible spikes occur without LED/buzzer feedback, check the indicator controls. They are optional feedback; use Vm and recorded data to assess spike generation. Adaptation is not required in every preset. If no response persists under a controlled configuration, record the settings and compare hardware and emulator qualitatively.
 
-Most likely causes:
-- poor grounding between connected devices
-- long TRS cables picking up noise
-- USB power noise from laptop ports
+## Noisy signal or unstable baseline
 
-Fix:
-1. Keep TRS cables short, especially for analog (Ring).
-2. Confirm a stable ground reference:
-   - TRS Sleeve (S) is ground
-   - if using multiple devices, ensure grounds are shared intentionally
-3. Try a powered USB hub.
-4. Move away from strong noise sources (chargers, laptop bricks, fluorescent lamps).
+First distinguish deliberately generated model noise from unwanted physical electrical noise or an uncontrolled input. Minimise the Noise control; centre Patch, reduce photodiode drive, disconnect external signal cables and disable GUI stimuli/auxiliary inputs. Keep CC and the same preset. Compare the baseline with the unwanted drive removed.
 
----
+For electrical experiments, use suitable short TRS cables, confirm signal direction and a compatible reference/ground arrangement. For optical experiments, reduce ambient light and stabilise LED placement. A centred knob does not guarantee zero total input. Do not try to compensate a hardware offset by arbitrarily changing model parameters; report repeatable offsets and the startup control positions.
 
-## **Symptom F — GUI is slow, freezes, or plots lag**
+## Slow or unresponsive application
 
-Most likely causes:
-- plotting too much data at high refresh rate
-- a slow machine or overloaded CPU
-- background tasks interfering
+Check whether the issue is a frozen GUI, slow redraw, dropped telemetry or simply deliberately slowed model time. Restore the initial speed or reduce the requested speed using the available speed control (Board speed on the hardware interface). Do not equate a faster display with a higher measured acquisition rate. Close unrelated heavy applications and try a simple one-neuron workload with fewer visible traces.
 
-Fix:
-1. If the GUI has options for:
-   - **decimation**
-   - **buffer length**
-   - **update rate**
-   reduce them.
-2. Close other applications.
-3. Prefer a wired mouse/keyboard over heavy USB peripherals if using a marginal hub.
-4. If you run from source, ensure you installed the pinned requirements versions.
+If possible, stop and save the recording before restarting. Note the workspace, speed, whether recording was active, and whether the issue follows a particular dataset or control change. Compare a clean emulator session and a single-board connection. Changing speed during a recording complicates timing interpretation; start a fresh run after changing it.
 
----
+## Recording and analysis problems
 
-## **Symptom G — LED stimulus does not work / photodiode does not respond**
+| Symptom | Check |
+| --- | --- |
+| Record cannot start | Use a valid, nonempty filename without directory separators; ensure a running model/connection and a writable recording directory. |
+| Cannot choose a different recording folder | In the audited shared widget, Open folder displays `Data/Recordings/`; it is not a folder selector. Older releases may behave differently. |
+| File not visible | Stop recording, wait for the saved status, then open the recording folder beside the executable or `Main.py`. Check free space and permissions. |
+| Existing filename warning | Choose a new name unless intentionally replacing the existing recording and sidecars. |
+| Cannot open a recording | Use the matching analysis workspace and supported file format. Preserve the original files, including metadata and extracellular companion files where supplied. |
+| Unexpected time axis or rates | Check the timebase and metadata, not just elapsed recording time. Do not assume all telemetry samples arrived. |
+| Missing or inconsistent metadata | Retain the CSV unchanged and note the limitation. Do not attach a metadata file from another recording or invent missing settings. |
 
-### **G1) LED does not light**
+The board and emulator recording implementation can write checksum-bound `.metadata.json` alongside a CSV. Keep the matching pair when moving or sharing files. A missing sidecar may indicate a legacy file or an incomplete save; it does not necessarily make the CSV unreadable. See [Recording and export](../user-guide/recording-and-export.md) and [Data analysis](../data-analysis/index.md).
 
-Fix:
-1. Verify the LED cable is connected to the correct jack.
-2. Check LED polarity and wiring (LEDs are directional).
-3. Run a simple on/off light stimulus in the GUI.
+## Optical stimulation and simulation
 
-### **G2) LED lights, but photodiode trace does not change**
+### Physical LED or photodiode
 
-Fix:
-1. Position the LED close to the photodiode and stabilize it (tape/mount).
-2. Reduce ambient light for a clean signal.
-3. Confirm you are viewing the correct photodiode/sensor channel in the GUI.
+Use the compatible LED stimulus cable at **Stimulus Output**, not an input jack. Check LED polarity and intended wiring with power disconnected. Verify positive optical stimulus amplitude and frequency or an appropriate stimulus protocol, align the LED with the photodiode, and reduce ambient light. Check photogain and its override state. Observe the model response or total-current trace while covering/uncovering the sensor; do not assume a dedicated photodiode trace exists in every release. The RGB status indicators are distinct from the external stimulus LED.
 
----
+### Neuron Emulator
 
-## **Symptom H — Flashing firmware fails**
+If no traces appear, start the emulator, enable the relevant traces and check CC/VC and input controls. Restore the baseline settings from the [first experiment](first-experiment.md). No USB connection or firmware upload is needed.
 
-Most likely causes:
-- wrong board selected in Arduino IDE
-- port is in use
-- board not in download mode
+### Calcium imaging
 
-Fix:
-1. Close anything using the serial port.
-2. Confirm you selected the correct board target:
-   - v2.x: ESP32 Dev Module (or equivalent ESP32 target)
-   - v3.x: ESP32S3 Dev Module (or equivalent ESP32-S3 target)
-3. Try the BOOT/RESET download mode sequence (if available).
-4. See the detailed guide: [Flash firmware](flash-firmware.md)
+Check that the simulation is running, its indicator/model settings are appropriate and the selected traces are visible. A flat fluorescence trace can reflect a lack of neuronal activity, sampling choices, baseline or indicator dynamics; it is not automatically a failed model. Compare the model activity with calcium and fluorescence before changing multiple parameters. See [Calcium imaging simulation](../user-guide/fluorescence-imaging-sim.md).
 
----
+### Extracellular recording simulation
 
-## **If you need help (what to include)**
+Check the simulated source activity, electrode geometry, channel visibility, reference, filtering and detector threshold. Absence of detected events is not proof that the source did not spike. Referencing can suppress shared signals and geometry changes amplitudes. Preserve the recording and its associated events/metadata for analysis; do not infer biological unit identity from a detection alone. See [Extracellular simulation](../user-guide/extracellular-simulation.md) and [Extracellular analysis](../data-analysis/extracellular-analysis.md).
 
-When reporting an issue, include:
+## Firmware build or upload fails
 
-- board family: v2.x or v3.x
-- OS: Windows/macOS/Linux
-- which port name you see (COMx or `/dev/...`)
-- GUI version (or commit, if running from source)
-- firmware version (if known)
-- what you expected vs what happened
-- screenshots of:
-  - GUI connection panel
-  - Device Manager (Windows) or port list (`ls /dev/tty*`) if relevant
+Separate compilation errors from upload errors. For compilation, confirm the exact board target, bundled required libraries, sketch directory and toolchain version. For upload, close serial clients, select the correct port and follow the board-specific bootloader procedure if necessary. For V3, verify the native USB configuration and dual-core Arduino settings. See [Flash firmware](flash-firmware.md). Reflashing is not the first remedy for an ordinary control or plot problem.
+
+## If you need help (what to include)
+
+Use the [issue tracker](https://github.com/OpenSourceNeuro/Spikeling/issues) and provide a minimal reproducible report. Do not publish personal data, private file paths, device identifiers or recordings without permission.
+
+```text
+Board generation / PCB revision (or emulator):
+Firmware version or source commit:
+GUI release / development commit:
+Operating system and architecture:
+Workspace and clamp mode:
+Neuron preset, speed, control/override settings:
+Steps to reproduce:
+Expected result:
+Actual result:
+Connection status / error log:
+Recording and metadata (if shareable):
+What was already tried:
+```
+
+Include a screenshot where helpful and whether the issue persists in a fresh minimal configuration. For classroom deployment, pilot the same setup before distributing it to students.
+
+## Validation record and sources
+
+Source-reviewed against development commit `b8657ae6f069321f6cc683c34aa8d6272b151798`: [connection supervisor](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/hardware/connection_supervisor.py), [recording widget](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/widgets/recording.py), [recording metadata](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/recording_metadata.py), [hardware reference](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/README.md) and [firmware reference](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/README.md). Diagnostic suggestions are not newly reproduced failure tests; verify against the actual release, hardware and operating system.

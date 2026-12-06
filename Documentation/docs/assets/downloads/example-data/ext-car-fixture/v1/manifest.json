@@ -1,0 +1,108 @@
+{
+  "package_schema": "spikeling.teaching-data/1",
+  "dataset_id": "ext-car-fixture",
+  "version": "v1",
+  "origin": "artificial broadband tables, not acquisition",
+  "maturity": "independent numerical reference checked; native session integration pending",
+  "source": {
+    "repository": "OpenSourceNeuro/Spikeling",
+    "reviewed_commit": "1f290b0bcc1b1584e3972e5a9cea7e5e63a2f5c8",
+    "generator": "analysis/generate_fixture.py",
+    "session_builder": "analysis/build_sessions.py",
+    "actual_acquisition": false
+  },
+  "modules": [
+    "EXT-03",
+    "EXT-04",
+    "DAT-02",
+    "EPI-01"
+  ],
+  "clocks": {
+    "model_interval_ms": 0.1,
+    "rate_hz": 10000,
+    "accepted_interval": [
+      10,
+      8010
+    ],
+    "first_tick": 110,
+    "wall_clock": null
+  },
+  "units": {
+    "broadband": "µV",
+    "time": "ms"
+  },
+  "reference_events": {
+    "kind": "constructed pulse onset",
+    "path": "expected/pulse_onsets.csv",
+    "native_model_spike": false,
+    "waveform_launch": false
+  },
+  "analysis": {
+    "settings": "expected/checks.json",
+    "wrapper_git_blob": "c39ac44405226336e1d195633173fb0a26c6d4ae",
+    "native_output": "generated locally, not bundled"
+  },
+  "rights": {
+    "data": "proposed CC0-1.0, approval pending",
+    "code": "proposed GPL-3.0-or-later, approval pending"
+  },
+  "privacy": "no personal data",
+  "validation": {
+    "record": "expected/validation.json",
+    "DS-01": "PASS (payload integrity)",
+    "DS-02": "NOT TESTED (rights approval)",
+    "DS-03": "PARTIAL (constructed clock only; native format pending)",
+    "DS-04": "PASS (constructed reference provenance)",
+    "DS-05": "PARTIAL (independent calculation only)",
+    "DS-06": "N/A: public constructed examples",
+    "DS-07": "PARTIAL (regeneration only)",
+    "DS-08": "NOT TESTED"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5323,
+      "sha256": "007f6df19cf0a1f6e08001ea72da3b7aaf02c2d1978cfe40e84cb482aadadb73"
+    },
+    {
+      "path": "analysis/build_sessions.py",
+      "bytes": 10554,
+      "sha256": "4310b46fab6dd399f4b99e631ac7f42424785317466335a05d4fe732cc052e79"
+    },
+    {
+      "path": "analysis/generate_fixture.py",
+      "bytes": 5110,
+      "sha256": "6a542c57902ad4c73868955467aacb12c3c34fcc2772b5cd7d3e0ac5df229c43"
+    },
+    {
+      "path": "expected/checks.json",
+      "bytes": 3905,
+      "sha256": "a9dd49646fd3be7e69c8e68a9a689f0168f147df682410356086f16d1c5f03f2"
+    },
+    {
+      "path": "expected/pulse_onsets.csv",
+      "bytes": 460,
+      "sha256": "9f2ab2dd59db48eb96efd7108f35eafa1771e92c5dcb66b1a99159eb0e2f9085"
+    },
+    {
+      "path": "expected/validation.json",
+      "bytes": 424,
+      "sha256": "4f2b701cb84efda9d48284f358f15d65b4f66ab5ac066e4b512599fa87ebda7e"
+    },
+    {
+      "path": "protocol/conditions.csv",
+      "bytes": 212,
+      "sha256": "cc9946495955285becd988e11fe43442aa0aebaf9ec73ef45b58ad4c7cfa49db"
+    },
+    {
+      "path": "raw/asymmetric_broadband.csv",
+      "bytes": 429188,
+      "sha256": "b00a3f8a8b84c0e53c256787eb39da71d36df8ec6aa0096c51706498949e10a8"
+    },
+    {
+      "path": "raw/symmetric_broadband.csv",
+      "bytes": 429236,
+      "sha256": "fe14570d574945214c3ee316bc32f6a209cca1686dc485f3a1d471b8a3136bf0"
+    }
+  ]
+}

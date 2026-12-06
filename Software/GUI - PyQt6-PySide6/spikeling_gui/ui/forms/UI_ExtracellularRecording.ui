@@ -1,0 +1,1910 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ExtracellularRecording</class>
+ <widget class="QWidget" name="ExtracellularRecording">
+  <property name="styleSheet">
+   <string notr="true">QPushButton {
+    background: #073642;
+    color: #BECDCD;
+    border: 1px solid #586E75;
+    border-radius: 5px;
+    padding: 5px 9px;
+}
+QPushButton:hover {
+    border-color: #268BD2;
+}
+QPushButton:focus {
+    border: 2px solid #268BD2;
+}
+QPushButton:disabled {
+    color: #586E75;
+    border-color: #073642;
+}
+QLineEdit, QComboBox, QPlainTextEdit {
+    background: #073642;
+    color: #BECDCD;
+    border: 1px solid #586E75;
+    border-radius: 5px;
+    padding: 4px 7px;
+}
+QLineEdit:focus, QComboBox:focus {
+    border: 2px solid #268BD2;
+}
+QTableWidget { background: #002B36; color: #BECDCD; gridline-color: #073642; }
+QLabel#recordingGuide, QLabel#processingGuide, QLabel#detectionGuide, QLabel#spectrumGuide {
+    font-size: 10pt;
+}
+QPushButton[analysisTab="true"] {
+    color: #586E75;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 5px 10px;
+}
+QPushButton[analysisTab="true"]:checked {
+    color: #268BD2;
+    border-bottom: 2px solid #268BD2;
+}
+QPushButton[analysisTab="true"]:hover, QPushButton[analysisTab="true"]:focus {
+    background: #073642;
+}
+QFrame[analysisPanel="true"] {
+    background: #002B36;
+    border: 1px solid #073642;
+    border-radius: 8px;
+}
+QLabel[analysisStatus="true"] {
+    color: #586E75;
+}
+</string>
+  </property>
+  <layout class="QVBoxLayout" name="rootLayout" stretch="0,0,1,0">
+   <property name="spacing">
+    <number>6</number>
+   </property>
+   <property name="bottomMargin">
+    <number>5</number>
+   </property>
+   <property name="topMargin">
+    <number>5</number>
+   </property>
+   <property name="rightMargin">
+    <number>5</number>
+   </property>
+   <property name="leftMargin">
+    <number>5</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="analysisHeading">
+     <property name="text">
+      <string>Extracellular Data Analysis</string>
+     </property>
+     <property name="font">
+      <font>
+       <pointsize>16</pointsize>
+       <bold>true</bold>
+      </font>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="analysisNavigation">
+     <property name="bottomMargin">
+      <number>0</number>
+     </property>
+     <property name="topMargin">
+      <number>0</number>
+     </property>
+     <property name="rightMargin">
+      <number>0</number>
+     </property>
+     <property name="leftMargin">
+      <number>0</number>
+     </property>
+     <property name="spacing">
+      <number>6</number>
+     </property>
+     <item>
+      <widget class="QPushButton" name="navRecording">
+       <property name="toolTip">
+        <string>Open a recording and inspect its saved signals, acquisition settings and metadata.</string>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+       <property name="text">
+        <string>Recording</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>34</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="analysisTab" stdset="0">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="navProcessing">
+       <property name="toolTip">
+        <string>Set the reference and filters to apply to the saved broadband in recipe B.</string>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Processing</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>34</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="analysisTab" stdset="0">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="navDetection">
+       <property name="toolTip">
+        <string>Set how recipe B finds and groups threshold crossings across contacts.</string>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Detection</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>34</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="analysisTab" stdset="0">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="navWaveforms">
+       <property name="toolTip">
+        <string>Inspect voltage snippets aligned to detections and update their selection in recipe B.</string>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Waveforms</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>34</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="analysisTab" stdset="0">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="navComparison">
+       <property name="toolTip">
+        <string>Compare completed recipe B with a pinned baseline A or available source-event markers.</string>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Comparison</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>34</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="analysisTab" stdset="0">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="navSpectrum">
+       <property name="toolTip">
+        <string>Inspect how the completed recipe B distributes signal power across frequencies for one contact.</string>
+       </property>
+       <property name="checked">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>Spectrum</string>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>100</width>
+         <height>34</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>12</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="analysisTab" stdset="0">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <spacer name="analysisNavSpacer">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QStackedWidget" name="pageStack">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="recording">
+      <layout class="QVBoxLayout" name="recordingLayout">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+       <property name="bottomMargin">
+        <number>8</number>
+       </property>
+       <property name="topMargin">
+        <number>8</number>
+       </property>
+       <property name="rightMargin">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>8</number>
+       </property>
+       <item>
+        <widget class="QStackedWidget" name="recordingStack">
+         <widget class="QWidget" name="recordingOverview">
+          <layout class="QVBoxLayout" name="recordingOverviewLayout" stretch="0,1">
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QFrame" name="recordingControls">
+             <property name="analysisPanel" stdset="0">
+              <bool>true</bool>
+             </property>
+             <layout class="QVBoxLayout" name="recordingControlsLayout">
+              <property name="bottomMargin">
+               <number>8</number>
+              </property>
+              <property name="topMargin">
+               <number>8</number>
+              </property>
+              <property name="rightMargin">
+               <number>8</number>
+              </property>
+              <property name="leftMargin">
+               <number>8</number>
+              </property>
+              <property name="spacing">
+               <number>5</number>
+              </property>
+              <item>
+               <layout class="QHBoxLayout" name="openLayout">
+                <item>
+                 <widget class="QPushButton" name="openButton">
+                  <property name="toolTip">
+                   <string>Open a session manifest or an extracellular CSV. Broadband recipe analysis requires a versioned session.</string>
+                  </property>
+                  <property name="text">
+                   <string>Load extracellular recording…</string>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>10</pointsize>
+                    <bold>true</bold>
+                   </font>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="metadataButton">
+                  <property name="toolTip">
+                   <string>Inspect the loaded recording’s acquisition settings, schema and source details.</string>
+                  </property>
+                  <property name="enabled">
+                   <bool>false</bool>
+                  </property>
+                  <property name="text">
+                   <string>Metadata…</string>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>10</pointsize>
+                    <bold>true</bold>
+                   </font>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="statusLabel">
+                  <property name="text">
+                   <string>Open a session manifest or an extracellular CSV.</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                  <property name="textFormat">
+                   <enum>Qt::TextFormat::PlainText</enum>
+                  </property>
+                  <property name="textInteractionFlags">
+                   <set>Qt::TextInteractionFlag::TextSelectableByMouse</set>
+                  </property>
+                  <property name="sizePolicy">
+                   <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                    <horstretch>1</horstretch>
+                    <verstretch>0</verstretch>
+                   </sizepolicy>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="intervalLayout">
+                <item>
+                 <widget class="QLabel" name="stageLabel">
+                  <property name="buddy">
+                   <cstring>stageCombo</cstring>
+                  </property>
+                  <property name="text">
+                   <string>View saved signal</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="stageCombo">
+                  <property name="toolTip">
+                   <string>Choose a saved signal for preview and CSV export. Offline recipes start from saved broadband.</string>
+                  </property>
+                  <property name="minimumWidth">
+                   <number>160</number>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="indexLabel">
+                  <property name="buddy">
+                   <cstring>indexEdit</cstring>
+                  </property>
+                  <property name="text">
+                   <string>Start sample index</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="indexEdit">
+                  <property name="maximumWidth">
+                   <number>85</number>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="text">
+                   <string notr="true">0</string>
+                  </property>
+                  <property name="toolTip">
+                   <string>Enter the first accepted sample index. Changing the interval clears the completed A and B results.</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="intervalLayoutSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="sampleIntervalRow">
+                <item>
+                 <widget class="QLabel" name="countLabel">
+                  <property name="buddy">
+                   <cstring>countEdit</cstring>
+                  </property>
+                  <property name="text">
+                   <string>Samples requested</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLineEdit" name="countEdit">
+                  <property name="toolTip">
+                   <string>Enter how many accepted samples to include from the starting index. Changing the interval clears A and B.</string>
+                  </property>
+                  <property name="maximumWidth">
+                   <number>85</number>
+                  </property>
+                  <property name="alignment">
+                   <set>Qt::AlignmentFlag::AlignCenter</set>
+                  </property>
+                  <property name="text">
+                   <string notr="true">10000</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="previewButton">
+                  <property name="toolTip">
+                   <string>Plot every available contact for the selected saved signal and sample interval.</string>
+                  </property>
+                  <property name="text">
+                   <string>Preview</string>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>10</pointsize>
+                    <bold>true</bold>
+                   </font>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="exportButton">
+                  <property name="toolTip">
+                   <string>Export the chosen stage and sample interval from a versioned session as CSV.</string>
+                  </property>
+                  <property name="text">
+                   <string>Export CSV…</string>
+                  </property>
+                  <property name="font">
+                   <font>
+                    <pointsize>10</pointsize>
+                    <bold>true</bold>
+                   </font>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="sampleIntervalRowSpacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                 </spacer>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QLabel" name="recordingGuide">
+                <property name="text">
+                 <string>Choose a saved signal and sample interval to preview.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="plotHost">
+             <property name="toolTip">
+              <string>Inspect the saved contact voltages in µV against model time in milliseconds.</string>
+             </property>
+             <property name="analysisPanel" stdset="0">
+              <bool>true</bool>
+             </property>
+             <layout class="QVBoxLayout" name="plotLayout">
+              <property name="bottomMargin">
+               <number>3</number>
+              </property>
+              <property name="topMargin">
+               <number>3</number>
+              </property>
+              <property name="rightMargin">
+               <number>3</number>
+              </property>
+              <property name="leftMargin">
+               <number>3</number>
+              </property>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="recordingMetadata">
+          <layout class="QVBoxLayout" name="recordingMetadataLayout">
+           <item>
+            <layout class="QHBoxLayout" name="metadataToolbar">
+             <item>
+              <widget class="QPushButton" name="metadataBackButton">
+               <property name="text">
+                <string>Back to Recording</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="metadataToolbarSpacer">
+               <property name="orientation">
+                <enum>Qt::Orientation::Horizontal</enum>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QPlainTextEdit" name="metadata">
+             <property name="readOnly">
+              <bool>true</bool>
+             </property>
+             <property name="placeholderText">
+              <string>Open a recording to see its acquisition summary.</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="processingTab">
+      <layout class="QVBoxLayout" name="processingTabLayout" stretch="0,1">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+       <property name="bottomMargin">
+        <number>8</number>
+       </property>
+       <property name="topMargin">
+        <number>8</number>
+       </property>
+       <property name="rightMargin">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>8</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="processingControls">
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="processingControlsLayout">
+          <property name="bottomMargin">
+           <number>8</number>
+          </property>
+          <property name="topMargin">
+           <number>8</number>
+          </property>
+          <property name="rightMargin">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>8</number>
+          </property>
+          <property name="spacing">
+           <number>5</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="referenceRow">
+            <item>
+             <widget class="QLabel" name="referenceLabel">
+              <property name="text">
+               <string>Reference</string>
+              </property>
+              <property name="buddy">
+               <cstring>referenceCombo</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="referenceCombo">
+              <property name="toolTip">
+               <string>Subtract one contact or the mean of selected contacts from each broadband trace in recipe B.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>None</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Common average (CAR)</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Single contact</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="refContactsLabel">
+              <property name="text">
+               <string>Contacts in average</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="reference1">
+              <property name="toolTip">
+               <string>Include contact E1 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
+              <property name="text">
+               <string>E1</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="reference2">
+              <property name="toolTip">
+               <string>Include contact E2 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
+              <property name="text">
+               <string>E2</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="reference3">
+              <property name="toolTip">
+               <string>Include contact E3 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
+              <property name="text">
+               <string>E3</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="reference4">
+              <property name="toolTip">
+               <string>Include contact E4 in the mean subtracted from all four traces in common-average referencing.</string>
+              </property>
+              <property name="text">
+               <string>E4</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="singleReferenceCombo">
+              <property name="toolTip">
+               <string>Subtract this contact from all four signals. Its own referenced signal becomes zero.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>E1</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E2</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E3</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E4</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <spacer name="referenceRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="bandpassRow">
+            <item>
+             <widget class="QCheckBox" name="bandpassCheck">
+              <property name="toolTip">
+               <string>Filter signals to the chosen band. Detection skips filter warm-up samples after a reset.</string>
+              </property>
+              <property name="text">
+               <string>Causal bandpass</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="lowEditLabel">
+              <property name="text">
+               <string>Low (Hz)</string>
+              </property>
+              <property name="buddy">
+               <cstring>lowEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="lowEdit">
+              <property name="toolTip">
+               <string>Set the lower frequency cutoff in Hz for recipe B.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">300</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="highEditLabel">
+              <property name="text">
+               <string>High (Hz)</string>
+              </property>
+              <property name="buddy">
+               <cstring>highEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="highEdit">
+              <property name="toolTip">
+               <string>Set the upper frequency cutoff in Hz for recipe B.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">3000</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="notchLabel">
+              <property name="buddy">
+               <cstring>notchCombo</cstring>
+              </property>
+              <property name="text">
+               <string>Mains notch</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="notchCombo">
+              <property name="toolTip">
+               <string>Reduce interference near 50 or 60 Hz using a narrow filter.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Off</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>50 Hz</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>60 Hz</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <spacer name="bandpassRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="processingGuide">
+            <property name="text">
+             <string>Choose how to transform the saved broadband, then run B. CAR subtracts the selected contacts’ mean from all four contacts. It removes shared neuronal signal as well as shared noise; identical contacts become zero.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="analysisPlotHost">
+         <property name="toolTip">
+          <string>Inspect recipe B traces and detections on the shared model-time axis.</string>
+         </property>
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="analysisPlotLayout">
+          <property name="bottomMargin">
+           <number>3</number>
+          </property>
+          <property name="topMargin">
+           <number>3</number>
+          </property>
+          <property name="rightMargin">
+           <number>3</number>
+          </property>
+          <property name="leftMargin">
+           <number>3</number>
+          </property>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="detectionTab">
+      <layout class="QVBoxLayout" name="detectionTabLayout">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+       <property name="bottomMargin">
+        <number>8</number>
+       </property>
+       <property name="topMargin">
+        <number>8</number>
+       </property>
+       <property name="rightMargin">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>8</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="detectionControls">
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="detectionControlsLayout">
+          <property name="bottomMargin">
+           <number>8</number>
+          </property>
+          <property name="topMargin">
+           <number>8</number>
+          </property>
+          <property name="rightMargin">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>8</number>
+          </property>
+          <property name="spacing">
+           <number>5</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="detectorRow">
+            <item>
+             <widget class="QLabel" name="polarityLabel">
+              <property name="buddy">
+               <cstring>polarityCombo</cstring>
+              </property>
+              <property name="text">
+               <string>Polarity</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="polarityCombo">
+              <property name="toolTip">
+               <string>Choose downward, upward or both kinds of threshold crossing.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Negative</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Positive</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Both</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="thresholdEditLabel">
+              <property name="text">
+               <string>Negative threshold (µV)</string>
+              </property>
+              <property name="buddy">
+               <cstring>thresholdEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="thresholdEdit">
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">-15</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+              <property name="toolTip">
+               <string>Enter a voltage in µV: negative for downward crossings, positive for upward, and a positive magnitude for both.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="refractoryEditLabel">
+              <property name="text">
+               <string>Refractory (ms)</string>
+              </property>
+              <property name="buddy">
+               <cstring>refractoryEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="refractoryEdit">
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">0.6</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+              <property name="toolTip">
+               <string>Set the minimum time in milliseconds between accepted crossings on the same contact.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="groupingEditLabel">
+              <property name="text">
+               <string>Grouping (ms)</string>
+              </property>
+              <property name="buddy">
+               <cstring>groupingEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="groupingEdit">
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="toolTip">
+               <string>Set the time window in milliseconds for grouping crossings after the first accepted crossing.</string>
+              </property>
+              <property name="text">
+               <string notr="true">0.4</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="detectorRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="detectionContactsRow">
+            <item>
+             <widget class="QLabel" name="detectionContactsLabel">
+              <property name="text">
+               <string>Detection contacts</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="detector1">
+              <property name="toolTip">
+               <string>Include contact E1 when finding crossings and grouping detection events.</string>
+              </property>
+              <property name="text">
+               <string>E1</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="detector2">
+              <property name="toolTip">
+               <string>Include contact E2 when finding crossings and grouping detection events.</string>
+              </property>
+              <property name="text">
+               <string>E2</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="detector3">
+              <property name="toolTip">
+               <string>Include contact E3 when finding crossings and grouping detection events.</string>
+              </property>
+              <property name="text">
+               <string>E3</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QCheckBox" name="detector4">
+              <property name="toolTip">
+               <string>Include contact E4 when finding crossings and grouping detection events.</string>
+              </property>
+              <property name="text">
+               <string>E4</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="detectionContactsRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="detectionGuide">
+            <property name="text">
+             <string>A threshold crossing is not proof of a spike. Refractory and grouping windows affect whether two waveform lobes form one event or two.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="comparisonTab">
+      <layout class="QVBoxLayout" name="comparisonTabLayout" stretch="0,1">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+       <property name="bottomMargin">
+        <number>8</number>
+       </property>
+       <property name="topMargin">
+        <number>8</number>
+       </property>
+       <property name="rightMargin">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>8</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="waveformControls">
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="waveformControlsLayout">
+          <property name="bottomMargin">
+           <number>8</number>
+          </property>
+          <property name="topMargin">
+           <number>8</number>
+          </property>
+          <property name="rightMargin">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>8</number>
+          </property>
+          <property name="spacing">
+           <number>5</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="waveWindowRow">
+            <item>
+             <widget class="QLabel" name="preEditLabel">
+              <property name="text">
+               <string>Pre-event (ms)</string>
+              </property>
+              <property name="buddy">
+               <cstring>preEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="preEdit">
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">1</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+              <property name="toolTip">
+               <string>Set the time in milliseconds before each detection. Windows crossing a recording or warm-up boundary are excluded.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="postEditLabel">
+              <property name="text">
+               <string>Post-event (ms)</string>
+              </property>
+              <property name="buddy">
+               <cstring>postEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="postEdit">
+              <property name="toolTip">
+               <string>Set the time in milliseconds after each detection. Windows must fit inside one settled block.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">2</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="snippetEditLabel">
+              <property name="buddy">
+               <cstring>snippetEdit</cstring>
+              </property>
+              <property name="text">
+               <string>Individual overlays</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="snippetEdit">
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">16</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+              <property name="toolTip">
+               <string>Limit the number of individual waveforms shown. The mean uses all valid selected groups.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="waveWindowRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="waveSelectionRow">
+            <item>
+             <widget class="QLabel" name="firstGroupEditLabel">
+              <property name="text">
+               <string>First group</string>
+              </property>
+              <property name="buddy">
+               <cstring>firstGroupEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="firstGroupEdit">
+              <property name="toolTip">
+               <string>Choose the first numbered detection group to include when extracting waveforms.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">1</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="groupCountEditLabel">
+              <property name="text">
+               <string>Group count</string>
+              </property>
+              <property name="buddy">
+               <cstring>groupCountEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="groupCountEdit">
+              <property name="toolTip">
+               <string>Limit how many detection groups to include. Leave blank to include all remaining groups.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true" />
+              </property>
+              <property name="placeholderText">
+               <string>All remaining</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="rerunButton">
+              <property name="toolTip">
+               <string>Run recipe B again using the current settings and selected waveform windows.</string>
+              </property>
+              <property name="text">
+               <string>Update B waveforms</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="waveSelectionRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="waveformGuide">
+            <property name="text">
+             <string>Inspect short windows around grouped detections. Zero marks the first crossing in a group. The mean includes every valid selected window; overlays show a limited sample. These waveforms have not been sorted into neurons.</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="comparisonStatus">
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+            <property name="textFormat">
+             <enum>Qt::TextFormat::PlainText</enum>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="waveformPlotHost">
+         <property name="toolTip">
+          <string>Inspect contact voltage in µV. Time zero is the grouped detection anchor.</string>
+         </property>
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="waveformPlotLayout">
+          <property name="bottomMargin">
+           <number>3</number>
+          </property>
+          <property name="topMargin">
+           <number>3</number>
+          </property>
+          <property name="rightMargin">
+           <number>3</number>
+          </property>
+          <property name="leftMargin">
+           <number>3</number>
+          </property>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="agreementTab">
+      <layout class="QVBoxLayout" name="agreementTabLayout" stretch="0,0,0,0,0,1">
+       <property name="spacing">
+        <number>6</number>
+       </property>
+       <property name="bottomMargin">
+        <number>8</number>
+       </property>
+       <property name="topMargin">
+        <number>8</number>
+       </property>
+       <property name="rightMargin">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>8</number>
+       </property>
+       <item>
+        <widget class="QFrame" name="comparisonControls">
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="comparisonControlsLayout">
+          <property name="bottomMargin">
+           <number>8</number>
+          </property>
+          <property name="topMargin">
+           <number>8</number>
+          </property>
+          <property name="rightMargin">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>8</number>
+          </property>
+          <property name="spacing">
+           <number>5</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="sourceComparisonRow">
+            <item>
+             <widget class="QLabel" name="sourceLabel">
+              <property name="text">
+               <string>Source evidence</string>
+              </property>
+              <property name="buddy">
+               <cstring>sourceCombo</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="sourceCombo" >
+              <property name="toolTip">
+               <string>Choose whether to reveal inferred source launches or native emulator events when available.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="sourceEvidenceSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="matchingSettingsRow">
+            <item>
+             <widget class="QLabel" name="toleranceEditLabel">
+              <property name="text">
+               <string>Match tolerance (ms)</string>
+              </property>
+              <property name="buddy">
+               <cstring>toleranceEdit</cstring>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="toleranceEdit">
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="text">
+               <string notr="true">2</string>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+              <property name="toolTip">
+               <string>Set the maximum timing difference in milliseconds for matching events one to one.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="matchButton">
+              <property name="toolTip">
+               <string>Recalculate agreement for the completed recipes or selected source events using the current tolerance.</string>
+              </property>
+              <property name="text">
+               <string>Refresh agreement</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="analysisExportButton">
+              <property name="toolTip">
+               <string>Export the completed recipes, events and analysis details. Refresh agreement after changing the matching tolerance.</string>
+              </property>
+              <property name="text">
+               <string>Export analysis…</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="sourceComparisonRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="baselineRow">
+            <item>
+             <widget class="QLabel" name="baselineStartLabel">
+              <property name="buddy">
+               <cstring>baselineStartEdit</cstring>
+              </property>
+              <property name="text">
+               <string>Quiet interval start index</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="baselineStartEdit">
+              <property name="toolTip">
+               <string>Enter the first accepted sample index of a quiet interval within the analysed region.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="baselineCountLabel">
+              <property name="buddy">
+               <cstring>baselineCountEdit</cstring>
+              </property>
+              <property name="text">
+               <string>Samples</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLineEdit" name="baselineCountEdit">
+              <property name="toolTip">
+               <string>Enter at least two samples from one settled, uninterrupted block to measure baseline noise.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignmentFlag::AlignCenter</set>
+              </property>
+              <property name="maximumWidth">
+               <number>85</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="baselineRowSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="evidenceGuide">
+         <property name="text">
+          <string>Source evidence is optional. Inferred Vm launches are proxies; native emulator events are separate evidence when saved. An unmatched detection can reflect noise, filter lobes, timing or overlapping sources.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="comparisonGuide">
+         <property name="text">
+          <string>A and B are analyses of the same recording. Run B and save it as baseline A, then change one setting and rerun B. Dashed traces show A; solid traces show B. Matching counts describe temporal agreement, not spike identity.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="measurementStatus">
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string />
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="measurementTable">
+         <property name="toolTip">
+          <string>Inspect measurements for the completed analysis and selected quiet baseline interval.</string>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SelectionMode::NoSelection</enum>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+         </property>
+         <property name="minimumHeight">
+          <number>106</number>
+         </property>
+         <property name="maximumHeight">
+          <number>116</number>
+         </property>
+         <column>
+          <property name="text">
+           <string>Contact</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>A RMS (µV)</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>B RMS (µV)</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>A mean p-p (µV)</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>B mean p-p (µV)</string>
+          </property>
+         </column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPlainTextEdit" name="comparisonDetails">
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="spectrumTab">
+      <layout class="QVBoxLayout" name="spectrumLayout" stretch="0,1">
+       <item>
+        <widget class="QFrame" name="spectrumControls">
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="spectrumControlsLayout">
+          <property name="bottomMargin">
+           <number>8</number>
+          </property>
+          <property name="topMargin">
+           <number>8</number>
+          </property>
+          <property name="rightMargin">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>8</number>
+          </property>
+          <property name="spacing">
+           <number>5</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="spectrumToolbar">
+            <item>
+             <widget class="QLabel" name="spectrumContactLabel">
+              <property name="buddy">
+               <cstring>spectrumContact</cstring>
+              </property>
+              <property name="text">
+               <string>Contact</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="spectrumContact">
+              <property name="toolTip">
+               <string>Choose one contact for the recipe B spectrum and the baseline A spectrum when available.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>E1</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E2</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E3</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>E4</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="spectrumStatus">
+              <property name="toolTip">
+               <string>Run B on at least 0.5 s of contiguous settled samples to display power in µV²/Hz.</string>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+              <property name="text">
+               <string />
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="spectrumGuide">
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+            <property name="text">
+             <string>Compare the same settled samples. Dashed A, solid B. Turn bandpass off to examine mains pickup.</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QFrame" name="spectrumHost">
+         <property name="toolTip">
+          <string>Inspect power spectral density in µV²/Hz against frequency in Hz.</string>
+         </property>
+         <property name="analysisPanel" stdset="0">
+          <bool>true</bool>
+         </property>
+         <layout class="QVBoxLayout" name="spectrumPlotLayout">
+          <property name="bottomMargin">
+           <number>3</number>
+          </property>
+          <property name="topMargin">
+           <number>3</number>
+          </property>
+          <property name="rightMargin">
+           <number>3</number>
+          </property>
+          <property name="leftMargin">
+           <number>3</number>
+          </property>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="analysisFooter">
+     <property name="analysisPanel" stdset="0">
+      <bool>true</bool>
+     </property>
+     <layout class="QVBoxLayout" name="analysisFooterLayout">
+      <property name="bottomMargin">
+       <number>8</number>
+      </property>
+      <property name="topMargin">
+       <number>8</number>
+      </property>
+      <property name="rightMargin">
+       <number>8</number>
+      </property>
+      <property name="leftMargin">
+       <number>8</number>
+      </property>
+      <property name="spacing">
+       <number>5</number>
+      </property>
+      <item>
+       <layout class="QHBoxLayout" name="analysisActions">
+        <item>
+         <widget class="QPushButton" name="runButton">
+          <property name="toolTip">
+           <string>Process the selected broadband interval, detect events and extract waveforms using the current recipe B.</string>
+          </property>
+          <property name="text">
+           <string>Run B · apply current settings</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>10</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="pinButton">
+          <property name="toolTip">
+           <string>Save the completed B result as baseline A for comparison with a later run.</string>
+          </property>
+          <property name="text">
+           <string>Save completed B as baseline A</string>
+          </property>
+          <property name="font">
+           <font>
+            <pointsize>10</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QLabel" name="analysisStatus">
+        <property name="analysisStatus" stdset="0">
+         <bool>true</bool>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::TextFormat::PlainText</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="analysisSelection">
+        <property name="toolTip">
+         <string>Load a non-empty broadband session and choose a sample interval on the Recording page to run recipe B.</string>
+        </property>
+        <property name="analysisStatus" stdset="0">
+         <bool>true</bool>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+        <property name="textFormat">
+         <enum>Qt::TextFormat::PlainText</enum>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources />
+ <connections />
+</ui>

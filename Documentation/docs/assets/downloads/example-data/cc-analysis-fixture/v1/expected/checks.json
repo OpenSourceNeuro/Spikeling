@@ -1,0 +1,19 @@
+{
+  "clean_rows": 12000,
+  "qc_rows": 7997,
+  "qc_gap_boundaries": 1,
+  "qc_missing_vm": 1,
+  "clean_threshold_crossings": 16,
+  "clean_resets": 16,
+  "qc_dropped_original_ticks": [
+    4700,
+    4701,
+    4702
+  ],
+  "qc_blank_vm_tick": 6700,
+  "expected_clean_included_steps": 6,
+  "expected_clean_aligned_steps": 6,
+  "expected_qc_included_steps": 2,
+  "expected_qc_candidate_steps": 5,
+  "expected_qc_aligned_steps": 2
+}

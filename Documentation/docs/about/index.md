@@ -26,9 +26,13 @@ Spikeling is an open hardware + software platform that makes spiking neuron dyna
 
 Go to **Quickstart → First experiment** for the shortest path from setup to a working recording.
 
+## **History and contributors**
+
+Spikeling originated as a collaborative Baden Lab neuroscience education project in 2016, described in the 2018 publication. Maxime J. Y. Zimmermann subsequently led the substantial V2 redesign and V3 development under Open Source Neuro. Paul Rignanese contributes software development and GECI visualisations; Artemis Koumoundourou co-authors educational material and contributes teaching feedback; Lucia Zanetti contributes testing and teaching feedback; A. Berenger contributes logo and acrylic cover artwork.
+
 ## **How to cite and acknowledge**
 
-If you use Spikeling in teaching, outreach, or publications, please cite the repository and the associated paper DOI.
+If you use Spikeling in teaching, outreach, or publications, cite the [original publication](https://doi.org/10.1371/journal.pbio.2006760) and identify the hardware revision, firmware and software release or commit. See the [source repository](https://github.com/OpenSourceNeuro/Spikeling) for `AUTHORS.md`, `PROVENANCE.md` and `CITATION.cff`. The original publication does not establish validation of every subsequent extension.
 
 ## **Get help and contribute**
 

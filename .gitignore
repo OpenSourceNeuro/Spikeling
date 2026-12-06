@@ -8,3 +8,22 @@ __pycache__/
 # Build / packaging artifacts (scoped to GUI folder)
 build/
 dist/
+# Local PCB design history and backups
+.history/
+
+# MkDocs local environment and generated website
+/Documentation/.venv-docs/
+/Documentation/site/
+
+# Jupyter notebook development artefacts
+.ipynb_checkpoints/
+/Untitled.ipynb
+
+# MkDocs generated cache
+/Documentation/.cache/
+
+# Generated KiCad artefacts from maintained PCB projects
+/Hardware/PCB/Spikeling 2.5/Spikeling_V2.5.net
+/Hardware/PCB/Spikeling 2.5/Spikeling_V2.5-backups/
+/Hardware/PCB/Spikeling 3.2/Spikeling_v3.2-backups/
+/Hardware/PCB/Spikeling 3.2/*.kicad_pcb.pre-3D.*.bak

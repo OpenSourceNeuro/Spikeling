@@ -1,0 +1,9 @@
+case,accepted_index,model_tick,model_time_ms,provenance
+symmetric,1010,1110,111.0,constructed_pulse_onset
+symmetric,3010,3110,311.0,constructed_pulse_onset
+symmetric,5010,5110,511.0,constructed_pulse_onset
+symmetric,7010,7110,711.0,constructed_pulse_onset
+asymmetric,1010,1110,111.0,constructed_pulse_onset
+asymmetric,3010,3110,311.0,constructed_pulse_onset
+asymmetric,5010,5110,511.0,constructed_pulse_onset
+asymmetric,7010,7110,711.0,constructed_pulse_onset

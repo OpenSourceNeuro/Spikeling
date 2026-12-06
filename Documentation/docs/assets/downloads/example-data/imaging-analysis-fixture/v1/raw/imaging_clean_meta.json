@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "source": "emulator",
+  "fixture_origin": "independent artificial teaching data; source is schema compatibility only, not a GUI acquisition",
+  "indicator_name": "Artificial triangular reference (not a GECI)",
+  "fluorescence_model": "Constructed triangular optical pulses, independent of the illustrative calcium trace",
+  "imaging_params": {
+    "frame_rate": 100
+  },
+  "sample_interval_ms_fallback": 1,
+  "n_samples": 2001,
+  "n_frames": 201,
+  "columns": {
+    "samples_csv": [
+      "Time (ms)",
+      "Stim",
+      "Trigger",
+      "Vm1 (mV)",
+      "Vm2 (mV)",
+      "Vm3 (mV)",
+      "Ca1 (uM)",
+      "Ca2 (uM)",
+      "Ca3 (uM)",
+      "F1 (a.u.)",
+      "F2 (a.u.)",
+      "F3 (a.u.)",
+      "FrameIdx",
+      "FrameTime (ms)",
+      "Calcium event 1",
+      "Calcium event 2",
+      "Calcium event 3"
+    ],
+    "frames_csv": [
+      "FrameIdx",
+      "FrameTime (ms)",
+      "NearestSampleIdx",
+      "F1 (a.u.)",
+      "F2 (a.u.)",
+      "F3 (a.u.)",
+      "SourceSampleTime (ms)",
+      "DF/F0 1 (%)",
+      "DF/F0 2 (%)",
+      "DF/F0 3 (%)"
+    ]
+  },
+  "file_sha256": {
+    "samples_csv": "e1ba823be0eefaf98560338c03bf74d17855fe687797ba14700dee88b699a9b3",
+    "frames_csv": "fc631a86a1095b87f8fdd585f8b097f5acb1e6605dc38a7b33d8382752c688f6"
+  },
+  "event_provenance": [
+    "constructed_protocol_event"
+  ],
+  "timing_interruptions": [],
+  "fixture_modifications": [],
+  "fixture_baseline_corrected_au": [
+    100,
+    100,
+    100
+  ],
+  "fixture_background_au": 10
+}

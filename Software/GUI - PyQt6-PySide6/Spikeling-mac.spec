@@ -1,14 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os, sys
+from runpy import run_path
 from PySide6 import QtCore
 from PyInstaller.building.datastruct import Tree
 
 block_cipher = None
 
-try:
-    spec_dir = SPECPATH
-except NameError:
-    spec_dir = os.path.abspath(SPECPATH)
+spec_dir = os.path.abspath(SPECPATH)
+contract = run_path(os.path.join(spec_dir, 'tools', 'frozen_contract.py'))
+required = contract['required_modules'](spec_dir)
 
 # Qt resolves HTTPS through a TLS backend plugin loaded at runtime. Omitting
 # the 'tls' directory produces a binary where every network request fails
@@ -22,44 +22,40 @@ for plugin_type in ['platforms', 'imageformats', 'tls', 'networkinformation']:
     if os.path.exists(src):
         qt_plugins.append((src, os.path.join('PySide6/Qt/plugins', plugin_type)))
 
-# The previous spec pointed at 'GUI/PyQt/Spikeling.icns', a path relative to the
-# working directory that no longer exists under the current repository layout.
-# Resolve against the spec directory and degrade gracefully instead.
+# Use the macOS icon, with the Windows icon as a fallback.
 icon_file = next(
-    (os.path.join(spec_dir, name)
+    (os.path.join(spec_dir, 'resources', name)
      for name in ('Spikeling.icns', 'Spikeling.ico')
-     if os.path.exists(os.path.join(spec_dir, name))),
+     if os.path.exists(os.path.join(spec_dir, 'resources', name))),
     None,
 )
 
 app_datas = []
-runtime_icon = os.path.join(spec_dir, 'Spikeling.ico')
-if os.path.exists(runtime_icon):
-    app_datas.append((runtime_icon, '.'))
 
-hidden_imports = [
-    'PySide6.QtCore',
-    'PySide6.QtGui',
-    'PySide6.QtWidgets',
-    'PySide6.QtNetwork',
-    'theme_manager',
-    'Page_Settings',
-    'Page_GitHub',
-    'update_service',
-    'update_installer',
-    'version',
-]
+app_datas.append((
+    os.path.join(spec_dir, 'spikeling_gui', 'ui', 'forms', 'UI_Spikeling.ui'),
+    'spikeling_gui/ui/forms',
+))
+translation_dir = os.path.join(spec_dir, 'translations')
+if os.path.isdir(translation_dir):
+    app_datas.append((translation_dir, 'translations'))
+
+hidden_imports = required + ['PySide6.' + name for name in contract['QT_MODULES']]
 
 a = Analysis(
     [os.path.join(spec_dir, 'Main.py')],
     pathex=[spec_dir],
     binaries=[],
-    datas=qt_plugins + app_datas,
+    datas=qt_plugins + app_datas + contract['first_party_notice_datas'](spec_dir),
     hiddenimports=hidden_imports,
     hookspath=[],
     runtime_hooks=[],
     excludes=[
-        'geometry_view',
+        # Spikeling exclusively uses PySide6.
+        'PyQt5',
+        'PyQt6',
+        'PySide2',
+
         'PySide6.QtQml',
         'PySide6.QtQuick',
         'PySide6.QtQuickControls2',
@@ -87,27 +83,16 @@ a = Analysis(
     noarchive=False,
 )
 
-# --- Bundle sanity check --------------------------------------------------
-# A missing module here produces an application that launches normally and
-# then does nothing on the Settings page, which is far more expensive to
-# diagnose than a red CI job.
-_required_modules = {'theme_manager', 'Page_Settings', 'Page_Spikeling_DataAnalysis',
-                     'Page_GitHub', 'update_service', 'update_installer', 'version'}
-
-_bundled_modules = {entry[0] for entry in a.pure}
-_missing_modules = _required_modules - _bundled_modules
-if _missing_modules:
-    raise SystemExit(
-        f"[spec] These modules were not collected into the bundle: "
-        f"{sorted(_missing_modules)}. Check that they live next to Main.py "
-        f"and are imported at module level."
-    )
+# Validate the complete updater and networking collection before freezing.
+contract['verify_collection'](a, required)
 
 a.datas += Tree(
     os.path.join(spec_dir, 'resources'),
     prefix='resources',
     excludes=['*.psd', '*.blend', '*.xcf', '*.ai', '.DS_Store', 'Thumbs.db'],
 )
+
+contract['record_redistribution_inventory'](a, spec_dir, 'macos')
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 

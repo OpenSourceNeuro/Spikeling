@@ -1,0 +1,3 @@
+case,E1_negative_uV,E2_negative_uV,E3_negative_uV,E4_negative_uV,positive_lobe_factor,common_interference_peak_uV,common_interference_hz
+symmetric,-40,-40,-40,-40,-0.25,2,50
+asymmetric,-64,-32,-32,-32,-0.25,2,50

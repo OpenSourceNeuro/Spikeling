@@ -1,4 +1,9 @@
-#pragma once      
+/** @file Izhikevich_parameters.h
+ * @brief Stable built-in model identifiers and initial/reference parameters.
+ * @details Table indices are firmware preset IDs used by the GUI protocol.
+ *          Keep the enumeration and table ordering synchronised.
+ */
+#pragma once
 
 #include <cstdint>   // for uint8_t
 #include <cstddef>   // for std::size_t
@@ -38,11 +43,11 @@ enum class IzhikevichModel : uint8_t {
 
 
 struct IzhikevichParams {
-  float a;                                    // Time scale of recovery variable u
+  float a;                                    // Recovery rate coefficient (per model ms).
   float b;                                    // Sensitivity of u to subthreshold v
   float c;                                    // After-spike reset value of v (mV)
   float d;                                    // After-spike reset of u
-  float v_rest;                               // Resting membrane potential (mV), not in original 4-param model
+  float v_rest;                               // Initial/reference Vm (mV); Spikeling extension to the four-parameter model.
 };
 
 
@@ -83,7 +88,10 @@ static_assert(IzhikevichModelCount == (sizeof(izhikevich) / sizeof(izhikevich[0]
 
 
 
-/*          - Convenience helper to get parameters safely -         */   //Usage: const auto& p = getIzhikevichParams(IzhikevichModel::TonicSpiking);
+/** @brief Retrieve a built-in preset by its stable table index.
+ * @pre model is a valid enumerator below Count; this accessor does not check bounds.
+ * @return Reference to immutable parameters, not a copy of live neuron state.
+ */
 inline constexpr const IzhikevichParams& getIzhikevichParams(IzhikevichModel model) {
   return izhikevich[static_cast<std::size_t>(model)];
 }
@@ -93,45 +101,35 @@ inline constexpr const IzhikevichParams& getIzhikevichParams(IzhikevichModel mod
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
 /*                                    ---  The Izhikevich Model  ---                                     */ 
 
-/*Bifurcation methodologies enable us to reduce many biophysically accurate Hodgkin–Huxley-type neuronal models 
-to a two-dimensional (2-D) system of ordinary differential equations of the form:
+/*
+  Model background (Izhikevich, references retained below):
 
-                                      v' = 0.04v** + 5v + 140 - u + I 
-                                      u' = a(bv - u)
-                                  with the auxiliary after-spike resetting:
-                                      if v >= 30 mV, then v = c and u = u + d
+    dv/dt = 0.04*v*v + 5*v + 140 - u + I
+    du/dt = a*(b*v - u)
+    if v >= 30 mV: v = c; u = u + d
 
-Here, v and u are dimensionless variables, and a, b, c, and d are dimensionless parameters, and '= d/dt, 
-where t is the time. The variable v represents the membrane potential of the neuron and u represents a membrane 
-recovery variable, which accounts for the activation of K+ ionic currents and inactivation of Na+ ionic currents, 
-and it provides negative feedback to v. After the spike reaches its apex (+30 mV), the membrane voltage and the 
-recovery variable are reset. Synaptic currents or injected DC-currents are delivered via the variable I.
+  Spikeling interprets v in mV and t in model ms. The reduced-model recovery
+  variable u and current I use legacy model units rather than calibrated nA.
+  The four phenomenological parameters shape excitability and recovery; they
+  are not individual measured ion-channel conductances.
 
-As most real neurons, the model does not have a fixed threshold; Depending on the history of the membrane potential 
-prior to the spike, the threshold potential can be as low as -55 mV or as high as -40mV
+  a: Recovery rate; smaller values give slower recovery for positive a.
+  b: Coupling of recovery to voltage, including subthreshold dynamics.
+  c: Voltage reset following a mathematical spike (mV).
+  d: Recovery increment at a spike; negative values are allowed by some presets.
+  v_rest: Initial/reference voltage added by Spikeling; u starts at b*v_rest.
 
-• The parameter a describes the time scale of the recovery variable u. 
-  Smaller values result in slower recovery. A typical value is a = 0:02.
-  
-• The parameter b describes the sensitivity of the recovery variable u 
-  to the subthreshold fluctuations of the membrane potential v.
-  Greater values couple v and u more strongly resulting in possible 
-  subthreshold oscillations and low-threshold spiking dynamics. 
-  A typical value is b = 0:2. The case b < a(b > a) corresponds to saddle-node (Andronov–Hopf) 
-  bifurcation of the resting state
+  The +30 mV event criterion is the numerical reset peak, not a fixed
+  physiological threshold for initiating an action potential. Excitability
+  depends on the evolving v and u state. Presets illustrate firing classes
+  under suitable stimulation; the parameter table alone does not reproduce
+  every stimulus protocol or special case of the original demonstrations.
 
-• The parameter c describes the after-spike reset value of the membrane potential v caused
-  by the fast high-threshold K+ conductances. 
-  A typical value is c = -65mV
-
-• The parameter d describes after-spike reset of the recovery variable u caused by slow 
-  high-threshold Na+ and K+ conductances.
-  A typical value is d = 2.
-
+  Implementation: CurrentClamp_functions.h advances the conventional model;
+  Pharmacology_functions.h implements the pharmacology-aware CC variant.
+  VoltageClamp_functions.h instead solves a separate equivalent circuit.
 
   https://www.izhikevich.org/publications/whichmod.htm
   https://www.izhikevich.org/publications/whichmod.pdf
   https://www.izhikevich.org/publications/figure1.m
-
 */
-

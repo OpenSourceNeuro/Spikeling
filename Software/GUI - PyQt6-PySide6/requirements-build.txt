@@ -1,2 +1,4 @@
 -r requirements.txt
-pyinstaller==6.15
+pyinstaller==6.17.0
+pyinstaller-hooks-contrib==2026.10
+setuptools==80.9.0

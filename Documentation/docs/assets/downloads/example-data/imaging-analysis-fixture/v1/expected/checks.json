@@ -1,0 +1,68 @@
+{
+  "recipe": {
+    "percentile": 20,
+    "background": 10,
+    "prominence": 5,
+    "separation_ms": 150,
+    "pre_ms": 100,
+    "post_ms": 500,
+    "source": "trigger"
+  },
+  "clean": {
+    "model_samples": 2001,
+    "camera_frames": 201,
+    "sample_gaps": 0,
+    "frame_gaps": 0,
+    "peaks_per_channel": [
+      2,
+      2,
+      2
+    ],
+    "eligible_trials_per_channel": [
+      2,
+      2,
+      2
+    ],
+    "mean_peak_dff_percent": [
+      20,
+      40,
+      60
+    ],
+    "sample_sd_at_mean_peak_pp": [
+      0,
+      0,
+      0
+    ]
+  },
+  "qc": {
+    "model_samples": 1998,
+    "camera_frames": 200,
+    "sample_gaps": 1,
+    "frame_gaps": 1,
+    "missing_frame_fluorescence_per_channel": [
+      0,
+      1,
+      0
+    ],
+    "eligible_trials_per_channel": [
+      1,
+      0,
+      1
+    ],
+    "peaks_per_channel": [
+      1,
+      0,
+      1
+    ],
+    "mean_peak_dff_percent": [
+      20,
+      null,
+      60
+    ],
+    "sample_sd_at_mean_peak_pp": [
+      null,
+      null,
+      null
+    ]
+  }
+}

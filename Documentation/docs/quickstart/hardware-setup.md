@@ -1,155 +1,174 @@
-# **Hardware setup**
+# Hardware setup
 
-This page walks you through the physical setup of Spikeling: powering the board, establishing a USB/serial connection, and preparing the TRS I/O used for analog + digital signals and light stimulation.
+Prepare an assembled Spikeling board, identify its USB serial device and establish a connection with the desktop application. The first experiment needs only the board, a computer and a matching USB data cable. Leave the external signal connectors unused until you need them.
 
-## **Identify your board family**
+!!! info "Applicability and prerequisites"
+    This guide covers Spikeling V2 (PCB v2.5) and V3 (PCB v3.2), with compatible firmware and the shared desktop application. See [What you need](what-you-need.md). The connection sequence is based on the current development GUI; older releases may behave differently. For software-only use, skip this page and follow [Install the GUI](install-gui.md) and [Emulator mode](../user-guide/emulator-mode.md).
 
-Spikeling exists in two official board families:
+## Identify your board family
 
-- **v2.x (e.g., v2.5)**: ESP32 **WROOM-32**, **mini-USB**, USB-to-UART bridge (**CP210x**)
-- **v3.x (e.g., v3.0)**: ESP32 **S3 WROOM-1**, **USB-C**, native USB (**USB CDC serial**), additional DAC IC
+| Feature | Spikeling V2 | Spikeling V3 |
+| --- | --- | --- |
+| Documented PCB | v2.5 | v3.2 |
+| Controller | ESP32-DEVKITC-32D design | ESP32-S3-WROOM-1-N4 |
+| USB connector | Mini-USB | USB-C |
+| USB serial transport | CP210x USB-to-UART bridge | Native USB Serial/JTAG (hardware CDC) |
+| Firmware target | `Spikeling_V2.5` | `Spikeling_V3` |
 
-If you are unsure, the USB connector is usually the easiest identifier:
-- v2.x: **mini-USB**
-- v3.x: **USB-C**
+Read the PCB revision and check the assembled hardware. The USB connector is a useful clue, not definitive identification. See [Hardware revisions](../hardware/revisions.md) for generation-specific resources. V4 is a future generation, not a target for this procedure.
 
-## **Step 1 — Connect power and USB**
+<figure markdown="span">
+  ![Annotated photograph of the assembled Spikeling v3.2, identifying its seven knobs, reset and indicator controls, photodiode and signal connector positions](../assets/images/spikeling-v3.2.png)
+  <figcaption>Figure 1. Spikeling v3.2 assembled board. Connector callouts indicate labelled edge positions rather than electrical pin assignments. This photograph does not describe the v2.5 layout. Source: project Hardware README illustration.</figcaption>
+</figure>
 
-1. Place the board on a non-conductive surface.
-2. Connect the board to your computer using a **data-capable** USB cable:
-   - v2.x: mini-USB data cable
-   - v3.x: USB-C data cable
-3. Avoid charge-only cables. If the board is not detected later, swap the cable first.
+The **Injected current** knob is the physical patch command on V3; its function depends on the active clamp mode and whether software control has overridden it. The photodiode receives light, the stimulus output drives compatible external stimuli, and the two synapse inputs receive signals from other compatible boards. Detailed controls are covered in [Controls and I/O](../user-guide/controls-and-io.md).
 
-!!! tip "Classroom best practice"
-    Use a powered USB hub at each station. It improves stability on laptops with weak USB power and reduces intermittent disconnects.
+!!! warning "Electrical and handling precautions"
+    Spikeling is an educational model, not a biological acquisition amplifier. Never connect it to a person, animal or biological preparation. Inspect for damage before powering, keep the board dry and use a stable, non-conductive surface. Disconnect power before changing external wiring; a board with a battery may remain powered after USB is unplugged. Do not connect a battery or external supply without revision-specific assembly and power instructions.
 
-## **Step 2 — Confirm the board appears as a serial device**
+## Step 1 — Connect power and USB
 
-This is the most important checkpoint before opening the GUI.
+1. Place the board on a dry, stable, non-conductive surface, with the connectors accessible.
+2. Leave the TRS ports and external LED disconnected for the first experiment.
+3. Use a known-good **data-capable** Mini-USB cable for v2.5 or USB-C cable for v3.2. Connect it to a computer USB port.
+4. Allow the board to start. An LED or buzzer response is not proof of successful USB communication; indicators may be disabled.
+5. Identify the serial device using the checks below.
 
-### **v2.x (CP210x) — confirm driver + COM/serial port**
+If several boards are used in a class, identify each one individually before connecting the others. A suitable powered USB hub may help when the host lacks sufficient ports or power, but is not required for a single board.
 
-1. Install the CP210x driver if you have not already:
-```
-https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers
-```
-2. Reconnect the board after installation.
-3. Confirm a serial port appears:
+## Step 2 — Confirm the board appears as a serial device
 
-**Windows**
-- Open **Device Manager**
-- Look under **Ports (COM & LPT)** for something like **“Silicon Labs CP210x USB to UART Bridge (COMx)”**
+### V2.x (CP210x) — confirm driver + COM/serial port
 
-**macOS**
-- In Terminal:
-  - `ls /dev/tty.*`
-- CP210x devices often appear as something like:
-  - `/dev/tty.SLAB_USBtoUART`
+V2 uses a CP210x bridge. If the operating system does not recognise it, obtain the appropriate signed driver from [Silicon Labs CP210x VCP drivers](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers). Follow the instructions for the operating system, then reconnect the board. Some systems already provide a compatible driver.
 
-**Linux**
-- In Terminal:
-  - `ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null`
-- CP210x commonly enumerates as:
-  - `/dev/ttyUSB0`
+### V3.x (ESP32-S3 native USB) — confirm USB CDC port
 
-If no port appears:
-- try a different USB cable
-- try a powered hub or a different USB port
-- confirm the CP210x driver is installed (Windows especially)
+V3 uses native USB serial and normally does not require a separate CP210x driver. Compatible firmware must expose the expected serial interface. The device name or port can change after a reset, firmware upload or entry into the bootloader. A bootloader port is not evidence that the application firmware is streaming data.
 
-### **v3.x (ESP32-S3 native USB) — confirm USB CDC port**
+=== "Windows"
 
-v3.x boards typically enumerate without a separate driver.
+    1. Open **Device Manager** and expand **Ports (COM & LPT)**, if present.
+    2. With no recording in progress, unplug and reconnect the board. Identify the port that disappears and returns.
+    3. Note its COM number. V2 may be labelled *Silicon Labs CP210x USB to UART Bridge*; V3 may appear as *USB Serial Device* or an Espressif device.
 
-**Windows**
-- Device Manager → **Ports (COM & LPT)**
-- Look for a **USB Serial Device (COMx)** or an Espressif/USB CDC serial entry (naming may vary)
+    Names and COM numbers vary between computers and USB ports.
 
-**macOS**
-- `ls /dev/tty.*` (or `ls /dev/cu.*`)
-- You should see a new `/dev/tty.*` or `/dev/cu.*` entry after plugging the board in
+=== "macOS"
 
-**Linux**
-- `ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null`
-- Native USB CDC devices often show up as `/dev/ttyACM0`
+    Open Terminal and compare the output before and after connecting the board:
 
-If no port appears:
-- swap the USB-C cable (most common issue)
-- try a different port/hub
-- avoid front-panel ports on desktops (they can be noisier/less reliable)
+    ```bash
+    ls /dev/cu.* /dev/tty.* 2>/dev/null
+    ```
 
-## **Step 2.5 — Choose the right port in the GUI**
+    Typical examples are `/dev/cu.SLAB_USBtoUART` for a CP210x bridge and `/dev/cu.usbmodem*` for native USB. Exact names vary. Prefer the corresponding call-out (`cu`) device for an outgoing serial connection if both are listed.
 
-When you open the Spikeling GUI, you will need to select the correct serial/COM port.
+=== "Linux"
 
-### **Typical port names (examples)**
+    Open a terminal and compare the output before and after connecting the board:
 
-**Windows**
-- v2.x (CP210x): `COM3`, `COM4`, … (often labeled as CP210x in Device Manager)
-- v3.x (USB CDC): `COMx` (often labeled “USB Serial Device” or similar)
+    ```bash
+    ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null
+    ```
 
-**macOS**
-- v2.x (CP210x): `/dev/tty.SLAB_USBtoUART` (or similar)  
-- v3.x (USB CDC): commonly shows as `/dev/tty.usbmodem*` or `/dev/cu.usbmodem*`
+    A CP210x bridge often appears as `/dev/ttyUSB0`; native USB often appears as `/dev/ttyACM0`. The numbers may differ.
 
-**Linux**
-- v2.x (CP210x): `/dev/ttyUSB0` (or another `ttyUSB*`)
-- v3.x (USB CDC): `/dev/ttyACM0` (or another `ttyACM*`)
+    Check the permissions of the identified device, substituting its actual path:
 
-### **If the GUI cannot open the port**
+    ```bash
+    ls -l /dev/ttyACM0
+    id -nG
+    ```
 
-Only one application can own a serial port at a time. If the GUI cannot connect:
+    If access is denied, follow your distribution's serial-device access policy (often membership of the `dialout` or `uucp` group). Log out and back in after an authorised group change. Do not run the GUI as root or permanently make a serial device world-writable to bypass permissions.
 
-- Close **Arduino IDE Serial Monitor**
-- Close **PlatformIO Serial Monitor**
-- Close any other serial terminal (PuTTY, CoolTerm, screen, minicom, etc.)
-- Unplug/replug the board and refresh the port list in the GUI
+**Checkpoint:** a new serial device is visible when the board is connected. If none appears, try another known-good data cable and USB port, check the driver for V2, and consult [Troubleshooting](troubleshooting.md). Do not flash firmware as the first troubleshooting action.
 
-!!! tip "Fast identification trick"
-    Unplug the board, note the list of ports, plug it back in, and select the **new** port that appears.
+## Step 2.5 — Choose the right port in the GUI
 
-## **Step 3 — Understand TRS I/O wiring**
+If the desktop application is not installed, follow [Install the GUI](install-gui.md) and return here. Close serial monitors and other applications that may hold the device open.
 
-Spikeling uses **3.5 mm stereo TRS** jacks to carry both digital and analog signals with a shared ground:
+1. Launch Spikeling Desktop GUI and open **Neuron Interface**, not Neuron Emulator.
+2. Select the serial port you identified. In the current development GUI, selecting a port alone does not open the connection.
+3. Click **Connect** and allow the connection handshake to finish.
+4. Check that live traces are updating. A stationary, silent model may be normal; an unchanging time axis or a connection error requires investigation.
+5. Before disconnecting, stop any active recording. Click **Disconnect** and allow the connection to close before unplugging the board or opening another serial application.
 
-- **Tip (T)** = digital / TTL (trigger, sync, digital events)
-- **Ring (R)** = analog signal
-- **Sleeve (S)** = ground
+### Typical port names (examples)
 
-### **Recommended cabling practice**
+| OS | V2 (CP210x) | V3 (native USB) |
+| --- | --- | --- |
+| Windows | `COM3` | `COM4` |
+| macOS | `/dev/cu.SLAB_USBtoUART` | `/dev/cu.usbmodem*` |
+| Linux | `/dev/ttyUSB0` | `/dev/ttyACM0` |
 
-- Use **short TRS cables** for analog signals when possible (reduces noise pickup).
-- Keep **sleeve/ground continuity** consistent across connected devices.
-- If you need to interface to breadboards or external hardware, use a **TRS-to-breakout adapter** so you can access Tip/Ring/Sleeve explicitly.
+These are examples, not fixed assignments.
 
-!!! warning "Ground matters"
-    Many “mystery” issues (noise, unstable readings, incorrect triggers) are grounding problems. If you connect Spikeling to other devices, ensure a shared ground reference via the TRS sleeve or an explicit ground lead.
+### If the GUI cannot open the port
 
-## **Step 4 — Set up the LED light stimulus (photodiode workflow)**
+- Close Arduino Serial Monitor and other serial terminals or GUI instances using the same port.
+- Check serial permissions and the selected port. If it changed, disconnect and select the new one.
+- If the port opens but no valid data arrive, verify the board revision, application firmware and GUI compatibility. V3 native USB requires the correct firmware USB configuration.
+- If the problem persists, record the exact status or error message and follow [Troubleshooting](troubleshooting.md). Do not send arbitrary serial commands while the GUI owns the port.
 
-Spikeling can use a **3.5 mm jack cable wired to an LED** to deliver a light stimulus that the onboard photodiode reads.
+## Step 3 — Understand TRS I/O wiring
 
-1. Plug the LED stimulus cable into the appropriate jack (as used by your board’s light stimulus input).
-2. Position the LED so it illuminates the photodiode reliably:
-   - keep the LED close and stable (tape or a small mount helps)
-   - reduce ambient light if you want clean responses
-3. In later steps (GUI), you will use the stimulus controls to drive the LED and observe the photodiode response.
+This section is optional for the first experiment. Spikeling uses 3.5 mm stereo TRS connectors with the following general signal convention:
 
-Recommended checks:
-- Verify LED polarity and wiring if it does not light.
-- If the photodiode response is noisy, reduce ambient light and shorten cables.
+| Contact | General function |
+| --- | --- |
+| Tip (T) | Digital signal, such as a spike event or stimulus marker |
+| Ring (R) | Analogue signal, such as encoded membrane voltage or stimulus |
+| Sleeve (S) | Signal ground/reference |
 
-## **Step 5 — Quick functional checks (before opening the GUI)**
+The convention is not a complete electrical pinout. Direction and the available signal(s) depend on the port and revision.
 
-- [ ] Board is connected with a **data-capable** USB cable
-- [ ] A new serial/COM port appears (v2.x: CP210x; v3.x: USB CDC)
-- [ ] I can identify the correct port and it is not in use by another program
-- [ ] I have at least one **TRS cable** available for I/O
-- [ ] (Optional) LED stimulus cable is connected and positioned for photodiode reading
+| Port or control | Intended role on v3.2 |
+| --- | --- |
+| Synapse Out (axon output) | Send encoded model voltage and spike events to a compatible synapse input |
+| Synapse In 1 / 2 | Receive compatible presynaptic signals; corresponding gain knobs control the contribution |
+| Current Input | Receive a compatible analogue command; behaviour depends on clamp mode and firmware |
+| Stimulus Output | Provide a stimulus waveform or drive a compatible LED stimulus cable |
+| Photoreceptor (photodiode) | Receive light; this is not a TRS input |
 
-## **Next steps**
+!!! warning "Check direction, voltage and ground before connecting"
+    Consult the revision-specific schematic and [Hardware reference](../hardware/revisions.md) before attaching external equipment. Do not connect two outputs together or substitute a mono TS cable for a TRS cable without verifying the wiring. The model membrane potential displayed in mV is not the electrical voltage on a jack contact. Do not assume model current values are physical amperes. Verify the common reference and loading, especially when using separately powered equipment.
 
-- Install and launch the GUI: **[Install the GUI](install-gui.md)**
-- Run your first test protocol: **[First experiment](first-experiment.md)**
-- If anything fails: **[Troubleshooting](troubleshooting.md)**
+### Recommended cabling practice
+
+Use short, known-good cables, connect one intended pathway at a time, and use a suitable TRS breakout for diagnostic measurements when necessary. For a physical network, begin with a compatible axon output to synapse input connection, after confirming electrical and firmware compatibility. See [Network with two units](../experiments/network-two-units.md) for the experimental context.
+
+## Step 4 — Set up the LED light stimulus (photodiode workflow)
+
+For an optical experiment only:
+
+1. Identify the **Stimulus Output** and the onboard photodiode. Use an LED stimulus cable designed for the selected board, with correct wiring, polarity and current limiting.
+2. With power disconnected, connect the compatible cable to the stimulus output, not Current Input or a synapse input.
+3. Position the LED so it illuminates the photodiode consistently, without touching exposed circuitry or stressing the connector.
+4. Restore power and connect the GUI. Begin with a low stimulus strength and a controlled photodiode gain; observe the response while varying one parameter at a time.
+5. Keep ambient illumination and LED position fixed for comparisons. If the LED or photodiode response is absent, verify wiring, indicator versus stimulus controls, the active control source and gain before increasing the stimulus.
+
+The optical stimulus LED is distinct from the RGB stimulus-status and membrane-voltage indicators. This demonstrates a light-sensitive input to a computational neuron; it is not fluorescence imaging or a biological photoreceptor measurement.
+
+## Step 5 — Quick functional checks { #step-5-quick-functional-checks-before-opening-the-gui }
+
+- [ ] The PCB revision is identified and the installed firmware is appropriate.
+- [ ] The board is connected by a data-capable USB cable and its serial device is visible.
+- [ ] The GUI connects explicitly to the correct port and live traces update.
+- [ ] No external signal cable is attached unless required for a verified experiment.
+- [ ] Recording is stopped before disconnecting and the port can be released normally.
+
+The first three checks establish readiness for a USB-connected practical; they do not constitute an electrical calibration or quantitative timing validation.
+
+## Validation and sources
+
+This page is source-reviewed against development commit [`b8657ae`](https://github.com/OpenSourceNeuro/Spikeling/commit/b8657ae6f069321f6cc683c34aa8d6272b151798). Supporting references: [Hardware README](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/README.md), [Firmware README](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/README.md), [V3 hardware mapping](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Hardware_settings.h) and [GUI port selection](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Software/GUI%20-%20PyQt6-PySide6/spikeling_gui/features/neuron_interface/page.py). The annotated photograph is the existing project image, retained byte-for-byte. Operating-system device names are illustrative. This page does not assert new hardware or cross-platform connection acceptance; complete the functional checks on your actual setup.
+
+## Next steps
+
+- If needed, [Install the GUI](install-gui.md).
+- Run the [First experiment](first-experiment.md).
+- For boards needing firmware, see [Flash firmware](flash-firmware.md).
+- For a failed check, use [Troubleshooting](troubleshooting.md).

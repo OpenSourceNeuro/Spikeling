@@ -1,0 +1,4 @@
+# Preserve editable masters exactly as distributed in the ZIP.
+*.md text eol=lf
+*.csv text eol=lf
+*.zip binary

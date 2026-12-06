@@ -1,143 +1,144 @@
-# **Device overview**
+# Device overview
 
-This page gives a high-level tour of the Spikeling hardware: what is on the board, what each control influences, and how signals flow from inputs (current, light, synapses, stimuli) to outputs (Vm, spikes, axon output) and into the GUI.
+Spikeling is a physical computational neuron: its electronics acquire inputs, its microcontroller advances a neuronal model, and its outputs represent the model's state and activity. The board and desktop application together provide an accessible way to practise experimental reasoning in neuroscience.
 
-For exact connector pinout and cable conventions, see: [Controls and I/O](controls-and-io.md).
+## Applicability and prerequisites
 
----
+This page describes the documented V2 (PCB v2.5) and V3 (PCB v3.2) generations, with the detailed control behaviour based on V3 development firmware. Older firmware and board revisions may differ. V4 is future work. Identify your board before following a connection or flashing procedure.
 
-## **At a glance: what the device does**
+Complete [Hardware setup](../quickstart/hardware-setup.md) and [First experiment](../quickstart/first-experiment.md) if this is your first session. For software-only experiments, use the [Neuron Emulator](emulator-mode.md).
 
-Spikeling implements a spiking neuron model in hardware and exposes it like a teaching-friendly electrophysiology preparation:
+!!! important "A model neuron, not a biological amplifier"
+    The board generates a simulated membrane potential and represents it using electrical signals. Do not connect its ports to biological preparations, human subjects or electrodes intended for biological acquisition. Model-current units are not a calibration of physical injected current.
 
-- multiple **input pathways** that contribute to the neuron’s net input drive
-- a measurable **membrane potential (Vm)** output
-- discrete **spike events** (for triggering, synchronisation, and network coupling)
-- real-time streaming to a desktop GUI for visualisation, stimulation, and recording
+## At a glance: what the device does
 
----
+<figure markdown="span">
+  ![Annotated assembled Spikeling v3.2 PCB identifying the seven potentiometers, photodiode, indicator controls, reset and signal connectors](../assets/images/spikeling-v3.2.png)
+  <figcaption>Spikeling v3.2 — annotated photograph of the assembled board, reused from the hardware setup guide. The labels identify physical positions; they are not an electrical pinout.</figcaption>
+</figure>
 
-## **Hardware revisions (v2.x vs v3.x)**
+The board can be used without the GUI for many physical demonstrations, or connected to the desktop application to configure parameters, display live model signals and record them. A USB cable supplies power and enables serial communication. The experimental connections are separate from USB.
 
-Spikeling exists in two main official board families:
+## Hardware revisions (v2.x vs v3.x)
 
-### **v2.x (e.g., v2.5)**
-- ESP32 WROOM-32
-- mini-USB
-- uses a CP210x USB-to-UART bridge (driver typically required)
-- on-board **Mode** button cycles through **12 preset neuron modes**
+| Feature | V2 — PCB v2.5 | V3 — PCB v3.2 |
+| --- | --- | --- |
+| Microcontroller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1-N4 |
+| USB | Mini-USB, CP210x USB-to-UART | USB-C, native USB Serial/JTAG |
+| Analogue input | External MCP3208 ADCs | Two external MCP3208 12-bit ADCs |
+| Analogue output | ESP32 DAC | External MCP4922 dual 12-bit DAC |
+| Neuron mode | Physical Mode button and supported host selection | GUI selection |
+| Voltage clamp | Earlier PI-based implementation | Passive and active numerical clamp models |
+| Visual and audible feedback | Revision-specific LED and buzzer controls | Two RGB indicators and buzzer, with enable controls |
 
-### **v3.x (e.g., v3.0.1)**
-- ESP32-S3 WROOM-1
-- USB-C
-- uses ESP32-S3 native USB (typically no extra driver required)
-- includes an additional DAC IC compared to v2.x
-- neuron mode is selected from the **GUI**
-- additional power/control hardware for the **LiPo battery extension** (power switch)
-- additional control to **disable the Vm LED** (useful in teaching environments)
+The general experiment workflow is shared, but identical numerical, electrical or control behaviour must not be assumed. See [Hardware revisions](../hardware/revisions.md) and [Flash firmware](../quickstart/flash-firmware.md).
 
-!!! note
-    The user workflow remains the same across revisions (stimulate → observe Vm/spikes → record/export). Differences mainly affect connection/driver behaviour, how neuron modes are selected, and a small number of extra convenience controls on v3.x.
+## Signal flow (mental model)
 
----
+The patch control and stimulus generator serve different purposes. The patch control defines the primary CC current or VC holding command. The stimulus generator produces an external analogue waveform and an optical PWM signal; its waveform is not automatically added to the physical neuron's current simply because it appears in the GUI.
 
-## **Signal flow (mental model)**
+```mermaid
+flowchart TD
+    P[Physical Patch or GUI Patch command] --> C[CC or VC model]
+    S[Physical or GUI stimulus generator] --> O[Stimulus output]
+    O -->|Compatible TRS cable| X[Current-In]
+    O -->|Compatible LED cable and light| L[Photodiode]
+    X --> C
+    L --> C
+    N[Model noise] --> C
+    A[Synapse 1 and 2 inputs] --> C
+    C --> V[Vm and spike indication]
+    V --> AX[Axon output]
+    V --> I[Onboard indicators]
+    C --> G[USB serial telemetry]
+    S --> G
+    G --> R[GUI display and recording]
+```
 
-A useful way to understand Spikeling is as a “summing junction” feeding a neuron model:
+*Conceptual signal flow of the V3 physical board. The two paths from Stimulus Output represent alternative experimental connections, not an instruction to connect multiple loads at once. The diagram omits converter circuitry and optional model details.*
 
-### **Input pathways (sources of drive)**
-- **Current injection potentiometer** (centre-detent; left hyperpolarises, right depolarises)
-- **On-board stimulus generator** (square-wave; adjustable frequency and strength)
-- **GUI stimulus generator** (steps, sine, triangle, chirps, noise, and custom/imported waveforms)
-- **Photodiode** (light → input drive; polarity and gain set by Photo-gain potentiometer)
-- **Synapse 1 / Synapse 2 inputs** (from other Spikeling units; spike-evoked exponential synaptic currents; gain and sign adjustable)
+In current clamp (CC), the baseline V3 model sums the Patch command, external Current-In contribution, photodiode, two synaptic contributions and model noise. In voltage clamp (VC), the Patch command is a holding voltage, and the compatible external Current-In signal modifies the voltage command rather than being added again as a direct current. Refer to [Concepts](concepts.md) for the numerical and scientific distinction.
 
-### **Model and outputs**
-- the neuron model generates **Vm**
-- when Vm crosses threshold, a **spike event** is produced
-- Vm and spikes are:
-  - streamed to the GUI for display/recording
-  - exposed through the board’s output connectors for networking and external use
+The analogue axon output encodes the computed voltage; the digital output indicates activity according to the firmware's event logic. Neither is a direct recording of a biological cell. USB telemetry is a separate digital stream used for live plots and saved data.
 
----
+## On-board controls (what each one affects)
 
-## **On-board controls (what each one affects)**
+### Seven potentiometers
 
-The exact naming may vary slightly by revision/label, but the concepts are consistent:
+The following table describes the seven physical knobs. The applicable GUI controls are found in the Neuron, Stimulus and Synapse parameter panels of Neuron Interface.
 
-| Control | What it does | Teaching use |
-|---|---|---|
-| Current injection (centre-detent) | Adds DC drive; left = hyperpolarising, right = depolarising | Threshold, excitability, adaptation |
-| Stimulus strength | Sets square-wave amplitude | Input–output gain, recruitment into spiking |
-| Stimulus frequency | Sets square-wave repetition rate | Frequency following, spike reliability |
-| Noise (Gaussian) | Adds Gaussian noise to the input drive; amplitude set by Noise potentiometer | Variability, near-threshold stochastic spiking, spike-time jitter |
-| Photo-gain (±) | Sets gain and polarity for photodiode input | Visual sensory stimulation analogue; excitation vs inhibition |
-| Synapse 1 gain (±) | Sets strength/sign of synapse 1 (excitatory/inhibitory) | Synaptic integration; E/I balance |
-| Synapse 2 gain (±) | Sets strength/sign of synapse 2 (excitatory/inhibitory) | Network motifs; coincidence and competition |
-| Mode button (v2.x) | Cycles through 12 preset neuron modes (Izhikevich parameter sets) | Compare firing patterns under identical stimuli |
-| Reset | Restarts the microcontroller/firmware (returns to a known state) | Quick recovery if the device stops responding |
-| Buzzer mute | Disables the spike click/buzzer | Classroom comfort; reduce distraction |
-| Vm LED disable (v3.x) | Disables the Vm-following LED/spike flash | Classroom comfort; reduce distraction |
-| LiPo power switch (v3.x) | Enables/disables the LiPo battery extension power path | Safe power management for battery use |
+| Physical control | Effect | Teaching application |
+| --- | --- | --- |
+| Patch (injected current / holding voltage) | In CC, centre gives nominal zero Patch current, anticlockwise negative and clockwise positive. In V3 VC, the physical setting varies holding voltage around the preset's resting-voltage reference. | Excitability, current and voltage clamp |
+| Stimulus strength | Changes the signed electrical stimulus amplitude. Positive active commands can also drive the optical PWM output; negative commands do not produce negative light. | Input amplitude and stimulus-response relationships |
+| Stimulus frequency | Changes the repetition interval of the built-in stimulus. | Frequency following, temporal integration |
+| Noise | Changes the amplitude of the model's Gaussian current noise; centre minimises noise in the audited V3 implementation. | Variability, stochastic spiking |
+| Photo-gain | Changes the magnitude and sign of light-dependent input drive. | Sensory transduction, polarity |
+| Synapse 1 gain | Changes strength and sign of the first synaptic pathway. | Synaptic integration |
+| Synapse 2 gain | Changes strength and sign of the second synaptic pathway. | Coincidence, competition and network motifs |
 
-!!! tip "Practical note"
-    If the GUI does not detect the device, or the serial stream appears stuck, using **Reset** is the quickest way to return to a known state before troubleshooting cables, ports, or firmware.
+A centred Patch knob means approximately zero *Patch contribution* in CC, not necessarily zero total model drive. Ambient light, noise, external connections and synaptic activity can all influence the baseline.
 
+### Physical controls and GUI overrides
 
-### **Noise (Gaussian): why spikes can become stochastic**
+The V3 firmware filters each potentiometer independently. Filtering stabilises the reading; it does not redefine the electrical midpoint from the position at startup. The physical mapping dead zone near the centre and the filter output deadband are different mechanisms.
 
-The **Noise** potentiometer adds **Gaussian noise** to the neuron’s input drive. This makes the system feel more realistic and helps demonstrate a core idea in neuroscience: **near threshold, spike timing can be probabilistic**.
+When a supported GUI override is enabled, the corresponding host value takes precedence over that potentiometer. Disabling it normally restores the corresponding physical control; it does not guarantee that the current physical setting is neutral. Some controls, such as synaptic decay or photodiode adaptation, have GUI/default parameter values rather than their own physical potentiometers. Custom stimulus playback has its own command path and can supersede both the physical and regular GUI stimulus settings.
 
-In practice, noise contributes to the **total input current (Itot)** alongside direct current injection, light input, synaptic inputs, and any programmed stimulus. With the neuron held just below threshold, increasing noise can:
+!!! tip "Before returning control to the board"
+    Check the physical knob positions, particularly Patch, stimulus strength and synaptic gain. Return the relevant controls to an appropriate baseline before disabling a GUI override. In VC, check the intended holding command before making a change. Observe the actual response rather than assuming that a zero slider means zero total drive.
 
-- trigger occasional spikes without changing the mean input (“stochastic spiking”)
-- introduce spike-time jitter (reduced timing precision)
-- reveal that small fluctuations can determine whether a spike occurs
+## Neuron modes (Izhikevich parameter sets)
 
-!!! tip "Teaching tip"
-    Set the current injection potentiometer so Vm sits just below spiking, then slowly increase Noise. Students will see intermittent spiking emerge purely from fluctuations—an intuitive demonstration of variability-driven threshold crossings.
+A mode changes the model's intrinsic parameter set, affecting excitability, recovery and reset behaviour. V3 provides 20 built-in modes in its audited parameter table. The archived V2.5 firmware uses a parameter-table count for its physical Mode button. The new V2.0–V2.4 and V2.5 firmware targets specify cycling through the first twelve presets (matching the twelve physical LEDs), with all twenty presets and custom models available through the GUI. This is a migration requirement, not yet implemented or validated on the modernised V2 builds.
 
----
+Use the Neuron Type selection in compatible desktop software, and follow the preset application behaviour of that version. Older versions require an Apply button. Compare modes using the same input and document the selected parameters, including the preset resting-voltage reference. See [Concepts](concepts.md).
 
-## **Neuron “modes” (Izhikevich parameter sets)**
+## Visual and auditory feedback (useful in teaching)
 
-Spikeling uses an Izhikevich-style neuron model. Different “modes” correspond to different parameter sets (a, b, c, d), changing intrinsic excitability and firing pattern.
+V3 has a membrane-voltage RGB indicator, a separate stimulus-status RGB indicator and a spike buzzer. Their colour, brightness and event response are representations of model or stimulus state; they are not calibrated voltage or irradiance meters.
 
-- **v2.x**: an on-board **Mode** button cycles through 12 preset modes
-- **v3.x**: neuron mode is selected from the **GUI** (20 preset modes)
+| Control | Effect in audited V3 firmware |
+| --- | --- |
+| LED toggle | Enables/disables both onboard RGB indicators. Does not itself disable the separate optical stimulus PWM output. |
+| Buzzer toggle | Enables/disables audible spike feedback. |
+| Reset | Restarts firmware; current settings, recording continuity and USB connection state may change. |
 
----
+The indicator enable state is independent of the neuronal equations. Use the GUI traces for experimental interpretation even when the indicators are disabled. The baseline spike indicator and optional pharmacology-aware verified-event path are distinct (see [Concepts](concepts.md)).
 
-## **Visual and auditory feedback (useful in teaching)**
+A battery extension is revision- and assembly-dependent. USB is the reference power source for this guide. Do not assume a battery is fitted or that an arbitrary cell is compatible; consult the appropriate hardware design and assembly instructions.
 
-Spikeling includes immediate non-screen feedback:
+## Connectors (overview)
 
-- **On-board LED** follows Vm and flashes strongly on spikes
-- **On-board buzzer** clicks on each spike
+There are five main signal connections: Axon Output (also called Synaptic Output), Stimulus Output, Current-In, Synapse 1 and Synapse 2. The photodiode is an optical sensor, not an electrical signal jack. The normal TRS convention is digital Tip, analogue Ring and ground Sleeve, subject to the port-specific schematic.
 
-These cues help students build intuition about spiking without needing to focus on plots continuously. They can be disabled if they become distracting.
+The three core practical connections are:
 
----
+- Axon Output → another board's Synapse 1 or 2 input.
+- Stimulus Output → compatible LED stimulus cable → light at the photodiode.
+- Stimulus Output → Current-In using a compatible TRS cable.
 
-## **Connectors (overview)**
+See [Controls and I/O](controls-and-io.md) for the exact purpose of each path, preparation steps and electrical precautions.
 
-Spikeling uses stereo **3.5 mm stereo jack** connectors to carry analogue and digital signals plus ground:
+## Functional checks and limitations
 
-- **Tip (T)**: digital (commonly spike/trigger)
-- **Ring (R)**: analogue (commonly Vm or stimulus, depending on jack)
-- **Sleeve (S)**: ground
+Start with a single board, USB only and CC. Confirm stable telemetry, a quiet baseline with other inputs minimised, a negative and positive Patch response and recovery after restoring the initial setting. Then test one additional input pathway at a time. Stop recording before disconnecting or resetting the board. See [Troubleshooting](../quickstart/troubleshooting.md) for diagnosis.
 
-Common use patterns include:
-- **Axon output** from one unit → **Synapse input** on another unit
-- **Stimulus output** → LED cable → photodiode (controlled light stimulation)
-- **Stimulus output** → **DC/current injection input** (use the waveform generator as injected current)
+This page is a source-reviewed overview, not an electrical calibration certificate or an independent hardware acceptance record. Measured voltage ranges, load limits, transfer functions and cross-generation interoperability must be established separately.
 
-For the full mapping and recommended cables, see: [Controls and I/O](controls-and-io.md).
+## Validation record and sources
 
----
+Reference source: [dev_max commit b8657ae](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798). Local development changes and older releases may differ.
 
-## **What to read next**
+- [Hardware README and revision-specific designs](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware)
+- [V3 hardware settings](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Hardware_settings.h), [potentiometer filtering](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Potentiometer_functions.h), [indicator controls](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Indicator_functions.h)
+- [V3 core input and output functions](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Core_functions.h), [V3 clamp functions](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Clamp_functions.h)
+- [V2.5 mode and input implementation](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V2.5/Core_functions.h)
+- [Original Spikeling publication](https://doi.org/10.1371/journal.pbio.2006760)
 
-- Exact jack mapping and cable conventions: [Controls and I/O](controls-and-io.md)
-- GUI signal layout and controls: [GUI overview](gui-overview.md)
-- Recording/export workflow: [Recording and export](recording-and-export.md)
+## What to read next
+
+- [Controls and I/O](controls-and-io.md) — physical signal routing and practical connections.
+- [GUI overview](gui-overview.md) — application controls and plots.
+- [Recording and export](recording-and-export.md) — preserve observations for analysis.
