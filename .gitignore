@@ -8,3 +8,6 @@ __pycache__/
 # Build / packaging artifacts (scoped to GUI folder)
 build/
 dist/
+
+# Local documentation virtual environment
+/Documentation/.venv-docs/
