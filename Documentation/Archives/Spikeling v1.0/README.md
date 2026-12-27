@@ -17,3 +17,7 @@ In this repository and the associated publication (linked above) you will find a
 
 
 
+
+## Historical external materials
+
+See [Historical V1 external materials and analysis](External-Historical-Materials.md) for the upstream references to the original recording archive, Serial Oscilloscope and Thomas Euler analysis notebook.
