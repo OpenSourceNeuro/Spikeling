@@ -67,6 +67,9 @@ plugins:
   - git-revision-date-localized:
       fallback_to_build_date: true
 
+hooks:
+  - hooks/redistribution_english_search.py
+
 nav:
   - Home: index.md
 
@@ -197,6 +200,7 @@ nav:
           - Issue reporting: community/issue-templates.md
           - Docs style guide: community/documentation-style-guide.md
           - License: community/license.md
+          - Website notices: community/website-notices.md
       - About:
           - Overview: about/index.md
           - Changelog: about/changelog.md

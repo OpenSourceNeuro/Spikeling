@@ -1,0 +1,520 @@
+{
+  "schema": "spikeling-additional-asset-rights/1",
+  "notice_revision": "1",
+  "decision_date": "2026-12-18",
+  "source_snapshot": "95f4ac481a90f05b35fbc959bef32b34005d626b",
+  "prior_notice": "LICENSE-v1.md / rights-v1.json (E.1-01; unchanged data scope)",
+  "decision_source": "Maxime Zimmermann, direct conversation response “I do approve them” to all seven decisions expressly conditional on actual licensing authority.",
+  "decisions": [
+    {
+      "id": "E.3-01",
+      "scope": "DATA-04 analytic numerical arrays",
+      "treatment": "CC-BY-4.0",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    },
+    {
+      "id": "E.3-02",
+      "scope": "DATA-05 synthetic tutorial dataset",
+      "treatment": "CC-BY-4.0",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    },
+    {
+      "id": "E.3-03",
+      "scope": "EDU-02 original notebook executable cells",
+      "treatment": "GPL-3.0-or-later",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    },
+    {
+      "id": "E.3-04",
+      "scope": "EDU-02 original notebook educational Markdown cells",
+      "treatment": "CC-BY-SA-4.0",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    },
+    {
+      "id": "E.3-05",
+      "scope": "Historical BadenLab material",
+      "treatment": "preserve existing applicable licences/attribution",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    },
+    {
+      "id": "E.3-06",
+      "scope": "V2.4 ten original stimulus tables",
+      "treatment": "CC-BY-4.0",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    },
+    {
+      "id": "E.3-07",
+      "scope": "V2.4 physical hardware example recording",
+      "treatment": "CC-BY-4.0",
+      "status": "APPROVED",
+      "date": "2026-12-18",
+      "agent": "Maxime Zimmermann",
+      "qualification": "only original material within actual authority; existing and third-party rights preserved"
+    }
+  ],
+  "scope": "separate, precise original asset/cell grants. No new terms over unlisted metadata, test support JSON, historic V1 files, external content, existing notebook outputs or future generated output. E.3-05 preserves prior terms.",
+  "historical_v24_provenance": "Maxime Zimmermann directly confirmed personal authorship of the eleven CSVs and physical hardware acquisition of test.csv. Exact retrieved public bytes verified; physical hardware provenance remains creator-declared, protocol/revision/recording date unknown.",
+  "files": [
+    {
+      "path": "Software/GUI - PyQt6-PySide6/tests/fixtures/extracellular/analytic-regression-v1/time_ms.npy",
+      "bytes": 168,
+      "sha256": "39f8763db9a1c4eae19921abb74f194cc37d638b70160366485344553b7fbf7b",
+      "git_blob": "6870d60ab3c4d906d7a080830caad779ae5bfe75",
+      "decision": "E.3-01",
+      "licence": "CC-BY-4.0",
+      "scope": "original analytic test-only numerical array",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Software/GUI - PyQt6-PySide6/tests/fixtures/extracellular/analytic-regression-v1/valid.npy",
+      "bytes": 136,
+      "sha256": "5166ddc23a8126bff44b75a636a755fae7f7a0c47048d32db0b98188a3eef91b",
+      "git_blob": "5310d30fa5f49b3f2d17e3d311f2294f23860bf1",
+      "decision": "E.3-01",
+      "licence": "CC-BY-4.0",
+      "scope": "original analytic test-only numerical array",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Software/GUI - PyQt6-PySide6/tests/fixtures/extracellular/analytic-regression-v1/voltage_uV.npy",
+      "bytes": 668,
+      "sha256": "97f50b33a26a7847b766552147bd7024bb35e5e00d993f6d735bdd8b76bfad3c",
+      "git_blob": "06df9d36d6edddcb8ac64889585978093ea5b4ce",
+      "decision": "E.3-01",
+      "licence": "CC-BY-4.0",
+      "scope": "original analytic test-only numerical array",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Software/GUI - PyQt6-PySide6/tests/fixtures/extracellular/analytic-regression-v1/x_um.npy",
+      "bytes": 152,
+      "sha256": "35f5a26475b1996e51ba98c6ab893a91d647c739b5b910ffceb67a0f738eb0db",
+      "git_blob": "a54b90f1074eda2eda1d65eeb863a6030a1a8d1f",
+      "decision": "E.3-01",
+      "licence": "CC-BY-4.0",
+      "scope": "original analytic test-only numerical array",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Software/GUI - PyQt6-PySide6/tests/fixtures/extracellular/analytic-regression-v1/y_um.npy",
+      "bytes": 152,
+      "sha256": "35f5a26475b1996e51ba98c6ab893a91d647c739b5b910ffceb67a0f738eb0db",
+      "git_blob": "a54b90f1074eda2eda1d65eeb863a6030a1a8d1f",
+      "decision": "E.3-01",
+      "licence": "CC-BY-4.0",
+      "scope": "original analytic test-only numerical array",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Software/GUI - PyQt6-PySide6/tests/fixtures/extracellular/analytic-regression-v1/z_um.npy",
+      "bytes": 152,
+      "sha256": "35f5a26475b1996e51ba98c6ab893a91d647c739b5b910ffceb67a0f738eb0db",
+      "git_blob": "a54b90f1074eda2eda1d65eeb863a6030a1a8d1f",
+      "decision": "E.3-01",
+      "licence": "CC-BY-4.0",
+      "scope": "original analytic test-only numerical array",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Software/GUI - PyQt6-PySide6/Data/Tutorials/tutorial_CC_spikes.csv",
+      "bytes": 540985,
+      "sha256": "997d42b1fe4cbf2bbb32a81e08dd806870d8e17581bb58cb04aa7eb8843dfb2b",
+      "git_blob": "76aecdfc35d0f4543225f61e7994c66f0878f228",
+      "decision": "E.3-02",
+      "licence": "CC-BY-4.0",
+      "scope": "original artificial tutorial numerical table; not hardware acquisition",
+      "credit": "Spikeling / Open Source Neuro and credited contributors"
+    },
+    {
+      "path": "Documentation/docs/assets/downloads/example-data/notebooks/01-current-clamp.ipynb",
+      "bytes": 10801,
+      "sha256": "5273d1cbd87e083b76514fd5912b9661fbf6f24e4603a5c448948e69bea132b8",
+      "git_blob": "f5dd0f4595fa18619ea6748d67b8b7653b95f4a7",
+      "scope": "mixed content; cell-specific terms, no blanket whole-notebook grant",
+      "credit": "Spikeling / Open Source Neuro and credited contributors",
+      "cells": [
+        {
+          "index_zero_based": 0,
+          "cell_type": "markdown",
+          "source_sha256": "b767575a25411248b2cbfefb00b4cfa3454af2cdbc34303982ad5ad65a2a245f",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 1,
+          "cell_type": "code",
+          "source_sha256": "63c86ab278d76d56951fe508c16fb08355ae7ee5d4fd53308347615ca15a656f",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 2,
+          "cell_type": "markdown",
+          "source_sha256": "3d23f116e51b5651dc5db78662e127043292f21c514a76b28b2bcd11b7c1429d",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 3,
+          "cell_type": "code",
+          "source_sha256": "109308be2614606dc92d624f81ee6306b723e4139dd9d03c0aca9b16162989cb",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 4,
+          "cell_type": "markdown",
+          "source_sha256": "638027a548a216ac70efd18645a533f0c065a9bb8956337ba66582e154c5c241",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 5,
+          "cell_type": "code",
+          "source_sha256": "7282f6f3fca8636002fee536cfc5ca88b9996631c3259bee22308f8da2e5d3e6",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 6,
+          "cell_type": "markdown",
+          "source_sha256": "2b02ce94661e50f9b0763b15996c6265e4a8094c708681367bd39f05a2dd2d31",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 7,
+          "cell_type": "code",
+          "source_sha256": "4525f6945cf698357cd18c45b078b017828df6ca25063671263e907235a9e935",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 8,
+          "cell_type": "markdown",
+          "source_sha256": "e8f0469d7ee189138c966373c3f592aff9789b613183e916470deb126f35a7d5",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        }
+      ]
+    },
+    {
+      "path": "Documentation/docs/assets/downloads/example-data/notebooks/02-calcium-imaging.ipynb",
+      "bytes": 10186,
+      "sha256": "1fa8b11cd6f5123e24ec9727fdcd68234e2e30a177f3b00a86b4f587e3f934f3",
+      "git_blob": "1540a4dff3fe7a2312dc79fca6e5ebf82cf92bf5",
+      "scope": "mixed content; cell-specific terms, no blanket whole-notebook grant",
+      "credit": "Spikeling / Open Source Neuro and credited contributors",
+      "cells": [
+        {
+          "index_zero_based": 0,
+          "cell_type": "markdown",
+          "source_sha256": "e8cba5c22333745af68795ab210bf2a45763b50b9f555de687fe68d807990a35",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 1,
+          "cell_type": "code",
+          "source_sha256": "127f445655dc897f118163104af7bac0bdea2543907b066cf9f07ae646af6841",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 2,
+          "cell_type": "markdown",
+          "source_sha256": "7c027e91b31f917fac9b1989b2bf332545ae7e6e27d52b0bcba1a4ac663ae2d6",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 3,
+          "cell_type": "code",
+          "source_sha256": "4f00cde9889189805c23e1ef95054e5bc4b7fd0d88d41b640cfe6f64e575659c",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 4,
+          "cell_type": "markdown",
+          "source_sha256": "b8f09204fab673fa3d7265623ddfe989d9d8d083ee5c66f8beee5b47354a2227",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 5,
+          "cell_type": "code",
+          "source_sha256": "f4f9232b9a88e0e1ab7d66727e7997eed802e0cac54926a59b405d15e0421784",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 6,
+          "cell_type": "markdown",
+          "source_sha256": "c81649d26e15e0337b60e86c1847ba414497b0011cd07c50730487783fc5e000",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 7,
+          "cell_type": "code",
+          "source_sha256": "9c88d57c1eb87dbc0e285e3d51046fecba28b66ef8faab268a7d41e7ba336ba0",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 8,
+          "cell_type": "markdown",
+          "source_sha256": "9b8beeff7949d0f66f98132e7ba60a05416bfd2d8da849772efb92461c959837",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        }
+      ]
+    },
+    {
+      "path": "Documentation/docs/assets/downloads/example-data/notebooks/03-extracellular-car.ipynb",
+      "bytes": 12393,
+      "sha256": "a0b919ce264f7ff13a07e520135c55197b616c4a94ca3e5954f442c7ae96d9ac",
+      "git_blob": "54b1d23ae04fab2c965859b5a322c92f1b8be36f",
+      "scope": "mixed content; cell-specific terms, no blanket whole-notebook grant",
+      "credit": "Spikeling / Open Source Neuro and credited contributors",
+      "cells": [
+        {
+          "index_zero_based": 0,
+          "cell_type": "markdown",
+          "source_sha256": "f245d4cc489da8d94ef4737b2661a46476b20ab041562de17cf73a98c12557a3",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 1,
+          "cell_type": "code",
+          "source_sha256": "12c4e981374d02d1f8e3b6b397e1102ae97b20dc28360ae69139088405a9e4cc",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 2,
+          "cell_type": "markdown",
+          "source_sha256": "e5e2e55a65d629c68738bf05f478dbb2e0ccc6364c233e1365ae3cb47c34d9bd",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 3,
+          "cell_type": "code",
+          "source_sha256": "4171673e8df306ddcf644e3354d62f99d2f631bc49487bad8635332b8f988168",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 4,
+          "cell_type": "markdown",
+          "source_sha256": "3bf66718f3f894aa71492537df5264492e19070e3bed6d773391a663e35c9694",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 5,
+          "cell_type": "code",
+          "source_sha256": "3751887fe34964591204776e0fa3e402e320667196f92c65c568fe2dda214ec1",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 6,
+          "cell_type": "markdown",
+          "source_sha256": "becb5016b2c32baa46d33c9c901c550324da0c1782db6dbeac9e18069798af89",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 7,
+          "cell_type": "code",
+          "source_sha256": "734ba3d3b28e03456eff198750f1d34cd64a6f0a1142219aefa2f706e78ff635",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 8,
+          "cell_type": "markdown",
+          "source_sha256": "1745153d790b5736427dc12e194fc58b717e6ced7fe0e1af010d712cdee2bd91",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 9,
+          "cell_type": "code",
+          "source_sha256": "c59dec122fa306eee916cc0891bd411df17925810a632bee8066d3f3a4bfefb1",
+          "decision": "E.3-03",
+          "licence": "GPL-3.0-or-later",
+          "scope": "original content only; imported dependencies retain own terms"
+        },
+        {
+          "index_zero_based": 10,
+          "cell_type": "markdown",
+          "source_sha256": "3c8c835ab939748e82b947bfe3492292db9df57611699a8dd008221cf0572b60",
+          "decision": "E.3-04",
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original content only; imported dependencies retain own terms"
+        }
+      ]
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Recordings/test.csv",
+      "bytes": 775072,
+      "sha256": "b69bd229c7d4e11325b2a14668a39d0cc53c2f8d59126b8aa5c6859d3e149f6c",
+      "git_blob": "c9b6d7b134462f38e134f81fb57ff7d6924e498b",
+      "decision": "E.3-07",
+      "licence": "CC-BY-4.0",
+      "scope": "original physical Spikeling recording; creator-declared acquisition origin",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/10i_500msON_500msOFF.csv",
+      "bytes": 285168,
+      "sha256": "531719b9d9d4e2e43c954f17ecfde60a3af913dd7a7304af1ef4611db234109c",
+      "git_blob": "3409d99235a08c28d1185d5efd68e7bd7d4e3363",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/sine_100i_10Hz_250ms.csv",
+      "bytes": 60086,
+      "sha256": "22274209c971b0c969e7f638c8fb7db196d4ec1409f888fa6787a3b2cb2a409f",
+      "git_blob": "9ac6b3c1e2e836a932372d7f7a0528dbde5dbaf7",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/sine_50i_20Hz_200ms.csv",
+      "bytes": 49626,
+      "sha256": "9fe7931996efcf0ff86eca082bb38106f57248606d4713b17444e37b09f0a554",
+      "git_blob": "dc452f75da0f947dcf475dc38b55668ae0802169",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/steps_10x10_20ms.csv",
+      "bytes": 73268,
+      "sha256": "b3a93145986ccc550613c58ceae80c47b90cfac4dc95bc3668edd253c233f7b3",
+      "git_blob": "394ff11fa898de5652c2e20edb30041a990cc477",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/steps_10x10_30ms.csv",
+      "bytes": 141154,
+      "sha256": "e9c4f530eda43323a4a8e6556e7f36c05d5014022e0ef17b34d48db9c328e691",
+      "git_blob": "e7190f15509209a9483b3a66146adce250b264fd",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/steps_10x10_50ms.csv",
+      "bytes": 104513,
+      "sha256": "b5b30094c4d66cbf415e6ec33f2c1583a88c52f6abba51a2fd926648fc95775a",
+      "git_blob": "ab7d64c55b449ae79e4f82ae9776f535de232f31",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/steps_10x5_25ms.csv",
+      "bytes": 102263,
+      "sha256": "13d5149f3346e23259fc9d069cede38c94a3ff3a0a3fa4e9b945a24b81bce2e3",
+      "git_blob": "e8704cab5becd4dd3aa096e03cbd38829b85a83c",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/steps_20x5_20ms.csv",
+      "bytes": 310168,
+      "sha256": "dd22a28ce12d96f68f15941a785e4d71a8cb4c84d9a543ec0077744b4d1bf4ff",
+      "git_blob": "549cb2f304417af95b2836d7cc5871eb49bf83c5",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/triangle_100i_10Hz_200ms.csv",
+      "bytes": 53320,
+      "sha256": "f4e6d55c1eabce9bcaa0cdd82a537457324c3212a10dcc9a69b73a4767cd4d48",
+      "git_blob": "3fc118aa5a5988b09500810587a1763ec5c6546f",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    },
+    {
+      "path": "Documentation/Archives/Spikeling v2.4/GUI/PyQt/Stimuli/triangle_50i_20Hz_250ms.csv",
+      "bytes": 65302,
+      "sha256": "bec3179dfcc4bf223366df04ac491b6933b18739450236c09d9181aab447f86e",
+      "git_blob": "7cd6f5dfc4149f45df104de12456c0b3be6fbaf8",
+      "decision": "E.3-06",
+      "licence": "CC-BY-4.0",
+      "scope": "original historical author-created stimulus table",
+      "credit": "Maxime Zimmermann / Spikeling"
+    }
+  ],
+  "disposition": "licence decisions approved, source identity verified for listed assets; remaining specific author credit, privacy/third-party exclusions/authority and final distribution checks separate; no scientific or binary release clearance"
+}

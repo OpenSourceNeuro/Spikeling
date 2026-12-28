@@ -182,6 +182,8 @@ Use [CSV format](../data-analysis/csv-format.md), the [recording guide](../user-
 
 ## Generated teaching-data packages
 
+For rights, attribution and reuse of example data and associated code, see the [version 1 licence notice](../assets/downloads/example-data/LICENSE-v1.md) and [additional assets notice](../assets/downloads/example-data/LICENSE-additional-assets.md). The [educational companion release](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/education-downloads-v1-20261227-9c85a7e6) provides the version-specific educational download packet and recipient notice. Existing individual downloads remain available.
+
 For offline use, download the **complete original ZIP**, not a collection of individual web pages. MkDocs renders Markdown instructions as HTML; saving a rendered README page is not equivalent to obtaining the original Markdown bytes declared in a manifest. Extract each archive into `Documentation/docs/assets/downloads/example-data/` in a compatible checkout (or keep it in a separate workspace for standalone analysis). Preserve the internal directory layout. The direct links below remain useful for inspecting individual recordings.
 
 | Complete package | Download | Use |

@@ -1,0 +1,252 @@
+{
+  "schema": "spikeling-teaching-data-rights-notice/1",
+  "notice_revision": "1",
+  "decision_date": "2026-12-18",
+  "decision": "P0-E.1-01; maintainer-approved, limited to rights actually held by Open Source Neuro and credited contributors",
+  "source_snapshot": "95f4ac481a90f05b35fbc959bef32b34005d626b",
+  "scope": "Original artificial numerical data of the three named v1 packages only; original code and prose retain their separately declared licences. No third-party or historical material is relicensed. Original manifests and archives are unchanged; this notice supersedes their previous data licence proposal only for listed covered material.",
+  "status": "DS-02 remains open pending authority, exclusions, complete attribution and distribution review; no release approval",
+  "packages": [
+    {
+      "dataset_id": "cc-analysis-fixture",
+      "version": "v1",
+      "manifest_sha256": "598dbdde002a373aa43ca1c1ab9f906d6cac9965279ba4662d056e64c3c451bc",
+      "archive_sha256": "dec0c17902765e17e3c781b002de7e4e420a4a016bbc247dc80f84cf33f3ee5a",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "f735bb1ffcf3f6fc220b2397d6110343fde25453bb9909a15cd2e52e869e995a",
+          "bytes": 5240,
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original educational prose only; code excerpts retain applicable code terms"
+        },
+        {
+          "path": "analysis/generate_fixture.py",
+          "sha256": "b02c9fe23f46137095f456ce56683b488d68122d2b9ffa02ae111a666900e38a",
+          "bytes": 3897,
+          "licence": "GPL-3.0-or-later",
+          "scope": "original code"
+        },
+        {
+          "path": "raw/cc_steps.csv",
+          "sha256": "c70af0abe6860a36beca313c6e8c148d89cebe42cd741b0c0162ba86b1e272b6",
+          "bytes": 403009,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/cc_qc_only.csv",
+          "sha256": "ab414760ed343abae0d586c6a43ee7254c622e7447a7ccbace26b6754a1b56e0",
+          "bytes": 266934,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "protocol/steps.csv",
+          "sha256": "8580386b79b4d2af8ebf4445e951f3da00412b556824d02a60e348171ddfc982",
+          "bytes": 136,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/reset_events.csv",
+          "sha256": "9c9b2177ac1fd380bc72b428a540343ef215156e892b5a9da5f6ba38f0565d8a",
+          "bytes": 246,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/steps.csv",
+          "sha256": "a98a816d9915c97831b94e19fb2fd10350a27dc809a0382676007f6673c5f0a0",
+          "bytes": 233,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/checks.json",
+          "sha256": "c4d97204b985f405aa38c95db3fc72e06c9454e224172fba962a0944d815b6e7",
+          "bytes": 425,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/validation.json",
+          "sha256": "cafe2bb7e644e748d6956c2569e692ded0f87471e1a397a18ae8a5cd5bcfa409",
+          "bytes": 3191,
+          "licence": null,
+          "scope": "not covered by the new data grant; preserve prior terms pending separate review"
+        }
+      ]
+    },
+    {
+      "dataset_id": "ext-car-fixture",
+      "version": "v1",
+      "manifest_sha256": "da3fdc8d10fbfe39e8088f1e40e31ff861d49944d8a2eedbbc429097aa62265b",
+      "archive_sha256": "11aeef58088f4ba0fe20b8a0b35f8d2af066c2f2c76a06f28a9f3f2d8bf9d869",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "007f6df19cf0a1f6e08001ea72da3b7aaf02c2d1978cfe40e84cb482aadadb73",
+          "bytes": 5323,
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original educational prose only; code excerpts retain applicable code terms"
+        },
+        {
+          "path": "analysis/build_sessions.py",
+          "sha256": "4310b46fab6dd399f4b99e631ac7f42424785317466335a05d4fe732cc052e79",
+          "bytes": 10554,
+          "licence": "GPL-3.0-or-later",
+          "scope": "original code"
+        },
+        {
+          "path": "analysis/generate_fixture.py",
+          "sha256": "6a542c57902ad4c73868955467aacb12c3c34fcc2772b5cd7d3e0ac5df229c43",
+          "bytes": 5110,
+          "licence": "GPL-3.0-or-later",
+          "scope": "original code"
+        },
+        {
+          "path": "expected/checks.json",
+          "sha256": "a9dd49646fd3be7e69c8e68a9a689f0168f147df682410356086f16d1c5f03f2",
+          "bytes": 3905,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/pulse_onsets.csv",
+          "sha256": "9f2ab2dd59db48eb96efd7108f35eafa1771e92c5dcb66b1a99159eb0e2f9085",
+          "bytes": 460,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/validation.json",
+          "sha256": "4f2b701cb84efda9d48284f358f15d65b4f66ab5ac066e4b512599fa87ebda7e",
+          "bytes": 424,
+          "licence": null,
+          "scope": "not covered by the new data grant; preserve prior terms pending separate review"
+        },
+        {
+          "path": "protocol/conditions.csv",
+          "sha256": "cc9946495955285becd988e11fe43442aa0aebaf9ec73ef45b58ad4c7cfa49db",
+          "bytes": 212,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/asymmetric_broadband.csv",
+          "sha256": "b00a3f8a8b84c0e53c256787eb39da71d36df8ec6aa0096c51706498949e10a8",
+          "bytes": 429188,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/symmetric_broadband.csv",
+          "sha256": "fe14570d574945214c3ee316bc32f6a209cca1686dc485f3a1d471b8a3136bf0",
+          "bytes": 429236,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        }
+      ]
+    },
+    {
+      "dataset_id": "imaging-analysis-fixture",
+      "version": "v1",
+      "manifest_sha256": "fba3badff23484cfffd590db164dde29b0423fb96f41ed2b403909e989ba5270",
+      "archive_sha256": "34235e24e966d9cf4f5313ff1b509ef11ae1e0bbabede9a244a9a4f117ac070b",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "013f49c360623536d7dadf827f49eb675056c40c141ad520dfd1c476489bb655",
+          "bytes": 8394,
+          "licence": "CC-BY-SA-4.0",
+          "scope": "original educational prose only; code excerpts retain applicable code terms"
+        },
+        {
+          "path": "analysis/generate_fixture.py",
+          "sha256": "d7251117ea1a6dd7e76acc8fba234adff16f3c001377d12859584c51d974a2fe",
+          "bytes": 5702,
+          "licence": "GPL-3.0-or-later",
+          "scope": "original code"
+        },
+        {
+          "path": "expected/checks.json",
+          "sha256": "49f4929893658791117299a97e13d92a4dfd2979c6d9a1c07346aea73780a0b6",
+          "bytes": 1021,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/clean_peaks.csv",
+          "sha256": "29eceb248e6a1656a204ee7b13aefc2fbd8b4fd5c52247e809c0d73ef9dae720",
+          "bytes": 146,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/reference_events.csv",
+          "sha256": "784489d033e089afdc47c58935265de58a1a9ab44edfdee128378525b14e21ea",
+          "bytes": 232,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "expected/validation.json",
+          "sha256": "e3866ce954d852f900e72b20789deb6a5ab1bdf68929fd0a46f456cd5e4db3c3",
+          "bytes": 3205,
+          "licence": null,
+          "scope": "not covered by the new data grant; preserve prior terms pending separate review"
+        },
+        {
+          "path": "protocol/conditions.csv",
+          "sha256": "16184429e232e618dd2723c522ae7ce94deb2f5399ca29e40948b933a8ec61dc",
+          "bytes": 107,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/imaging_clean.csv",
+          "sha256": "e1ba823be0eefaf98560338c03bf74d17855fe687797ba14700dee88b699a9b3",
+          "bytes": 149208,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/imaging_clean_frames.csv",
+          "sha256": "fc631a86a1095b87f8fdd585f8b097f5acb1e6605dc38a7b33d8382752c688f6",
+          "bytes": 7665,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/imaging_clean_meta.json",
+          "sha256": "6e0d70349d2d51a7acc036008941fc8d2e50a383dc5ea0cdcb63f105f338b56a",
+          "bytes": 1516,
+          "licence": null,
+          "scope": "not covered by the new data grant; preserve prior terms pending separate review"
+        },
+        {
+          "path": "raw/imaging_qc_only.csv",
+          "sha256": "7bdfa85dcbac26c14edcd57e4f58ddf4414158d088cc95d875297788fe0c8ade",
+          "bytes": 148932,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/imaging_qc_only_frames.csv",
+          "sha256": "35bb841ac775c140241008f415b6f4037c8d8896faf9160a6cb80653f72a3e51",
+          "bytes": 7606,
+          "licence": "CC-BY-4.0",
+          "scope": "original constructed numerical tables, reference labels or numerical expectations"
+        },
+        {
+          "path": "raw/imaging_qc_only_meta.json",
+          "sha256": "d471fbf23010e27bbc869f5bcdb43d8228c557b73f3b121bcf910520a6c07fed",
+          "bytes": 1622,
+          "licence": null,
+          "scope": "not covered by the new data grant; preserve prior terms pending separate review"
+        }
+      ]
+    }
+  ]
+}
