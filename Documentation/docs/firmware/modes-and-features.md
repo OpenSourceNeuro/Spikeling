@@ -6,9 +6,14 @@ The V3 implementation described here is based on the [audited firmware source at
 
 ## Izhikevich model
 
+The preset corrections in this section supersede the corresponding baseline
+behaviour at the historical audit checkpoint above. They apply to the
+modernised V2, V2.5 and V3 firmware and corresponding desktop models.
+The remaining historical source references retain their original scope.
+
 ### Continuous model and interpretation
 
-In baseline current clamp (CC), with pharmacology disabled, the firmware advances the two-variable Izhikevich model. Its continuous equations and auxiliary reset rule are:
+In baseline current clamp (CC), with pharmacology disabled, the firmware advances the two-variable Izhikevich model. The conventional form (with built-in exceptions described below) is:
 
 ```text
  dv/dt = 0.04 v² + 5 v + 140 - u + I
@@ -29,13 +34,13 @@ The equations are a phenomenological description of neuronal excitability, rathe
 | `d` | Increment of the recovery variable at reset |
 | `v_rest` | Spikeling-specific initial/reference voltage (model mV), not a fifth parameter of the original equations |
 
-The qualitative effect of one parameter depends on the others, the initial state and the stimulus protocol. The preset reference voltage is not guaranteed to be an equilibrium: for constant input an unconstrained equilibrium requires both `u = b*v` and `0.04*v² + (5-b)*v + 140 + I = 0`. Its existence and stability depend on the parameters and input.
+The qualitative effect of one parameter depends on the others, the initial state and the stimulus protocol. The preset reference voltage is not guaranteed to be an equilibrium: for constant input an unconstrained equilibrium of the conventional form requires both `u = b*v` and `0.04*v² + (5-b)*v + 140 + I = 0`. Its existence and stability depend on the parameters and input.
 
-Scientific provenance: [Izhikevich, Simple model of spiking neurons (2003)](https://doi.org/10.1109/TNN.2003.820440) and [Baden et al., Spikeling (2018)](https://doi.org/10.1371/journal.pbio.2006760). The firmware preset table is the authoritative reference for this implementation, not a claim that the original publication's protocols are reproduced exactly.
+Scientific provenance: [Izhikevich, Simple model of spiking neurons (2003)](https://doi.org/10.1109/TNN.2003.820440) and [Baden et al., Spikeling (2018)](https://doi.org/10.1371/journal.pbio.2006760). The five corrected demos are grounded in [Izhikevich, Which model to use for cortical spiking neurons? (2004)](https://doi.org/10.1109/TNN.2004.832719) and the author's [Figure 1 MATLAB demonstration](https://www.izhikevich.org/publications/figure1.m), panels G, L, R, S and T. These corrections do not assert identical trajectories for all original stimulus protocols.
 
 ### Discrete integration in V3
 
-The baseline CC branch in [`Spikeling_V3.ino`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Spikeling_V3.ino) uses sequential first-order Euler updates. For one model step of `h = 0.1 ms`:
+The baseline CC branch in [`Spikeling_V3.ino`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Spikeling_V3.ino) uses sequential first-order Euler updates. For an ordinary model step of `h = 0.1 ms`:
 
 ```text
  v_star = v_n + h * (0.04*v_n*v_n + 5*v_n + 140 - u_n + I_n)
@@ -51,15 +56,15 @@ The baseline CC branch in [`Spikeling_V3.ino`](https://github.com/OpenSourceNeur
 
 The recovery update uses the newly integrated voltage, not `v_n`. Reset is applied after both integration updates, followed by the lower voltage bound. There is no independent `+100 mV` clamp in this baseline integration branch: `Vm_max` is the analogue encoding endpoint. Neither the numerical timestep nor the output thresholds are biological firing thresholds.
 
-This pseudocode is for finite, ordinary baseline CC inputs only; it is not a general numerical stability guarantee. There is no adaptive step-size solver or general non-finite-state recovery in this baseline branch. The separate pharmacology and VC branches must not be reproduced using these equations alone.
+This pseudocode is for finite, ordinary baseline CC inputs only; it is not a general numerical stability guarantee. There is no adaptive step-size solver. The five corrected built-ins have the targeted numerical containment described below; this is not general non-finite-state recovery. The separate pharmacology and VC branches must not be reproduced using these equations alone.
 
 For example, the tonic-spiking preset after explicit selection starts at `v = -70`, `u = -14`. With a constant `I = 10`, its first integration step gives `v_star = -69`, `u_star = -13.9996`, with no reset. This is a calculation from the equations, not a measured board result.
 
-Model time and wall time remain distinct: the default 2 ms scheduled wall interval advances 0.1 ms of model time per executed step. Changing board speed does not change `h`. See [Configuration](configuration.md) and [Specs](../reference/specs.md) for numerical and timing definitions.
+Model time and wall time remain distinct: the default 2 ms scheduled wall interval advances 0.1 ms of model time per executed step. Changing board speed does not change the ordinary model step or the five-tick inhibition-induced integration cadence below. See [Configuration](configuration.md) and [Specs](../reference/specs.md) for numerical and timing definitions.
 
 ### Initial conditions and preset selection
 
-At cold startup, `General_settings.h` selects TonicSpiking, initialises `v` to the preset `v_rest` and initialises `u = b*v_rest`. Explicitly selecting a preset through `NEU` or loading custom parameters through `NE` invokes `applyNeuronParameters()` in `Serial_functions.h`, which likewise sets `u = b*v_rest`, `v = v_rest`, `v_out = v`, clears total current and clamp current, and resets intrinsic pharmacology. In VC it also resets the solver and returns command-source selection to HoldingPlusInput.
+At cold startup, `General_settings.h` selects TonicSpiking, initialises `v` to the preset `v_rest` and initialises `u = b*v_rest`. Explicitly selecting a preset through `NEU` or loading custom parameters through `NE` invokes `applyNeuronParameters()` in `Serial_functions.h`, which sets `u = b*v_rest` (except ID 17, which starts at -16), `v = v_rest`, `v_out = v`, clears total current and clamp current, and resets intrinsic pharmacology. In VC it also resets the solver and returns command-source selection to HoldingPlusInput.
 
 Cold startup now matches the explicit default-preset membrane and recovery initial conditions. It does not necessarily match other runtime states after a preset change. For comparisons use a documented initialisation procedure, allow an appropriate baseline interval, and record other active inputs and overrides. Selecting a neuron is not a complete reset of every independent experimental subsystem.
 
@@ -78,7 +83,7 @@ Cold startup now matches the explicit default-preset membrane and recovery initi
 
 ### Built-in neuronal presets
 
-The following values and zero-based identifiers are transcribed from [`Izhikevich_parameters.h`](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3/Izhikevich_parameters.h). The table contains 20 valid entries; `Count` is an enum sentinel, not a selectable model.
+The following corrected values and zero-based identifiers match the modernised firmware tables in `Izhikevich_parameters.h` and desktop table in `neuron_presets.py`. The table contains 20 valid entries; `Count` is an enum sentinel, not a selectable model.
 
 | ID | Preset | a | b | c (mV) | d | v_rest (mV) |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
@@ -100,14 +105,23 @@ The following values and zero-based identifiers are transcribed from [`Izhikevic
 | 15 | Bistability | 0.10 | 0.26 | -60 | 0 | -61 |
 | 16 | DAP (depolarising afterpotential) | 1.00 | 0.20 | -60 | -21 | -70 |
 | 17 | Accommodation | 0.02 | 1.00 | -55 | 4 | -65 |
-| 18 | Inhibition-induced spiking | 0.02 | 1.00 | -60 | 8 | -63.8 |
-| 19 | Inhibition-induced bursting | 0.026 | -1.00 | -45 | -2 | -63.8 |
+| 18 | Inhibition-induced spiking | -0.02 | -1.00 | -60 | 8 | -63.8 |
+| 19 | Inhibition-induced bursting | -0.026 | -1.00 | -45 | -2 | -63.8 |
 
 Three pairs have identical five-parameter tuples: IDs 0/8, 6/11 and 12/14. For the same initial conditions, model implementation and deterministic stimulus, these pairs produce the same model trajectory. Their names describe intended experimental demonstrations; they are not distinct intrinsic parameterisations. To demonstrate the different phenomena, use the appropriate stimulus protocols rather than assuming preset selection alone changes the dynamics. Do not deduplicate or reorder the IDs: the GUI may depend on their identities.
 
+### Built-in equation and integration exceptions
+
+- IDs 6 (Class 1) and 11 (Integrator) use the voltage field `0.04*v² + 4.1*v + 108 - u + I`, with conventional recovery.
+- ID 17 (Accommodation) uses `du/dt = a*b*(v+65)` and initial recovery -16. The recovery update still uses the newly integrated voltage.
+- IDs 18 and 19 use negative recovery-rate coefficients and the published 0.5 ms Euler interval. The 0.1 ms sample, input, synaptic and telemetry clock is retained: every five sample ticks, integrate once using the mean input current; hold the internal voltage on the intervening ticks without emitting a spike. Preset selection or CC/VC transition discards a partial interval. The original demonstration has a high positive tonic input (80 model units, reduced to 75 during the inhibitory interval); zero current is not the reference baseline. A controlled finite-duration test verifies separated bursts at the reference cadence rather than asserting stability for arbitrary inputs.
+- The conventional and intrinsic-pharmacology CC paths use the same selected equation variant and cadence; this does not establish biological validation of drug effects for these special presets. In VC the dormant CC recovery state uses stable relaxation with `abs(a)`, not the negative-rate CC equation. The separate VC circuit is unchanged.
+
+**Numerical containment.** For IDs 6, 11, 17, 18 and 19, reject a step before spike reset if the integrated voltage or recovery is non-finite or has magnitude greater than 1,000,000 in its respective model units. This is a conservative computational bound, not a physiological limit. On the board, a fault latches CC output at the preset reference voltage, suppresses spikes, and omits invalid samples (counted by the existing solver-omission diagnostic); explicitly select a built-in or custom neuron to reinitialise it. VC remains a separate solver. The emulator stops with an error; the generator rejects an unstable preview. No automatic restarting or fabricated recovered traces are used.
+
 ### Custom neuron parameters
 
-`NEU` selects a validated zero-based index. `NE` accepts four numeric parameters (`a`, `b`, `c`, `d`) and retains the current `v_rest`. A custom neuron is marked with `selected_model = -1` and the derived `isCustomModel()` state. The parser validates all four bounds (a 0–1, b -2–2, c -100–29 mV, d -100–100) and rejects missing or trailing parameters; acceptance does not guarantee scientific validity or numerical stability. GUI CSV loading can apply other settings via separate commands; do not equate the CSV schema with the `NE` wire format. See [Configuration](configuration.md) and [Serial protocol](serial-protocol.md).
+`NEU` selects a validated zero-based index. `NE` accepts four numeric parameters (`a`, `b`, `c`, `d`) and retains the current `v_rest`. A custom neuron is marked with `selected_model = -1` and the derived `isCustomModel()` state. It retains the conventional equations and 0.1 ms integration regardless of parameter resemblance to a built-in. The legacy CSV cannot encode the special built-in identity; use the built-in selection rather than exporting such a model as custom. The parser validates all four bounds (a 0–1, b -2–2, c -100–29 mV, d -100–100) and rejects missing or trailing parameters; acceptance does not guarantee scientific validity or numerical stability. GUI CSV loading can apply other settings via separate commands; do not equate the CSV schema with the `NE` wire format. See [Configuration](configuration.md) and [Serial protocol](serial-protocol.md).
 
 ### Reproducible model experiments
 
@@ -251,7 +265,7 @@ The solver selection (passive/active), access mode (finite/ideal), experimental 
 
 `VSTEP` uses model milliseconds, accepts delay from 0 to 60000 ms and duration greater than 0 up to 60000 ms, and requires both to align with the fixed model timestep (subject to the implemented floating-point tolerance). The target applies for `step_start <= tick < step_end`; outside that interval the captured holding voltage applies. The source remains Step after completion until replaced. Command values are limited to the independent VC voltage range. Do not equate the wall-clock arrival of a host command with the model-clock start of its step.
 
-Entering VC resets both solvers transactionally from current Vm, re-anchors scheduling, inherits CC ownership into VC holding ownership, selects HoldingPlusInput, clears the external increment and restarts the VC tick clock. Returning to CC preserves the independently retained CC current and owner, transfers the last accepted VC voltage and clears the increment. Transient pharmacological spike-detection state is cleared on mode transitions. The Izhikevich recovery variable continues to relax towards `b*Vm` during accepted VC steps. See [Configuration](configuration.md).
+Entering VC resets both solvers transactionally from current Vm, re-anchors scheduling, inherits CC ownership into VC holding ownership, selects HoldingPlusInput, clears the external increment and restarts the VC tick clock. Returning to CC preserves the independently retained CC current and owner, transfers the last accepted VC voltage and clears the increment. Transient pharmacological spike-detection state is cleared on mode transitions. The dormant Izhikevich recovery variable continues stable relaxation towards `b*Vm` during accepted VC steps, using the magnitude of the recovery coefficient even for negative-rate CC presets. See [Configuration](configuration.md).
 
 ### Suggested experimental and regression checks
 

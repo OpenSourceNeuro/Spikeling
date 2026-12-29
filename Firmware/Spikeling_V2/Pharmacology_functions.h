@@ -27,6 +27,7 @@
   ====================================================================================================== */
 #include <stdint.h>
 #include <math.h>
+#include "Izhikevich_parameters.h"
 
 // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                          Enumerations                                                  */
@@ -510,7 +511,8 @@ inline void pharmResetIntrinsic(float v_rest) {
    do not represent separately measured ion-channel currents. */
 inline void pharmStepIntrinsic(float &v, float &u, float a, float b, float c, float d,
                               float dt, float total_current, bool voltage_clamp,
-                              float v_peak = 30.0f) {
+                              float v_peak = 30.0f, int16_t model_id = -1,
+                              bool* numerical_fault = nullptr) {
   PharmIntrinsicState &s = pharmacology.intrinsic;
   s.verified_event = false;                                        // Reset one-tick event before each update.
   const float bt = pharmacology.block[0];                          // TTX blockade, IC50 9.2 nM.
@@ -538,17 +540,32 @@ inline void pharmStepIntrinsic(float &v, float &u, float a, float b, float c, fl
   float weight = bt <= 0.0f ? 1.0f : pharmSmoothTTX(r_t);
   if (s.failed_passive) weight = 0.0f;                         // Aborted TTX upstroke follows passive turnaround.
   const float depolarised = fmaxf(0.0f,v+70.0f);
-  const float izhi = 0.04f*v*v + 5.0f*v + 140.0f-u;
+  const bool class1 = usesClass1Voltage(model_id);
+  const float izhi = class1 ? (0.04f*v*v + 4.1f*v + 108.0f-u)
+                            : (0.04f*v*v + 5.0f*v + 140.0f-u);
   const float active = izhi - 0.04f*(1.0f-r_na)*depolarised*depolarised;
   const float upper = fmaxf(0.0f,v+45.0f);
   const float passive = -0.8f*(v+70.0f) - 0.12f*upper*upper;
   const float dv_dt = weight*active + (1.0f-weight)*passive + total_current + correction_ap + correction_4ap;
   if (bt == 0.0f && btea == 0.0f && bap == 0.0f && b4 == 0.0f && !s.failed_passive) {
-    v = v + dt*(0.04f*v*v + 5.0f*v + 140.0f-u + total_current); // Original drug-free Euler path.
+    if (class1) {
+      v = v + dt*(0.04f*v*v + 4.1f*v + 108.0f-u + total_current);
+    } else {
+      v = v + dt*(0.04f*v*v + 5.0f*v + 140.0f-u + total_current); // Original drug-free Euler path.
+    }
   } else {
     v = v + dt*dv_dt;                                         // Pharmacology-corrected active/passive field.
   }
-  u = u + dt*(a*(b*v-u));                                    // ORIGINAL update order: recovery uses new voltage.
+  // Recovery uses the newly integrated voltage in both variants.
+  if (usesAccommodationRecovery(model_id)) {
+    u = u + dt*(a*(b*(v+65.0f)));
+  } else {
+    u = u + dt*(a*(b*v-u));
+  }
+  if (!specialPresetStateValid(model_id, v, u)) {
+    if (numerical_fault) *numerical_fault = true;
+    return;
+  }
   if (voltage_clamp) {                                       // Compatibility path: suppress AP detection/reset, not a VC circuit solve.
     s.committed = false; s.armed = true; s.failed_passive = false;
     return;

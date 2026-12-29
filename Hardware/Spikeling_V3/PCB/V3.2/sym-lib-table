@@ -1,0 +1,10 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "S04_2_KiCad")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/S04_2_KiCad.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+  (lib (name "S04_2_OSN")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/S04_2_OSN.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+  (lib (name "S04_KiCad_Adapted")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/S04_Adapted.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+  (lib (name "S04_KiCad_Connector")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/Connector.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+  (lib (name "S04_KiCad_Device")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/Device.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+  (lib (name "S04_KiCad_Mechanical")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/Mechanical.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+  (lib (name "S04_KiCad_power")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Symbols/power.kicad_sym")(options "")(descr "Private S04.4 candidate"))
+)

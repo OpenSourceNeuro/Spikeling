@@ -62,7 +62,7 @@ For a short overview or glossary entry, use only relevant sections. Applicabilit
 
 ## Version and applicability
 
-Use `Spikeling` for the platform, `Spikeling V2` and `Spikeling V3` for generations, and `Spikeling v2.5` or `Spikeling v3.2` for actual PCB revisions. V4 is future work until supporting designs exist. The desktop GUI is shared but feature availability is not necessarily shared. See [hardware revisions](../hardware/revisions.md).
+Use `Spikeling` for the platform, `Spikeling V2` and `Spikeling V3` for generations, and `Spikeling v2.5` or `Spikeling v3.2` for board design revisions. Mark V2.5 as development only and V3.2 as a reference with a battery-circuit defect. V4 is future work until supporting designs exist. The desktop GUI is shared but feature availability is not necessarily shared. See [hardware revisions](../hardware/revisions.md).
 
 Record hardware revision, firmware source or release, GUI source or release, operating system when relevant, and implementation mode (physical board, emulator, imaging simulation, extracellular simulation, or offline analysis). Use exact commits for unreleased behaviour. Never infer compatibility from the generation name, USB connector, or a successful build. State not tested when appropriate. A page may cover several revisions only if their differences are explicit.
 

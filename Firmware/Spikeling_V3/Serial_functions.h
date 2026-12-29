@@ -376,7 +376,9 @@ inline void applyNeuronParameters(float a, float b, float c, float d, float v_re
 
   // Reset dynamic state cleanly
   neuron.v = neuron.v_rest;
-  neuron.u = neuron.b * neuron.v;
+  neuron.u = initialRecovery(model_id, neuron.b, neuron.v);
+  neuron.cc_numerical_fault = false;
+  neuron.cc_cadence.reset();
   neuron.v_out = neuron.v;
   neuron.total_current = 0.0f;
   pharmResetIntrinsic(neuron.v);

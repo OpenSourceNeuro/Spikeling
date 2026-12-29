@@ -1,0 +1,628 @@
+{
+  "schema": "spikeling.source-licence-scope/1",
+  "commit": "9c85a7e6e944f6ee42c433ff7e63ac1d792082bb",
+  "tree": "d4d8a206eecbb54ce18938fb646c42d0588879e2",
+  "scope": "File/portion descriptions, not new SPDX grants; individual source terms and notices prevail",
+  "files": [
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/LICENSE",
+      "scope": "LGPL-3.0-or-later core; exact ancillary upstream README/metadata and original GPL license retained, no new file-wide grant",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/LICENSE.LGPL-3.0.txt",
+      "scope": "LGPL-3.0 text included for upstream source-specific grant; original GPL file also retained",
+      "disposition": "EXACT_ADDED_LEGAL_TEXT_NOT_NEW_GRANT"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/README.md",
+      "scope": "LGPL-3.0-or-later core; exact ancillary upstream README/metadata and original GPL license retained, no new file-wide grant",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/library.properties",
+      "scope": "LGPL-3.0-or-later core; exact ancillary upstream README/metadata and original GPL license retained, no new file-wide grant",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/src/SerialCommand.cpp",
+      "scope": "LGPL-3.0-or-later core; exact ancillary upstream README/metadata and original GPL license retained, no new file-wide grant",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/src/SerialCommand.h",
+      "scope": "LGPL-3.0-or-later core; exact ancillary upstream README/metadata and original GPL license retained, no new file-wide grant",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/LICENSE",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/MCP_ADC.cpp",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/MCP_ADC.h",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/README.md",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/library.properties",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/LICENSE",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/MCP_DAC.cpp",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/MCP_DAC.h",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/README.md",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/library.properties",
+      "scope": "MIT original vendor grant and retained notice",
+      "disposition": "PINNED_UPSTREAM_FILE_IDENTITY_AND_ORIGINAL_NOTICES"
+    },
+    {
+      "path": "Firmware/README.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/AnalogIO_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Clamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Control_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Core_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/CurrentClamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/General_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Hardware_calibration.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Hardware_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Hardware_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Indicator_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Izhikevich_parameters.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/ModeIndicator_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Model_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Noise_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Pharmacology_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Potentiometer_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/README.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/STP_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Serial_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Serial_validation.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/SpikeIO_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Spikeling_V2.5.ino",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Stimulus_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Telemetry_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Telemetry_protocol.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Telemetry_transport.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Timing_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Transport_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/User_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/VoltageClamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/WiFi_functions.h",
+      "scope": "Original OSN source policy GPL-3.0-or-later within held rights; owner confirmed fixed example defaults are public; unsupported optional Wi-Fi source not enabled",
+      "disposition": "ORIGINAL_DORMANT_SOURCE_DEFAULTS_OWNER_CONFIRMED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/AnalogIO_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Clamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Control_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Core_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/CurrentClamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/General_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Hardware_calibration.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Hardware_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Hardware_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Indicator_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Izhikevich_parameters.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/ModeButton_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/ModeIndicator_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Model_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Noise_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Pharmacology_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Potentiometer_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/README.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/STP_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Serial_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Serial_validation.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/SpikeIO_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Spikeling_V2.ino",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Stimulus_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Telemetry_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Telemetry_protocol.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Telemetry_transport.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Timing_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Transport_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/User_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/VoltageClamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/WiFi_functions.h",
+      "scope": "Original OSN source policy GPL-3.0-or-later within held rights; owner confirmed fixed example defaults are public; unsupported optional Wi-Fi source not enabled",
+      "disposition": "ORIGINAL_DORMANT_SOURCE_DEFAULTS_OWNER_CONFIRMED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Clamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Control_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Core_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/CurrentClamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/General_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Hardware_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Hardware_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Indicator_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Izhikevich_parameters.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Model_settings.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Noise_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Pharmacology_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Potentiometer_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/README.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/STP_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Serial_functions.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Serial_validation.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/SpikeIO_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Spikeling_V3.ino",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Stimulus_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Telemetry_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Telemetry_protocol.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Telemetry_transport.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Timing_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/User_settings.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/VoltageClamp_functions.h",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/WiFi_functions.h",
+      "scope": "Original OSN source policy GPL-3.0-or-later within held rights; owner confirmed fixed example defaults are public; unsupported optional Wi-Fi source not enabled",
+      "disposition": "ORIGINAL_DORMANT_SOURCE_DEFAULTS_OWNER_CONFIRMED"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/build_opt.h",
+      "scope": "Original OSN portions GPL-3.0-or-later, inherited MIT retained, scientific numerical/method references separately credited; no new whole-file SPDX assertion",
+      "disposition": "PROJECT_SOURCE_POLICY_AND_PRIOR_PROVENANCE_SCOPE"
+    },
+    {
+      "path": "Firmware/V2-H7-migration-acceptance.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/V2-M2-bring-up.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/V2-M2.4-analogue-calibration.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/V2-M2.5-acquisition-acceptance.md",
+      "scope": "Original rights-cleared documentation prose CC BY-SA 4.0 where approved, preserve code/embedded/method and original grant boundaries; links to other resources not bundled",
+      "disposition": "RETAIN_PROJECT_PROSE_AND_SPECIFIC_TERMS"
+    },
+    {
+      "path": "Firmware/compile-v2.ps1",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/tools/NEURON-Copyright.txt",
+      "scope": "Conservative NEURON three-clause BSD reference notice; exact historical source revision not established",
+      "disposition": "SCOPED_UPSTREAM_REFERENCE_NOTICE"
+    },
+    {
+      "path": "Firmware/tools/generate_vc_gate_table.py",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/tools/vc_hh_reference.py",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "Firmware/tools/verify_vc_table_sources.py",
+      "scope": "GPL-3.0-or-later",
+      "disposition": "EXISTING_FILE_SCOPED_GRANT_RETAINED"
+    },
+    {
+      "path": "LICENSE.txt",
+      "scope": "Individual license text and original Baden Lab MIT notice; not a new grant",
+      "disposition": "VERBATIM_LEGAL_TEXT"
+    },
+    {
+      "path": "LICENSES/GPL-3.0-or-later.txt",
+      "scope": "Individual license text and original Baden Lab MIT notice; not a new grant",
+      "disposition": "VERBATIM_LEGAL_TEXT"
+    },
+    {
+      "path": "LICENSES/LGPL-3.0-or-later.txt",
+      "scope": "Individual license text and original Baden Lab MIT notice; not a new grant",
+      "disposition": "VERBATIM_LEGAL_TEXT"
+    },
+    {
+      "path": "LICENSES/MIT.txt",
+      "scope": "Individual license text and original Baden Lab MIT notice; not a new grant",
+      "disposition": "VERBATIM_LEGAL_TEXT"
+    },
+    {
+      "path": "LICENSES/CC-BY-SA-4.0.txt",
+      "scope": "Individual license text and original Baden Lab MIT notice; not a new grant",
+      "disposition": "VERBATIM_LEGAL_TEXT"
+    },
+    {
+      "path": "CITATION.cff",
+      "scope": "Retained project credit and bibliographic record; no blanket code-license claim",
+      "disposition": "PROJECT_ATTRIBUTION_AND_CITATION_METADATA"
+    },
+    {
+      "path": "Governance/AUTHORS.md",
+      "scope": "Retained project credit and bibliographic record; no blanket code-license claim",
+      "disposition": "PROJECT_ATTRIBUTION_AND_CITATION_METADATA"
+    }
+  ]
+}

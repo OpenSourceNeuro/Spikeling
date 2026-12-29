@@ -1,9 +1,12 @@
 # Bill of materials and PCB fabrication
 
-This page describes the design and production files required to reproduce Spikeling hardware, with emphasis on PCB revision 3.2. It is intended for makers, electronics technicians and laboratories organising their own manufacture. For identification of existing boards, see [Revisions](revisions.md); for the electrical design, see [Specifications](../reference/specs.md) and [Pinout and connectors](../reference/pinout-and-connectors.md).
+!!! note "Hardware development status"
+    V2.5 is the developing through-hole design, without battery circuitry in its intended configuration; it has never been produced, sold or used. Archived V2.5 firmware is an earlier development snapshot, not field recovery firmware. V3.2 is the existing documented design with a known battery-circuit defect; V3.3 is the in-development correction. Earlier qualification records apply only to their exact tested configurations. No fabrication, deployment or OSHWA certification is implied.
+
+This page explains historical component and production records for PCB revision 3.2. It is intended for makers, electronics technicians and laboratories organising their own manufacture. For identification of existing boards, see [Revisions](revisions.md); for the electrical design, see [Specifications](../reference/specs.md) and [Pinout and connectors](../reference/pinout-and-connectors.md).
 
 !!! important "Select the revision first"
-    Do not combine a V2.5 bill of materials (BOM), placement file or firmware with a V3.2 PCB. The top-level `Hardware/BoM.csv` is a historical sourcing list, not the current V3.2 production BOM. A stored fabrication archive is a candidate for review, not a released or independently validated manufacturing package.
+    Do not combine a V2.5 bill of materials (BOM), placement file or firmware with a V3.2 PCB. The V2-generation `Hardware/BoM.csv` is a historical sourcing list of unconfirmed exact revision, not the current V3.2 or final V2.5 procurement BOM. A stored fabrication archive is a candidate for review, not a released or independently validated manufacturing package.
 
 ## Choose the manufacturing route
 
@@ -18,19 +21,19 @@ V2.5 is primarily a through-hole design with an ESP32 development module; V3.2 u
 
 ## Revision-specific source files
 
-The links below point to the source snapshot audited for this documentation (`b8657ae6f069321f6cc683c34aa8d6272b151798`). Use that snapshot as an evidence reference, not as a production approval. For a new fabrication run, select the intended source commit and regenerate or reconcile all exports with that commit. The [PCB repository guide](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/) provides the broader repository context.
+The table lists legacy references for identifying older records. For the editable V3.2 schematic and layout, use the [portable project](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) with its local libraries. Keep the original production records separate from this project.
 
 | Resource | V2.5 | V3.2 |
 | --- | --- | --- |
-| Design folder | [KiCad sources](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/) | [KiCad sources](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/) |
-| Project | [.kicad_pro](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/Spikeling_V2.5.kicad_pro) | [.kicad_pro](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/Spikeling_v3.2.kicad_pro) |
-| Schematic | [.kicad_sch](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/Spikeling_V2.5.kicad_sch) | [.kicad_sch](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/Spikeling_v3.2.kicad_sch) · [PDF](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/Spikeling_v3.2.pdf) |
-| Production folder | [Exports](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/production/) | [Exports](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/) |
-| Fabrication archive | [ZIP](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/production/Spikeling_V2.5.zip) | [ZIP](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/Spikeling_v3.2.zip) |
-| Production BOM | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/production/bom.csv) | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/bom.csv) |
-| Component placement | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/production/positions.csv) | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/positions.csv) |
-| Designators | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/production/designators.csv) | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/designators.csv) |
-| IPC netlist | [IPC](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5/production/netlist.ipc) | [IPC](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/netlist.ipc) |
+| Design folder | [KiCad sources](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/PCB/Spikeling%202.5/) | [KiCad sources](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/PCB/Spikeling%203.2/) |
+| Project | [.kicad_pro](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/Spikeling_V2.5.kicad_pro) | [.kicad_pro](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/Spikeling_v3.2.kicad_pro) |
+| Schematic | [.kicad_sch](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/Spikeling_V2.5.kicad_sch) | [.kicad_sch](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/Spikeling_v3.2.kicad_sch) · [PDF](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/Spikeling_v3.2.pdf) |
+| Production folder | [Exports](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/PCB/Spikeling%202.5/production/) | [Exports](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/PCB/Spikeling%203.2/production/) |
+| Fabrication archive | [ZIP](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/production/Spikeling_V2.5.zip) | [ZIP](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/production/Spikeling_v3.2.zip) |
+| Production BOM | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/production/bom.csv) | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/production/bom.csv) |
+| Component placement | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/production/positions.csv) | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/production/positions.csv) |
+| Designators | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/production/designators.csv) | [CSV](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/production/designators.csv) |
+| IPC netlist | [IPC](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%202.5/production/netlist.ipc) | [IPC](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/production/netlist.ipc) |
 
 ## Core BOM
 
@@ -80,7 +83,7 @@ The audited `bom.csv` has 69 component groups and 215 designators (the sum of gr
 
 The production exports do not specify a universally approved manual-fit list. Obtain the manufacturer's actual fitted/not-fitted list and reconcile it with the intended assembly before ordering.
 
-### Legacy V2.5 sourcing
+### Earlier V2.5 development sourcing
 
 The V2.5 production BOM uses an ESP32-DEVKITC-32D module, two through-hole MCP3208 converters, discrete LEDs, resistors and other through-hole controls and connectors. It contains no populated LCSC identifiers and includes two graphical neuron/photoreceptor entries (`.` and `._2`) that are not orderable components. Resolve the real component identities from the editable design and revision-specific assembly information. The historical top-level BOM may provide sourcing clues but has not been reconciled as a complete V2.5 purchasing list.
 
@@ -133,7 +136,7 @@ The stored fabrication-toolkit options have `EXCLUDE DNP` set to `false` for bot
 
 ## Manufacturing readiness
 
-The [stored V3.2 DRC report](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/DRC.rpt) is dated 28 April 2026. It records 18 excluded violations: two hole-clearance errors at the USB-C connector J1 (0.2036 mm measured in the layout against a configured 0.2500 mm rule), one J7 library-footprint mismatch, and 15 silkscreen text-height warnings. It reports zero unconnected pads and zero footprint errors under the recorded configuration, but also lists ignored checks.
+The [stored V3.2 DRC report](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/DRC.rpt) is dated 28 April 2026. It records 18 excluded violations: two hole-clearance errors at the USB-C connector J1 (0.2036 mm measured in the layout against a configured 0.2500 mm rule), one J7 library-footprint mismatch, and 15 silkscreen text-height warnings. It reports zero unconnected pads and zero footprint errors under the recorded configuration, but also lists ignored checks.
 
 !!! warning "Not a clean DRC acceptance"
     Exclusions do not establish that a design meets a manufacturer's capability. Review the USB connector clearances, footprint mismatch and silkscreen warnings; restore or justify disabled checks, rerun ERC/DRC and document the results. A fresh fabrication review and physical acceptance remain necessary.
@@ -153,6 +156,6 @@ Retain the manufacturing record with the board revision and batch identifier. In
 
 ## Licence and further reading
 
-The hardware design is provided under the [CERN Open Hardware Licence Version 2 – Strongly Reciprocal (CERN-OHL-S-2.0)](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/CERN-OHL-S-2.0.txt). Retain the applicable notices and source-location information when reproducing or modifying the design. See [Licence](../community/license.md) for the broader project licensing information.
+The hardware design is provided under the [CERN Open Hardware Licence Version 2 – Strongly Reciprocal (CERN-OHL-S-2.0)](https://github.com/OpenSourceNeuro/Spikeling/blob/main/LICENSES/CERN-OHL-S-2.0.txt). Retain the applicable notices and source-location information when reproducing or modifying the design. See [Licence](../community/license.md) for the broader project licensing information.
 
 Continue with [Assembly](assembly.md), [Calibration](calibration.md), [Mechanical mounting](mechanical-mounting.md) and [Safety and handling](safety-and-handling.md).

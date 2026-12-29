@@ -1,8 +1,11 @@
 # Assembly and hardware bring-up
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 This guide describes a staged commissioning workflow for newly manufactured Spikeling boards. It is intended for technicians, makers and educators assembling hardware, rather than students connecting an already commissioned unit.
 
-The main target is PCB revision **V3.2**. For V2.5, use the revision-specific schematic, BOM, connector layout and firmware; the V3.2 test-point assignments and power architecture do not apply to V2.5.
+The main target is PCB revision **V3.2**. V2.5 is still in development. Its earlier project files are historical references.
 
 !!! important "Scope and evidence"
     This is a source-based assembly and acceptance framework, not a fully validated manufacturing work instruction. A complete photographic sequence, approved population variants, soldering profiles and measured acceptance tolerances are not yet available. Record results for each physical board. Do not treat a successful GUI connection as complete hardware acceptance.
@@ -106,7 +109,7 @@ These assignments come from the stored V3.2 IPC netlist. Nominal labels are not 
 Once the electrical power checks are satisfactory:
 
 1. Use a known-good data-capable USB cable to connect the board to the computer.
-2. Identify the newly enumerated serial device. For V3.2 use the ESP32-S3 firmware; for V2.5 use the matching ESP32 firmware.
+2. Identify the newly enumerated serial device. For V3.2 use the ESP32-S3 firmware; V2.5 remains a development target.
 3. Close the GUI and other serial applications while flashing. Follow the [firmware flashing guide](../quickstart/flash-firmware.md) and [firmware build instructions](../firmware/build-and-flash.md) for the applicable generation.
 4. Record the firmware commit or release and the toolchain configuration used. Confirm that compilation and upload complete successfully.
 5. Restart the board under stable ambient illumination, with the optical stimulus off and no non-neutral Current-In command. The V3 firmware samples the photodiode baseline and attempts a Current-In zero acquisition during startup. The external command may need a stable neutral level later to arm; do not mistake an unarmed input for a calibrated one.

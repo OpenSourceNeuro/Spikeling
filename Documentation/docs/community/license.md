@@ -4,11 +4,11 @@ Spikeling is a multi-licence project. Open Source Neuro adopts Creative Commons 
 
 ## Software licence
 
-Project software and firmware are distributed under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`), subject to individual notices and third-party terms. See the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/GPL-3.0-or-later.txt). Dependencies and embedded libraries can have separate terms.
+Project software and firmware are distributed under the GNU General Public License, version 3 or later (`GPL-3.0-or-later`), subject to individual notices and third-party terms. See the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/main/LICENSES/GPL-3.0-or-later.txt). Dependencies and embedded libraries can have separate terms.
 
 ## Hardware licence
 
-Project hardware designs use the CERN Open Hardware Licence, version 2, Strongly Reciprocal (`CERN-OHL-S-2.0`), subject to design-specific notices and third-party terms. See the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/LICENSES/CERN-OHL-S-2.0.txt). The CERN user guide is explanatory, not a substitute for the licence.
+Project hardware designs use the CERN Open Hardware Licence, version 2, Strongly Reciprocal (`CERN-OHL-S-2.0`), subject to design-specific notices and third-party terms. See the [complete licence text](https://github.com/OpenSourceNeuro/Spikeling/blob/main/LICENSES/CERN-OHL-S-2.0.txt). The CERN user guide is explanatory, not a substitute for the licence.
 
 ## Documentation licence
 
@@ -30,6 +30,6 @@ Retain relevant attribution and notices, and do not imply endorsement. Cite the 
 
 When contributing documentation, confirm that you have authority to license it under CC BY-SA 4.0 and record the creator, source, applicable licence or permission, attribution requirements and modifications of external content. See the [contribution guide](contribute.md) and [documentation style guide](documentation-style-guide.md).
 
-For clarification and the full repository licensing policy (`LICENSING.md`), contact the maintainers or visit the [source repository](https://github.com/OpenSourceNeuro/Spikeling).
+For clarification and the full repository licensing policy (`Governance/LICENSING.md`), contact the maintainers or visit the [source repository](https://github.com/OpenSourceNeuro/Spikeling).
 
-Historical credits and inherited licence information are recorded in `AUTHORS.md`, `PROVENANCE.md` and `THIRD_PARTY_NOTICES.md` in the [source repository](https://github.com/OpenSourceNeuro/Spikeling). These records do not override existing notices or imply that all third-party rights have been resolved.
+Historical credits and inherited licence information are recorded in `Governance/AUTHORS.md`, `Governance/PROVENANCE.md` and `Governance/THIRD_PARTY_NOTICES.md` in the [source repository](https://github.com/OpenSourceNeuro/Spikeling). These records do not override existing notices or imply that all third-party rights have been resolved.

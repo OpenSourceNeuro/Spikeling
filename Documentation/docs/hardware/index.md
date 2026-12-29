@@ -1,8 +1,11 @@
 # Hardware
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 Spikeling is an open-hardware implementation of a computational model neuron. Its physical controls, optical input and electrical interfaces allow students to manipulate neuronal excitability, deliver stimuli, connect model neurons and observe membrane-voltage and spike signals. The embedded processor runs the model; the physical circuitry interfaces with it rather than reproducing the ionic currents of a living cell.
 
-This section describes the hardware for educators, technicians and developers. Spikeling v3.2 is the primary documented design; v2.5 remains a legacy hardware target. Identify your board before selecting firmware, components or mechanical parts.
+This section describes the hardware for educators, technicians and developers. Spikeling v3.2 is the documented reference design; V2.5 is the through-hole design in development. Identify your board before selecting firmware, components or mechanical parts.
 
 !!! important "Educational equipment"
     Spikeling generates and receives signals associated with a computational neuron. It is not a biological recording amplifier, medical device or interface intended for connection to living subjects. A membrane potential expressed in model millivolts is not the physical voltage on a signal connector.

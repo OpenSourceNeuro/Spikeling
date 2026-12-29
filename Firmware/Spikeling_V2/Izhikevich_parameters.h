@@ -77,8 +77,8 @@ inline constexpr IzhikevichParams izhikevich[] = {
   { 0.10f,  0.26f,  -60.0f,   0.0f,   -61.0f },   // Bistability
   { 1.00f,  0.20f,  -60.0f,  -21.0f,  -70.0f },   // DAP
   { 0.02f,  1.00f,  -55.0f,   4.0f,   -65.0f },   // Accommodation
-  { 0.02f,  1.00f,  -60.0f,   8.0f,   -63.8f },   // InhibitionInducedSpiking
-  { 0.026f, -1.00f, -45.0f,  -2.0f,   -63.8f },   // InhibitionInducedBursting
+  { -0.02f, -1.00f, -60.0f,   8.0f,   -63.8f },   // InhibitionInducedSpiking
+  { -0.026f,-1.00f, -45.0f,  -2.0f,   -63.8f },   // InhibitionInducedBursting
 };
 
 
@@ -98,7 +98,66 @@ inline constexpr const IzhikevichParams& getIzhikevichParams(IzhikevichModel mod
 
 
 
-// // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // 
+// The published demonstrations G/L/R/S/T are not all four-parameter variants
+// of the conventional field. Select these changes only by built-in identity;
+// custom NE models (ID -1) retain the conventional equations.
+inline constexpr bool usesClass1Voltage(int16_t id) {
+  return id == static_cast<int16_t>(IzhikevichModel::Class1) ||
+         id == static_cast<int16_t>(IzhikevichModel::Integrator);
+}
+
+inline constexpr bool usesAccommodationRecovery(int16_t id) {
+  return id == static_cast<int16_t>(IzhikevichModel::Accommodation);
+}
+
+inline constexpr float initialRecovery(int16_t id, float b, float v) {
+  return usesAccommodationRecovery(id) ? -16.0f : b * v;
+}
+
+inline constexpr bool usesSpecialPreset(int16_t id) {
+  return usesClass1Voltage(id) || usesAccommodationRecovery(id) ||
+         id == static_cast<int16_t>(IzhikevichModel::InhibitionInducedSpiking) ||
+         id == static_cast<int16_t>(IzhikevichModel::InhibitionInducedBursting);
+}
+
+// The published inhibition-induced demonstrations use 0.5 ms Euler steps.
+// In particular the bursting trajectory changes qualitatively at 0.1 ms.
+// Preserve the board's 0.1 ms input/telemetry clock: hold the model state
+// for four ticks, then integrate the mean of five current samples at 0.5 ms.
+// A model/clamp transition clears a partially accumulated interval.
+struct PresetCadence {
+  uint8_t ticks = 0;
+  float current_sum = 0.0f;
+
+  void reset() { ticks = 0; current_sum = 0.0f; }
+
+  bool advance(int16_t id, float input, float base_dt, float& current, float& dt) {
+    if (id != static_cast<int16_t>(IzhikevichModel::InhibitionInducedSpiking) &&
+        id != static_cast<int16_t>(IzhikevichModel::InhibitionInducedBursting)) {
+      current = input;
+      dt = base_dt;
+      return true;
+    }
+    current_sum += input;
+    if (++ticks < 5) return false;
+    current = current_sum / 5.0f;
+    dt = base_dt * 5.0f;
+    reset();
+    return true;
+  }
+};
+
+// Continuous hardware operation can exceed the finite demonstration's domain,
+// especially for negative a. Reject runaway/non-finite state before a reset
+// can conceal it; the caller latches a solver omission until preset selection.
+// This is a containment bound, not a physiological maximum.
+inline bool specialPresetStateValid(int16_t id, float v, float u) {
+  return !usesSpecialPreset(id) ||
+         (v >= -1.0e6f && v <= 1.0e6f && u >= -1.0e6f && u <= 1.0e6f);
+}
+
+
+// // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // // //
 /*                                    ---  The Izhikevich Model  ---                                     */ 
 
 /*
@@ -117,7 +176,11 @@ inline constexpr const IzhikevichParams& getIzhikevichParams(IzhikevichModel mod
   b: Coupling of recovery to voltage, including subthreshold dynamics.
   c: Voltage reset following a mathematical spike (mV).
   d: Recovery increment at a spike; negative values are allowed by some presets.
-  v_rest: Initial/reference voltage added by Spikeling; u starts at b*v_rest.
+  v_rest: Initial/reference voltage added by Spikeling; u starts at b*v_rest
+  except Accommodation (u=-16). Class1 and Integrator use the modified
+  quadratic voltage field (linear coefficient 4.1, constant 108).
+  Accommodation uses du/dt = a*b*(v+65). The two inhibition-induced
+  presets have negative a, as in the published demonstrations.
 
   The +30 mV event criterion is the numerical reset peak, not a fixed
   physiological threshold for initiating an action potential. Excitability

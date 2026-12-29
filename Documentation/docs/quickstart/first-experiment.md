@@ -4,7 +4,7 @@ Investigate how a model neuron's membrane potential responds to a change in inje
 
 ## Applicability and prerequisites
 
-The two pathways below use the current development desktop application. The hardware pathway targets a compatible Spikeling V3 (PCB v3.2); the same qualitative exercise can be attempted on V2 (PCB v2.5) with compatible firmware and GUI, but control and recording features may differ. The emulator needs no board. See [What you need](what-you-need.md), [Hardware setup](hardware-setup.md) and [Install the GUI](install-gui.md).
+Choose the emulator for a software-only exercise. The hardware example assumes a compatible V3.2 unit. Leave the V2.5 development target out of classroom setup.
 
 !!! note "What is being measured?"
     Spikeling implements a computational neuron. The displayed membrane potential is a model variable, not a recording from a living cell. Injected current is a model input; do not assign biological current units unless the implementation and scaling justify them.

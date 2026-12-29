@@ -40,7 +40,7 @@ See [Install the GUI](install-gui.md). A successful launch does not establish se
 
 1. Check the board is powered and try a known-good USB **data** cable, another direct USB port or a suitable powered hub.
 2. Compare the operating-system serial list before and after plugging in the board.
-3. For PCB v2.5 (mini-USB), check whether the [CP210x driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) is needed. For PCB v3.2 (USB-C), native USB CDC normally requires no CP210x driver.
+3. For PCB v3.2 (USB-C), native USB CDC normally requires no CP210x driver.
 
 | OS | Where to check | Illustrative devices |
 | --- | --- | --- |

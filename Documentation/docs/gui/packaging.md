@@ -1,5 +1,8 @@
 # Packaging
 
+!!! note "Desktop release status"
+    The GUI release workflow is disabled. The packaging description below is historical. See [v3.2.1 downloads](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1) for the published packages.
+
 Spikeling is distributed as a portable desktop application for Windows, Linux and macOS. This page documents how to construct and validate the application bundle. For ordinary installation and source execution, see [Installation](install.md); for the application layout, see [Developer notes](developer-notes.md).
 
 The reference environment below retains the V2-H8e Windows packaging correction. The release and updater sections describe the integrated G2d implementation and G2e production qualification completed against stable v3.2.1. See [Updater qualification and recovery](updater-qualification.md) for exact source identities, acceptance evidence and remaining limitations.
@@ -197,7 +200,7 @@ The desktop workflow (`.github/workflows/build.yml`) is separate from the MkDocs
 
 ### Workflow triggers and release channels
 
-The workflow named **Build and Release Spikeling GUI** accepts tag pushes matching `v*.*.*` or `v*.*-*`, and manual dispatches. These are GitHub glob patterns, not strict semantic-version validators. Ordinary branch pushes are not desktop build triggers.
+When enabled, the historical workflow named **Build and Release Spikeling GUI** accepted tag pushes matching `v*.*.*` or `v*.*-*`, and manual dispatches. These are GitHub glob patterns, not strict semantic-version validators. Ordinary branch pushes are not desktop build triggers.
 
 | Invocation | Archive label (`RELEASE_VERSION`) | Publication |
 | --- | --- | --- |
@@ -208,7 +211,7 @@ The workflow named **Build and Release Spikeling GUI** accepts tag pushes matchi
 
 `release_type` accepts `auto`, `prerelease` and `stable`. With `auto`, a hyphen in the ref name marks the build as a prerelease; `prerelease` forces that designation, and `stable` overrides it. This designation affects public releases only on tag refs. Prereleases are not marked as the latest release by the publication action; stable releases are explicitly marked latest. Do not use the stable override to publish an unqualified release candidate. The manual Run workflow control requires the workflow to exist on the default branch.
 
-To test the packaging pipeline without publishing, open the repository's Actions page, select **Build and Release Spikeling GUI**, select **Run workflow**, choose the intended branch (for example `dev_max`) rather than a tag, and optionally supply a development archive label. Review the selected ref and download the resulting platform artifacts from the run summary. A branch label changes archive names, not the application's embedded version.
+The GUI workflow is disabled. Historical workflow triggers describe earlier packaging behaviour.
 
 ### Job ordering and failure propagation
 

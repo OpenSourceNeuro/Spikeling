@@ -1,4 +1,7 @@
-<img align="left" src="Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
+# Documentation
+
+[Published site](https://opensourceneuro.github.io/Spikeling/) · [Teaching hub](docs/teaching-hub/teaching-resources.md) · [Historical versions](../Archives/) · [Licence guide](../Governance/LICENSING.md)
+
 
 <h1 align="center">Spikeling Documentation</h1>
 <p align="center"><strong>Learn, experiment, teach and develop with Spikeling</strong></p>
@@ -146,7 +149,7 @@ The website is generated from `docs/`, not from this README. Use `docs/assets/` 
 
 | Archive | Contents and purpose |
 |---|---|
-| [Spikeling v1.0](Archives/Spikeling%20v1.0/) | Original manuals, exercises, example recordings, design files and legacy analysis material |
+| [Spikeling v1.0](Archives/Spikeling%20v1.0/) | Original manuals, exercises, design files and historical references |
 | [Spikeling v2.4](Archives/Spikeling%20v2.4/) | Historical Arduino, GUI and PCB source |
 | [Spikeling v3.1](Archives/Spikeling%20v3.1/) | Historical Arduino and PCB source |
 
@@ -246,3 +249,6 @@ Spikeling software and firmware are licensed under [GPL-3.0-or-later](../LICENSE
 Cite the original Spikeling publication when appropriate: [Baden et al. (2018), *Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach*](https://doi.org/10.1371/journal.pbio.2006760). See [scientific provenance and citation](../#scientific-provenance-and-citation) and the [Teaching Hub sources](docs/teaching-hub/sources.md) for further context. The original publication does not independently validate every later platform extension.
 
 Educational documentation is developed by Maxime J. Y. Zimmermann and Artemis Koumoundourou, with teaching and testing feedback from Lucia Zanetti and the wider community. See [authors and contributors](../AUTHORS.md), [project provenance](../PROVENANCE.md) and [citation metadata](../CITATION.cff).
+
+
+The [archived V2.5 firmware](../Archives/Spikeling_V2/V2.5/Firmware/) predates the current development sketch. V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.

@@ -115,6 +115,8 @@ struct NeuronModel {
 
   // --- Selected neuronal preset ---
   int16_t selected_model;  // Built-in firmware ID, or custom_model_id.
+  bool cc_numerical_fault;  // Latched special-preset solver fault; cleared by model selection.
+  PresetCadence cc_cadence;  // Inhibition-induced reference-step accumulator.
   bool isCustomModel() const { return selected_model == custom_model_id; }
 };
 
@@ -123,7 +125,7 @@ constexpr IzhikevichParams defaultParams = getIzhikevichParams(defaultModel);   
 
 inline NeuronModel neuron = {
   .v                           = defaultParams.v_rest,                              // Initialise Vm at the selected preset reference voltage.
-  .u                           = defaultParams.b * defaultParams.v_rest,             // Match the recovery state used when applying a preset.
+  .u                           = initialRecovery(static_cast<int16_t>(defaultModel), defaultParams.b, defaultParams.v_rest),
   .a                           = defaultParams.a,                                   // Recovery-variable rate coefficient; smaller values give slower recovery.
   .b                           = defaultParams.b,                                   // Sensitivity of the recovery variable to membrane voltage.
   .c                           = defaultParams.c,                                   // Membrane potential after an Izhikevich spike reset (mV).
@@ -131,7 +133,9 @@ inline NeuronModel neuron = {
   .v_rest                      = defaultParams.v_rest,                              // Preset initial/reference voltage (mV); also used as the physical VC knob reference.
   .v_out                       = defaultParams.v_rest,                              // Initialise rendered Vm to the same reference voltage.
   .total_current               = 0.0f,                                              // Sum of selected current inputs in legacy model units; VC solves its clamp current separately.
-  .selected_model              = static_cast<int16_t>(defaultModel)  // Startup built-in preset identity.
+  .selected_model              = static_cast<int16_t>(defaultModel), // Startup built-in preset identity.
+  .cc_numerical_fault          = false,
+  .cc_cadence                  = {}
 };
 
 

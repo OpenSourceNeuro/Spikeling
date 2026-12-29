@@ -9,7 +9,7 @@ authors:
     given-names: Paul
 repository-code: "https://github.com/OpenSourceNeuro/Spikeling"
 url: "https://www.opensourceneuro.com/"
-abstract: "Open-source hardware and software platform for hands-on neuroscience teaching and outreach. See AUTHORS.md for educational, artistic, testing and original scientific contributions, and LICENSING.md for component-specific licences."
+abstract: "Open-source hardware and software platform for hands-on neuroscience teaching and outreach. See Governance/AUTHORS.md for educational, artistic, testing and original scientific contributions, and Governance/LICENSING.md for component-specific licences."
 preferred-citation:
   type: article
   title: "Spikeling: A low-cost hardware implementation of a spiking neuron for neuroscience teaching and outreach"

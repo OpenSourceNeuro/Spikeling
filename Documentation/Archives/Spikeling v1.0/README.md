@@ -1,4 +1,8 @@
-﻿# Welcome to the official Spikeling GitHub
+# Spikeling v1.0
+
+See the [version guide](../../../Archives/Spikeling_V1/V1.0/) for credits, terms and source history.
+
+# Welcome to the official Spikeling GitHub
 
 Understanding of how neurons encode and compute information is fundamental to our study of the brain, but opportunities for hands-on experience with neurophysiological techniques on live neurons are scarce in science education. Here, we present Spikeling, an open source £25 in silico implementation of a spiking neuron that mimics a wide range of neuronal behaviours for classroom education and public neuroscience outreach.
 

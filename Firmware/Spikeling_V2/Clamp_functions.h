@@ -92,6 +92,7 @@ inline bool setClampMode(ClampMode m) {
   // Reject an invalid initial Vm before changing clamp mode or shared state.
   if (m == ClampMode::VoltageClamp && !voltageClamp.reset(neuron.v)) return false;
   clampMode = m;                                                                      // Select the new membrane model before its next update.
+  neuron.cc_cadence.reset();  // Do not mix partial CC integration intervals across clamp modes.
 
   // Re-anchor the wall-clock scheduler; elapsed setup, diagnostic or USB time is not model time.
   synchroniseModelClock();                                                            // Prevent catch-up iterations caused by the handover.
@@ -445,7 +446,9 @@ inline bool update_VoltageClamp() {
   // --- Publish solver state ---
   const auto& sample = voltageClamp.sample();                                         // Read the selected solver's sample without copying its structure.
   neuron.v = sample.voltage_mV;                                                       // Transfer the simulated membrane voltage (mV), not merely the command voltage.
-  neuron.u += neuron_config::dt_ms * neuron.a * (neuron.b * neuron.v - neuron.u);             // Relax Izhikevich recovery towards b*Vm over one model step without generating a CC spike.
+  // VC solves a different circuit. Synchronise the dormant CC state by
+  // stable relaxation, including for negative-a demonstration presets.
+  neuron.u += neuron_config::dt_ms * fabsf(neuron.a) * (neuron.b * neuron.v - neuron.u);
   patch.I_clamp = sample.clamp_nA;                                                    // Publish interval-averaged clamp current in nA for output and telemetry.
 
   // --- Maintain selected intrinsic pharmacology states for the return to CC ---

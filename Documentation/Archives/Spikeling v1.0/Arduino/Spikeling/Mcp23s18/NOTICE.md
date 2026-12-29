@@ -1,0 +1,3 @@
+# Historical GPIO expander — scoped notice
+
+This historical directory contains Thomas Euler's adaptation (18 August 2018) of the GPIO expander by sumotoy / Max MC Costa (2013–2014). The explicit GPL-3.0-or-later source headers are preserved. The original archive's MIT licence does not replace these applicable source terms. See the [complete GPL-3.0-or-later text](../../../../../../LICENSES/GPL-3.0-or-later.txt) and the [pinned upstream reference](https://github.com/sumotoy/gpio_expander/tree/873fb3e35bf3a3eeff04b9b40a3aba1d93433f6f). Applies to this historical adapted code and its applicable ancillary files, not unrelated V1 content; not an assertion that the maintained firmware links this library.

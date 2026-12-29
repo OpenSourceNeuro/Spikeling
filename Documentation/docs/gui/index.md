@@ -1,5 +1,8 @@
 # GUI (Python)
 
+!!! note "Desktop release status"
+    The GUI release workflow is disabled. The packaging description below is historical. See [v3.2.1 downloads](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1) for the published packages.
+
 The Spikeling desktop application is an experimental environment for model-neuron neuroscience. It provides hardware acquisition, software-only emulation, simulated calcium imaging and extracellular recording, experimental design tools, tutorials and offline analysis. It uses **PySide6 (Qt for Python)**, PyQtGraph and NumPy/SciPy/pandas; the historical directory name `GUI - PyQt6-PySide6` does not mean that both Qt bindings are required.
 
 This developer overview describes the source at [`d0414d92`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5). The source declares application version `v3.2.0`; this is not a claim that a corresponding binary release has been published, or that every feature has passed hardware acceptance. For installation and experiments, start with the [Quickstart](../quickstart/index.md) and [User guide](../user-guide/index.md).
@@ -214,7 +217,7 @@ These are source-review observations, not confirmed runtime defects or proposed 
 
 The repository provides desktop packaging specifications for Windows, Linux and macOS. The [release workflow](https://github.com/OpenSourceNeuro/Spikeling/blob/d0414d929ed159027a60d3016fe23f8c4a1a94f5/.github/workflows/build.yml) and [published releases](https://github.com/OpenSourceNeuro/Spikeling/releases) establish the intended distribution targets and actual available binaries. A packaging specification is not a compatibility guarantee for every OS version, CPU architecture or USB driver combination. Record the platform and verify the actual asset and hardware configuration.
 
-The source runtime requirements in this checkout pin PySide6 6.9.2, NumPy 2.3.2, pandas 2.3.2, PyQtGraph 0.13.7, SciPy 1.16.1 and pyserial 3.5. The Python 3.12 reference build environment and detailed dependency/install workflow are covered in [Install](install.md) and [Packaging](packaging.md). Do not substitute PyQt6 for PySide6. Hardware-free simulation requires no serial board, while physical experiments require the correct firmware and USB connection for the board generation.
+The source runtime requirements at the cited revision pin PySide6 6.9.2, NumPy 2.3.2, pandas 2.3.2, PyQtGraph 0.13.7, SciPy 1.16.1 and pyserial 3.5. The Python 3.12 reference build environment and detailed dependency/install workflow are covered in [Install](install.md) and [Packaging](packaging.md). Do not substitute PyQt6 for PySide6. Hardware-free simulation requires no serial board, while physical experiments require the correct firmware and USB connection for the board generation.
 
 ### Architecture acceptance checklist
 

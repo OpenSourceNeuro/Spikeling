@@ -1,10 +1,13 @@
 # Device overview
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 Spikeling is a physical computational neuron: its electronics acquire inputs, its microcontroller advances a neuronal model, and its outputs represent the model's state and activity. The board and desktop application together provide an accessible way to practise experimental reasoning in neuroscience.
 
 ## Applicability and prerequisites
 
-This page describes the documented V2 (PCB v2.5) and V3 (PCB v3.2) generations, with the detailed control behaviour based on V3 development firmware. Older firmware and board revisions may differ. V4 is future work. Identify your board before following a connection or flashing procedure.
+This page describes the V2.5 design proposal and the documented V3.2 reference, with the detailed control behaviour based on V3 development firmware. Older firmware and board revisions may differ. V4 is future work. Identify your board before following a connection or flashing procedure.
 
 Complete [Hardware setup](../quickstart/hardware-setup.md) and [First experiment](../quickstart/first-experiment.md) if this is your first session. For software-only experiments, use the [Neuron Emulator](emulator-mode.md).
 
@@ -22,7 +25,7 @@ The board can be used without the GUI for many physical demonstrations, or conne
 
 ## Hardware revisions (v2.x vs v3.x)
 
-| Feature | V2 — PCB v2.5 | V3 — PCB v3.2 |
+| Feature | V2.5 design only | V3 — PCB v3.2 |
 | --- | --- | --- |
 | Microcontroller | ESP32-WROOM-32 family | ESP32-S3-WROOM-1-N4 |
 | USB | Mini-USB, CP210x USB-to-UART | USB-C, native USB Serial/JTAG |

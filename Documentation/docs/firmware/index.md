@@ -1,5 +1,8 @@
 # Firmware
 
+!!! note "Hardware development status"
+    V2.5 is the developing through-hole design, without battery circuitry in its intended configuration; it has never been produced, sold or used. Archived V2.5 firmware is an earlier development snapshot, not field recovery firmware. V3.2 is the existing documented design with a known battery-circuit defect; V3.3 is the in-development correction. Earlier qualification records apply only to their exact tested configurations. No fabrication, deployment or OSHWA certification is implied.
+
 Spikeling firmware runs a computational neuron on an ESP32 microcontroller. It processes physical and host-controlled inputs, advances the numerical model, drives the electrical and optical interfaces, and exchanges commands and telemetry with the shared desktop application.
 
 Use this section to build, configure, understand and extend the embedded implementation. For an assembled device, start with [Hardware setup](../quickstart/hardware-setup.md) and [Flash firmware](../quickstart/flash-firmware.md). For electrical signals and mechanical construction, use the [hardware manual](../hardware/index.md).
@@ -11,9 +14,9 @@ Use this section to build, configure, understand and extend the embedded impleme
 
 ### Choose a firmware target
 
-| Property | V2 — PCB v2.0–v2.4 | V2.5 — PCB v2.5 | V3 — PCB v3.2 |
+| Property | V2 — PCB v2.0–v2.4 | V2.5 development target | V3 — PCB v3.2 |
 | --- | --- | --- | --- |
-| Source | [Spikeling_V2](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2) | [Spikeling_V2.5](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2.5) | [Spikeling_V3](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) |
+| Source | [Spikeling_V2](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V2) | [Spikeling_V2.5](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V2.5) | [Spikeling_V3](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) |
 | Status | H7 functional acceptance; electrical gate unresolved | M2.5 acquisition acceptance; broader qualification pending | H8d compile regression; source unchanged |
 | Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
 | Arduino target | ESP32 Dev Module | ESP32 Dev Module | ESP32S3 Dev Module |
@@ -24,7 +27,7 @@ Use this section to build, configure, understand and extend the embedded impleme
 | Neuron presets | 12 physical presets implemented; 20 via host | 12 physical presets planned; 20 via host | Host interface |
 
 !!! warning "V2 modernisation — functional acceptance is not electrical approval"
-    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). Genuine V2.5 (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
+    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). The developing V2.5 firmware (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
 
 ### Original V2 functional baseline (H7/H8, 4 December 2026)
 

@@ -34,7 +34,7 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
 
 ## Firmware targets
 
-> **V2 modernisation — functional acceptance recorded (2026-12-04):** the original V2 target completed the scheduled H7 functional checks on representative V2.2-class hardware (246 PASS, 2 N/A). See the [migration acceptance record](V2-H7-migration-acceptance.md). The separate V2.5 target has [M2.5 acquisition acceptance](V2-M2.5-acquisition-acceptance.md). All three firmware targets passed the reported H8d compilation regression. Neither result establishes electrical compliance or constitutes public release approval. Use the [compile-only script](compile-v2.ps1) for V2 regression; retain the [M2 electrical preflight](V2-M2-bring-up.md). Do not power or upload to original 5 V boards pending electrical remediation. The original V2.5 firmware is preserved in [Documentation/Archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V2.5 and V3 firmware sources were unchanged by the original V2 migration.
+> **V2 modernisation — functional acceptance recorded (2026-12-04):** the original V2 target completed the scheduled H7 functional checks on representative V2.2-class hardware (246 PASS, 2 N/A). See the [migration acceptance record](V2-H7-migration-acceptance.md). The separate V2.5 target has [M2.5 acquisition acceptance](V2-M2.5-acquisition-acceptance.md). All three firmware targets passed the reported H8d compilation regression. Neither result establishes electrical compliance or constitutes public release approval. Use the [compile-only script](compile-v2.ps1) for V2 regression; retain the [M2 electrical preflight](V2-M2-bring-up.md). Do not power or upload to original 5 V boards pending electrical remediation. The original V2.5 firmware is preserved in [Historical archives](../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/). V2.5 and V3 firmware sources were unchanged by the original V2 migration.
 
 <table align="center">
   <thead>
@@ -46,14 +46,14 @@ The Spikeling firmware implements a computational model neuron on an ESP32 micro
   </thead>
   <tbody>
     <tr>
-      <td align="center" width="300"><a href="../Hardware/PCB/Spikeling%202.5/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
-      <td align="center" width="300"><a href="../Hardware/PCB/Spikeling%203.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
+      <td align="center" width="300"><a href="../Hardware/Spikeling_V2/"><img src="https://img.shields.io/badge/Hardware-2.5-586E75" alt="V2 hardware revision 2.5"></a> <a href="Spikeling_V2.5/"><img src="https://img.shields.io/badge/Firmware-V2.5-268BD2" alt="V2.5 firmware source"></a></td>
+      <td align="center" width="300"><a href="../Hardware/Spikeling_V3/PCB/V3.2/"><img src="https://img.shields.io/badge/Hardware-3.2-859900" alt="V3 hardware revision 3.2"></a> <a href="Spikeling_V3/"><img src="https://img.shields.io/badge/Firmware-V3-268BD2" alt="V3 firmware source"></a></td>
       <td align="center" width="300"><img src="https://img.shields.io/badge/Hardware-Pending-777777" alt="V4 hardware not yet documented"> <img src="https://img.shields.io/badge/Firmware-Pending-777777" alt="V4 firmware not yet documented"></td>
     </tr>
   </tbody>
 </table>
 
-| | V2 — PCB v2.0–v2.4 | V2.5 — PCB v2.5 | V3 — PCB v3.2 |
+| | V2 — PCB v2.0–v2.4 | V2.5 — development target | V3 — PCB v3.2 |
 | --- | --- | --- | --- |
 | Microcontroller | ESP32-WROOM-32 | ESP32-WROOM-32 | ESP32-S3-WROOM-1 |
 | Sketch | [Spikeling_V2.ino](Spikeling_V2/Spikeling_V2.ino) | [Spikeling_V2.5.ino](Spikeling_V2.5/Spikeling_V2.5.ino) | [Spikeling_V3.ino](Spikeling_V3/Spikeling_V3.ino) |
@@ -319,6 +319,13 @@ See the [repository](../), [Software](../Software/), [Hardware](../Hardware/) an
 
 Spikeling firmware is distributed under **GPL-3.0-or-later**; see [licence text](../LICENSES/GPL-3.0-or-later.txt) and individual source notices. Bundled third-party libraries retain their own licences and attribution. Hardware design files are licensed separately under CERN-OHL-S-2.0.
 
-Principal developer: Maxime J. Y. Zimmermann. Spikeling originated in the collaborative Baden Lab project initiated by Tom Baden. See [authors and contributors](../AUTHORS.md), [project provenance](../PROVENANCE.md) and applicable source headers for attribution.
+Principal developer: Maxime J. Y. Zimmermann. Spikeling originated in the collaborative Baden Lab project initiated by Tom Baden. See [authors and contributors](../Governance/AUTHORS.md), [project provenance](../Governance/PROVENANCE.md) and applicable source headers for attribution.
 
-Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt); design files, software, firmware and third-party materials retain their own terms. See the [repository licensing policy](../LICENSING.md).
+Original rights-cleared documentation prose is licensed under [CC BY-SA 4.0](../LICENSES/CC-BY-SA-4.0.txt); design files, software, firmware and third-party materials retain their own terms. See the [repository licensing policy](../Governance/LICENSING.md).
+
+
+## Source delivery
+
+The [source inventory and recipient notices](Source-Release-Notices/) identify the versioned editable source. Consult [delivery obligations](../Governance/REDISTRIBUTION.md) for object code, linked libraries and pre-flashed boards.
+
+V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.

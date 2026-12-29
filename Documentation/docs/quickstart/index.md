@@ -1,5 +1,8 @@
 # Quickstart
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 Start here to run your first Spikeling experiment, with a physical board or entirely in software. You will establish a working connection or simulation, observe the response of a model neuron to stimulation, and save a short recording for later analysis.
 
 Spikeling is an educational model of neuronal activity, not an amplifier for recording from living cells. The membrane potential displayed by the application represents a model state.
@@ -51,7 +54,7 @@ Use the following pages as a reference sequence. The hardware setup and firmware
 
 | Generation | Documented PCB | USB interface | Firmware target |
 | --- | --- | --- | --- |
-| Spikeling V2 | v2.5 | Mini-USB, CP210x USB-to-UART bridge | `Spikeling_V2.5` |
+| V2.5 development | Design only | No units | Source comparison only |
 | Spikeling V3 | v3.2 | USB-C, ESP32-S3 native USB serial | `Spikeling_V3` |
 
 Check the PCB marking before selecting firmware. USB connector type is a useful clue, not definitive identification. Earlier revisions may differ; V4 is future work. See [hardware revisions](../hardware/revisions.md).

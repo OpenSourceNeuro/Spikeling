@@ -1,5 +1,8 @@
 # Safety and handling
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 Spikeling is an educational electronic model neuron. It is not a biological recording amplifier, medical device, patient-connected instrument or electrical stimulation device for living preparations. Its simulated membrane potential and model current must not be interpreted as physical voltages or currents delivered to a biological subject.
 
 This guide applies primarily to Spikeling V3.2. Identify the actual PCB and fitted configuration before following revision-specific instructions; see [Revisions](revisions.md). For new or repaired assemblies, complete the [assembly and bring-up checks](assembly.md) before classroom use.
@@ -28,7 +31,7 @@ verified by a suitably qualified person before commissioning.
 Do not use a successful firmware upload or an apparently
 working serial connection as evidence of electrical safety.
 
-V2.5 has a different analogue supply configuration and
+The V2.5 design specifies a different analogue supply and
 requires its own commissioning checks. Do not extrapolate
 legacy V2 acceptance or V3.2 operating limits across revisions.
 
@@ -114,6 +117,8 @@ Intervals are suggested operational checkpoints, not measured component service-
 
 ## LiPo / battery notes (if applicable)
 
+The V3.2 battery circuit has a known defect. The information below identifies the historical design and review questions for a future revision.
+
 V3.2 includes a battery connector and circuitry for single-cell charging, protection and voltage conversion. The [production BOM](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/bom.csv) and [IPC netlist](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/netlist.ipc) identify the following components.
 
 | Designator | Component / net | Design function |
@@ -128,7 +133,7 @@ V3.2 includes a battery connector and circuitry for single-cell charging, protec
 
 The BOM's `Battery_Cell` entry refers to the connector footprint/assembly item, not an approved battery pack. A mating plug or matching wire colour is not evidence of electrical polarity. Check the actual pin numbering and assembled connector against the schematic and the cell manufacturer's documentation. The battery switch is not a proven full isolation or charging disconnect; the USB path can remain powered and the charging circuit may remain connected. Never rely on the switch alone for servicing.
 
-!!! warning "Battery operation is not yet a validated commissioning configuration"
+!!! warning "Known V3.2 battery-circuit defect"
     Keep the battery disconnected during USB-only commissioning and routine teaching until the actual battery configuration has been separately approved. The presence of a charger, protection controller and boost converter does not establish correct charge current, protection thresholds, cell compatibility, thermal performance or safe power-path transitions. Do not fit a cell on the basis of this component list alone.
 
 ### Before enabling battery operation

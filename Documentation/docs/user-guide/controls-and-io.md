@@ -4,7 +4,7 @@ This page explains how to route signals between Spikeling units, the stimulus ge
 
 ## Applicability and prerequisites
 
-The following procedures use the documented V3 (PCB v3.2) board and its development firmware as the reference. V2 (PCB v2.5) supports analogous teaching connections, but its converters, clamp implementation and electrical scaling differ. Use compatible boards and accessories. Check [Device overview](device-overview.md) and [Hardware setup](../quickstart/hardware-setup.md) first.
+The following procedures use the documented V3 (PCB v3.2) board and its development firmware as the reference. The proposed V2.5 design has analogous connections, but its converters, clamp implementation and electrical scaling differ. Use compatible boards and accessories. Check [Device overview](device-overview.md) and [Hardware setup](../quickstart/hardware-setup.md) first.
 
 You need a working USB-connected board, a compatible 3.5 mm TRS male–male cable for electrical routing, or the appropriate LED stimulus cable for optical routing. Networking requires a second compatible board. Begin with a successful [first experiment](../quickstart/first-experiment.md).
 

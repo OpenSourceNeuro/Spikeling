@@ -1,0 +1,662 @@
+(footprint "AUDIO-SMD_HX-PJ-320A-3P-DIP__from_J3"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at -1.264967 -4.030433 0)
+		(layer "F.Fab")
+		(uuid "f97306c0-7654-4911-ad46-24b6cd367120")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "AUDIO-SMD_HX-PJ-320A-3P-DIP"
+		(at -1.264967 4.0005 0)
+		(layer "F.Fab")
+		(uuid "b77c78d2-aa6a-42ee-b961-6431cc9a0421")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://item.szlcsc.com/datasheet/HX%2520PJ-320A-3P%2520DIP/20414042.html"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0139760e-8ff7-4faf-b026-2b9047183b5a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4b6c3736-482b-4ee0-aa40-a4cc3ddd35ff")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "JLC_3DModel_Q" "923d6e27d97c4f22aad2a54d7c3d08e9"
+		(at 0 0 0)
+		(layer "Cmts.User")
+		(hide yes)
+		(uuid "edf1a250-67e7-4ec1-ac23-69d2b7c7a492")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "JLC_3D_Size" "14.1 6.01"
+		(at 0 0 0)
+		(layer "Cmts.User")
+		(hide yes)
+		(uuid "72302b4f-c4cc-4a11-805b-bacf333a3677")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "SYMBOL" "HX PJ-320A-3P DIP"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "094efc0c-9db2-4be0-a72e-5e988a808e0b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "DEVICE" "HX PJ-320A-3P DIP"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "78ffec0c-5ae0-416c-bdf7-196da20e748f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC PART NAME" "3.5mm耳机座"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3ed28727-2312-4c03-8fd3-20798677de69")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "SUPPLIER PART" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "04e90b79-319c-42e6-83ef-e47ed1d65ee7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MANUFACTURER" "hanxia(韩下)"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5e1d8492-5294-4116-a63a-ddcacd11be43")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "MANUFACTURER PART" "HX PJ-320A-3P DIP"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e9eadb00-e533-4db0-a7af-11929129b57d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "SUPPLIER FOOTPRINT" "插件"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1bf72f10-ee57-42ec-821c-413abba61f5c")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "JLCPCB PART CLASS" "Extended Part"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "baec36a0-fcaa-42ce-9469-33b69a5d8973")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "SUPPLIER" "LCSC"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "74d8359f-1e55-4d44-8b48-6710fbb42085")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "ADD INTO BOM" "yes"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "bdc8f236-d2b0-4691-8a7e-d1d25736b674")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "CONVERT TO PCB" "yes"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "46553777-8c0c-458b-8570-422cfc887186")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "CONNECTOR TYPE" "3.5mm Headphone Jack"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d3a124c0-235a-40f3-b38f-31610118acbe")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "CURRENT RATING" "500mA"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9ffd1d7a-b26d-49c1-b415-5a170c868569")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "VOLTAGE RATING (MAX)" "30V"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3969be8f-f1ce-4143-8003-d673b05877a7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "OPERATING TEMPERATURE" "-30℃~+70℃"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "687c79ce-eb1a-4ca2-810d-9dbb06b8f2db")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Capacitance" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f6fb71e6-14e8-4401-8f88-7f28912896ad")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "DC Resistance (DCR)" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "636fe296-0564-43fa-9bb1-ad9c30e05aed")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Frequency - Self Resonant" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "298e6984-258a-4a8d-91d1-587b718c266e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Inductance" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2017bd68-4bbe-49bb-868d-50a01a2d97d1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Q @ Freq" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2420540d-5ac2-4605-82e1-cada8600c0e4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Rated Current" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0d3fc5da-c504-44d9-a6df-135f4510c89a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Resistance" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "124a306f-f0b1-4d03-963d-f8c85a796e25")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC Part #" "C19189087"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e78bc80b-c6e7-43aa-a51d-6661898720c5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC" ""
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2881ab04-663f-47c7-9982-0a48324b6456")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property ki_fp_filters "*AUDIO-SMD_HX-PJ-320A-3P-DIP*")
+	(sheetname "/")
+	(sheetfile "Spikeling_v3.2.kicad_sch")
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -8.3 -2.5)
+		(end -8.3 2.5)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "a2fd7e31-f5c8-4bfc-a3c3-c6188dca706e")
+	)
+	(fp_line
+		(start -8.3 2.5)
+		(end -5.6 2.5)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "790e586b-7f96-4dc9-a38c-76a68f25d241")
+	)
+	(fp_line
+		(start -5.6 -2.5)
+		(end -8.3 -2.5)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "3db50de6-8255-4e02-bc35-acf5e9bc690b")
+	)
+	(fp_line
+		(start -5.6 2.5)
+		(end -5.6 3)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "003cbfcf-d101-4aca-8d90-174a54765e9b")
+	)
+	(fp_line
+		(start -5.5855 -3)
+		(end -5.5855 -2.5)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "7ed70300-d606-4efb-aa6b-adda8524193d")
+	)
+	(fp_line
+		(start 5.8 -3)
+		(end -5.5855 -3)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "b87b000f-0b38-4595-808a-1552b8e21825")
+	)
+	(fp_line
+		(start 5.8 -3)
+		(end 5.8 3)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "eb0231a6-a090-4860-9771-43c4f9b06e6e")
+	)
+	(fp_line
+		(start 5.8 3)
+		(end -5.6 3)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "f585934e-d800-4601-af87-a32a9a815cab")
+	)
+	(fp_rect
+		(start -8.605433 -3.305433)
+		(end 6.0755 3.2755)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "695b42d5-671f-4c95-a234-e80f266418d5")
+	)
+	(fp_line
+		(start -8.3 -2.5)
+		(end -8.3 2.5)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "911bbac7-5a71-4669-a7ba-7206b77909ce")
+	)
+	(fp_line
+		(start -8.3 2.5)
+		(end -5.6 2.5)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "8cfc36e8-c292-40b3-920d-478b430d2379")
+	)
+	(fp_line
+		(start -5.6 -3)
+		(end -5.6 -2.5)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "bc214375-ba79-4dbd-a0a6-9f4ee660d946")
+	)
+	(fp_line
+		(start -5.6 -2.5)
+		(end -8.3 -2.5)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "cc175bb5-b9a6-43f4-b955-75d1329544e0")
+	)
+	(fp_line
+		(start -5.6 2.5)
+		(end -5.6 3)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "259c3f93-5745-44e3-aa96-9cd64b78b73a")
+	)
+	(fp_line
+		(start -5.6 3)
+		(end 5.8 3)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "0a78f79c-5101-41a8-bea3-330a7a30f44b")
+	)
+	(fp_line
+		(start 5.8 -3)
+		(end -5.6 -3)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "83745fb3-f8ce-4ba0-bbff-4d5042c57f10")
+	)
+	(fp_line
+		(start 5.8 3)
+		(end 5.8 -3)
+		(stroke
+			(width 0.051)
+			(type default)
+		)
+		(layer "F.Fab")
+		(uuid "6cf98e2b-ae93-4ec9-870e-fcb26b65cb3f")
+	)
+	(fp_poly
+		(pts
+			(xy -8.244567 -3.022961) (xy -8.277039 -3.055433) (xy -8.322961 -3.055433) (xy -8.355433 -3.022961)
+			(xy -8.355433 -2.977039) (xy -8.322961 -2.944567) (xy -8.277039 -2.944567) (xy -8.244567 -2.977039)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.Fab")
+		(uuid "87472357-269d-4c6e-8ea7-3d264a13bb87")
+	)
+	(fp_poly
+		(pts
+			(xy -4 2.25) (xy -3 2.25) (xy -3 2.55) (xy -4 2.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "User.1")
+		(uuid "2d245eb0-4513-44b5-9b65-6323582e3c48")
+	)
+	(fp_poly
+		(pts
+			(xy -2 -2.55) (xy -1 -2.55) (xy -1 -2.25) (xy -2 -2.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "User.1")
+		(uuid "2402f2f5-57c7-4b1c-9204-09d2273b3fab")
+	)
+	(fp_poly
+		(pts
+			(xy 3 2.25) (xy 4 2.25) (xy 4 2.55) (xy 3 2.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "User.1")
+		(uuid "ee0fced3-a6d3-46a5-a0e3-c1c7e3773723")
+	)
+	(fp_text user "${REFERENCE}"
+		(at -0.66 1.08 0)
+		(layer "F.Fab")
+		(uuid "48d439d5-edd9-4857-a378-81867b20ae46")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.1)
+			)
+		)
+	)
+	(pad "" np_thru_hole circle
+		(at -4 0)
+		(size 1 1)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(uuid "0bb52012-d265-4223-9f1f-ecbbbaf96311")
+	)
+	(pad "" np_thru_hole circle
+		(at 2 0)
+		(size 1 1)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(uuid "bfc7ac1a-d15e-40dc-9930-2dd9182e50d3")
+	)
+	(pad "1" thru_hole oval
+		(at -3.5 2.4)
+		(size 1.6 1)
+		(drill oval 1.2 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "0830bc45-fe8c-4486-b450-78968a53d90d")
+	)
+	(pad "2" thru_hole oval
+		(at -1.5 -2.4)
+		(size 1.6 1)
+		(drill oval 1.2 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "16fe3637-3d13-4c99-bb36-dbe98a5fe2c7")
+	)
+	(pad "3" thru_hole oval
+		(at 3.5 2.4)
+		(size 1.6 1)
+		(drill oval 1.2 0.6)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1773c774-1790-466e-951b-e00c2621b40b")
+	)
+	(embedded_fonts no)
+)

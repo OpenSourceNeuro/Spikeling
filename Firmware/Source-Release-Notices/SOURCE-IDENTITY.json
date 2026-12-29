@@ -1,0 +1,759 @@
+{
+  "schema": "spikeling.source-identity/1",
+  "scope": "maintained firmware source-only snapshot, not corresponding-source completeness claim for compiled firmware",
+  "source_commit": "9c85a7e6e944f6ee42c433ff7e63ac1d792082bb",
+  "source_tree": "d4d8a206eecbb54ce18938fb646c42d0588879e2",
+  "snapshot_files": [
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/LICENSE",
+      "bytes": 35148,
+      "sha256": "8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b",
+      "raw_git_blob": "e72bfddabc15be5718a7cc061ac10e47741d8219"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/LICENSE.LGPL-3.0.txt",
+      "bytes": 42098,
+      "sha256": "996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1",
+      "raw_git_blob": "513d1c01fe5b5b9724e999d8eb041ff17d444eaa"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/README.md",
+      "bytes": 1324,
+      "sha256": "9370639a1ecb89a6539a280a8fcf462bdf9191d401471c2e450fa0f1e7513082",
+      "raw_git_blob": "40271221134836c60af47d9db8b198fd927883b7"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/library.properties",
+      "bytes": 339,
+      "sha256": "a7883632cf79d89bf00392898a23b6dd6e1b5a906160680e35386e523fb6af1c",
+      "raw_git_blob": "21d00574a2094099a709e9ed65659926d168e961"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/src/SerialCommand.cpp",
+      "bytes": 6201,
+      "sha256": "14e73789580547153f9c771d517aaa09744503a89d264be5a23a5ab9a4393bfc",
+      "raw_git_blob": "08f78399777981afcc18e6b0737fa88ab08c3a15"
+    },
+    {
+      "path": "Firmware/Librairies/Arduino-SerialCommand/src/SerialCommand.h",
+      "bytes": 3590,
+      "sha256": "28c781a09b9e72ba55659505f41d4e096ca2eb8f636db8c876175d3f7ed0b5b9",
+      "raw_git_blob": "f99dee93f2b725659532499db99c0133da6fc1ed"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/LICENSE",
+      "bytes": 1074,
+      "sha256": "135f36c7774a9c20737225ce43db40e68c6b56eaff10a9471656bfd4f39b3a8e",
+      "raw_git_blob": "b653d12c9b1c55a213a07b7c2e6a8aed435c44c9"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/MCP_ADC.cpp",
+      "bytes": 10561,
+      "sha256": "76aceea21e05fea8a77e0a5003ca1a346e3b98220e03cf48dfc64d7158ca4bc7",
+      "raw_git_blob": "fed25d43998f82e490935796228420fe59997a33"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/MCP_ADC.h",
+      "bytes": 3938,
+      "sha256": "e8c9b50272d03727dec4ff200b12fcd42314b9794dcec895b34c1f4863ff6291",
+      "raw_git_blob": "a039ede8dcfaca6d15c3c52af0f75098c7ed671a"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/README.md",
+      "bytes": 9052,
+      "sha256": "76cdc21b9b0493591910e0490ece7ffd954d7c85856c59fe74b07cc819290138",
+      "raw_git_blob": "352d54606060deff81ad75b52aef81cea513077b"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_ADC/library.properties",
+      "bytes": 383,
+      "sha256": "2c8f58964c3948b313a503a2ef7e4ec1f15270666f13b3eb0885150dbbcaaf5a",
+      "raw_git_blob": "a4dd554569f006f0af6ccbf977280d7748513278"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/LICENSE",
+      "bytes": 1074,
+      "sha256": "e3ea78ff7576caa52099da775c7cfa9638abe27099df84f9a170a2baba576cee",
+      "raw_git_blob": "6e5129e5ecf0b5cc5d78876b4ce3c5f35a5931e2"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/MCP_DAC.cpp",
+      "bytes": 7656,
+      "sha256": "005ed8a4b6e3cf31a8b4c723712207d3e7148ed99ac7ba653b3b6b86706075b9",
+      "raw_git_blob": "c06699a2cdb6c253ae4fe44ba6453e3fd040f8fc"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/MCP_DAC.h",
+      "bytes": 5181,
+      "sha256": "6ecd8d27cd977b8d65ef6e0ce18ba1a7f0621c52356a064fc25d9ae1a027d204",
+      "raw_git_blob": "343505fe265641ceb939b4f37d0dfeca67ecfbc8"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/README.md",
+      "bytes": 11476,
+      "sha256": "09e26733655029ae732952c807a46771f5037d5a8f7b092a666a98f690e6d1cd",
+      "raw_git_blob": "b53c3dbd5b021ac16d2743c65f16caa90efe37d8"
+    },
+    {
+      "path": "Firmware/Librairies/MCP_DAC/library.properties",
+      "bytes": 422,
+      "sha256": "1ca9235a89a466f3cdd2d657bbde131229d5c2d4b84e3215a0b78de9cf600fa4",
+      "raw_git_blob": "80550bf1ad2b011c59de285b0116b44bcee45241"
+    },
+    {
+      "path": "Firmware/README.md",
+      "bytes": 29049,
+      "sha256": "f97c3034cfdca0a27f8a9d8307b75072da6b03193f7bc6022a7dbf07c88bed53",
+      "raw_git_blob": "975b3b37221696f233ca2074c700bee924b4f6a8"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/AnalogIO_functions.h",
+      "bytes": 3611,
+      "sha256": "182011ed1c1ac417e2f20f2277a9c484c97f5594f764e73c786caa1a82e839b2",
+      "raw_git_blob": "0432030fbdc5262588af4721597ebd3dd93dbcef"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Clamp_functions.h",
+      "bytes": 30699,
+      "sha256": "ce05c712fc8e31cc0fe2edbc0ec26897bb593043c0648d58e644ba4be71febdd",
+      "raw_git_blob": "35e9b37ea95abbe0b25ecb33f024ad5599f1a728"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Control_settings.h",
+      "bytes": 1391,
+      "sha256": "e2a56cfd73475279727a52f15d812e79e1f8dee3d903e049f8987ab6e747698d",
+      "raw_git_blob": "c8f4bf95b6b80cad2822bd3a1b728272c6250798"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Core_functions.h",
+      "bytes": 19819,
+      "sha256": "be32c3d9b0f0382683901174c402ce72ab43af8a43334ac08519bfbed5854d24",
+      "raw_git_blob": "5ea7367a2869ee4362088bdaa18380f9ab68be4f"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/CurrentClamp_functions.h",
+      "bytes": 2483,
+      "sha256": "8cc2177757d2210c00454c628da1c8c6c73e67ea840548eaceadad157ff56a28",
+      "raw_git_blob": "ae980b2f6ecd885ab6dec5505c51b5698865955d"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/General_settings.h",
+      "bytes": 33067,
+      "sha256": "29851fce337db76cd89531669e94be180160f09f591f1e0a6a74a8dd6cc25698",
+      "raw_git_blob": "6cc49ac0b7dfeda3b67487d720d01ed350acc093"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Hardware_calibration.h",
+      "bytes": 3485,
+      "sha256": "e0f03e7de8ff87f16795feedc5af415c2b0524d5ad33ff0f04b6250fa61f58be",
+      "raw_git_blob": "a06b74b13d859b080544fcbb14761adeb263e0a9"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Hardware_functions.h",
+      "bytes": 14825,
+      "sha256": "98aef22a2101b1a19c951dc707f4fe6da79fb299872bf4f01b9944411a83eda3",
+      "raw_git_blob": "113fd6df4dac5ad15fcbec72e0c2fbb464fb1d15"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Hardware_settings.h",
+      "bytes": 8065,
+      "sha256": "af548fc3a6dda880f25336b54c6312b8da93e63bc7cead1db07a874412d313bf",
+      "raw_git_blob": "0db536238f3888394ec61a4261aac117718ab46b"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Indicator_functions.h",
+      "bytes": 10587,
+      "sha256": "97da72e63fafe750ef1fbc108e587a28b351119b37dd2fbb594286b96b42807e",
+      "raw_git_blob": "6676eee27365ad0c78fa25f83ce878b54353c692"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Izhikevich_parameters.h",
+      "bytes": 8442,
+      "sha256": "c780997a2fc90b880b1c1a93ec33b5eaa6f6af55fb5dd8efb6e17300fed216f3",
+      "raw_git_blob": "76694533f7f55d5a02f205bdafbf91afe05ca78e"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/ModeIndicator_functions.h",
+      "bytes": 634,
+      "sha256": "f4d9cc554fcc3e2ece74c8ea7cc6dcdc779c64524b7d76e4705b685501b19e52",
+      "raw_git_blob": "5fdcdb3d42355409f73650782b0663cd67424b31"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Model_settings.h",
+      "bytes": 6803,
+      "sha256": "fe97b64d095b0fb86dc7760ed8d5626d5ff0c9d838ecec5d426df61d5d254501",
+      "raw_git_blob": "c4eda557eb1734e98f59fba043bc80b07b5d3dc5"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Noise_functions.h",
+      "bytes": 2899,
+      "sha256": "abb88ab456173bc183c9d609aa067c0a28aad9f0e5136e7ca91db3fc5f99eb92",
+      "raw_git_blob": "224e78639797a7b0c5260d4f6156293f6aa0a3f5"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Pharmacology_functions.h",
+      "bytes": 41026,
+      "sha256": "9ca35fa36d4eb936d8c45ddfc9940644789f236182ef7d074602792b27f7df7f",
+      "raw_git_blob": "4cfef220bc24dd77525c049f484f00f756754480"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Potentiometer_functions.h",
+      "bytes": 13141,
+      "sha256": "90432167ea8924e34a57046c131ac923b5e959abf2c953a2393955c4a0dec7c1",
+      "raw_git_blob": "f41729ab000b8a0abbbbdd2c1bb815005d474ec4"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/README.md",
+      "bytes": 14621,
+      "sha256": "d064577c64f5ec57b226b05f432cbf8f9d7f6f9e2f06f9f7e59784af4ffeb965",
+      "raw_git_blob": "2bbbdd3306a5fff13d9158269074d7ad7fc4bd46"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/STP_functions.h",
+      "bytes": 8028,
+      "sha256": "b4353c3934cb7f762642eb1583caa55eadbd0358413da9b8ff0e4ef7a6f31080",
+      "raw_git_blob": "104914b9005c2805d2054546ff31f727599843cf"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Serial_functions.h",
+      "bytes": 43083,
+      "sha256": "b14b76cbfcf484ffd395e6e8c0006c421b976007d57994d231e0d9c060999c88",
+      "raw_git_blob": "3ff345402f68694a62f36e767c5d97bf527bc29c"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Serial_validation.h",
+      "bytes": 1569,
+      "sha256": "db1dbaf88a3f827e5c2402dc6d8dd788773428bf0d4ca7cb4e97be02e91a3042",
+      "raw_git_blob": "9748c0671d46668f078daa8e723059dcc9fb4826"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/SpikeIO_functions.h",
+      "bytes": 4226,
+      "sha256": "681589921e8dd5cdeaee828332fd84c01dc813e8a9f56c051fe38a710174f6e0",
+      "raw_git_blob": "43e9c246e923b211edc169d79c71254b675d4983"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Spikeling_V2.5.ino",
+      "bytes": 17279,
+      "sha256": "63e0b42f60a93dae91a3d93e385b62b83566a03fa4bfb89659fff7f0719674c6",
+      "raw_git_blob": "a3d832abc9a02418821e270117c5f3d60a496f51"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Stimulus_functions.h",
+      "bytes": 12940,
+      "sha256": "bea2102fd62fdc7714246b83a0617b82412de96aeb7c673d3cb4742430ca996f",
+      "raw_git_blob": "18bf5f5595a84463b10b0165f5e9d8b383f7174e"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Telemetry_functions.h",
+      "bytes": 6069,
+      "sha256": "10a699d2ebcbeab9251cdee565c4d26e757984d2ffa30b5a4772e74ef09fb6ea",
+      "raw_git_blob": "f02597c2e4b25e9fba3e96a3f33cff48909c14d6"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Telemetry_protocol.h",
+      "bytes": 10021,
+      "sha256": "d22ee3ef3cd9f9ac35fc800743c02dcc3b90d87ef8cf2b48e042b740f7904517",
+      "raw_git_blob": "6eb16280127edad5356a89d948ee18ec8808f5f5"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Telemetry_transport.h",
+      "bytes": 4431,
+      "sha256": "074ac2cbd76e9d183078495069e3963fd506ceee1c026bae934df554e21b6f78",
+      "raw_git_blob": "4b59e5b66eb58578d611e39595a8a8ecfbfad136"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Timing_functions.h",
+      "bytes": 2066,
+      "sha256": "dcac09892961aace0570746aefdcaf39abec0fdf461930c39dc30fce31571af1",
+      "raw_git_blob": "62a4eb7ca86906246ec724279bbdbe6b92137a54"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/Transport_functions.h",
+      "bytes": 2728,
+      "sha256": "8542cb189bda14a64e21929a000799b64a19f618126dae10d4b5ef0e6031702a",
+      "raw_git_blob": "7da5207ddc52058f39e099b481eab24deead7628"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/User_settings.h",
+      "bytes": 765,
+      "sha256": "ef52402cc71c7ffb75fdbc826a237a3fd2618250ca627fbd49b8627b333dc7dd",
+      "raw_git_blob": "5ee0ddc4f7469b82764af29d8e8a04aa5a3e624b"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/VoltageClamp_functions.h",
+      "bytes": 214529,
+      "sha256": "a17ac4e66ecdf92227ef9ca8a7b715ebd8a7c0c67ca8f899a152cbeec1546abe",
+      "raw_git_blob": "0c0485bccea44d3b7c5cdf3856899836a0548247"
+    },
+    {
+      "path": "Firmware/Spikeling_V2.5/WiFi_functions.h",
+      "bytes": 10124,
+      "sha256": "fdfb762d612f3363cc2f74b9d4e3b251ef23d6ed57aec77d59aa3c162124e441",
+      "raw_git_blob": "9022d631f2e3b60bfdc4d13fdddf3f3e6b64dea0"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/AnalogIO_functions.h",
+      "bytes": 3611,
+      "sha256": "182011ed1c1ac417e2f20f2277a9c484c97f5594f764e73c786caa1a82e839b2",
+      "raw_git_blob": "0432030fbdc5262588af4721597ebd3dd93dbcef"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Clamp_functions.h",
+      "bytes": 31898,
+      "sha256": "31d0a4b3326ebfb169764484c412cae4ea40da81ccaeec178097d762dd546ddf",
+      "raw_git_blob": "38270955f155923db5c31588354b4129b10726c7"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Control_settings.h",
+      "bytes": 1391,
+      "sha256": "e2a56cfd73475279727a52f15d812e79e1f8dee3d903e049f8987ab6e747698d",
+      "raw_git_blob": "c8f4bf95b6b80cad2822bd3a1b728272c6250798"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Core_functions.h",
+      "bytes": 19819,
+      "sha256": "be32c3d9b0f0382683901174c402ce72ab43af8a43334ac08519bfbed5854d24",
+      "raw_git_blob": "5ea7367a2869ee4362088bdaa18380f9ab68be4f"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/CurrentClamp_functions.h",
+      "bytes": 2483,
+      "sha256": "8cc2177757d2210c00454c628da1c8c6c73e67ea840548eaceadad157ff56a28",
+      "raw_git_blob": "ae980b2f6ecd885ab6dec5505c51b5698865955d"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/General_settings.h",
+      "bytes": 33067,
+      "sha256": "29851fce337db76cd89531669e94be180160f09f591f1e0a6a74a8dd6cc25698",
+      "raw_git_blob": "6cc49ac0b7dfeda3b67487d720d01ed350acc093"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Hardware_calibration.h",
+      "bytes": 4187,
+      "sha256": "4b0007f47ca37330069d190ed1dd51cb2f1c76ceca6e46e8c54f1df66afca12b",
+      "raw_git_blob": "e1c36aedaef26b721a82b3d333d0a1717de5dd4d"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Hardware_functions.h",
+      "bytes": 14825,
+      "sha256": "98aef22a2101b1a19c951dc707f4fe6da79fb299872bf4f01b9944411a83eda3",
+      "raw_git_blob": "113fd6df4dac5ad15fcbec72e0c2fbb464fb1d15"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Hardware_settings.h",
+      "bytes": 8137,
+      "sha256": "4ce340b422861a85ac0bb375cf99a80b0bf4e31b85c6d478a4a40c73032a642a",
+      "raw_git_blob": "bebf76a402004d5ed54351e2f529cd81ffa0190f"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Indicator_functions.h",
+      "bytes": 10587,
+      "sha256": "97da72e63fafe750ef1fbc108e587a28b351119b37dd2fbb594286b96b42807e",
+      "raw_git_blob": "6676eee27365ad0c78fa25f83ce878b54353c692"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Izhikevich_parameters.h",
+      "bytes": 8442,
+      "sha256": "c780997a2fc90b880b1c1a93ec33b5eaa6f6af55fb5dd8efb6e17300fed216f3",
+      "raw_git_blob": "76694533f7f55d5a02f205bdafbf91afe05ca78e"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/ModeButton_functions.h",
+      "bytes": 1481,
+      "sha256": "a0c8f248dd2fc7952414fa897282707d382ef38e062d72c5fcfa94d724e4fe08",
+      "raw_git_blob": "b046dd1ca4c7f2d7f831b9cb0bae3f4b92508671"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/ModeIndicator_functions.h",
+      "bytes": 3025,
+      "sha256": "b19d2f6b2b2371c2c953c4fe882dbc410af166073a2c26619c394f06b092f651",
+      "raw_git_blob": "ead538886577588a87f71e54b3741aef654c228f"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Model_settings.h",
+      "bytes": 6803,
+      "sha256": "a53ff49f4812546c91e0e73562b3276aea7dad21928e7061e37a8b3ff891be04",
+      "raw_git_blob": "c1a8f602a1d5107faace8b5830af6b765986e53e"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Noise_functions.h",
+      "bytes": 2899,
+      "sha256": "abb88ab456173bc183c9d609aa067c0a28aad9f0e5136e7ca91db3fc5f99eb92",
+      "raw_git_blob": "224e78639797a7b0c5260d4f6156293f6aa0a3f5"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Pharmacology_functions.h",
+      "bytes": 41026,
+      "sha256": "9ca35fa36d4eb936d8c45ddfc9940644789f236182ef7d074602792b27f7df7f",
+      "raw_git_blob": "4cfef220bc24dd77525c049f484f00f756754480"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Potentiometer_functions.h",
+      "bytes": 13141,
+      "sha256": "90432167ea8924e34a57046c131ac923b5e959abf2c953a2393955c4a0dec7c1",
+      "raw_git_blob": "f41729ab000b8a0abbbbdd2c1bb815005d474ec4"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/README.md",
+      "bytes": 23400,
+      "sha256": "4f8246b3417cf538768c50eb9e4d52eb54f09b42f2d2d058d0793b828741bae1",
+      "raw_git_blob": "89a1c8fed1445109ee487ed4fb06250ccf359241"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/STP_functions.h",
+      "bytes": 8028,
+      "sha256": "b4353c3934cb7f762642eb1583caa55eadbd0358413da9b8ff0e4ef7a6f31080",
+      "raw_git_blob": "104914b9005c2805d2054546ff31f727599843cf"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Serial_functions.h",
+      "bytes": 43192,
+      "sha256": "a1aad0ca37a0ec97159974b865fae84aed03305cf5fb8b5752c34f7aa56a81a8",
+      "raw_git_blob": "01dcc66795e380ae8c58b487b1a68e213bfe049d"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Serial_validation.h",
+      "bytes": 1569,
+      "sha256": "db1dbaf88a3f827e5c2402dc6d8dd788773428bf0d4ca7cb4e97be02e91a3042",
+      "raw_git_blob": "9748c0671d46668f078daa8e723059dcc9fb4826"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/SpikeIO_functions.h",
+      "bytes": 4226,
+      "sha256": "681589921e8dd5cdeaee828332fd84c01dc813e8a9f56c051fe38a710174f6e0",
+      "raw_git_blob": "43e9c246e923b211edc169d79c71254b675d4983"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Spikeling_V2.ino",
+      "bytes": 17994,
+      "sha256": "2e0500a24d39a337b7c80931d95d25be84d74f7b3dfad061bc961fd88ea6b1e7",
+      "raw_git_blob": "8d52c6bfef210e36d129c5c113595bb2c7d8c05f"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Stimulus_functions.h",
+      "bytes": 12940,
+      "sha256": "bea2102fd62fdc7714246b83a0617b82412de96aeb7c673d3cb4742430ca996f",
+      "raw_git_blob": "18bf5f5595a84463b10b0165f5e9d8b383f7174e"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Telemetry_functions.h",
+      "bytes": 6069,
+      "sha256": "10a699d2ebcbeab9251cdee565c4d26e757984d2ffa30b5a4772e74ef09fb6ea",
+      "raw_git_blob": "f02597c2e4b25e9fba3e96a3f33cff48909c14d6"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Telemetry_protocol.h",
+      "bytes": 10021,
+      "sha256": "d22ee3ef3cd9f9ac35fc800743c02dcc3b90d87ef8cf2b48e042b740f7904517",
+      "raw_git_blob": "6eb16280127edad5356a89d948ee18ec8808f5f5"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Telemetry_transport.h",
+      "bytes": 4431,
+      "sha256": "074ac2cbd76e9d183078495069e3963fd506ceee1c026bae934df554e21b6f78",
+      "raw_git_blob": "4b59e5b66eb58578d611e39595a8a8ecfbfad136"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Timing_functions.h",
+      "bytes": 2066,
+      "sha256": "dcac09892961aace0570746aefdcaf39abec0fdf461930c39dc30fce31571af1",
+      "raw_git_blob": "62a4eb7ca86906246ec724279bbdbe6b92137a54"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/Transport_functions.h",
+      "bytes": 2728,
+      "sha256": "8542cb189bda14a64e21929a000799b64a19f618126dae10d4b5ef0e6031702a",
+      "raw_git_blob": "7da5207ddc52058f39e099b481eab24deead7628"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/User_settings.h",
+      "bytes": 772,
+      "sha256": "652ef280623f2a21d23f6508cf67eb29145376643a437a6358453549c7622b85",
+      "raw_git_blob": "ed7c66c980a4f6e628f3a759b462d782ae1faef2"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/VoltageClamp_functions.h",
+      "bytes": 214529,
+      "sha256": "a17ac4e66ecdf92227ef9ca8a7b715ebd8a7c0c67ca8f899a152cbeec1546abe",
+      "raw_git_blob": "0c0485bccea44d3b7c5cdf3856899836a0548247"
+    },
+    {
+      "path": "Firmware/Spikeling_V2/WiFi_functions.h",
+      "bytes": 10124,
+      "sha256": "fdfb762d612f3363cc2f74b9d4e3b251ef23d6ed57aec77d59aa3c162124e441",
+      "raw_git_blob": "9022d631f2e3b60bfdc4d13fdddf3f3e6b64dea0"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Clamp_functions.h",
+      "bytes": 30714,
+      "sha256": "b9156525e8fa238b7cd9eddc66e97766b4cebfe66aa2a20af6e3da2170523483",
+      "raw_git_blob": "557bbe574d3f3e97a063a54322ace5a20edd7451"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Control_settings.h",
+      "bytes": 1391,
+      "sha256": "e2a56cfd73475279727a52f15d812e79e1f8dee3d903e049f8987ab6e747698d",
+      "raw_git_blob": "c8f4bf95b6b80cad2822bd3a1b728272c6250798"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Core_functions.h",
+      "bytes": 19651,
+      "sha256": "f6f99a61fd1fd4c6d957d1621e3516fd7b9a5f63207eeb1d28952a8d354fa998",
+      "raw_git_blob": "e6ca112b0f69f7240f43c428830de0ec88327325"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/CurrentClamp_functions.h",
+      "bytes": 2483,
+      "sha256": "8cc2177757d2210c00454c628da1c8c6c73e67ea840548eaceadad157ff56a28",
+      "raw_git_blob": "ae980b2f6ecd885ab6dec5505c51b5698865955d"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/General_settings.h",
+      "bytes": 33052,
+      "sha256": "bc5f2f8ea67101f4976329ba9fbb466bf8a22e9da29b709f466e113589427be0",
+      "raw_git_blob": "1f470c46b40d59b23ee0cb7599cb3c51ac72b17a"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Hardware_functions.h",
+      "bytes": 19341,
+      "sha256": "2be88f333bb1462c15008e9550758e693e5a020423d38b9a66fbb4910a838816",
+      "raw_git_blob": "f0a063a644b612d95e1ee2726b8676d84d25c579"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Hardware_settings.h",
+      "bytes": 18981,
+      "sha256": "ff71f192139b88b838124069f4bc3c550066ec91d13ee47d37447f652635ee7f",
+      "raw_git_blob": "1abf6315d4368ed0af793f453ee0dc1c97620505"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Indicator_functions.h",
+      "bytes": 30838,
+      "sha256": "04950b810a0cead591065e2467fdae833d53cc9988ab96b2af4e9cc642fc6408",
+      "raw_git_blob": "fb6241d4699ddf0ae7085f5dd364365e5f847bcf"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Izhikevich_parameters.h",
+      "bytes": 8442,
+      "sha256": "c780997a2fc90b880b1c1a93ec33b5eaa6f6af55fb5dd8efb6e17300fed216f3",
+      "raw_git_blob": "76694533f7f55d5a02f205bdafbf91afe05ca78e"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Model_settings.h",
+      "bytes": 6296,
+      "sha256": "7601409abcadc0eb20cd7fbb7d2ba63586c03a737ea6b6cf8f1c71e21ae5d8bb",
+      "raw_git_blob": "07ff432739a70cd13ce6829791af1408794fffe8"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Noise_functions.h",
+      "bytes": 2899,
+      "sha256": "abb88ab456173bc183c9d609aa067c0a28aad9f0e5136e7ca91db3fc5f99eb92",
+      "raw_git_blob": "224e78639797a7b0c5260d4f6156293f6aa0a3f5"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Pharmacology_functions.h",
+      "bytes": 41026,
+      "sha256": "9ca35fa36d4eb936d8c45ddfc9940644789f236182ef7d074602792b27f7df7f",
+      "raw_git_blob": "4cfef220bc24dd77525c049f484f00f756754480"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Potentiometer_functions.h",
+      "bytes": 13194,
+      "sha256": "ddd47b3bea7bc97fd8359d29a5af05196d365caf9f52c371e0bc3ee07253611f",
+      "raw_git_blob": "7a5947058f859707686dee60086fa6c6dc29940f"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/README.md",
+      "bytes": 18180,
+      "sha256": "9f2047b00f772c4ab1cc3c132429d4c90655f43916217975d23c11109c63f831",
+      "raw_git_blob": "46db9c4e9a24247216623f5f9060a60b53b824a3"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/STP_functions.h",
+      "bytes": 8028,
+      "sha256": "b4353c3934cb7f762642eb1583caa55eadbd0358413da9b8ff0e4ef7a6f31080",
+      "raw_git_blob": "104914b9005c2805d2054546ff31f727599843cf"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Serial_functions.h",
+      "bytes": 42969,
+      "sha256": "549e50e1c5e30af195dfcba71b2bfaab0b7a789c9973f72375f0ba7b0302820b",
+      "raw_git_blob": "ce44dd80d2b0d5cce01f643b8e13fd5b1b992b32"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Serial_validation.h",
+      "bytes": 1569,
+      "sha256": "db1dbaf88a3f827e5c2402dc6d8dd788773428bf0d4ca7cb4e97be02e91a3042",
+      "raw_git_blob": "9748c0671d46668f078daa8e723059dcc9fb4826"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/SpikeIO_functions.h",
+      "bytes": 4182,
+      "sha256": "6c0a5dc56b0bc3181f985d4138ab01d6909c339f9e4dcf25067ce66891577e56",
+      "raw_git_blob": "c4fdf54dda4f525cc1028c653113c89e12841925"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Spikeling_V3.ino",
+      "bytes": 18064,
+      "sha256": "07800a68a04fc93dfd1e42997f13cb79d5ead82462ce21e3834d5eae059d97e5",
+      "raw_git_blob": "73b546bec35e47e500c10712be58aede07d7413d"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Stimulus_functions.h",
+      "bytes": 12867,
+      "sha256": "a5e16f80ecb6e457d932029f1e234bd5acecc3804891ba87002d34fe704075a4",
+      "raw_git_blob": "c5509c4da486cff54bf5d91ef55fde56d2d2bf4e"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Telemetry_functions.h",
+      "bytes": 5858,
+      "sha256": "ff671fb929b596cc985735ec74470a1340fffc6495e5ad9a7fb25022b83aaedd",
+      "raw_git_blob": "e3469014dcb9bce58497197288e92985af4b3a08"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Telemetry_protocol.h",
+      "bytes": 9931,
+      "sha256": "cf0817dacbe4bc41fab71a48dcf65b916e0dc7ea84637b7d13391a5b84549757",
+      "raw_git_blob": "eff266771a5f717f72aed331caa93d281dc276a2"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Telemetry_transport.h",
+      "bytes": 4120,
+      "sha256": "50b14d51f5b69e0602798f67f840f3886a11d975551f2ffe568311c2c6fcb3b4",
+      "raw_git_blob": "1d0eb53122bd31e8d776a07d4ed41f8224ee6303"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/Timing_functions.h",
+      "bytes": 2066,
+      "sha256": "dcac09892961aace0570746aefdcaf39abec0fdf461930c39dc30fce31571af1",
+      "raw_git_blob": "62a4eb7ca86906246ec724279bbdbe6b92137a54"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/User_settings.h",
+      "bytes": 1998,
+      "sha256": "c70c7f6daf07cc8dfeed4f2f86fba1780bad3c5c1b90a9f65071e23f3fde710e",
+      "raw_git_blob": "2646e9fe7e8e83d989dbfff49fbc00196bb61905"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/VoltageClamp_functions.h",
+      "bytes": 215826,
+      "sha256": "d14e82b24aa4e3a4dcd5b3cf8e22aae80f45149c917232a3541ebfba495ffb26",
+      "raw_git_blob": "a02109dc15bf4cb20410ed077f09eea3270ccb0c"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/WiFi_functions.h",
+      "bytes": 10124,
+      "sha256": "fdfb762d612f3363cc2f74b9d4e3b251ef23d6ed57aec77d59aa3c162124e441",
+      "raw_git_blob": "9022d631f2e3b60bfdc4d13fdddf3f3e6b64dea0"
+    },
+    {
+      "path": "Firmware/Spikeling_V3/build_opt.h",
+      "bytes": 95,
+      "sha256": "b7f1f8846b4a01e9ceccfc1da3493b273cd3ca2b8f3ffb15b60c9654588160a1",
+      "raw_git_blob": "8eb1034cfe68613ed16f7cc7d008df74d3c16d21"
+    },
+    {
+      "path": "Firmware/V2-H7-migration-acceptance.md",
+      "bytes": 30347,
+      "sha256": "a35779f480e836c230f17f77667d85e383b4f92565ef00d3c571511958d7a4cf",
+      "raw_git_blob": "117274e4683768f6ec86b5758a0e15eb639005d5"
+    },
+    {
+      "path": "Firmware/V2-M2-bring-up.md",
+      "bytes": 5758,
+      "sha256": "1db4f8d0942b701b4fc49e4d95781a2159f3021c9cd85a2f32dad36aec71eefc",
+      "raw_git_blob": "a4d10964d99836325bd85dcf3910d57398c32c16"
+    },
+    {
+      "path": "Firmware/V2-M2.4-analogue-calibration.md",
+      "bytes": 5358,
+      "sha256": "8c8fb8a981cb9166a42dbf0bf694632a10691c9840508ee19d426da3cb1ee7bb",
+      "raw_git_blob": "0f68dcc96c6f089c2721fcd590fb72f0ab39828c"
+    },
+    {
+      "path": "Firmware/V2-M2.5-acquisition-acceptance.md",
+      "bytes": 8315,
+      "sha256": "72439690c6eda11e40c06ab73136d23ec829433aa5d9446435dd00a8b320b74a",
+      "raw_git_blob": "98eef9bfebcc9cc77fb127ba35d5db3239b507f6"
+    },
+    {
+      "path": "Firmware/compile-v2.ps1",
+      "bytes": 4813,
+      "sha256": "53a66b2bccc76ead08e498e2aba4372cc2d08d0a2d495220c46f9fc04748e7ed",
+      "raw_git_blob": "f5cc4b27c22934c758b0980de34e4d7493b03ae2"
+    },
+    {
+      "path": "Firmware/tools/NEURON-Copyright.txt",
+      "bytes": 1868,
+      "sha256": "b554a1a7d7989b12caacf7b469d90cd6c9dd6fe95c57e443fc85b56b29fc77b3",
+      "raw_git_blob": "f8deb00e30d8bff7b4ee34de1016b6df4c900032"
+    },
+    {
+      "path": "Firmware/tools/generate_vc_gate_table.py",
+      "bytes": 2003,
+      "sha256": "3af8755fe6730bd3a585b2530140ce0efbcc51a23cd7ea988a7a3b15275a7aa8",
+      "raw_git_blob": "7ed3c38f6bb614f506e659d65050ef49ee315f81"
+    },
+    {
+      "path": "Firmware/tools/vc_hh_reference.py",
+      "bytes": 3111,
+      "sha256": "6a2cf8b3dd1d995eaab8b860d163e0391eb6980a123aac8cb1e2ce0a70299772",
+      "raw_git_blob": "19ab8f60c5bd7b94451d0b2071c25518cdd057a5"
+    },
+    {
+      "path": "Firmware/tools/verify_vc_table_sources.py",
+      "bytes": 1147,
+      "sha256": "b2933f21748560bd2053cace42a79e6f8589e19fa51b83e934dae435161257b3",
+      "raw_git_blob": "a2b5cca873f565585b67b0be147301134361d58d"
+    },
+    {
+      "path": "LICENSE.txt",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "raw_git_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2"
+    },
+    {
+      "path": "LICENSES/GPL-3.0-or-later.txt",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "raw_git_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2"
+    },
+    {
+      "path": "LICENSES/LGPL-3.0-or-later.txt",
+      "bytes": 42098,
+      "sha256": "996af0513df21f7496288951c41428a03c174e9e4a9d63665c57d670f845ccb1",
+      "raw_git_blob": "513d1c01fe5b5b9724e999d8eb041ff17d444eaa"
+    },
+    {
+      "path": "LICENSES/MIT.txt",
+      "bytes": 1066,
+      "sha256": "504e969b4e59a9a14e951b28ff2ad597fa2d9998291ddef294aa1dc662c8c830",
+      "raw_git_blob": "4362a65e5af40e58eae0455ba6b9868002004dcd"
+    },
+    {
+      "path": "LICENSES/CC-BY-SA-4.0.txt",
+      "bytes": 18375,
+      "sha256": "cde7883b9050a1104f4ac19a1572aafd6e5d7323b68351aaf51fbf4beba54966",
+      "raw_git_blob": "835a6836b385fa068fdd625685548845cda60c2f"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 1432,
+      "sha256": "313734293d9d3f2e94f19936cc7d578a368db171ea64b97f6f69f6bcd13041a5",
+      "raw_git_blob": "f3a0d078fc37c21356abb4d9c66e87dfb6048d4a"
+    },
+    {
+      "path": "Governance/AUTHORS.md",
+      "bytes": 7631,
+      "sha256": "4146c26b054badcaacde006dfed1787546d340151578d6bb625fcd330a1bdbd1",
+      "raw_git_blob": "63f86b50b4ad898554a31e18484c7504d6e57b99"
+    }
+  ],
+  "generated_companion_files": [
+    "README.md",
+    "THIRD-PARTY-NOTICES.md",
+    "SOURCE-LICENCE-SCOPE.json",
+    "SOURCE-IDENTITY.json",
+    "SHA256SUMS.txt"
+  ]
+}

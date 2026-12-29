@@ -1,15 +1,10 @@
-# Hardware qualification and known limitations
+# Hardware limitations
 
-## Release scope
+V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
 
-The Spikeling v3.2.1 release preparation focuses on firmware,
-software and documentation qualification. It does not introduce
-a new electrical hardware revision.
+## Historical engineering observations
 
-The ongoing V2.5 through-hole hardware redesign is outside
-this release scope.
-
-## Legacy V2.5 hardware
+### V2.5 development history
 
 The KiCad project migration was assessed against the previously
 published hardware sources.
@@ -32,9 +27,9 @@ compliance or new physical hardware qualification.
 Historical DRC findings should be addressed during the
 through-hole hardware redesign.
 
-## V3.2 hardware
+### V3.2 hardware
 
-The release retains the previously published V3.2 PCB geometry.
+The V3.2 source packet retains the documented PCB geometry.
 
 New mechanical model assets and associated PCB model-reference
 changes are deferred pending provenance, redistribution-rights
@@ -63,3 +58,7 @@ not yet been qualified.
 
 See the repository licensing and third-party notices for
 additional provenance requirements.
+
+
+
+See the [portable PCB packet](Spikeling_V3/PCB/V3.2/) for the revision with local libraries. The older findings concern the earlier files.

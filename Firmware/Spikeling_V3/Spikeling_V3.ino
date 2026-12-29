@@ -198,12 +198,22 @@ void loop() {
 
     bool sample_ok = true;
     bool spike_event = false;  // Only an actual CC model reset or verified pharmacological spike can set this flag.
+    float model_current = neuron.total_current;
+    float model_dt = neuron_config::dt_ms;
     if (clampMode == ClampMode::VoltageClamp) {                                       // Select the voltage-clamp backend when VC mode is active.
       sample_ok = update_VoltageClamp();                                                     // Run the voltage-clamp update routine instead of the current-clamp equations.
     }
+    else if (neuron.cc_numerical_fault) {
+      sample_ok = false;  // Do not publish artificial CC data after divergence.
+    }
+    else if (!neuron.cc_cadence.advance(neuron.selected_model, neuron.total_current,
+                                        neuron_config::dt_ms, model_current, model_dt)) {
+      pharmacology.intrinsic.verified_event = false; // Held Vm; no new model spike on this sample tick.
+    }
     else if (pharmacology.enabled) {                                                  // In current clamp, select the pharmacology-aware model if pharmacology is enabled.
       pharmStepIntrinsic(neuron.v, neuron.u, neuron.a, neuron.b, neuron.c, neuron.d,    // Advance the pharmacology-aware CC model; false selects non-VC operation.
-                         neuron_config::dt_ms, neuron.total_current, false, neuron_config::Vm_peak);
+                         model_dt, model_current, false, neuron_config::Vm_peak,
+                         neuron.selected_model, &neuron.cc_numerical_fault);
 
       if (neuron.v <= neuron_config::Vm_min) {                                                // Check whether Vm has reached or fallen below its configured lower bound.
         neuron.v = neuron_config::Vm_min;                                                       // Limit Vm to the minimum allowed membrane voltage.
@@ -214,8 +224,9 @@ void loop() {
     else {
       spike_event = current_clamp::stepIzhikevich(
           neuron.v, neuron.u, neuron.a, neuron.b, neuron.c, neuron.d,
-          neuron.total_current, neuron_config::dt_ms,
-          neuron_config::Vm_min, neuron_config::Vm_peak);
+          model_current, model_dt,
+          neuron_config::Vm_min, neuron_config::Vm_peak,
+          neuron.selected_model, &neuron.cc_numerical_fault);
     }
 
     // Conventional CC publishes its reset event; pharmacological CC publishes its
@@ -223,11 +234,19 @@ void loop() {
     // In VC spike_event remains false, including during a rejected solver step.
     // The VC solver retains the last accepted membrane state on rejection, while
     // input/event processing and protocol time have already advanced.
+    if (clampMode != ClampMode::VoltageClamp && neuron.cc_numerical_fault) {
+      // Hold safe reference output, suppress spikes and omit invalid CC samples
+      // until an explicit NEU/NE selection clears the latch. No auto-restart.
+      neuron.v = neuron.v_rest;
+      neuron.u = initialRecovery(neuron.selected_model, neuron.b, neuron.v);
+      spike_event = false;
+      sample_ok = false;
+    }
     renderSpikeOutputs(spike_event);
 
     // A successful numerical tick attempts one sample submission, not guaranteed
-    // host delivery. Rejected VC ticks count as solver omissions, not USB failures.
-    if (sample_ok) send_SamplePacket();  // Never transmit stale VC solver output as a new sample.
+    // host delivery. Rejected numerical ticks count as solver omissions, not USB failures.
+    if (sample_ok) send_SamplePacket();  // Never transmit rejected solver output as a new sample.
     else telemetry_transport::noteSolverOmission();
 
 

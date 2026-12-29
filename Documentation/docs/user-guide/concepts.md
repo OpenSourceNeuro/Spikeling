@@ -4,7 +4,7 @@ Spikeling makes neuronal dynamics and the logic of neuroscience experiments acce
 
 ## Applicability and prerequisites
 
-Start with the [first experiment](../quickstart/first-experiment.md) if you are new to Spikeling. No physical board is required to understand the concepts or use the emulator. The hardware examples refer to PCB v2.5 (V2) and v3.2 (V3) where applicable. Extended clamp and pharmacology examples describe the V3 development implementation and its desktop counterparts, not guaranteed V2 or stable-release features. Identify the board revision, firmware and GUI version before comparing results.
+Start with the [first experiment](../quickstart/first-experiment.md) if you are new to Spikeling. No physical board is required to understand the concepts or use the emulator. The hardware examples refer to V3.2 and compare it with the V2.5 design where applicable. Extended clamp and pharmacology examples describe the V3 development implementation and its desktop counterparts, not guaranteed V2 or stable-release features. Identify the board revision, firmware and GUI version before comparing results.
 
 ## The core idea: practise electrophysiology-style experiments without a full rig
 

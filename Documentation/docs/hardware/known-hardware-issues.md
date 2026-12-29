@@ -1,15 +1,16 @@
 # Known hardware issues
 
+!!! note "Hardware development status"
+    V2.5 is the developing through-hole design, without battery circuitry in its intended configuration; it has never been produced, sold or used. Archived V2.5 firmware is an earlier development snapshot, not field recovery firmware. V3.2 is the existing documented design with a known battery-circuit defect; V3.3 is the in-development correction. Earlier qualification records apply only to their exact tested configurations. No fabrication, deployment or OSHWA certification is implied.
+
 This page tracks documented hardware design limitations, repository portability issues, unverified operating characteristics and common diagnostic symptoms. It is not a list of defects known to affect every assembled Spikeling. The principal reference is V3.2; identify the board, firmware and GUI before applying any workaround.
 
 !!! important "Stop conditions"
     Disconnect power if safe to do so and remove a unit from service if it shows abnormal heat, smoke, odour, damaged connectors, suspected shorts or liquid ingress. Do not repeatedly power a suspect assembly. Read [Safety and handling](safety-and-handling.md) before probing circuitry, changing wiring or considering battery operation.
 
-## Final audit hardware scope
+## Historical checks and current limitations
 
-The frozen audit candidate retains the previously published
-V3.2 PCB geometry. It does not introduce a new electrical
-hardware revision.
+The V3.2 packet provides local libraries for the earlier design. Its battery defect remains.
 
 New third-party mechanical assets and the associated V3.2
 model-reference changes were excluded pending verification
@@ -29,7 +30,7 @@ PCB net assignments. Compared manufacturing exports were
 assessed as equivalent.
 
 Under the KiCad 10.0.1 comparison configuration, the legacy
-V2.5 PCB retains 52 DRC errors and 98 warnings. No unconnected
+V2.5 design file retains 52 DRC errors and 98 warnings. No unconnected
 items were reported, and no new DRC findings were introduced
 by the assessed migration. Some check categories were disabled.
 
@@ -57,7 +58,7 @@ The following identifiers are local documentation tracking labels, not GitHub is
 | --- | --- | --- | --- |
 | HW-01 | USB-C hole clearance | Stored DRC exclusions | Review the two J1 clearance exceptions and manufacturer capability before fabrication |
 | HW-02 | J7 footprint mismatch | Stored DRC exclusion | Reconcile the placed footprint with the intended connector and library before design changes |
-| HW-03 | KiCad library portability | Confirmed in repository files | Replace machine-specific paths and resolve the symbol library filename discrepancy |
+| HW-03 | KiCad library portability | Historical paths | Use the portable V3.2 packet and keep its project libraries together |
 | HW-04 | Dedicated oscilloscope connector J7 | Netlist and firmware reviewed; physical behaviour unverified | Do not assume that both contacts are independently driven outputs |
 | HW-05 | Battery operation | Design components present; acceptance outstanding | Keep battery disconnected for initial USB-only commissioning and routine use until separately approved |
 | HW-06 | Current-In acquisition and unplug behaviour | Firmware acquisition rules confirmed; physical behaviour configuration-dependent | Establish neutral reference and test disconnect/return-to-neutral behaviour before using external commands |
@@ -67,33 +68,35 @@ The following identifiers are local documentation tracking labels, not GitHub is
 
 ### HW-01 and HW-02: manufacturing and footprint review
 
-The [stored V3.2 DRC report](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/DRC.rpt), dated 28 April 2026, lists 18 excluded violations: two J1 hole-clearance errors, one J7 footprint-library mismatch warning and 15 silkscreen text-height warnings. The J1 reported clearance is 0.2036 mm against the configured 0.2500 mm minimum. It also lists ignored checks. The report's zero unconnected pads and zero reported footprint errors do not override these exclusions. The stored V3.2 outline and drill exports are dated 24 June 2026, after the April report; the report therefore does not demonstrate that the exported manufacturing revision was checked. Regenerate the checks and exports from the same selected source revision.
+The [stored V3.2 DRC report](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/DRC.rpt), dated 28 April 2026, lists 18 excluded violations: two J1 hole-clearance errors, one J7 footprint-library mismatch warning and 15 silkscreen text-height warnings. The J1 reported clearance is 0.2036 mm against the configured 0.2500 mm minimum. It also lists ignored checks. The report's zero unconnected pads and zero reported footprint errors do not override these exclusions. The stored V3.2 outline and drill exports are dated 24 June 2026, after the April report; the report therefore does not demonstrate that the exported manufacturing revision was checked. Regenerate the checks and exports from the same selected source revision.
 
 This is not evidence that an assembled connector will fail or that the board cannot be manufactured. Before a new order, rerun ERC/DRC on the exact sources, justify or resolve each relevant exception, inspect the manufacturing outputs and obtain any required manufacturer approval. See [Bill of materials](bom.md) for the manufacturing workflow.
 
 ### HW-03: project portability
 
-At the historical reviewed revision, the V3.2 [footprint library table](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/fp-lib-table) includes a machine-specific absolute path to a ZIP library. Its [symbol library table](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/sym-lib-table) references `Spikeling_v3.0-altium-import.kicad_sym`, whereas the repository contains `Spikeling_v3.2-altium-import.kicad_sym`. These are source reproducibility concerns, not a diagnosis of a fault on a manufactured PCB. Missing 3D models likewise do not by themselves establish missing electrical components.
+The historical V3.2 design used an absolute footprint path and mismatched imported symbol names. The [portable design](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) carries project-relative tables and its own libraries. These changes address library lookup. The battery-circuit defect remains.
 
 Preserve the embedded PCB/schematic data. Resolve project-local libraries against the intended parts and licences, then open the project on a clean installation and verify ERC/DRC, footprints and exports. Do not bulk-replace embedded footprints merely to clear library warnings.
 
 ### HW-04: oscilloscope connector
 
-The [V3.2 IPC netlist](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2/production/netlist.ipc) connects one J7 signal contact to `SYNAPSEOUT` and the other through R82 to `OSCOPESTIMULUS`, which reaches U11 channel 3. ADC2 channel 3 has no active assignment in the audited [firmware hardware mapping](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Hardware_settings.h). This observation is not a complete electrical description of J7. Verify the contact assignment, direction, loading and reference before using the connector. Use a verified compatible signal route instead if its intended function is not established.
+The [V3.2 IPC netlist](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Hardware/PCB/Spikeling%203.2/production/netlist.ipc) connects one J7 signal contact to `SYNAPSEOUT` and the other through R82 to `OSCOPESTIMULUS`, which reaches U11 channel 3. ADC2 channel 3 has no active assignment in the audited [firmware hardware mapping](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/Spikeling_V3/Hardware_settings.h). This observation is not a complete electrical description of J7. Verify the contact assignment, direction, loading and reference before using the connector. Use a verified compatible signal route instead if its intended function is not established.
 
-### HW-05: battery validation
+### HW-05: battery validation { #hw-05-battery-validation }
+
+V3.2 has a known battery-circuit defect. V3.3 is being developed to address it.
 
 The design contains charging, protection and boost circuitry, but the reviewed sources do not establish an approved battery pack, measured charging performance or a validated battery operating envelope. Follow [Safety and handling](safety-and-handling.md#lipo-battery-notes-if-applicable); do not infer pack compatibility from the connector. A battery is not required for initial USB-only bring-up, provided the actual assembly has been commissioned for that configuration.
 
 ### HW-06: Current-In behaviour
 
-The [clamp firmware](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Clamp_functions.h) acquires a neutral reference only near nominal ADC midscale. If startup acquisition fails, runtime acquisition requires stable near-midscale observations spanning at least 100 ms. Until armed, the external contribution remains neutral. Once armed, the accepted zero is retained rather than continuously relearned from a sustained command. The source explicitly distinguishes the acquisition gate from a general cable-disconnect detector.
+The [clamp firmware](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/Spikeling_V3/Clamp_functions.h) acquires a neutral reference only near nominal ADC midscale. If startup acquisition fails, runtime acquisition requires stable near-midscale observations spanning at least 100 ms. Until armed, the external contribution remains neutral. Once armed, the accepted zero is retained rather than continuously relearned from a sustained command. The source explicitly distinguishes the acquisition gate from a general cable-disconnect detector.
 
 A neutral external command, an unplugged cable and a grounded analogue contact are not necessarily electrically equivalent. Bring the source to neutral before changing a known-compatible connection, and verify return to baseline after removal. If necessary, restart with the intended neutral reference under the commissioning procedure. A repeatable unexpected input offset or failure to return to neutral merits investigation; do not assume that the acquisition algorithm proves physical disconnection. See [Calibration](calibration.md) for the transfer and test protocol.
 
 ### HW-07: indicators and optical PWM
 
-The [hardware initialisation firmware](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3/Hardware_functions.h) records PWM attachment and startup-zero fault masks. These are boot-latched internal diagnostics, not ordinary serial telemetry or physical voltage measurements. Absence of a reported failure cannot establish LED polarity, soldering, optical output or load compatibility. Check physical/GUI enable states, stimulus sign and magnitude and the correct connector before probing an output.
+The [hardware initialisation firmware](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/Spikeling_V3/Hardware_functions.h) records PWM attachment and startup-zero fault masks. These are boot-latched internal diagnostics, not ordinary serial telemetry or physical voltage measurements. Absence of a reported failure cannot establish LED polarity, soldering, optical output or load compatibility. Check physical/GUI enable states, stimulus sign and magnitude and the correct connector before probing an output.
 
 ### HW-08 and HW-09: characterisation gaps
 

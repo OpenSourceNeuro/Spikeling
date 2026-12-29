@@ -1,11 +1,14 @@
 # Getting source and toolchain
 
+!!! note "Hardware development status"
+    V2.5 is the developing through-hole design, without battery circuitry in its intended configuration; it has never been produced, sold or used. Archived V2.5 firmware is an earlier development snapshot, not field recovery firmware. V3.2 is the existing documented design with a known battery-circuit defect; V3.3 is the in-development correction. Earlier qualification records apply only to their exact tested configurations. No fabrication, deployment or OSHWA certification is implied.
+
 This page establishes a reproducible build environment for Spikeling firmware. For upload and first-run verification, continue to [Build and flash](build-and-flash.md). If you only need to operate an already programmed board, use the [Quickstart](../quickstart/index.md) instead.
 
 The reference for this page is the development source at commit `d0414d929ed159027a60d3016fe23f8c4a1a94f5`. A source requirement is not by itself a complete tested toolchain profile or a released firmware version.
 
 !!! warning "V2 modernisation — functional acceptance is not electrical approval"
-    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). Genuine V2.5 (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/dev_max/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
+    Original V2.0–V2.4 firmware (`Firmware/Spikeling_V2/`) completed [H7 functional acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/V2-H7-migration-acceptance.md) on representative V2.2-class hardware (246 PASS, 2 N/A, maintainer-reported). The developing V2.5 firmware (`Firmware/Spikeling_V2.5/`) has separate [M2.5 acquisition acceptance](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/V2-M2.5-acquisition-acceptance.md); the original V2 corrections do not apply to it. Both targets remain development candidates, not public release approval. The original 5 V V2 interfaces remain outside guaranteed logic specifications; the proposed retrofit was cancelled, not completed. Do not power or upload to unremediated original 5 V boards. Follow the [M2 electrical preflight](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Firmware/V2-M2-bring-up.md), retain board-matched recovery firmware and do not infer electrical compliance from successful tests. The original V2.5 sketch remains [archived unchanged](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5).
 
 ## Obtain the source
 
@@ -22,8 +25,8 @@ For an existing checkout, record the current commit and any local modifications 
 
 | Physical PCB | Sketch directory | Arduino board target |
 | --- | --- | --- |
-| V2.0–V2.4 (H7 functional acceptance; electrical gate unresolved) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2) | ESP32 Dev Module |
-| V2.5 (M2.5 acquisition acceptance) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/dev_max/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
+| V2.0–V2.4 (H7 functional acceptance; electrical gate unresolved) | [`Firmware/Spikeling_V2/`](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V2) | ESP32 Dev Module |
+| V2.5 (M2.5 acquisition acceptance) | [`Firmware/Spikeling_V2.5/`](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | Archived V2.5 | [Original sketch](https://github.com/OpenSourceNeuro/Spikeling/tree/f98a4a098eeba516d5341a1c98c3f46869088215/Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5) | ESP32 Dev Module |
 | V3.2 | [`Firmware/Spikeling_V3/`](https://github.com/OpenSourceNeuro/Spikeling/tree/d0414d929ed159027a60d3016fe23f8c4a1a94f5/Firmware/Spikeling_V3) | ESP32S3 Dev Module |
 
@@ -50,7 +53,7 @@ The supported documentation route uses [Arduino IDE](https://www.arduino.cc/en/s
 
 3. Open Boards Manager and search for `esp32 by Espressif Systems`.
 4. For the documented V3 hardware CDC build, select version **3.3.12** explicitly rather than automatically installing the newest core.
-5. For archived V2.5 recovery, use the core version recorded for your known-good V2.5 build. No separate verified version matrix is established here.
+5. For archived V2.5 development-source comparison, use only the toolchain recorded for the specific historical snapshot. No separate verified version matrix or deployed-device recovery route is established here.
 
 Refer to the [Espressif Arduino installation guide](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html) for host-specific installation details.
 
@@ -95,7 +98,7 @@ Select **ESP32 Dev Module**, not the ESP32-S3 target. Both modernised V2 targets
 | Serial API parameter | 500000 baud | 500000; not a physical UART line speed |
 | Host driver | CP210x driver if needed | Generally native OS support; check OS permissions and enumeration |
 
-For V2.5, consult the [Silicon Labs CP210x VCP driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers). For V3.2, a missing port does not normally indicate a missing CP210x driver. Use a known-good data cable, verify native USB settings, and check the port before and after connecting the board. The bootloader and application can enumerate differently. On Linux, check serial device permissions under the distribution's normal rules; avoid broad permissions changes or running the GUI as root as a workaround.
+For V3.2, a missing port does not normally indicate a missing CP210x driver. Use a known-good data cable, verify native USB settings, and check the port before and after connecting the board. The bootloader and application can enumerate differently. On Linux, check serial device permissions under the distribution's normal rules; avoid broad permissions changes or running the GUI as root as a workaround.
 
 See [Hardware setup](../quickstart/hardware-setup.md) for identifying ports on Windows, macOS and Linux, and [Firmware troubleshooting](troubleshooting.md) for build and runtime diagnosis.
 

@@ -1,5 +1,8 @@
 # Revisions
 
+!!! note "Hardware development status"
+    V2.5 is the developing through-hole design, without battery circuitry in its intended configuration; it has never been produced, sold or used. Archived V2.5 firmware is an earlier development snapshot, not field recovery firmware. V3.2 is the existing documented design with a known battery-circuit defect; V3.3 is the in-development correction. Earlier qualification records apply only to their exact tested configurations. No fabrication, deployment or OSHWA certification is implied.
+
 Spikeling hardware generations and PCB revisions are distinct from firmware versions and desktop GUI releases. Identify the physical board before manufacturing it, flashing it or connecting it to other equipment.
 
 ## Revision map
@@ -8,12 +11,13 @@ Spikeling hardware generations and PCB revisions are distinct from firmware vers
 | --- | --- | --- |
 | V1 | 1.0 | Archived design |
 | V2 | 2.0–2.4 | Legacy designs; original V2 firmware target, representative V2.2-class H7 functional checks only |
-| V2 | 2.5 | Separate modernised firmware target; M2.5 acquisition acceptance |
+| V2 | 2.5 | Developing THT design; no produced boards; separate firmware development-target acceptance record |
 | V3 | 3.1 | Archived design |
-| V3 | 3.2 | Primary documented design |
+| V3 | 3.2 | Existing documented reference; known battery-circuit defect |
+| V3 | 3.3 | In development; battery/power correction |
 | V4 | Not specified | Future generation; no documented manufacturing target |
 
-The historical directories are preserved in [Documentation/Archives](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Documentation/Archives). Their presence does not establish that each archive is a complete or validated manufacturing package. Consult the corresponding revision’s instructions rather than assuming current compatibility.
+The historical directories are preserved in [Documentation/Archives](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Documentation/Archives). Their presence does not establish that each archive is a complete or validated manufacturing package. Consult the corresponding revision’s instructions rather than assuming current compatibility.
 
 ## Identify your board
 
@@ -24,7 +28,7 @@ The historical directories are preserved in [Documentation/Archives](https://git
 
 Do not infer the PCB revision from the USB connector alone or from the name of the firmware folder. For example, `Spikeling_V3` is the firmware family, whereas v3.2 is the PCB revision.
 
-The original V2 firmware target uses nominal 5 V MCP3208 ADC circuitry; the genuine V2.5 target uses nominal 3.3 V ADC circuitry. Both use ESP32 internal DACs, unlike V3.2. The V2.2c reference design has legacy 5 V SPI and button interfaces that exceed or do not guarantee relevant logic limits. Firmware-only H7 acceptance does not resolve them, and no retrofit was performed. Consult [Firmware overview](../firmware/index.md) and its target-specific acceptance records before selecting firmware. Do not power or upload to unremediated original 5 V boards; functional observations are not electrical approval.
+The original V2 firmware target uses nominal 5 V MCP3208 ADC circuitry; the V2.5 development firmware target uses nominal 3.3 V ADC circuitry. Both use ESP32 internal DACs, unlike V3.2. The V2.2c reference design has legacy 5 V SPI and button interfaces that exceed or do not guarantee relevant logic limits. Firmware-only H7 acceptance does not resolve them, and no retrofit was performed. Consult [Firmware overview](../firmware/index.md) and its target-specific acceptance records before selecting firmware. Do not power or upload to unremediated original 5 V boards; functional observations are not electrical approval.
 
 ## V2.5 and V3.2 comparison
 
@@ -46,10 +50,10 @@ The following links identify the repository snapshot used in the documentation a
 
 | Resource | V2.5 | V3.2 |
 | --- | --- | --- |
-| KiCad project and production files | [PCB v2.5](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%202.5) | [PCB v3.2](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/Spikeling%203.2) |
-| Firmware source | [V2.5 firmware](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V2.5) | [V3 firmware](https://github.com/OpenSourceNeuro/Spikeling/tree/b8657ae6f069321f6cc683c34aa8d6272b151798/Firmware/Spikeling_V3) |
+| Design references | [V2.5 development status](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/Spikeling_V2) | [PCB v3.2](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/Spikeling_V3/PCB/V3.2) |
+| Firmware source | [V2.5 development firmware](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V2.5) | [V3 firmware](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V3) |
 
-Use the [PCB manufacturing README](https://github.com/OpenSourceNeuro/Spikeling/blob/b8657ae6f069321f6cc683c34aa8d6272b151798/Hardware/PCB/README.md) to locate the schematic, layout, BOM, placement data and fabrication outputs. See [Bill of materials](bom.md) before ordering components and [Assembly](assembly.md) before powering a newly assembled board.
+Use the [V3.2 editable source](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) with its project libraries. Historical production files describe older snapshots. The battery-circuit defect remains.
 
 ## Compatibility notes
 

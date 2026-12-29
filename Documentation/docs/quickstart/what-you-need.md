@@ -1,5 +1,8 @@
 # What you need
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 Choose equipment according to the experiment you intend to run. A software-only practical needs no physical Spikeling, while an introductory hardware practical needs only an assembled board, a computer and a suitable USB data cable.
 
 ## Minimum requirements
@@ -23,9 +26,9 @@ A packaged desktop application includes its Python runtime and internal applicat
 
 Identify your board using its PCB revision marking and actual assembly. The following table covers the two currently documented hardware designs, not every historical revision.
 
-| | Spikeling V2 | Spikeling V3 |
+| | V2.5 design comparison | Spikeling V3 |
 | --- | --- | --- |
-| PCB revision | v2.5 | v3.2 |
+| PCB revision | V2.5 (design only) | v3.2 |
 | Controller | ESP32-DEVKITC-32D design | ESP32-S3-WROOM-1-N4 |
 | USB connector | Mini-USB | USB-C |
 | USB communication | CP210x USB-to-UART bridge | Native USB serial |
@@ -34,9 +37,9 @@ Identify your board using its PCB revision marking and actual assembly. The foll
 
 See [hardware revisions](../hardware/revisions.md) for source links and generation identification. V4 is not a documented setup target yet.
 
-### Spikeling V2 (Mini-USB, CP210x) { #spikeling-v2x-mini-usb-cp210x }
+### V2 development history (reference only) { #spikeling-v2x-mini-usb-cp210x }
 
-Use a Mini-USB data cable. If the serial device is not recognised, install the appropriate [Silicon Labs CP210x virtual COM port driver](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers) for your operating system, following the vendor instructions. Many systems already have the necessary driver.
+The CP210x entry records an earlier interface specification. For firmware development, first consult the [board history and limitations](../hardware/revisions.md).
 
 ### Spikeling V3 (USB-C, native USB CDC) { #spikeling-v3x-usb-c-native-usb-cdc }
 

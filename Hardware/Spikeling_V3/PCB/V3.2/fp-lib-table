@@ -1,0 +1,8 @@
+(fp_lib_table
+ (version 7)
+ (lib (name "OSN-Artwork")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Footprints/OSN-Artwork.pretty")(options "")(descr "Spikeling private S04.6 candidate"))
+ (lib (name "OSN-Generated-Labels")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Footprints/OSN-Generated-Labels.pretty")(options "")(descr "Spikeling private S04.6 candidate"))
+ (lib (name "OSN-Geometry-Recovered")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Footprints/OSN-Geometry-Recovered.pretty")(options "")(descr "Spikeling private S04.6 candidate"))
+ (lib (name "OSN-Independent")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Footprints/OSN-Independent.pretty")(options "")(descr "Spikeling private S04.6 candidate"))
+ (lib (name "OSN-KiCad")(type "KiCad")(uri "${KIPRJMOD}/Libraries/Footprints/OSN-KiCad.pretty")(options "")(descr "Spikeling private S04.6 candidate"))
+)

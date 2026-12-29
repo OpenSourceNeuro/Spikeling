@@ -1,15 +1,18 @@
 # Hardware setup
 
+!!! note "Revision status"
+    V2.5 is the through-hole design in development. It has never been manufactured, sold or used and will have no battery circuit. The archived V2.5 firmware is an earlier development snapshot. V3.2 is a documented reference design with a known battery-circuit defect. V3.3 is a separate development effort to correct that circuit.
+
 Prepare an assembled Spikeling board, identify its USB serial device and establish a connection with the desktop application. The first experiment needs only the board, a computer and a matching USB data cable. Leave the external signal connectors unused until you need them.
 
 !!! info "Applicability and prerequisites"
-    This guide covers Spikeling V2 (PCB v2.5) and V3 (PCB v3.2), with compatible firmware and the shared desktop application. See [What you need](what-you-need.md). The connection sequence is based on the current development GUI; older releases may behave differently. For software-only use, skip this page and follow [Install the GUI](install-gui.md) and [Emulator mode](../user-guide/emulator-mode.md).
+    This guide covers V3.2 and a compatible desktop application. The V2.5 column is a design comparison only. See [What you need](what-you-need.md). The connection sequence is based on the current development GUI; older releases may behave differently. For software-only use, skip this page and follow [Install the GUI](install-gui.md) and [Emulator mode](../user-guide/emulator-mode.md).
 
 ## Identify your board family
 
-| Feature | Spikeling V2 | Spikeling V3 |
+| Feature | V2.5 design only | Spikeling V3 |
 | --- | --- | --- |
-| Documented PCB | v2.5 | v3.2 |
+| Documented PCB | V2.5 (design only) | v3.2 |
 | Controller | ESP32-DEVKITC-32D design | ESP32-S3-WROOM-1-N4 |
 | USB connector | Mini-USB | USB-C |
 | USB serial transport | CP210x USB-to-UART bridge | Native USB Serial/JTAG (hardware CDC) |
@@ -31,7 +34,7 @@ The **Injected current** knob is the physical patch command on V3; its function 
 
 1. Place the board on a dry, stable, non-conductive surface, with the connectors accessible.
 2. Leave the TRS ports and external LED disconnected for the first experiment.
-3. Use a known-good **data-capable** Mini-USB cable for v2.5 or USB-C cable for v3.2. Connect it to a computer USB port.
+3. Use a known-good **data-capable** USB-C cable for V3.2. Connect it to a computer USB port.
 4. Allow the board to start. An LED or buzzer response is not proof of successful USB communication; indicators may be disabled.
 5. Identify the serial device using the checks below.
 
@@ -39,9 +42,9 @@ If several boards are used in a class, identify each one individually before con
 
 ## Step 2 — Confirm the board appears as a serial device
 
-### V2.x (CP210x) — confirm driver + COM/serial port
+### Earlier boards
 
-V2 uses a CP210x bridge. If the operating system does not recognise it, obtain the appropriate signed driver from [Silicon Labs CP210x VCP drivers](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers). Follow the instructions for the operating system, then reconnect the board. Some systems already provide a compatible driver.
+Consult the [original V2 electrical limitations](../firmware/build-and-flash.md) before considering older hardware. The V2.5 design has no field units.
 
 ### V3.x (ESP32-S3 native USB) — confirm USB CDC port
 
@@ -51,7 +54,7 @@ V3 uses native USB serial and normally does not require a separate CP210x driver
 
     1. Open **Device Manager** and expand **Ports (COM & LPT)**, if present.
     2. With no recording in progress, unplug and reconnect the board. Identify the port that disappears and returns.
-    3. Note its COM number. V2 may be labelled *Silicon Labs CP210x USB to UART Bridge*; V3 may appear as *USB Serial Device* or an Espressif device.
+    3. Note its COM number. V3 may appear as *USB Serial Device* or an Espressif device.
 
     Names and COM numbers vary between computers and USB ports.
 

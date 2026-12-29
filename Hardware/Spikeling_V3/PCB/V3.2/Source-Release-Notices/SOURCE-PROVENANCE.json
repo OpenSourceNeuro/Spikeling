@@ -1,0 +1,934 @@
+{
+  "historical_design_commit": "9c85a7e6e944f6ee42c433ff7e63ac1d792082bb",
+  "historical_design_tree": "d4d8a206eecbb54ce18938fb646c42d0588879e2",
+  "source_location": "https://github.com/OpenSourceNeuro/Spikeling",
+  "source_revision_url": "https://github.com/OpenSourceNeuro/Spikeling/tree/9c85a7e6e944f6ee42c433ff7e63ac1d792082bb",
+  "kicad_observed_tool_version": "10.0.8",
+  "stock_source_commit": "Not established for installed symbol data; file/definition hashes preserve observed identities.",
+  "kicad_symbols": [
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_D13_243c4ebd",
+      "source": "Sensor_Optical:BPW34",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Sensor_Optical.kicad_sym",
+      "upstream_file_sha256": "9ec21a21e1816e07ee5b86ca6263d9825eedd7ea5f76c0122dac9e75b7c626e0",
+      "source_definition_sha256": [
+        "03d793acb6bb82eece3219930b7d498de45c7ca2a6cb3d64387e0dd0fab2b5b2"
+      ],
+      "source_ancestor_chain": [
+        "BPW34"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_D15_ed9ffb33",
+      "source": "Device:LED_BGKR",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": [
+        "6baefeb9bdb464deb2477cb75b493bbe7ae1a599361dd595e210e909dd519f1c"
+      ],
+      "source_ancestor_chain": [
+        "LED_BGKR"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_D16_54b6cfaa",
+      "source": "Device:LED_RKGB",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": [
+        "8961ef78d3386fcb863bdb242e90099b3fc11194dad6ecf6620dd2c50d2cc6c6"
+      ],
+      "source_ancestor_chain": [
+        "LED_RKGB"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_J2_3d7545d8",
+      "source": "Connector_Audio:AudioJack3",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Connector_Audio.kicad_sym",
+      "upstream_file_sha256": "c7b1d7c900216a8539208b2101c183154661c4eceeb2cd6379df5c286b347451",
+      "source_definition_sha256": [
+        "4d1289508b52f5c895a8fcc6537a5052d2777c51940d530117370b987e124ccb"
+      ],
+      "source_ancestor_chain": [
+        "AudioJack3"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_J1_ff4bfb5a",
+      "source": "Connector:USB_C_Receptacle_USB2.0_16P",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Connector.kicad_sym",
+      "upstream_file_sha256": "50b42bf755009d3d459c310182dca1c37e1ff1a01fa6ae23846b416fafffc914",
+      "source_definition_sha256": [
+        "5169bb00b83370a8ee9b709bcac0ce68344938ff5cde3b631d233638a438d307"
+      ],
+      "source_ancestor_chain": [
+        "USB_C_Receptacle_USB2.0_16P"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_Q2_ffe1a25b",
+      "source": "Transistor_FET:2N7002",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Transistor_FET.kicad_sym",
+      "upstream_file_sha256": "4fffc88e10091df229ea6ff032afa8ca8f1c2f3d72c8dabf25c6d31704ac6b50",
+      "source_definition_sha256": [
+        "c7d48081dc932408b3ca25df76a50d26c5f70c216e0117d445cbfd124219c441",
+        "969e1dab07f4f69c605c5edc562f1c8bf9957acc7e5b476a1a146a8ac0766f70"
+      ],
+      "source_ancestor_chain": [
+        "2N7002",
+        "Q_NMOS_GSD"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_2_KiCad:S04_2_V32_D1_862cca6b",
+      "source": "Device:D_Zener",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": [
+        "764b7888e347609e50f5b1f8c33161bb6a05cf5a59c9618567c3dd518ce983a2"
+      ],
+      "source_ancestor_chain": [
+        "D_Zener"
+      ],
+      "modification": "Selected stock body orientation/rotation and local terminals, properties, names/lengths/anchors adapted to the historical design; no imported expressive graphics copied."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_C_a5ea08ab0352",
+      "source": "Device:C",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "475e3db43681b407b9217675cf00c1fa5db7751bffb371bc41d05338e455cc44",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_C_f3680f112042",
+      "source": "Device:C",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "475e3db43681b407b9217675cf00c1fa5db7751bffb371bc41d05338e455cc44",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_R_f3680f112042",
+      "source": "Device:R",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "93e4dbd01aa98eba00b9280ce17d648ab309c9b379f7d7f6776d1d96f3ed6279",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_R_70b949b05e6b",
+      "source": "Device:R",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "93e4dbd01aa98eba00b9280ce17d648ab309c9b379f7d7f6776d1d96f3ed6279",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_L_3a91a9a8d0f9",
+      "source": "Device:L",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "877500a4f08a10822f77ede9114695f3de6fc3f68e496fec3d8a4a14088f39a0",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_FerriteBead_a31b00cca2e8",
+      "source": "Device:FerriteBead",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "bf1d393ea10aff72ed533fedd60c8d0a47f55b18398f5b3ba0e43eacb580eddd",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_C_70b949b05e6b",
+      "source": "Device:C",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "475e3db43681b407b9217675cf00c1fa5db7751bffb371bc41d05338e455cc44",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_Polyfuse_d969f7241c83",
+      "source": "Device:Polyfuse",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "35486fbb0b93cafaf85171fe836a021eb4d8ad157c257d68286a2240d3c2fa75",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_L_70b949b05e6b",
+      "source": "Device:L",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "877500a4f08a10822f77ede9114695f3de6fc3f68e496fec3d8a4a14088f39a0",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Adapted:S04_C_52238b29cb91",
+      "source": "Device:C",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "475e3db43681b407b9217675cf00c1fa5db7751bffb371bc41d05338e455cc44",
+      "modification": "Standalone stock graphic adaptation; local identifiers, orientation, translation and pin lengths adjusted to preserve the original wire endpoints."
+    },
+    {
+      "local_id": "S04_KiCad_Connector:TestPoint",
+      "source": "Connector:TestPoint",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Connector.kicad_sym",
+      "upstream_file_sha256": "50b42bf755009d3d459c310182dca1c37e1ff1a01fa6ae23846b416fafffc914",
+      "source_definition_sha256": "54948e884930ed6ce8ee45e0ad91b8958d4c00ad2e97bdd4c04faaa11b2ad6ad",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_Device:Battery_Cell",
+      "source": "Device:Battery_Cell",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Device.kicad_sym",
+      "upstream_file_sha256": "d8cd2847723eef0397104b8647872c80147795358312230604a502750f87023d",
+      "source_definition_sha256": "065efee88662442fc8765c5d1d37e68915b762b9288e52352c23278b7adc5a4f",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_Mechanical:MountingHole_Pad",
+      "source": "Mechanical:MountingHole_Pad",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/Mechanical.kicad_sym",
+      "upstream_file_sha256": "7eb7affded8c741aed9762b1c54655ac0f876fba66959e69518928849bc1a2ed",
+      "source_definition_sha256": "afc8e78042d2c12b4b1511a545cb870d0f3ce8e9878df43c6408a79d68e7add1",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:+3.3V",
+      "source": "power:+3.3V",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "d324f65b3d5896daaa102e9d66bff24ebc182d86e842641b685440feb6954022",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:+3.3VA",
+      "source": "power:+3.3VA",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "f85e350e7d7849a0515a88116f5521fea4cd06ebdb9e05459d65cfa0e3a07285",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:+5V",
+      "source": "power:+5V",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "77d25271f6d6655df324bbefa9ab93df9326792f6bb698c1dad1ffe4e3b58c08",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:GNDA",
+      "source": "power:GNDA",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "3810b301b2f45e98c13ba23b9a96f8a0c9d89c7ab20480c78522a50c15f4eb3a",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:GNDD",
+      "source": "power:GNDD",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "05420c2c371efc9e9d8a2781895a006d5d3f218388d1b38b4253ed038703838b",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:GNDREF",
+      "source": "power:GNDREF",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "732245edd4f897256528f880ec61430d23935add9583fe5875e6a6c53fffa047",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:PWR_FLAG",
+      "source": "power:PWR_FLAG",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "211c677b024d71115914aee00eeb223e066c43879cfe009a2f743ca8f6e42a83",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    },
+    {
+      "local_id": "S04_KiCad_power:VBUS",
+      "source": "power:VBUS",
+      "upstream_url": "https://gitlab.com/kicad/libraries/kicad-symbols/-/blob/master/power.kicad_sym",
+      "upstream_file_sha256": "dfd086b4029e347d7a0041744b684ba8dda351ba8d8f7838cc0cbaeb06c87b54",
+      "source_definition_sha256": "c8c9457492d2d52fd9e546a02eccb4ce56e8438121b14b16d06da5534cea4223",
+      "modification": "Selected stock definition; local library alias and subset packaging."
+    }
+  ],
+  "kicad_footprints": [
+    {
+      "local_id": "OSN-KiCad:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+      "source": "KiCad/Connector_JST.pretty/JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical.kicad_mod",
+      "source_sha256": "712477fd339c81789760f7b5b8649a986a9336f5fc8c2916fcfedc140b052d6c",
+      "source_git_blob": "fe577b4aa1d8917a1ac8bba4440f5e5ccd110d12",
+      "changes": [],
+      "references": [
+        "BT1"
+      ],
+      "original_source_repository": "https://gitlab.com/kicad/libraries/kicad-footprints"
+    },
+    {
+      "local_id": "OSN-KiCad:LED_Kingbright_APFA3010_3x1.5mm_Horizontal",
+      "source": "KiCad/LED_SMD.pretty/LED_Kingbright_APFA3010_3x1.5mm_Horizontal.kicad_mod",
+      "source_sha256": "0d09dda5fe7ae7eaa2dd1559442f1cfe92fc12c5be02c9137e4bbd56560911b7",
+      "source_git_blob": "f13788472b2d5e7af9da400f17af221bc57e4687",
+      "changes": [
+        "rotate F.Fab reference text to 180 degrees to reproduce normalized historical board annotation; no pad or courtyard difference; actual D15 procurement MPN still unresolved"
+      ],
+      "references": [
+        "D15"
+      ],
+      "original_source_repository": "https://gitlab.com/kicad/libraries/kicad-footprints"
+    },
+    {
+      "local_id": "OSN-KiCad:MountingHole_3.2mm_M3_DIN965_Pad",
+      "source": "KiCad/MountingHole.pretty/MountingHole_3.2mm_M3_DIN965_Pad.kicad_mod",
+      "source_sha256": "bb0c9a747858fef2ad63fe82ec0bc588ce2b96a3b2f57d786d219daeafe2a898",
+      "source_git_blob": "94f796a9d183e0cf4bbe85d2d09419f11f87f7b0",
+      "changes": [
+        "remove exclude_from_pos_files to reproduce existing board setting; exclude_from_bom retained"
+      ],
+      "references": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "original_source_repository": "https://gitlab.com/kicad/libraries/kicad-footprints"
+    },
+    {
+      "local_id": "OSN-KiCad:TestPoint_Pad_D2.0mm",
+      "source": "KiCad/TestPoint.pretty/TestPoint_Pad_D2.0mm.kicad_mod",
+      "source_sha256": "0a1ce94753a7b270c8ff6c20698b4de7ce95606b643549926acc04bb698d0120",
+      "source_git_blob": "95a812674b493cef947a67c50dc6ef117fde49ac",
+      "changes": [
+        "remove stock exclude_from_pos_files and exclude_from_bom attributes to reproduce existing board setting; no procurement decision"
+      ],
+      "references": [
+        "TP1",
+        "TP2",
+        "TP3",
+        "TP4"
+      ],
+      "original_source_repository": "https://gitlab.com/kicad/libraries/kicad-footprints"
+    }
+  ],
+  "kicad_license_notice": {
+    "sha": "327317f61dd65cd0da7af643a9ace96da9d90c8f",
+    "footprints": "https://github.com/KiCad/kicad-footprints/blob/master/LICENSE.md",
+    "symbols": "https://github.com/KiCad/kicad-symbols/blob/master/LICENSE.md"
+  },
+  "independent_footprint_dimensions": [
+    {
+      "target_name": "C_0603",
+      "references": [
+        "C1",
+        "C10",
+        "C12",
+        "C13",
+        "C18",
+        "C21",
+        "C23",
+        "C27",
+        "C28",
+        "C3",
+        "C30",
+        "C32",
+        "C33",
+        "C35",
+        "C37",
+        "C39",
+        "C42",
+        "C43",
+        "C44",
+        "C45",
+        "C46",
+        "C47",
+        "C48",
+        "C49",
+        "C50",
+        "C51",
+        "C53",
+        "C54",
+        "C55",
+        "C56",
+        "C57",
+        "C58",
+        "C6",
+        "C60",
+        "C62",
+        "C63",
+        "C64",
+        "C8"
+      ],
+      "body_diagram_basis": "nominal 1608 metric chip envelope",
+      "supplementary_dimension_references": [
+        "https://product.samsungsem.com/mlcc/basic-search.do?partNumber=CL10B104KB"
+      ],
+      "courtyard_status": "ABSENT_IN_FROZEN_BOARD"
+    },
+    {
+      "target_name": "C_0805",
+      "references": [
+        "C11",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "C2",
+        "C24",
+        "C25",
+        "C26",
+        "C29",
+        "C31",
+        "C34",
+        "C36",
+        "C38",
+        "C4",
+        "C40",
+        "C41",
+        "C5",
+        "C52",
+        "C59",
+        "C61"
+      ],
+      "body_diagram_basis": "nominal 2012 metric chip envelope",
+      "supplementary_dimension_references": [
+        "https://product.samsungsem.com/mlcc/basic-search.do?partNumber=CL21A226MA"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    },
+    {
+      "target_name": "C_1206",
+      "references": [
+        "C19",
+        "C20",
+        "C22",
+        "C7",
+        "C9"
+      ],
+      "body_diagram_basis": "nominal 3216 metric chip envelope",
+      "supplementary_dimension_references": [
+        "https://www.electronicoscaldas.com/datasheet/CL-Series-MLCC_Samsung.pdf#page=5"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    },
+    {
+      "target_name": "LED_0603",
+      "references": [
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "body_diagram_basis": "nominal 1608 LED envelope; pin 1 marker denotes pad number, not an assumed polarity",
+      "supplementary_dimension_references": [
+        "https://www.lcsc.com/fr/product-detail/Light-Emitting-Diodes-LED_Red-LED-0603_C2286.html",
+        "https://www.lcsc.com/product-detail/C89811.html"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    },
+    {
+      "target_name": "D_SOD123FL",
+      "references": [
+        "D1"
+      ],
+      "body_diagram_basis": "land-pattern outline only; actual supplier body drawing not established",
+      "supplementary_dimension_references": [
+        "https://www.lcsc.com/zh-CN/product-detail/TVS_Shandong-Jingdao-Microelectronics-SMF6-0A_C178260.html"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    },
+    {
+      "target_name": "L_0805",
+      "references": [
+        "L3"
+      ],
+      "body_diagram_basis": "TDK MPZ2012S601AT000 nominal body",
+      "supplementary_dimension_references": [
+        "https://product.tdk.com/en/search/emc/emc/beads/info?part_no=MPZ2012S601AT000"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    },
+    {
+      "target_name": "Q_SOT23",
+      "references": [
+        "Q2",
+        "Q3",
+        "Q4"
+      ],
+      "body_diagram_basis": "nominal SOT23 envelope; actual part tolerance not qualified",
+      "supplementary_dimension_references": [
+        "https://file.linhkienx.com/upload/documents/1690588248_2N7002.pdf#page=5"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    },
+    {
+      "target_name": "R_0603",
+      "references": [
+        "R1",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R2",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R3",
+        "R30",
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R37",
+        "R38",
+        "R39",
+        "R4",
+        "R40",
+        "R41",
+        "R42",
+        "R43",
+        "R44",
+        "R45",
+        "R46",
+        "R47",
+        "R48",
+        "R49",
+        "R5",
+        "R50",
+        "R51",
+        "R52",
+        "R53",
+        "R54",
+        "R55",
+        "R56",
+        "R57",
+        "R58",
+        "R59",
+        "R6",
+        "R60",
+        "R61",
+        "R62",
+        "R63",
+        "R64",
+        "R65",
+        "R66",
+        "R67",
+        "R68",
+        "R69",
+        "R7",
+        "R70",
+        "R71",
+        "R72",
+        "R73",
+        "R74",
+        "R75",
+        "R76",
+        "R77",
+        "R78",
+        "R79",
+        "R8",
+        "R80",
+        "R81",
+        "R82",
+        "R9"
+      ],
+      "body_diagram_basis": "nominal 1608 resistor envelope",
+      "supplementary_dimension_references": [
+        "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-07100KL#page=1"
+      ],
+      "courtyard_status": "ABSENT_IN_FROZEN_BOARD"
+    },
+    {
+      "target_name": "SOIC8_4.9x3.9_P1.27",
+      "references": [
+        "U15"
+      ],
+      "body_diagram_basis": "nominal narrow SOIC body; existing rotation retained",
+      "supplementary_dimension_references": [
+        "https://ww1.microchip.com/downloads/en/devicedoc/mcp6001-1r-1u-2-4-1-mhz-low-power-op-amp-ds20001733l.pdf#page=32"
+      ],
+      "courtyard_status": "SMALLER_THAN_PAD_ENVELOPE_IN_FROZEN_BOARD"
+    },
+    {
+      "target_name": "SOT23_3",
+      "references": [
+        "D10",
+        "D12",
+        "D19",
+        "D6",
+        "D7",
+        "D9"
+      ],
+      "body_diagram_basis": "nominal 3-terminal body; supplier package identification",
+      "supplementary_dimension_references": [
+        "https://www.lcsc.com/product-detail/C916425.html"
+      ],
+      "courtyard_status": "SMALLER_THAN_PAD_ENVELOPE_IN_FROZEN_BOARD"
+    },
+    {
+      "target_name": "SOT23_5",
+      "references": [
+        "U14"
+      ],
+      "body_diagram_basis": "nominal DBV package body; existing placement retained",
+      "supplementary_dimension_references": [
+        "https://www.ti.com/lit/ds/symlink/tlv9001.pdf"
+      ],
+      "courtyard_status": "SMALLER_THAN_PAD_ENVELOPE_IN_FROZEN_BOARD"
+    },
+    {
+      "target_name": "SOT23_6",
+      "references": [
+        "TV1"
+      ],
+      "body_diagram_basis": "nominal SOT23-6 envelope; actual part tolerances not qualified",
+      "supplementary_dimension_references": [
+        "https://www.lcsc.com/product-detail/ESD-and-Surge-Protection-TVS-ESD_ProTek-Devices-SRV05-4-P-T7_C85364.html"
+      ],
+      "courtyard_status": "SMALLER_THAN_PAD_ENVELOPE_IN_FROZEN_BOARD"
+    },
+    {
+      "target_name": "SW_TS1088_AR02016",
+      "references": [
+        "SW2"
+      ],
+      "body_diagram_basis": "recorded XUNPU switch nominal body",
+      "supplementary_dimension_references": [
+        "https://www.lcsc.com/product-detail/Pushbutton-Switches_XUNPU-TS-1088-AR02016_C720477.html"
+      ],
+      "courtyard_status": "CONTAINS_PAD_ENVELOPE"
+    }
+  ],
+  "generated_labels": [
+    {
+      "local_file": "kibuzzard-699ADA5F.kicad_mod",
+      "sha256": "72c3515bf71d356247fc1bfad322bf7b6d3858a7a06d9e4311d0a347c61922a5",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Noise Level",
+        "PaddingBottomCtrl": 5.0,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADA80.kicad_mod",
+      "sha256": "821f15d73092bcbd26dae8469c487e3c8e6c2a68bb7fc9320b0ea3d4108fdbaf",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Stimulus Strength",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADAA1.kicad_mod",
+      "sha256": "ca623bd5a4466f4397e9ddea1c69622412bf03ec3a77d1d370168b431da6bf81",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Stimulus Frequency",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 10
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADACE.kicad_mod",
+      "sha256": "69cb8ec7a0c929508b75087b332edad1f2b598f127248e812fbd3ab7df4fe32b",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": ">",
+        "CapRightChoice": ">",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Synaptic Output",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADAEF.kicad_mod",
+      "sha256": "556d4b88cd39f3b344afd55b40674444850a9d733a56a353f43e9d325abbd7d2",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": ">",
+        "CapRightChoice": ">",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Stimulus Output",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADB2E.kicad_mod",
+      "sha256": "e2f5259dab50ae09bdce07535bb37bbf6c1d256cb6786842948512485b98f71c",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Photodiode Gain",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADB4A.kicad_mod",
+      "sha256": "487ad42a0b665c060f4b197483c35199cc381e0e7d8d18f19899eeef652e17ce",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Voltage Membrane",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADBA0.kicad_mod",
+      "sha256": "fcfdb9fd2a482a613b7dee345efb3c2745cf1da4764304f01e35ce12760853c4",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Synapse 1 Gain",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADBCD.kicad_mod",
+      "sha256": "21f314ea78db2bcc7961d32b0c30eb45234e0641d9c752271adf03267605914d",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Synapse 2 Gain",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADBE4.kicad_mod",
+      "sha256": "5d6ccf3bd0711b146b5cf60c9a6dd9af26da78426d76cd27932eabc7c05bcfba",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "<",
+        "CapRightChoice": "<",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Synaptic Input 2\r\n",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADC07.kicad_mod",
+      "sha256": "65855eb62a76e591df9861fd8e735333c0959f31b3afdf6b7e4a009a3b2bee02",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "<",
+        "CapRightChoice": "<",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Synaptic Input 1",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    },
+    {
+      "local_file": "kibuzzard-699ADC8D.kicad_mod",
+      "sha256": "bf3ecea4cba1ad3cc4531347f1eca388a44f4becb9b944e08efe1d312c0c59a2",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": "(",
+        "CapRightChoice": ")",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 1.5,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Spikeling v3.2",
+        "PaddingBottomCtrl": 2.0,
+        "PaddingLeftCtrl": 0.0,
+        "PaddingRightCtrl": 0.0,
+        "PaddingTopCtrl": 2.0,
+        "WidthCtrl": 16.0,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 2
+      }
+    },
+    {
+      "local_file": "kibuzzard-699AE09E.kicad_mod",
+      "sha256": "52621ff3c465d6008581c35f20ed80c8cdbbf3e4145653c14450a582ff1445ea",
+      "parameters": {
+        "AlignmentChoice": "Center",
+        "CapLeftChoice": ">",
+        "CapRightChoice": ">",
+        "FontComboBox": "UbuntuMono-B",
+        "HeightCtrl": 0.8,
+        "LayerComboBox": "F.SilkS",
+        "LineSpacingCtrl": 1.0,
+        "MultiLineText": "Current Input",
+        "PaddingBottomCtrl": 2.5,
+        "PaddingLeftCtrl": 2.5,
+        "PaddingRightCtrl": 2.5,
+        "PaddingTopCtrl": 2.5,
+        "WidthCtrl": 7.5,
+        "advancedCheckbox": true,
+        "inlineFormatTextbox": false,
+        "lineoverStyleChoice": "Rounded",
+        "lineoverThicknessCtrl": 8
+      }
+    }
+  ],
+  "generated_label_tool_version": "Historical plugin build and exact font build unresolved; native editable polygons and parameters retained; no plugin or font software in archive.",
+  "artwork": "Original OSN/Agathe Berenger composite (Spiky and OSN wordmark and ant/gear mark), original expression only; no general trademark permission."
+}

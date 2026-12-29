@@ -71,7 +71,7 @@ The first five dispositions are documentation-review findings, not promotion to 
 
 ### Priorities after documentation consolidation
 
-1. Commission the intended V3, V2/V2.5 or emulator station separately using [Prepare a class](classroom-setup.md), [EPH-04](modules/electrophysiology.md#eph-04) and the P1 timing/ownership gate. Do not extrapolate between firmware generations.
+1. Commission the intended V3 or emulator station separately using [Prepare a class](classroom-setup.md), [EPH-04](modules/electrophysiology.md#eph-04) and the P1 timing/ownership gate. Do not extrapolate between firmware generations.
 2. Pilot the introductory CC and threshold route, then signed synaptic and sensory activities using the actual effective inputs. Preserve raw recordings and distinguish missingness from valid silence.
 3. Run the native extracellular builder with the compatible source checkout; retain its validation record. Review actual imaging and extracellular exports with the standalone analysis tools and reconcile the extracellular package manifest in a subsequent version.
 4. Extend to passive/active VC, STP, probabilistic release, networks, imaging and extracellular analysis only after their applicable gates. Prioritise the missing acquired reference datasets, not further artificial examples presented as acquisitions.

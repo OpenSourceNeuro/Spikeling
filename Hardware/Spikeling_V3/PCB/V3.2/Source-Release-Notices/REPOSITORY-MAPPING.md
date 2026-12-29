@@ -1,0 +1,3 @@
+# V3.2 published source packet mapping
+
+The exact published PCB source package is [Spikeling-V3.2-PCB-Source-r1.zip](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1). In this repository its PROJECT/ members are at the parent of this folder; the other original packet members are kept here verbatim. Archive-relative PROJECT/ references in the original notices describe the original archive, not this new checkout. Existing historical exports and backups are not requalified by this mapping. V3.2 has a known battery-circuit defect; V3.3 will address it. No manufacture or certification is authorized.
