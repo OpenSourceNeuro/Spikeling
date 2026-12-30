@@ -48,27 +48,6 @@ It is designed for university teaching, computational neuroscience training, lab
 
 <a name="start-an-experiment"></a>
 
-## Start here
-
-> [!IMPORTANT]
-> Do not power or upload firmware to original, unremediated 5 V V2.0–V2.4 boards. V2.5 is an unmanufactured through-hole design in development. V3.2 has a known battery-circuit defect: do not connect or operate a battery; USB-only operation is limited to existing units independently commissioned for that configuration. V3.3 is the separate correction in development. See [hardware status and electrical restrictions](Hardware/#hardware-status-and-electrical-restrictions).
-
-Identify your board by its silkscreen and consult the [hardware limitations](Hardware/KNOWN_LIMITATIONS.md) and [compatibility guidance](#hardware-firmware-and-software-compatibility) before powering, connecting or updating a physical board. The desktop GUI is the shared application, not a separate download for each board generation. For hardware-free experimentation, start with the emulator. V2.0–V2.4 and V2.5 use distinct firmware targets; the V2.5 badge is a development reference, not a released board.
-
-| I want to… | Go to |
-| --- | --- |
-| Install the desktop application | [Desktop downloads and checksums](Software/#desktop-downloads) · [Installation guide](Documentation/docs/quickstart/install-gui.md) |
-| Run my first experiment on an appropriately commissioned board | [Hardware setup](Documentation/docs/quickstart/hardware-setup.md) · [First experiment](Documentation/docs/quickstart/first-experiment.md) |
-| Explore without a physical board | [Desktop neuron emulator](Documentation/docs/user-guide/emulator-mode.md) |
-| Teach a course or practical | [Teaching Hub](Documentation/docs/teaching-hub/index.md) · [Teaching resources](Documentation/docs/teaching-hub/teaching-resources.md) · [Experiments](Documentation/docs/experiments/index.md) |
-| Inspect or develop the hardware | [Hardware design sources](Hardware/) · [Known limitations](Hardware/KNOWN_LIMITATIONS.md) |
-| Identify, inspect or develop firmware | [Firmware](Firmware/) · [Hardware restrictions](Hardware/#hardware-status-and-electrical-restrictions) · [Flashing guide](Documentation/docs/quickstart/flash-firmware.md) (only for appropriately commissioned hardware) |
-| Develop the software or documentation | [Software source](Software/#desktop-source) · [Documentation source](Documentation/) |
-| Obtain versioned source packages, teaching downloads or historical notices | [Distribution](Distribution/) · [Source and licence assistance](Distribution/HISTORICAL-SOURCE-ASSISTANCE.md) |
-
-> [!NOTE]
-> This repository contains development source as well as released work. The existing v3.2.1 desktop release remains available; it may not include every capability described here. New binary publication remains blocked pending the [redistribution review](Governance/REDISTRIBUTION.md). The separately published [source-only packages](Distribution/) are not desktop installers or new object-code release approvals. Consult the release notes and component-specific instructions before a class or reproducibility-sensitive experiment.
-
 ## What is Spikeling?
 
 A Spikeling unit computes neuronal activity on a microcontroller and exposes that activity through physical controls, analogue signals and digital spike events. Students can change inputs, manipulate neuronal parameters and examine the resulting membrane dynamics in real time.
@@ -205,6 +184,27 @@ No blanket guarantee of feature parity between generations or development
 and released components is implied by this table.
 
 <a name="source-and-design-files"></a>
+
+## Start here
+
+> [!IMPORTANT]
+> Do not power or upload firmware to original, unremediated 5 V V2.0–V2.4 boards. V2.5 is an unmanufactured through-hole design in development. V3.2 has a known battery-circuit defect: do not connect or operate a battery; USB-only operation is limited to existing units independently commissioned for that configuration. V3.3 is the separate correction in development. See [hardware status and electrical restrictions](Hardware/#hardware-status-and-electrical-restrictions).
+
+Identify your board by its silkscreen and consult the [hardware limitations](Hardware/KNOWN_LIMITATIONS.md) and [compatibility guidance](#hardware-firmware-and-software-compatibility) before powering, connecting or updating a physical board. The desktop GUI is the shared application, not a separate download for each board generation. For hardware-free experimentation, start with the emulator. V2.0–V2.4 and V2.5 use distinct firmware targets; the V2.5 badge is a development reference, not a released board.
+
+| I want to… | Go to |
+| --- | --- |
+| Install the desktop application | [Desktop downloads and checksums](Software/#desktop-downloads) · [Installation guide](Documentation/docs/quickstart/install-gui.md) |
+| Run my first experiment on an appropriately commissioned board | [Hardware setup](Documentation/docs/quickstart/hardware-setup.md) · [First experiment](Documentation/docs/quickstart/first-experiment.md) |
+| Explore without a physical board | [Desktop neuron emulator](Documentation/docs/user-guide/emulator-mode.md) |
+| Teach a course or practical | [Teaching Hub](Documentation/docs/teaching-hub/index.md) · [Teaching resources](Documentation/docs/teaching-hub/teaching-resources.md) · [Experiments](Documentation/docs/experiments/index.md) |
+| Inspect or develop the hardware | [Hardware design sources](Hardware/) · [Known limitations](Hardware/KNOWN_LIMITATIONS.md) |
+| Identify, inspect or develop firmware | [Firmware](Firmware/) · [Hardware restrictions](Hardware/#hardware-status-and-electrical-restrictions) · [Flashing guide](Documentation/docs/quickstart/flash-firmware.md) (only for appropriately commissioned hardware) |
+| Develop the software or documentation | [Software source](Software/#desktop-source) · [Documentation source](Documentation/) |
+| Obtain versioned source packages, teaching downloads or historical notices | [Distribution](Distribution/) · [Source and licence assistance](Distribution/HISTORICAL-SOURCE-ASSISTANCE.md) |
+
+> [!NOTE]
+> This repository contains development source as well as released work. The existing v3.2.1 desktop release remains available; it may not include every capability described here. New binary publication remains blocked pending the [redistribution review](Governance/REDISTRIBUTION.md). The separately published [source-only packages](Distribution/) are not desktop installers or new object-code release approvals. Consult the release notes and component-specific instructions before a class or reproducibility-sensitive experiment.
 
 ## Repository guide
 
