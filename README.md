@@ -10,6 +10,8 @@
 <p align="center">
   <a href="https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1"><img src="https://img.shields.io/badge/Desktop%20GUI-v3.2.1-268BD2" alt="Published desktop GUI v3.2.1"></a>
   <a href="https://opensourceneuro.github.io/Spikeling/"><img src="https://img.shields.io/badge/documentation-MkDocs-073642" alt="Documentation"></a>
+</p>
+<p align="center">
   <a href="LICENSES/GPL-3.0-or-later.txt"><img src="https://img.shields.io/badge/software%20%26%20firmware-GPL--3.0--or--later-586E75" alt="Software and firmware licence GPL-3.0-or-later"></a>
   <a href="LICENSES/CERN-OHL-S-2.0.txt"><img src="https://img.shields.io/badge/hardware-CERN--OHL--S--2.0-B58900" alt="Hardware licence CERN-OHL-S-2.0"></a>
   <a href="Governance/LICENSING.md"><img src="https://img.shields.io/badge/documentation-CC%20BY--SA%204.0-2AA198" alt="Documentation licence CC BY-SA 4.0"></a>
