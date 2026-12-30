@@ -1,7 +1,6 @@
-# Documentation
+<img align="left" src="Images/README/spikeling-logo.png" alt="Spikeling logo" width="160">
 
-[Published site](https://opensourceneuro.github.io/Spikeling/) · [Teaching hub](docs/teaching-hub/teaching-resources.md) · [Historical versions](../Archives/) · [Licence guide](../Governance/LICENSING.md)
-
+<a name="documentation"></a>
 
 <h1 align="center">Spikeling Documentation</h1>
 <p align="center"><strong>Learn, experiment, teach and develop with Spikeling</strong></p>
@@ -11,12 +10,12 @@
 <p align="center">
   <a href="https://opensourceneuro.github.io/Spikeling/"><img src="https://img.shields.io/badge/documentation-MkDocs-073642" alt="Published MkDocs documentation"></a>
   <a href="docs/teaching-hub/index.md"><img src="https://img.shields.io/badge/education-Teaching%20Hub-859900" alt="Teaching Hub source"></a>
-  <a href="https://github.com/OpenSourceNeuro/Spikeling/releases"><img src="https://img.shields.io/github/v/release/OpenSourceNeuro/Spikeling?label=Desktop%20GUI" alt="Latest published GUI release"></a>
+  <a href="https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1"><img src="https://img.shields.io/badge/Desktop%20GUI-v3.2.1-268BD2" alt="Published desktop GUI v3.2.1"></a>
   <a href="Archives/"><img src="https://img.shields.io/badge/resources-Archives-586E75" alt="Historical documentation and resources"></a>
 </p>
 
 <p align="center">
-  <a href="../">Home</a> · <a href="../Software/">Software</a> · <a href="../Hardware/">Hardware</a> · <a href="../Firmware/">Firmware</a> · <strong>Documentation</strong>
+  <a href="../">Home</a> · <a href="../Software/">Software</a> · <a href="../Hardware/">Hardware</a> · <a href="../Firmware/">Firmware</a> · <strong>Documentation</strong> · <a href="../Archives/">Archives</a> · <a href="../Distribution/">Distribution</a> · <a href="../Governance/">Governance</a>
 </p>
 
 ---
@@ -26,19 +25,23 @@ This directory contains the source of the Spikeling documentation website, educa
 **[Read the published documentation](https://opensourceneuro.github.io/Spikeling/)** for the normal reading experience, including navigation, search, figures and formatted scientific notes. Use the relative source links below to inspect or contribute to the documentation on the branch you are currently browsing.
 
 > [!NOTE]
-> The published website, this branch's documentation source and the latest GUI release are not necessarily synchronised. Choose the guides and firmware that match your hardware and software versions. A page or module in the navigation is not necessarily a completed or validated resource.
+> The published website, this branch's documentation source and the installed GUI release are not necessarily synchronised. Choose the guides and firmware that match your hardware and software versions. A page or module in the navigation is not necessarily a completed or validated resource.
+
+> [!IMPORTANT]
+> Check [hardware status and electrical restrictions](../Hardware/#hardware-status-and-electrical-restrictions) before physical experiments or firmware uploads. Original, unremediated 5 V V2.0–V2.4 boards must not be powered or used for upload. V2.5 is unmanufactured, and V3.2 has a known battery-circuit defect (no battery operation; USB-only use limited to independently commissioned existing units). V3.3 is separately in development. Use the emulator without hardware.
 
 ## Start here
 
 | I want to… | Recommended starting point |
 |---|---|
-| Install the desktop application | [Install the GUI](docs/quickstart/install-gui.md) · [GUI releases](https://github.com/OpenSourceNeuro/Spikeling/releases) |
-| Set up a physical Spikeling | [Hardware setup](docs/quickstart/hardware-setup.md) · [Board identification and hardware source](../Hardware/) |
-| Flash the correct firmware | [Flashing quickstart](docs/quickstart/flash-firmware.md) · [Firmware source and build guide](../Firmware/) |
-| Run my first experiment | [First experiment](docs/quickstart/first-experiment.md) |
+| Install the desktop application | [Install the GUI](docs/quickstart/install-gui.md) · [Desktop downloads and checksums](../Software/#desktop-downloads) |
+| Set up an appropriately commissioned physical Spikeling | [Hardware setup](docs/quickstart/hardware-setup.md) · [Board identification and hardware source](../Hardware/) |
+| Identify firmware and flash only appropriately commissioned hardware | [Flashing quickstart](docs/quickstart/flash-firmware.md) · [Firmware source and build guide](../Firmware/) |
+| Run my first physical experiment on an appropriately commissioned board | [First experiment](docs/quickstart/first-experiment.md) |
 | Explore without hardware | [Emulator mode](docs/user-guide/emulator-mode.md) · [Software README](../Software/) |
 | Record and analyse data | [Recording and export](docs/user-guide/recording-and-export.md) · [Data analysis](docs/data-analysis/index.md) |
-| Prepare a practical, workshop or course | [Teaching Hub](docs/teaching-hub/index.md) · [Classroom setup](docs/teaching-hub/classroom-setup.md) |
+| Prepare a practical, workshop or course | [Teaching Hub](docs/teaching-hub/index.md) · [Teaching resources](docs/teaching-hub/teaching-resources.md) · [Classroom setup](docs/teaching-hub/classroom-setup.md) |
+| Obtain versioned source and educational downloads or licence assistance | [Distribution](../Distribution/) · [Licence guide](../Governance/LICENSING.md) |
 | Build or extend the platform | [Hardware](../Hardware/) · [Firmware](../Firmware/) · [Software](../Software/) · [Extending](docs/extending/index.md) |
 | Improve the documentation | [Contributing](#contributing-to-the-documentation) · [Local build](#preview-and-build-the-documentation) |
 
@@ -110,7 +113,7 @@ notebooks or scientific, physical-board or classroom validation.
 | [Reference](docs/reference/index.md) | Glossary, specifications, connectors and controls | Revision-specific source and schematics |
 | [About](docs/about/index.md) and [Community](docs/community/index.md) | Project history, roadmap, contribution and licensing | [Repository](../) |
 
-**Work in progress:** several technical pages are still outlines with TODO sections, including the [bill of materials](docs/hardware/bom.md), [assembly](docs/hardware/assembly.md), [calibration](docs/hardware/calibration.md), [firmware build and flash](docs/firmware/build-and-flash.md), [serial protocol](docs/firmware/serial-protocol.md), [GUI installation](docs/gui/install.md), [GUI features](docs/gui/features.md) and [example notebooks](docs/data-analysis/example-notebooks.md). Where a reference is incomplete, use the current component README, revision-specific source and completed quickstart guides. Do not treat placeholders as electrical specifications or verified procedures.
+**Technical references:** the following pages now contain developed source-based procedures and evidence, with revision-specific validation limitations: [bill of materials](docs/hardware/bom.md), [assembly](docs/hardware/assembly.md), [calibration](docs/hardware/calibration.md), [firmware build and flash](docs/firmware/build-and-flash.md), [serial protocol](docs/firmware/serial-protocol.md), [GUI installation](docs/gui/install.md), [GUI features](docs/gui/features.md) and [example notebooks](docs/data-analysis/example-notebooks.md). Use each reference within its stated scope. Detailed source documentation does not establish physical, scientific, manufacturing or release acceptance; use the corresponding quickstart and component README only within their restrictions.
 
 ## Directory structure
 
