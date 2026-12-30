@@ -1,6 +1,8 @@
-# Spikeling_V2.5 — PCB V2.5
+<a name="spikeling_v25--pcb-v25"></a>
 
-> **M2.5 acquisition and communication acceptance recorded (2026-12-02).** This remains development firmware, not a released or electrically validated build. Controlled V2.5 bring-up requires the [M2 preflight](../V2-M2-bring-up.md). See the separate [M2.5 acquisition acceptance record](../V2-M2.5-acquisition-acceptance.md) for the tested configuration and limitations.
+# Spikeling_V2.5 — development firmware target
+
+> **M2.5 acquisition and communication acceptance recorded (2026-12-02).** This remains development firmware, not a released or electrically validated build. This is the maintained repository guide; the versioned source-only packet retains its original documentation and checksums. The V2.5 through-hole design has never been manufactured, sold or used; its intended controller is ESP32-WROOM-32. The original [M2.5 acceptance record](../V2-M2.5-acquisition-acceptance.md) remains unchanged, but its actual physical test-board revision is unconfirmed. Its V2.5 configuration label is not acceptance of a manufactured V2.5 through-hole board. The [M2 preflight](../V2-M2-bring-up.md) is a reference for separately authorised future bring-up, not permission to power or upload to unremediated original V2 boards. See [hardware development status and restrictions](../../Hardware/#hardware-status-and-electrical-restrictions).
 
 ## Provenance
 
@@ -9,11 +11,13 @@
 - Scientific modules and protocol copied unchanged. The V3 entry point was adapted to each target; the temporary M1A–M1G compile guard has been retired. V3's native USB branding `build_opt.h` is intentionally omitted. See the [V3 architecture reference](../Spikeling_V3/README.md) for inherited code; it is not a V2 hardware specification.
 - Original V2.5 firmware: [archived sketch](../../Documentation/Archives/Spikeling%20v2.5/Firmware/Spikeling_V2.5/).
 
-## Hardware target (M2.5 acquisition acceptance; broader qualification pending)
+<a name="hardware-target-m25-acquisition-acceptance-broader-qualification-pending"></a>
+
+## Historical firmware-target mapping (not the final V2.5 through-hole design)
 
 | Item | Specification |
 | --- | --- |
-| PCB | V2.5 |
+| PCB target label | V2.5 development target; physical test-board revision unconfirmed |
 | Processor / board | ESP32-WROOM-32 / ESP32 Dev Module |
 | Peripheral supply and ADC reference | 3.3 V nominal |
 | Acquisition | Two MCP3208, 12 bit |
@@ -32,7 +36,7 @@
 
 The original V2.0–V2.4 migration is a separate target. Its H2/H5/H6/H7 corrections are not automatically applied to V2.5; the H8f.1 audit found no V2.5 source changes from that migration. H8d reported successful compilation, not a new V2.5 hardware qualification.
 
-M2.5 records 129 reported functional checks across speed selection, rollback, CC/VC, GUI commands and sustained acquisition/recording. The buffered ADC optimisation was rejected following physical-control regression, and the original acquisition path was restored. The nominal CC rates measured on the accepted restored configuration were 500.032, 1000.046 and 1789.481 samples/s at x0.05, x0.10 and x0.20. The highest speed is best-effort; do not transfer these results to original V2 or V3 hardware. Broader electrical verification, calibration, physical preset/indicator qualification and public release qualification are separate.
+M2.5 records 129 reported functional checks across speed selection, rollback, CC/VC, GUI commands and sustained acquisition/recording. The buffered ADC optimisation was rejected following physical-control regression, and the original acquisition path was restored. The nominal CC rates measured on the historically reported restored configuration (actual physical test-board revision unconfirmed) were 500.032, 1000.046 and 1789.481 samples/s at x0.05, x0.10 and x0.20. The highest speed is best-effort; do not transfer these results to original V2 or V3 hardware. Broader electrical verification, calibration, physical preset/indicator qualification and public release qualification are separate.
 
 ## Historical migration record (M1)
 
