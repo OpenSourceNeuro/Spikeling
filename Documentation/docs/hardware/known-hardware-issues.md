@@ -74,7 +74,7 @@ This is not evidence that an assembled connector will fail or that the board can
 
 ### HW-03: project portability
 
-The historical V3.2 design used an absolute footprint path and mismatched imported symbol names. The [portable design](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) carries project-relative tables and its own libraries. These changes address library lookup. The battery-circuit defect remains.
+The historical V3.2 design used an absolute footprint path and mismatched imported symbol names. The [portable design](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/pcb-v3.2-source-r1) carries project-relative tables and its own libraries. These changes address library lookup. The battery-circuit defect remains.
 
 Preserve the embedded PCB/schematic data. Resolve project-local libraries against the intended parts and licences, then open the project on a clean installation and verify ERC/DRC, footprints and exports. Do not bulk-replace embedded footprints merely to clear library warnings.
 

@@ -1,6 +1,6 @@
 # Source delivery and redistribution
 
-The [v3.2.1 release](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1) remains available with its original checksums and [historical source assistance](https://github.com/OpenSourceNeuro/Spikeling-Distribution/blob/main/V3.2.1-SOURCE-ASSISTANCE.md). That assistance is partial. For each recipient, identify the exact version, platform and delivered components before selecting source and notices.
+The [v3.2.1 release](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/v3.2.1) remains available with its original checksums and [historical source assistance](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Distribution/V3.2.1-SOURCE-ASSISTANCE.md). That assistance is partial. For each recipient, identify the exact version, platform and delivered components before selecting source and notices.
 
 The [firmware packet](../Firmware/Source-Release-Notices/) covers editable source. Compiled firmware and pre-flashed boards require a separate check of the matching revision, toolchain inputs, linked third-party libraries, applicable installation information and the actual source delivery route. A different checkout cannot establish correspondence.
 
@@ -30,11 +30,11 @@ The maintainer should match the request to the actual distribution, provide the 
 
 | Published material | What recipients can obtain | Remaining scope |
 | --- | --- | --- |
-| [Firmware source](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/firmware-source-20261226-9c85a7e6) | Editable sketches, bundled source, tools, inventory and notices for the selected revision | Match linked components, build inputs, installation information and delivery to the actual image and each pre-flashed board. |
-| [Teaching downloads](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/education-downloads-v1-20261227-9c85a7e6) | Versioned teaching resources and their specific credits and licence records | Follow the file and cell scopes for data, code and explanatory text. Other recordings and historical materials remain separate. |
-| [V3.2 PCB source](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) | Editable board and schematic with portable libraries, source inventory and notices | Identify the full product configuration and delivery route for any actual shipment. Mechanical parts, other exports and installed firmware remain separate. |
+| [Firmware source](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/firmware-source-20261226-9c85a7e6) | Editable sketches, bundled source, tools, inventory and notices for the selected revision | Match linked components, build inputs, installation information and delivery to the actual image and each pre-flashed board. |
+| [Teaching downloads](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/education-downloads-v1-20261227-9c85a7e6) | Versioned teaching resources and their specific credits and licence records | Follow the file and cell scopes for data, code and explanatory text. Other recordings and historical materials remain separate. |
+| [V3.2 PCB source](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/pcb-v3.2-source-r1) | Editable board and schematic with portable libraries, source inventory and notices | Identify the full product configuration and delivery route for any actual shipment. Mechanical parts, other exports and installed firmware remain separate. |
 
-The separate desktop source package remains unpublished. The [historical assistance index](https://github.com/OpenSourceNeuro/Spikeling-Distribution/blob/main/V3.2.1-SOURCE-ASSISTANCE.md) provides partial assistance for v3.2.1. Its existing downloads remain available by a continuity decision. Earlier unresolved attachments were withdrawn while historical tags and review history were retained. Recipients of earlier versions can still use the routes above. Prioritise matching source and notices for delivered programs and boards.
+The separate desktop source package remains unpublished. The [historical assistance index](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Distribution/V3.2.1-SOURCE-ASSISTANCE.md) provides partial assistance for v3.2.1. Its existing downloads remain available by a continuity decision. Earlier unresolved attachments were withdrawn while historical tags and review history were retained. Recipients of earlier versions can still use the routes above. Prioritise matching source and notices for delivered programs and boards.
 
 ## Qualification scope
 

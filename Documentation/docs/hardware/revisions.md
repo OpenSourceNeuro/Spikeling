@@ -53,7 +53,7 @@ The following links identify the repository snapshot used in the documentation a
 | Design references | [V2.5 development status](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/Spikeling_V2) | [PCB v3.2](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Hardware/Spikeling_V3/PCB/V3.2) |
 | Firmware source | [V2.5 development firmware](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V2.5) | [V3 firmware](https://github.com/OpenSourceNeuro/Spikeling/tree/main/Firmware/Spikeling_V3) |
 
-Use the [V3.2 editable source](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) with its project libraries. Historical production files describe older snapshots. The battery-circuit defect remains.
+Use the [V3.2 editable source](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/pcb-v3.2-source-r1) with its project libraries. Historical production files describe older snapshots. The battery-circuit defect remains.
 
 ## Compatibility notes
 

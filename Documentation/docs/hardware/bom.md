@@ -21,7 +21,7 @@ V2.5 is primarily a through-hole design with an ESP32 development module; V3.2 u
 
 ## Revision-specific source files
 
-The table lists legacy references for identifying older records. For the editable V3.2 schematic and layout, use the [portable project](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) with its local libraries. Keep the original production records separate from this project.
+The table lists legacy references for identifying older records. For the editable V3.2 schematic and layout, use the [portable project](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/pcb-v3.2-source-r1) with its local libraries. Keep the original production records separate from this project.
 
 | Resource | V2.5 | V3.2 |
 | --- | --- | --- |

@@ -8,7 +8,7 @@ Source Location: https://github.com/OpenSourceNeuro/Spikeling
 
 Original historical design snapshot: [commit 9c85a7e6e944f6ee42c433ff7e63ac1d792082bb](https://github.com/OpenSourceNeuro/Spikeling/tree/9c85a7e6e944f6ee42c433ff7e63ac1d792082bb). This source archive contains the modified, portable design itself, not only a pointer to the historical design.
 
-Proposed version-specific distribution location (not active until publication): https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1
+Published source package: https://github.com/OpenSourceNeuro/Spikeling/releases/tag/pcb-v3.2-source-r1
 
 ## Opening the project
 

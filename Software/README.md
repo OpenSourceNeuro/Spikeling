@@ -8,7 +8,7 @@ Choose the build for your operating system and CPU from [v3.2.1](https://github.
 - [macOS arm64](https://github.com/OpenSourceNeuro/Spikeling/releases/download/v3.2.1/Spikeling-v3.2.1-macOS-arm64.zip)
 - [Windows x86_64](https://github.com/OpenSourceNeuro/Spikeling/releases/download/v3.2.1/Spikeling-v3.2.1-Windows-x86_64.zip)
 
-For [other releases](https://github.com/OpenSourceNeuro/Spikeling/releases), match the program version to your hardware and teaching files. See [historical source assistance](https://github.com/OpenSourceNeuro/Spikeling-Distribution/blob/main/V3.2.1-SOURCE-ASSISTANCE.md).
+For [other releases](https://github.com/OpenSourceNeuro/Spikeling/releases), match the program version to your hardware and teaching files. See [historical source assistance](https://github.com/OpenSourceNeuro/Spikeling/blob/main/Distribution/V3.2.1-SOURCE-ASSISTANCE.md).
 
 ## Desktop source
 

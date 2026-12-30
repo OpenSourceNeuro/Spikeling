@@ -10,7 +10,7 @@ For the [V3.2 editable source](../Hardware/Spikeling_V3/PCB/V3.2/), retain the p
 
 ## Proposed certification scope
 
-Record the selected board revision, project commit, product configuration, applicable enclosure, required firmware, host software and documentation together. Identify which functions depend on each component and list exclusions with reasons. V3.2 is a documented reference only. The portable [V3.2 release](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/pcb-v3.2-source-r1) resolves the imported library dependency for that PCB selection. It establishes no readiness result for a different revision or a complete product. V3.3 development carries no automatic certification designation.
+Record the selected board revision, project commit, product configuration, applicable enclosure, required firmware, host software and documentation together. Identify which functions depend on each component and list exclusions with reasons. V3.2 is a documented reference only. The portable [V3.2 release](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/pcb-v3.2-source-r1) resolves the imported library dependency for that PCB selection. It establishes no readiness result for a different revision or a complete product. V3.3 development carries no automatic certification designation.
 
 ## Licence declarations
 

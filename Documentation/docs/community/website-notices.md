@@ -54,4 +54,4 @@ The Solarized colour palette is credited to Ethan Schoonover ([upstream project]
 
 ## Educational resources
 
-Version-specific notices and independently downloadable source materials are maintained in the [educational companion release](https://github.com/OpenSourceNeuro/Spikeling-Distribution/releases/tag/education-downloads-v1-20261227-9c85a7e6). Existing educational archive URLs are retained. The companion's scoped licences and attribution distinguish original numerical data, executable code, and educational prose/metadata.
+Version-specific notices and independently downloadable source materials are maintained in the [educational companion release](https://github.com/OpenSourceNeuro/Spikeling/releases/tag/education-downloads-v1-20261227-9c85a7e6). Existing educational archive URLs are retained. The companion's scoped licences and attribution distinguish original numerical data, executable code, and educational prose/metadata.
